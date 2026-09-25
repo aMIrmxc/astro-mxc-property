@@ -3,9 +3,7 @@ import { WEBMENTION_PINGBACK, WEBMENTION_URL } from "astro:env/client";
 import { noindexPaths } from "@/data/settings";
 import type { SiteMeta } from "@/types";
 import "@/styles/global.css";
-import { getSiteData } from "@/data/site-data";
-
-const siteData = getSiteData();
+import infoData from "../../data/info.json";
 
 
 type Props = SiteMeta;
@@ -29,7 +27,7 @@ const shouldNoIndex = noindexPaths.some((path) => Astro.url.pathname.startsWith(
 const jsonLd = {
 	"@context": "https://schema.org",
 	"@type": "WebSite",
-	name: siteData.siteMeta.title,
+	name: infoData.siteMeta.title,
 	url: Astro.site?.href || canonicalURL.origin,
 };
 ---
@@ -37,7 +35,7 @@ const jsonLd = {
 <meta charset="utf-8" />
 <meta content="width=device-width, initial-scale=1.0" name="viewport" />
 
-<title>{`${pageTitle} ${titleSeparator} ${siteData.siteMeta.title}`}</title>
+<title>{`${pageTitle} ${titleSeparator} ${infoData.siteMeta.title}`}</title>
 
 {/* Google Site Name Schema */}
 <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
@@ -73,7 +71,7 @@ const jsonLd = {
 <meta content={pageTitle} property="og:title" />
 <meta content={description} property="og:description" />
 <meta content={canonicalURL} property="og:url" />
-<meta content={siteData.siteMeta.title} property="og:site_name" />
+<meta content={infoData.siteMeta.title} property="og:site_name" />
 <meta content={socialImageURL} property="og:image" />
 <meta content="1200" property="og:image:width" />
 <meta content="630" property="og:image:height" />

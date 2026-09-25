@@ -2,9 +2,7 @@
 import Search from "@/components/Search.astro";
 import ThemeToggle from "@/components/ThemeToggle.astro";
 
-import { getSiteData } from "@/data/site-data";
-
-const siteData = getSiteData();
+import infoData from "../../../data/info.json";
 
 ---
 
@@ -42,7 +40,7 @@ const siteData = getSiteData();
 				)
 			}
 			<span class="text-accent-2 text-xl font-bold tracking-wide sm:text-2xl">
-				{siteData.siteMeta.title}
+				{infoData.siteMeta.title}
 			</span>
 		</a>
 

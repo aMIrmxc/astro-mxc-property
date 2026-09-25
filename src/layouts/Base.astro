@@ -7,16 +7,14 @@ import ThemeProvider from "@/components/ThemeProvider.astro";
 import ToTopButton from "@/components/ToTopButton.astro";
 import type { SiteMeta } from "@/types";
 
-import { getSiteData } from "@/data/site-data";
-
-const siteData = getSiteData();
+import infoData from "../../data/info.json";
 
 interface Props {
 	meta: SiteMeta;
 }
 
 const {
-	meta: { articleDate, description = siteData.siteMeta.description, ogImage, title },
+	meta: { articleDate, description = infoData.siteMeta.description, ogImage, title },
 } = Astro.props;
 ---
 

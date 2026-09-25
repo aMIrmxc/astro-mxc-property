@@ -1,16 +1,14 @@
 import rss from "@astrojs/rss";
 import { getAllPosts } from "@/data/post";
-import { getSiteData } from "@/data/site-data";
-
-const siteData = getSiteData();
+import infoData from "../../data/info.json";
 
 
 export const GET = async () => {
 	const posts = await getAllPosts();
 
 	return rss({
-		title: siteData.siteMeta.title,
-		description: siteData.siteMeta.description,
+		title: infoData.siteMeta.title,
+		description: infoData.siteMeta.description,
 		site: import.meta.env.SITE,
 		items: posts.map((post) => ({
 			title: post.data.title,

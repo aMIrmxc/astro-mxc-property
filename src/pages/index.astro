@@ -13,13 +13,11 @@ import TestWizardAlert from "@/components/TestWizardAlert.astro";
 import CountUp from "@/components/ui/CountUp.astro";
 import TestForm from "@/components/ui/TestForm.astro";
 
-import { getSiteData } from "@/data/site-data";
-
-const siteData = getSiteData();
+import infoData from "../../data/info.json";
 
 const meta = {
-	title: siteData.siteMeta.title,
-	description: siteData.siteMeta.description,
+	title: infoData.siteMeta.title,
+	description: infoData.siteMeta.description,
 };
 ---
 

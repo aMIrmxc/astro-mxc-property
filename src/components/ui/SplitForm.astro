@@ -1,0 +1,114 @@
+---
+interface Props {
+	accessKey: string;
+	action?: string;
+	class?: string;
+}
+
+const {
+	accessKey,
+	action = "https://splitforms.com/api/submit",
+	class: className,
+} = Astro.props;
+---
+
+<form
+	action={action}
+	method="POST"
+	class={className}
+	data-splitform
+>
+	<input type="hidden" name="access_key" value={accessKey} />
+
+	<slot />
+</form>
+
+<script>
+	import { Modal } from "@/utils/alert";
+
+	const SELECTOR = "form[data-splitform]";
+
+	function initSplitForms() {
+		const forms = document.querySelectorAll<HTMLFormElement>(SELECTOR);
+
+		forms.forEach((form) => {
+			if (form.dataset.splitformInitialized === "true") {
+				return;
+			}
+
+			form.dataset.splitformInitialized = "true";
+
+			form.addEventListener("submit", async (event) => {
+				event.preventDefault();
+
+				const submitButton =
+					form.querySelector<HTMLButtonElement>('button[type="submit"]');
+
+				const originalButtonText = submitButton?.textContent ?? "";
+
+				try {
+					// جلوگیری از ارسال دوباره
+					if (submitButton) {
+						submitButton.disabled = true;
+						submitButton.textContent = "در حال ارسال...";
+					}
+
+					const response = await fetch(form.action, {
+						method: "POST",
+						headers: {
+							Accept: "application/json",
+						},
+						body: new FormData(form),
+					});
+
+					let result: {
+						success?: boolean;
+						message?: string;
+					} = {};
+
+					const contentType = response.headers.get("content-type") ?? "";
+
+					if (contentType.includes("application/json")) {
+						result = await response.json();
+					}
+
+					if (!response.ok || result.success === false) {
+						throw new Error(
+							result.message ||
+								"ارسال فرم با موفقیت انجام نشد."
+						);
+					}
+
+					await Modal.fire({
+						title: "ارسال موفق",
+						text: "فرم شما با موفقیت ارسال شد.",
+						icon: "success",
+						confirmButtonText: "متوجه شدم",
+					});
+
+					form.reset();
+				} catch (error) {
+					console.error("SplitForm submission error:", error);
+
+					Modal.fire({
+						title: "ارسال ناموفق",
+						text: "در ارسال فرم مشکلی به وجود آمد. لطفاً دوباره تلاش کنید.",
+						icon: "error",
+						confirmButtonText: "متوجه شدم",
+					});
+				} finally {
+					if (submitButton) {
+						submitButton.disabled = false;
+						submitButton.textContent = originalButtonText;
+					}
+				}
+			});
+		});
+	}
+
+	// اولین بار
+	initSplitForms();
+
+	// سازگاری با Astro View Transitions
+	document.addEventListener("astro:page-load", initSplitForms);
+</script>

@@ -1,0 +1,79 @@
+---
+import "@/styles/components/jalalidatepicker.css";
+
+interface Props {
+	id: string;
+	name: string;
+	label?: string;
+	placeholder?: string;
+	value?: string;
+	displayValue?: string;
+	minDate?: string;
+	maxDate?: string;
+	required?: boolean;
+	disabled?: boolean;
+	description?: string;
+	class?: string;
+	inputClass?: string;
+}
+
+const {
+	id,
+	name,
+	label,
+	placeholder = "انتخاب تاریخ",
+	value = "",
+	displayValue = "",
+	minDate,
+	maxDate,
+	required = false,
+	disabled = false,
+	description,
+	class: className = "",
+	inputClass = "",
+} = Astro.props;
+
+const displayId = `${id}-display`;
+const descriptionId = description ? `${id}-description` : undefined;
+---
+
+<div class:list={["jalali-date-field", className]}>
+	{label && (
+		<label for={displayId} class="jalali-date-field__label">
+			{label}
+			{required && <span aria-hidden="true"> *</span>}
+		</label>
+	)}
+
+	<div class="jalali-date-field__control">
+		<input
+			id={displayId}
+			type="text"
+			class:list={["jalali-date-field__input", inputClass]}
+			data-jdp
+			data-jdp-target-value-input={`#${id}`}
+			data-jdp-target-value-type="gregorian"
+			data-jdp-min-date={minDate}
+			data-jdp-max-date={maxDate}
+			value={displayValue}
+			placeholder={placeholder}
+			autocomplete="off"
+			readonly
+			disabled={disabled}
+			aria-describedby={descriptionId}
+		/>
+
+		<input
+			id={id}
+			type="hidden"
+			name={name}
+			value={value}
+		/>
+	</div>
+
+	{description && (
+		<p id={descriptionId} class="jalali-date-field__description">
+			{description}
+		</p>
+	)}
+</div>

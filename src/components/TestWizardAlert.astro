@@ -1,0 +1,74 @@
+<!-- 
+<div class="p-10 flex flex-col gap-4 border border-muted rounded-xl m-4">
+	<h3 class="text-xl font-bold">تست فرم چند مرحله‌ای</h3>
+	
+	<button id="btn-wizard" class="bg-accent text-global-bg px-6 py-2 rounded-lg cursor-pointer">
+		شروع ثبت نام
+	</button>
+</div>
+
+<script>
+	import { Modal } from "@/utils/alert";
+
+	document.addEventListener("astro:page-load", () => {
+		const btnWizard = document.getElementById("btn-wizard");
+
+		if (btnWizard) {
+			btnWizard.onclick = async () => {
+				
+				// آرایه‌ای برای ذخیره اطلاعات کاربر
+				const formValues = [];
+
+				// ---------------- مرحله اول ----------------
+				const step1 = await Modal.fire({
+					title: 'مرحله ۱ از ۲',
+					text: 'لطفاً نام خود را وارد کنید:',
+					input: 'text',
+					inputPlaceholder: 'مثال: علی رضایی',
+					showCancelButton: true,
+					confirmButtonText: 'مرحله بعدی ➔',
+					cancelButtonText: 'انصراف',
+					// این گزینه باعث میشه کاربر نتونه با فیلد خالی بره مرحله بعد
+					inputValidator: (value) => {
+						if (!value) return 'وارد کردن نام الزامی است!';
+					}
+				});
+				
+				// اگر کاربر انصراف زد یا بیرون پاپ‌آپ کلیک کرد، عملیات متوقف شود
+				if (!step1.isConfirmed) return; 
+				formValues.push(step1.value);
+
+				// ---------------- مرحله دوم ----------------
+				const step2 = await Modal.fire({
+					title: 'مرحله ۲ از ۲',
+					text: 'شماره تماس خود را وارد کنید:',
+					input: 'text',
+					inputPlaceholder: '0912...',
+					showCancelButton: true,
+					confirmButtonText: 'ثبت نهایی ✔',
+					cancelButtonText: 'بازگشت',
+					inputValidator: (value) => {
+						if (!value) return 'شماره تماس الزامی است!';
+					}
+				});
+
+				if (!step2.isConfirmed) return;
+				formValues.push(step2.value);
+
+				// ---------------- نمایش نتیجه ----------------
+				Modal.fire({
+					title: 'ثبت شد!',
+					icon: 'success',
+					html: `
+						<div class="text-sm bg-global-bg border border-muted p-4 rounded-lg text-right mt-4 shadow-inner">
+							<p class="mb-2 text-muted">اطلاعات دریافتی:</p>
+							<strong>نام:</strong> ${formValues[0]} <br/>
+							<strong>تلفن:</strong> ${formValues[1]}
+						</div>
+					`,
+					confirmButtonText: 'بستن'
+				});
+			};
+		}
+	});
+</script> -->

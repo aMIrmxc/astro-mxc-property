@@ -1,0 +1,17 @@
+
+/* =========================================================
+   TYPOGRAPHY
+   ========================================================= */
+
+@utility prose {
+	--tw-prose-body: var(--color-global-text);
+	--tw-prose-bold: var(--color-accent-2);
+	--tw-prose-bullets: var(--color-muted);
+	--tw-prose-code: var(--color-accent);
+	--tw-prose-headings: var(--color-accent-2);
+	--tw-prose-links: var(--color-link);
+	--tw-prose-quotes: var(--color-quote);
+
+	--tw-prose-hr: #e5e7eb;
+	--tw-prose-th-borders: #e5e7eb;
+}

@@ -1,0 +1,46 @@
+<div class="flex gap-4 p-4">
+	<button id="btn-success" class="bg-accent text-global-bg rounded-lg px-4 py-2">
+		نمایش پیام موفقیت
+	</button>
+
+	<button id="btn-toast" class="border-muted text-global-text rounded-lg border px-4 py-2">
+		نمایش توست (Toast)
+	</button>
+</div>
+<script>
+	import { Modal, Toast } from "@/utils/alert";
+
+	// در استرو، کدهای داخل تگ اسکریپت به صورت خودکار با لود شدن صفحه اجرا می‌شوند
+	// تابع زیر را تعریف می‌کنیم تا هم در لود اولیه و هم در تغییر صفحات کار کند
+	function initAlerts() {
+		const btnSuccess = document.getElementById("btn-success");
+		const btnToast = document.getElementById("btn-toast");
+
+		if (btnSuccess) {
+			// حذف event قبلی برای جلوگیری از اجرای چندباره در صورت استفاده از ViewTransitions
+			btnSuccess.onclick = () => {
+				Modal.fire({
+					title: "عملیات موفق!",
+					text: "پروژه با موفقیت به روزرسانی شد.",
+					icon: "success",
+					confirmButtonText: "متوجه شدم",
+				});
+			};
+		}
+
+		if (btnToast) {
+			btnToast.onclick = () => {
+				Toast.fire({
+					icon: "info",
+					title: "ایمیل با موفقیت ارسال شد",
+				});
+			};
+		}
+	}
+
+	// اجرای تابع در زمان لود اولیه اسکریپت
+	initAlerts();
+
+	// اجرای مجدد تابع در صورت استفاده از جابجایی بین صفحات (View Transitions)
+	document.addEventListener("astro:page-load", initAlerts);
+</script>

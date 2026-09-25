@@ -1,0 +1,432 @@
+/*
+ * Jalali Date Picker
+ *
+ * The library creates .jdp-container outside the component tree,
+ * therefore these selectors must remain global.
+ */
+
+@import "@majidh1/jalalidatepicker/dist/jalalidatepicker.min.css";
+
+/* =========================================================
+   PROJECT TOKENS
+   ========================================================= */
+
+.jdp-container {
+	--jdp-bg: var(--color-global-bg);
+	--jdp-text: var(--color-global-text);
+	--jdp-muted: var(--color-muted);
+	--jdp-link: var(--color-link);
+	--jdp-accent: var(--color-accent);
+	--jdp-accent-2: var(--color-accent-2);
+	--jdp-quote: var(--color-quote);
+
+	--jdp-border: color-mix(in srgb, var(--jdp-text) 16%, transparent);
+
+	--jdp-hover: color-mix(in srgb, var(--jdp-accent-2) 82%, var(--jdp-bg));
+
+	--jdp-disabled: color-mix(in srgb, var(--jdp-muted) 55%, transparent);
+
+	--jdp-shadow: color-mix(in srgb, var(--jdp-text) 16%, transparent);
+
+	font-family:
+		"English",
+		"Vazirmatn",
+		-apple-system,
+		BlinkMacSystemFont,
+		"Segoe UI",
+		Roboto,
+		sans-serif;
+
+	color: var(--jdp-text);
+}
+
+/* =========================================================
+   FORM FIELD
+   ========================================================= */
+
+.jalali-date-field {
+	width: 100%;
+}
+
+.jalali-date-field__label {
+	display: inline-block;
+	margin-block-end: 0.5rem;
+
+	font-size: 0.875rem;
+	font-weight: 600;
+
+	color: var(--color-global-text);
+}
+
+.jalali-date-field__control {
+	position: relative;
+	width: 100%;
+}
+
+.jalali-date-field__input {
+	display: block;
+	width: 100%;
+
+	min-height: 2.75rem;
+
+	padding: 0.625rem 0.875rem;
+
+	border: 1px solid color-mix(in srgb, var(--color-global-text) 18%, transparent);
+
+	border-radius: 0.75rem;
+
+	background: var(--color-global-bg);
+	color: var(--color-global-text);
+
+	font: inherit;
+	font-size: 0.9375rem;
+
+	outline: none;
+
+	transition:
+		border-color 150ms ease,
+		box-shadow 150ms ease,
+		background-color 150ms ease;
+}
+
+.jalali-date-field__input::placeholder {
+	color: var(--color-muted);
+}
+
+.jalali-date-field__input:hover:not(:disabled) {
+	border-color: var(--color-accent);
+}
+
+.jalali-date-field__input:focus-visible {
+	border-color: var(--color-accent);
+
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 20%, transparent);
+}
+
+.jalali-date-field__input:disabled {
+	cursor: not-allowed;
+	opacity: 0.55;
+
+	background: color-mix(in srgb, var(--color-muted) 8%, var(--color-global-bg));
+}
+
+.jalali-date-field__description {
+	margin-block-start: 0.375rem;
+
+	font-size: 0.8125rem;
+	line-height: 1.6;
+
+	color: var(--color-muted);
+}
+
+/* =========================================================
+   DATE PICKER CONTAINER
+   ========================================================= */
+
+.jdp-container {
+	width: min(22rem, calc(100vw - 1rem));
+
+	overflow: hidden;
+
+	border: 1px solid var(--jdp-border);
+	border-radius: 0.875rem;
+
+	background: var(--jdp-bg);
+	color: var(--jdp-text);
+
+	box-shadow: 0 18px 45px var(--jdp-shadow);
+
+	-webkit-font-smoothing: antialiased;
+}
+
+/* =========================================================
+   SVG ICONS
+   ========================================================= */
+
+.jdp-container svg {
+	width: 1.125rem;
+	height: 1.125rem;
+
+	fill: currentColor;
+}
+
+/* =========================================================
+   YEAR / MONTH HEADER
+   ========================================================= */
+
+.jdp-container .jdp-years,
+.jdp-container .jdp-months {
+	display: flex;
+	align-items: center;
+
+	background: var(--jdp-bg);
+	color: var(--jdp-text);
+}
+
+.jdp-container .jdp-year,
+.jdp-container .jdp-month {
+	color: var(--jdp-text);
+}
+
+.jdp-container select,
+.jdp-container input[type="number"] {
+	border: 1px solid var(--jdp-border);
+	border-radius: 0.5rem;
+
+	background: var(--jdp-bg);
+	color: var(--jdp-text);
+
+	font: inherit;
+
+	outline: none;
+}
+
+.jdp-container select:focus,
+.jdp-container input[type="number"]:focus {
+	border-color: var(--jdp-accent);
+
+	box-shadow: 0 0 0 2px color-mix(in srgb, var(--jdp-accent) 18%, transparent);
+}
+
+/* =========================================================
+   NAVIGATION
+   ========================================================= */
+
+.jdp-container .jdp-icon-plus,
+.jdp-container .jdp-icon-minus {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+
+	color: var(--jdp-link);
+
+	border-radius: 0.5rem;
+
+	transition:
+		background-color 150ms ease,
+		color 150ms ease;
+}
+
+.jdp-container .jdp-icon-plus:hover:not(.disabled),
+.jdp-container .jdp-icon-minus:hover:not(.disabled) {
+	background: var(--jdp-hover);
+	color: var(--jdp-accent);
+}
+
+.jdp-container .jdp-icon-plus.disabled,
+.jdp-container .jdp-icon-minus.disabled {
+	color: var(--jdp-disabled);
+}
+
+/* =========================================================
+   DAYS HEADER
+   ========================================================= */
+
+.jdp-container .jdp-days-header {
+	color: var(--jdp-muted);
+}
+
+.jdp-container .jdp-day-name {
+	color: var(--jdp-muted);
+	font-weight: 600;
+}
+
+/* =========================================================
+   DAYS
+   ========================================================= */
+
+.jdp-container .jdp-day {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+
+	color: var(--jdp-text);
+
+	border-radius: 0.5rem;
+
+	transition:
+		background-color 120ms ease,
+		color 120ms ease,
+		box-shadow 120ms ease;
+}
+
+.jdp-container .jdp-day:hover {
+	background: var(--jdp-hover);
+	color: var(--jdp-accent);
+}
+
+/* Days belonging to another month */
+
+.jdp-container .jdp-day.not-in-month {
+	color: var(--jdp-muted);
+	opacity: 0.5;
+}
+
+/* Disabled dates */
+
+.jdp-container .jdp-day.disabled-day,
+.jdp-container .jdp-day.not-in-month.disabled-day {
+	color: var(--jdp-muted);
+	opacity: 0.35;
+
+	cursor: not-allowed;
+}
+
+/* =========================================================
+   TODAY
+   ========================================================= */
+
+.jdp-container .jdp-day.today {
+	color: var(--jdp-accent);
+
+	box-shadow: inset 0 0 0 1px var(--jdp-accent);
+}
+
+/* =========================================================
+   SELECTED DATE
+   ========================================================= */
+
+.jdp-container .jdp-day.selected {
+	background: var(--jdp-accent);
+	color: var(--jdp-bg);
+
+	box-shadow: none;
+}
+
+.jdp-container .jdp-day.selected:hover {
+	background: var(--jdp-accent);
+	color: var(--jdp-bg);
+}
+
+/* =========================================================
+   RANGE
+   ========================================================= */
+
+.jdp-container .jdp-day.in-range {
+	background: color-mix(in srgb, var(--jdp-accent) 16%, transparent);
+
+	color: var(--jdp-text);
+}
+
+.jdp-container .jdp-day.range-start,
+.jdp-container .jdp-day.range-end {
+	background: var(--jdp-accent);
+	color: var(--jdp-bg);
+}
+
+/* =========================================================
+   HOLIDAYS
+   ========================================================= */
+
+.jdp-container .jdp-day.holiday-day,
+.jdp-container .jdp-day.last-week.holiday-day {
+	color: var(--jdp-accent);
+}
+
+/* =========================================================
+   FOOTER
+   ========================================================= */
+
+.jdp-container .jdp-footer {
+	background: var(--jdp-quote);
+	color: var(--jdp-text);
+}
+
+/* =========================================================
+   FOOTER BUTTONS
+   ========================================================= */
+
+.jdp-container .jdp-btn-today,
+.jdp-container .jdp-btn-empty,
+.jdp-container .jdp-btn-close {
+	color: var(--jdp-link);
+
+	background: transparent;
+
+	border-radius: 0.5rem;
+
+	transition:
+		background-color 150ms ease,
+		color 150ms ease;
+}
+
+.jdp-container .jdp-btn-today:hover:not(.disabled-btn),
+.jdp-container .jdp-btn-empty:hover,
+.jdp-container .jdp-btn-close:hover {
+	background: var(--jdp-hover);
+	color: var(--jdp-accent);
+}
+
+.jdp-container .jdp-btn-today.disabled-btn {
+	color: var(--jdp-muted);
+	opacity: 0.4;
+}
+
+/* =========================================================
+   TIME PICKER
+   ========================================================= */
+
+.jdp-container .jdp-time-container {
+	border-top: 1px solid var(--jdp-border);
+
+	background: var(--jdp-bg);
+	color: var(--jdp-text);
+}
+
+.jdp-container .jdp-time {
+	color: var(--jdp-text);
+}
+
+.jdp-container .jdp-time select {
+	width: 100%;
+
+	padding: 0.4rem 0.5rem;
+
+	border: 1px solid var(--jdp-border);
+	border-radius: 0.5rem;
+
+	background: var(--jdp-bg);
+	color: var(--jdp-text);
+}
+
+/* =========================================================
+   OVERLAY
+   ========================================================= */
+
+.jdp-overlay {
+	background: color-mix(in srgb, var(--color-global-text) 30%, transparent);
+}
+
+/* =========================================================
+   DARK MODE
+   ========================================================= */
+
+/*
+ * No separate dark-mode palette is needed here.
+ *
+ * Your ThemeProvider changes:
+ *
+ * --color-global-bg
+ * --color-global-text
+ * --color-muted
+ * --color-link
+ * --color-accent
+ * --color-accent-2
+ * --color-quote
+ *
+ * therefore the picker automatically follows the project's theme.
+ */
+
+/* =========================================================
+   REDUCED MOTION
+   ========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+	.jalali-date-field__input,
+	.jdp-container *,
+	.jdp-container .jdp-day,
+	.jdp-container .jdp-icon-plus,
+	.jdp-container .jdp-icon-minus {
+		transition: none !important;
+	}
+}

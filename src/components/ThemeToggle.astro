@@ -1,0 +1,137 @@
+<theme-toggle>
+	<button class="pt-toggle-btn" type="button" aria-label="تغییر تم">
+		<span class="sr-only">Dark Theme</span>
+
+		<!-- Sun Icon -->
+		<svg
+			aria-hidden="true"
+			class="pt-toggle-icon"
+			fill="none"
+			focusable="false"
+			viewBox="0 0 24 24"
+			xmlns="http://www.w3.org/2000/svg"
+		>
+			<circle cx="12" cy="12" r="5" stroke="currentColor" stroke-width="1.5" />
+			<path
+				d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"
+				stroke="currentColor"
+				stroke-linecap="round"
+			/>
+		</svg>
+
+		<!-- Moon Icon -->
+		<svg
+			aria-hidden="true"
+			class="pt-toggle-icon"
+			fill="none"
+			focusable="false"
+			viewBox="0 0 24 24"
+			xmlns="http://www.w3.org/2000/svg"
+		>
+			<path
+				d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"
+				stroke="currentColor"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+			/>
+		</svg>
+	</button>
+</theme-toggle>
+
+<style is:global>
+	theme-toggle {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		line-height: 0;
+	}
+
+	.pt-toggle-btn {
+		position: relative;
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		width: calc(var(--spacing) * 9);
+		height: calc(var(--spacing) * 9);
+		padding: 8px;
+		color: var(--color-global-text, currentColor);
+		background-color: transparent;
+		border: 0;
+		border-radius: 0;
+		cursor: pointer;
+		transition: color 0.2s ease;
+	}
+
+	@media (hover: hover) {
+		.pt-toggle-btn:hover {
+			color: var(--color-accent);
+		}
+	}
+
+	.pt-toggle-btn:focus-visible {
+		outline: auto;
+	}
+
+	.pt-toggle-icon {
+		position: absolute;
+		inset: 0;
+		width: calc(var(--spacing) * 10);
+		height: calc(var(--spacing) * 7.5);
+		margin: auto;
+		transition:
+			opacity 0.25s ease,
+			transform 0.25s ease;
+	}
+
+	/* Sun: در حالت light نمایش داده می‌شود */
+	.pt-toggle-btn .pt-toggle-icon:nth-child(2) {
+		opacity: 1;
+		transform: scale(1);
+	}
+
+	.pt-toggle-btn .pt-toggle-icon:nth-child(3) {
+		opacity: 0;
+		transform: scale(0);
+	}
+
+	/* Moon: در حالت dark نمایش داده می‌شود */
+	html[data-theme="dark"] .pt-toggle-btn .pt-toggle-icon:nth-child(2) {
+		opacity: 0;
+		transform: scale(0);
+	}
+
+	html[data-theme="dark"] .pt-toggle-btn .pt-toggle-icon:nth-child(3) {
+		opacity: 1;
+		transform: scale(1);
+	}
+</style>
+
+<script>
+	import { rootInDarkMode } from "@/utils/domElement";
+
+	class ThemeToggle extends HTMLElement {
+		constructor() {
+			super();
+			const button = this.querySelector("button");
+
+			if (button) {
+				button.setAttribute("role", "switch");
+				button.setAttribute("aria-checked", String(rootInDarkMode()));
+
+				button.addEventListener("click", () => {
+					const themeChangeEvent = new CustomEvent("theme-change", {
+						detail: {
+							theme: rootInDarkMode() ? "light" : "dark",
+						},
+					});
+					document.dispatchEvent(themeChangeEvent);
+					button.setAttribute("aria-checked", String(!rootInDarkMode()));
+				});
+			} else {
+				console.warn("Theme Toggle: No button found");
+			}
+		}
+	}
+
+	customElements.define("theme-toggle", ThemeToggle);
+</script>

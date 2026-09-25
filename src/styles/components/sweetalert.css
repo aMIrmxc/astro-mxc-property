@@ -1,0 +1,180 @@
+/* =========================================================
+   SWEETALERT 2 CUSTOMIZATION (DARK & LIGHT MODE)
+   ========================================================= */
+
+/* 
+  1. پس‌زمینه و حالت مات (Blur) فقط برای مودال اصلی (وسط صفحه)
+  نکته: کلاس swal2-toast-shown زمانی به بادی اضافه می‌شود که Toast فعال باشد.
+*/
+body.swal2-shown:not(.swal2-toast-shown) .swal2-container {
+	background-color: rgba(0, 0, 0, 0.5) !important; /* رنگ تیره نیمه‌شفاف */
+	backdrop-filter: blur(8px) !important; /* افکت مات مشابه Pagefind */
+	-webkit-backdrop-filter: blur(8px) !important; /* پشتیبانی از سافاری */
+}
+
+/* اطمینان از اینکه Toast هیچ پس‌زمینه مسدودکننده‌ای ندارد */
+body.swal2-toast-shown .swal2-container {
+	background-color: transparent !important;
+	backdrop-filter: none !important;
+}
+
+/* 
+  2. استایل‌دهی به پاپ‌آپ (هم Modal و هم Toast) 
+  هماهنگ با رنگ‌ها و تم Pagefind 
+*/
+.swal2-popup {
+	background-color: var(--color-global-bg) !important;
+	color: var(--color-global-text) !important;
+	border: 1px solid var(--color-accent-2) !important; /* استفاده از رنگ ثانویه برای حاشیه */
+	border-radius: 0.75rem !important;
+	font-family: inherit !important;
+	box-shadow:
+		0 20px 25px -5px rgba(0, 0, 0, 0.1),
+		0 10px 10px -5px rgba(0, 0, 0, 0.04) !important;
+	transition:
+		background-color 300ms ease-in-out,
+		color 300ms ease-in-out,
+		border-color 300ms ease-in-out !important;
+}
+
+/* شخصی‌سازی سایز و ظاهر Toast */
+.swal2-popup.swal2-toast {
+	border-color: var(--color-muted) !important;
+	box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1) !important;
+}
+
+/* رنگ متن‌ها */
+.swal2-title,
+.swal2-html-container,
+.swal2-content {
+	color: var(--color-global-text) !important;
+}
+
+/* 
+  3. استایل لینک‌های داخل پیام، دقیقاً مشابه افکت خط‌چین و گرادیانت Pagefind 
+*/
+.swal2-html-container a {
+	color: var(--color-global-text) !important;
+	text-decoration: none !important;
+	background-size: 100% 6px !important;
+	background-position: bottom !important;
+	background-repeat: repeat-x !important;
+	background-image: linear-gradient(
+		transparent,
+		transparent 5px,
+		var(--color-global-text) 5px,
+		var(--color-global-text)
+	) !important;
+	transition: color 0.2s ease !important;
+}
+
+.swal2-html-container a:hover {
+	color: var(--color-link) !important;
+	background-image: linear-gradient(
+		transparent,
+		transparent 4px,
+		var(--color-link) 4px,
+		var(--color-link)
+	) !important;
+}
+
+/* 
+  4. دکمه‌ها 
+*/
+.swal2-confirm {
+	background-color: var(--color-accent) !important;
+	color: #fff !important;
+}
+
+.swal2-cancel {
+	background-color: var(--color-muted) !important;
+	color: #fff !important;
+}
+
+.swal2-deny {
+	background-color: var(--color-accent-2) !important;
+	color: #fff !important;
+}
+
+.swal2-confirm,
+.swal2-cancel,
+.swal2-deny {
+	border-radius: 0.5rem !important;
+	font-weight: 500 !important;
+	padding: 0.625rem 1.5rem !important;
+	border: none !important;
+	outline: none !important;
+}
+
+.swal2-confirm:focus-visible,
+.swal2-cancel:focus-visible,
+.swal2-deny:focus-visible {
+	box-shadow:
+		0 0 0 2px var(--color-global-bg),
+		0 0 0 4px var(--color-accent) !important;
+}
+
+/* فرم‌های ورودی (در صورت استفاده در مودال) */
+.swal2-input,
+.swal2-textarea {
+	background-color: transparent !important;
+	color: var(--color-global-text) !important;
+	border: 1px solid var(--color-muted) !important;
+	border-radius: 0.5rem !important;
+}
+
+.swal2-input:focus,
+.swal2-textarea:focus {
+	border-color: var(--color-accent) !important;
+	box-shadow: 0 0 0 1px var(--color-accent) !important;
+}
+
+/* رنگ نوار پیشرفت (Progress bar) در Toast */
+.swal2-timer-progress-bar {
+	background-color: var(--color-accent) !important;
+}
+
+/* آیکون‌ها */
+.swal2-icon {
+	border-color: currentColor !important;
+}
+.swal2-icon.swal2-success {
+	color: #10b981 !important; /* رنگ موفقیت (اختیاری) */
+}
+.swal2-icon.swal2-error {
+	color: #ef4444 !important; /* رنگ خطا (اختیاری) */
+}
+.swal2-icon.swal2-info,
+.swal2-icon.swal2-question {
+	color: var(--color-accent) !important;
+}
+
+
+
+
+/* استایل‌دهی به بخش پیام‌های چند مرحله‌ای (Wizard) */
+.swal2-progress-steps {
+	background: transparent !important;
+	margin-bottom: 1rem;
+}
+
+/* دایره‌های مراحل */
+.swal2-progress-step {
+	background-color: var(--color-accent) !important;
+	color: var(--color-global-bg) !important;
+	border-radius: 50% !important;
+	width: 2em !important;
+	height: 2em !important;
+}
+
+/* دایره مراحل طی نشده (غیرفعال) */
+.swal2-progress-step.swal2-active-progress-step ~ .swal2-progress-step {
+	background-color: var(--color-muted) !important;
+	color: var(--color-global-text) !important;
+}
+
+/* خط ارتباطی بین مراحل */
+.swal2-progress-step-line {
+	background-color: var(--color-muted) !important;
+	height: 0.25em !important;
+}

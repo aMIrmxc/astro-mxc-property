@@ -1,0 +1,105 @@
+/* src/styles/fonts.css */
+
+/* Vazirmatn Light */
+@font-face {
+	font-family: "Vazirmatn";
+	src: url("/fonts/vazirmatn/Vazirmatn-Light.woff2") format("woff2");
+	font-weight: 300;
+	font-style: normal;
+	font-display: swap;
+}
+
+/* Vazirmatn Regular */
+@font-face {
+	font-family: "Vazirmatn";
+	src: url("/fonts/vazirmatn/Vazirmatn-Regular.woff2") format("woff2");
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+
+/* Vazirmatn Medium */
+@font-face {
+	font-family: "Vazirmatn";
+	src: url("/fonts/vazirmatn/Vazirmatn-Medium.woff2") format("woff2");
+	font-weight: 500;
+	font-style: normal;
+	font-display: swap;
+}
+
+/* Vazirmatn Bold */
+@font-face {
+	font-family: "Vazirmatn";
+	src: url("/fonts/vazirmatn/Vazirmatn-Bold.woff2") format("woff2");
+	font-weight: 700;
+	font-style: normal;
+	font-display: swap;
+}
+
+/* Vazirmatn Black (اختیاری - برای تیترهای خیلی پررنگ) */
+@font-face {
+	font-family: "Vazirmatn";
+	src: url("/fonts/vazirmatn/Vazirmatn-Black.woff2") format("woff2");
+	font-weight: 900;
+	font-style: normal;
+	font-display: swap;
+}
+
+/* =========================================================
+   Vazirmatn — Default / Persian
+   ========================================================= */
+
+@font-face {
+	font-family: "Vazirmatn";
+	src: url("/fonts/vazirmatn/Vazirmatn-Light.woff2") format("woff2");
+	font-weight: 300;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "Vazirmatn";
+	src: url("/fonts/vazirmatn/Vazirmatn-Regular.woff2") format("woff2");
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "Vazirmatn";
+	src: url("/fonts/vazirmatn/Vazirmatn-Medium.woff2") format("woff2");
+	font-weight: 500;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "Vazirmatn";
+	src: url("/fonts/vazirmatn/Vazirmatn-Bold.woff2") format("woff2");
+	font-weight: 700;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "Vazirmatn";
+	src: url("/fonts/vazirmatn/Vazirmatn-Black.woff2") format("woff2");
+	font-weight: 900;
+	font-style: normal;
+	font-display: swap;
+}
+
+/* =========================================================
+   Font for : English letters / English Numbers 
+   ========================================================= */
+
+/* از بین فونت فیس های پروژه عدد  font-weight: 400 ( مقدار regular ) دیفالت است ,  سعی کن  این عدد  از فونت ها را انتخاب کنی */
+
+@font-face {
+	font-family: "English";
+	src: url() format("woff2");
+	/* font-weight: 400; مقدار دیفالت است اگر چیزی ننویسیم */
+	font-style: normal;
+	font-display: swap;
+	unicode-range: U+0030-0039, U+0041-005A, U+0061-007A;
+}

@@ -1,0 +1,42 @@
+---
+import type { CollectionEntry } from "astro:content";
+import type { HTMLTag, Polymorphic } from "astro/types";
+import FormattedDate from "@/components/FormattedDate.astro";
+
+type Props<Tag extends HTMLTag> = Polymorphic<{ as: Tag }> & {
+	post: CollectionEntry<"post">;
+	withDesc?: boolean;
+};
+
+const { as: Tag = "div", post, withDesc = false } = Astro.props;
+
+// تابع تبدیل میلادی به شمسی
+const toPersianDate = (date: Date) => {
+	return new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+		year: "numeric",
+		month: "long",
+		day: "numeric",
+	}).format(date);
+};
+---
+
+{
+	true ? (
+		<span dir="rtl" class="text-muted min-w-30 pr-6 font-semibold">
+			{toPersianDate(post.data.publishDate)}
+		</span>
+	) : (
+		<FormattedDate class="text-muted min-w-30 font-semibold" date={post.data.publishDate} />
+	)
+}
+<Tag>
+	{post.data.draft && <span class="text-red-500">(Draft) </span>}
+	<a
+		class="text-link hover:text-accent underline-offset-4 transition-colors duration-200 hover:decoration-2"
+		dir={post.data.english ? "ltr" : "rtl"}
+		href={`/posts/${post.id}/`}
+	>
+		{post.data.title}
+	</a>
+</Tag>
+{withDesc && <q class="line-clamp-3 italic">{post.data.description}</q>}

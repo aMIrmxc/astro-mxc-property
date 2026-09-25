@@ -1,0 +1,117 @@
+---
+import BaseHead from "@/components/BaseHead.astro";
+import Footer from "@/components/layout/Footer.astro";
+import Header from "@/components/layout/Header.astro";
+import SkipLink from "@/components/SkipLink.astro";
+import ThemeProvider from "@/components/ThemeProvider.astro";
+import ToTopButton from "@/components/ToTopButton.astro";
+import type { SiteMeta } from "@/types";
+
+import { getSiteData } from "@/data/site-data";
+
+const siteData = getSiteData();
+
+interface Props {
+	meta: SiteMeta;
+}
+
+const {
+	meta: { articleDate, description = siteData.siteMeta.description, ogImage, title },
+} = Astro.props;
+---
+
+<html class="scroll-smooth">
+	<head>
+		<BaseHead articleDate={articleDate} description={description} ogImage={ogImage} title={title} />
+		<ThemeProvider />
+	</head>
+
+	<body class="bg-global-bg text-global-text min-h-screen antialiased">
+		<SkipLink />
+		<Header />
+
+		<main class="w-full" id="main">
+			<slot />
+		</main>
+		<ToTopButton />
+		<Footer />
+
+		<script is:inline type="speculationrules">
+			{
+				"prefetch": [
+					{
+						"where": {
+							"href_matches": "/*"
+						},
+						"eagerness": "immediate"
+					}
+				]
+			}
+		</script>
+
+		<script>
+			import GLightbox from "glightbox";
+			import "glightbox/dist/css/glightbox.min.css";
+			if (document.querySelector(".glightbox")) {
+				GLightbox({
+					selector: ".glightbox",
+					touchNavigation: true,
+					loop: true,
+					autoplayVideos: true,
+				});
+			}
+		</script>
+
+		<script>
+			import "@majidh1/jalalidatepicker/dist/jalalidatepicker.min.js";
+			const jalaliDatePicker = window.jalaliDatepicker;
+			if (jalaliDatePicker) {
+				const inputs = document.querySelectorAll<HTMLInputElement>("input[data-jdp]");
+				if (inputs.length > 0) {
+					jalaliDatePicker.startWatch({
+						targetValueInput: "attr",
+						targetValueType: "attr",
+						minDate: "attr",
+						maxDate: "attr",
+						date: true,
+						time: false,
+						persianDigits: true,
+						autoShow: true,
+						autoHide: true,
+						hideAfterChange: true,
+						showTodayBtn: true,
+						showEmptyBtn: true,
+						showCloseBtn: false,
+						hasSecond: false,
+						position: "left",
+						zIndex: 1000,
+					});
+				}
+			}
+		</script>
+
+		<!-- WOW.js -->
+		<script is:inline src="/lib/wow.min.js"></script>
+
+		<script is:inline>
+			// منطق راه‌اندازی مجدد انیمیشن‌ها برای سازگاری با Astro View Transitions
+			const init = () => {
+				if (typeof WOW !== "undefined") {
+					new WOW({
+						boxClass: "wow",
+						animateClass: "animate__animated",
+						offset: 80,
+						mobile: true,
+						live: true,
+					}).init();
+				}
+			};
+
+			// اتصال به رویداد تغییر صفحه در Astro
+			document.addEventListener("astro:page-load", init);
+
+			// اجرای اولیه در اولین لود صفحه
+			init();
+		</script>
+	</body>
+</html>

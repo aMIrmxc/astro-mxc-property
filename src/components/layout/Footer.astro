@@ -1,0 +1,49 @@
+---
+import ThemeToggle from "../ThemeToggle.astro";
+import Search from "../Search.astro";
+
+import { getSiteData } from "@/data/site-data";
+
+const siteData = getSiteData();
+
+
+const menuLinks: { path: string; title: string }[] = [
+	{
+		path: "/",
+		title: "Home",
+	},
+	{
+		path: "/about/",
+		title: "About us",
+	},
+	{
+		path: "/posts/",
+		title: "Posts",
+	},
+];
+
+const year = new Date().getFullYear();
+---
+
+<footer
+	class="text-muted mt-auto flex w-full flex-col items-center justify-center gap-y-2 pt-20 pb-4 text-center align-top font-semibold sm:flex-row sm:justify-between sm:text-xs"
+>
+	<div class="me-0 sm:me-4">
+		{year}.<span class="inline-block">&nbsp;🚀&nbsp;{siteData.siteMeta.title}&nbsp;&nbsp;</span>
+	</div>
+	<nav aria-label="Footer" class="sm:divide-muted flex gap-x-2 sm:gap-x-0 sm:divide-x">
+		<Search />
+		<ThemeToggle />
+		{
+			menuLinks.map((link) => (
+				<a
+					aria-current={Astro.url.pathname === link.path ? "page" : undefined}
+					class="px-2 py-4 font-semibold sm:px-4 sm:py-0 sm:underline-offset-2 sm:hover:underline"
+					href={link.path}
+				>
+					{link.title}
+				</a>
+			))
+		}
+	</nav>
+</footer>

@@ -1,0 +1,100 @@
+---
+import JalaliDatePick from "./JalaliDatePick.astro";
+import SplitForm from "@/components/ui/SplitForm.astro";
+---
+
+<section>
+	<SplitForm
+		accessKey="d2a8a618fc5c45dbbdcfc964a6eb746d"
+		class="wow animate__fadeInUp mx-auto w-full max-w-xl space-y-5"
+	>
+		<h2 class="text-global-text text-2xl font-bold">
+			My form
+		</h2>
+
+		<div>
+			<label
+				for="name"
+				class="text-global-text mb-2 block text-sm font-medium"
+			>
+				Name
+			</label>
+
+			<input
+				id="name"
+				type="text"
+				name="name"
+				placeholder="Jane Doe"
+				class="bg-global-bg text-global-text focus:border-accent focus:ring-accent/20 w-full rounded-xl border border-black/10 px-4 py-3 transition outline-none focus:ring-2 dark:border-white/10"
+			/>
+		</div>
+
+		<div>
+			<label
+				for="email"
+				class="text-global-text mb-2 block text-sm font-medium"
+			>
+				Email
+			</label>
+
+			<input
+				id="email"
+				type="email"
+				name="email"
+				placeholder="jane@example.com"
+				class="bg-global-bg text-global-text focus:border-accent focus:ring-accent/20 w-full rounded-xl border border-black/10 px-4 py-3 transition outline-none focus:ring-2 dark:border-white/10"
+			/>
+		</div>
+
+		<div>
+			<label
+				for="amount"
+				class="text-global-text mb-2 block text-sm font-medium"
+			>
+				Number
+			</label>
+
+			<input
+				id="amount"
+				type="number"
+				name="amount"
+				placeholder="0"
+				class="bg-global-bg text-global-text focus:border-accent focus:ring-accent/20 w-full rounded-xl border border-black/10 px-4 py-3 transition outline-none focus:ring-2 dark:border-white/10"
+			/>
+		</div>
+
+		<div>
+			<label
+				for="choice"
+				class="text-global-text mb-2 block text-sm font-medium"
+			>
+				Dropdown
+			</label>
+
+			<select
+				id="choice"
+				name="choice"
+				class="bg-global-bg text-global-text focus:border-accent focus:ring-accent/20 w-full rounded-xl border border-black/10 px-4 py-3 transition outline-none focus:ring-2 dark:border-white/10"
+			>
+				<option value="Option 1">Option 1</option>
+				<option value="Option 2">Option 2</option>
+				<option value="Option 3">Option 3</option>
+			</select>
+		</div>
+
+		<JalaliDatePick
+			id="date"
+			name="date"
+			label="Date"
+			placeholder="انتخاب تاریخ"
+			required
+		/>
+
+		<button
+			type="submit"
+			class="bg-accent text-global-bg focus:ring-accent/30 rounded-xl px-5 py-3 font-semibold transition hover:opacity-90 focus:ring-2 focus:outline-none"
+		>
+			Send
+		</button>
+	</SplitForm>
+</section>

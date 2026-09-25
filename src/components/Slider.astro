@@ -1,0 +1,142 @@
+---
+import 'swiper/css';
+import 'swiper/css/navigation';
+import 'swiper/css/pagination';
+import 'swiper/css/effect-fade';
+
+// ۲. ایمپورت ابزار ترکیب کلاس‌های پروژه شما
+import { cn } from "@/utils/cn"; 
+
+// ۳. تعریف دقیق پراپ‌هایی که برای قالب‌های مختلف نیاز داریم
+interface Props {
+  class?: string;
+  navigation?: boolean;
+  pagination?: boolean;
+  loop?: boolean;
+  autoplay?: boolean | { delay: number; disableOnInteraction: boolean };
+  slidesPerView?: number | "auto";
+  spaceBetween?: number;
+  effect?: "slide" | "fade";
+  breakpoints?: Record<number, any>; // برای تنظیمات ریسپانسیو
+  config?: Record<string, any>; // برای تنظیمات خاص‌تر که در بالا نیست
+}
+
+const {
+  class: className,
+  navigation = false,
+  pagination = false,
+  loop = false,
+  autoplay = false,
+  slidesPerView = 1,
+  spaceBetween = 0,
+  effect = "slide",
+  breakpoints,
+  config = {},
+} = Astro.props;
+
+// ۴. آماده‌سازی تنظیمات برای ارسال به مرورگر کاربر
+const swiperData = {
+  loop,
+  slidesPerView,
+  spaceBetween,
+  effect,
+  breakpoints,
+  ...(typeof autoplay === "boolean" && autoplay 
+    ? { autoplay: { delay: 3000, disableOnInteraction: false } } 
+    : { autoplay }),
+  ...config,
+};
+---
+
+<!-- ۵. ساختار HTML اصلی -->
+<!-- 
+کلاس mxc-slider به عنوان شناسه جاوااسکریپت عمل می‌کند.
+متغیر رنگ Swiper به متغیر رنگ قالب شما در global.css متصل شده است. 
+-->
+<div 
+  class={cn("swiper mxc-slider w-full h-full relative ![--swiper-theme-color:var(--color-accent)]", className)}
+  data-config={JSON.stringify(swiperData)}
+  data-nav={navigation.toString()}
+  data-pag={pagination.toString()}
+>
+  
+  <div class="swiper-wrapper">
+    <!-- اسلایدها در این بخش قرار خواهند گرفت -->
+    <slot />
+  </div>
+
+  <!-- ۶. دکمه‌های ناوبری (فوق منعطف) -->
+  {navigation && (
+    <>
+      <slot name="prev-btn">
+        <!-- دکمه پیش‌فرض: اگر در قالب دکمه اختصاصی داده نشد این لود می‌شود -->
+        <div class="swiper-button-prev transition-transform hover:scale-110"></div>
+      </slot>
+
+      <slot name="next-btn">
+        <!-- دکمه پیش‌فرض: اگر در قالب دکمه اختصاصی داده نشد این لود می‌شود -->
+        <div class="swiper-button-next transition-transform hover:scale-110"></div>
+      </slot>
+    </>
+  )}
+
+  <!-- ۷. نقطه‌های صفحه‌بندی -->
+  {pagination && (
+    <slot name="pagination">
+      <!-- امکان شخصی‌سازی نقطه‌ها هم وجود دارد -->
+      <div class="swiper-pagination !bottom-0"></div>
+    </slot>
+  )}
+
+</div>
+
+<!-- ۸. منطق جاوااسکریپت و راه‌اندازی -->
+<!-- در فایل Slider.astro بخش اسکریپت را به این تغییر دهید -->
+<script>
+  import Swiper from 'swiper';
+  import { Navigation, Pagination, Autoplay, EffectFade } from 'swiper/modules';
+
+  function initSwipers() {
+    const sliders = document.querySelectorAll<HTMLElement>('.mxc-slider');
+
+    sliders.forEach((slider) => {
+      if (slider.classList.contains('swiper-initialized')) return;
+
+      const configRaw = slider.getAttribute('data-config');
+      const hasNav = slider.getAttribute('data-nav') === 'true';
+      const hasPag = slider.getAttribute('data-pag') === 'true';
+      
+      let customConfig = {};
+      if (configRaw) {
+        try { customConfig = JSON.parse(configRaw); } catch (e) {}
+      }
+
+      const swiperOptions: any = {
+        modules: [Navigation, Pagination, Autoplay, EffectFade],
+        ...customConfig,
+      };
+
+      if (hasNav) {
+        swiperOptions.navigation = {
+          nextEl: slider.querySelector('.swiper-button-next, [data-slider-next]') as HTMLElement,
+          prevEl: slider.querySelector('.swiper-button-prev, [data-slider-prev]') as HTMLElement,
+        };
+      }
+
+      if (hasPag) {
+        swiperOptions.pagination = {
+          el: slider.querySelector('.swiper-pagination') as HTMLElement,
+          clickable: true,
+        };
+      }
+
+      new Swiper(slider, swiperOptions);
+    });
+  }
+
+  // اجرا در حالت عادی بارگذاری صفحه
+  initSwipers();
+
+  // اجرا در صورت استفاده از Astro View Transitions
+  document.addEventListener("astro:page-load", initSwipers);
+</script>

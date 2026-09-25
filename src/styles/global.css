@@ -1,0 +1,84 @@
+@layer theme, base, pagefind, components, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+
+@import "animate.css";
+@import "./fonts.css";
+@import "./typography.css";
+@import "./template.css";
+@import "./colorpalette.css";
+
+@config "../../tailwind.config.ts";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ---------------------------------------------------------*/
+
+/* =========================================================
+   BASE
+   ========================================================= */
+
+@layer base {
+
+	html {
+		color-scheme: light;
+		accent-color: var(--color-accent);
+		scrollbar-gutter: stable;
+
+		font-family:
+			"English",
+			"Vazirmatn",
+			-apple-system,
+			BlinkMacSystemFont,
+			"Segoe UI",
+			Roboto,
+			sans-serif;
+
+		-webkit-font-smoothing: antialiased;
+		-moz-osx-font-smoothing: grayscale;
+		text-rendering: optimizeLegibility;
+
+		transition:
+			--color-global-bg 300ms ease-in-out,
+			--color-global-text 300ms ease-in-out;
+	}
+
+	:target {
+		scroll-margin-block: 5ex;
+	}
+
+	@view-transition {
+		navigation: auto;
+	}
+
+	:where([data-astro-image]) {
+		object-fit: var(--fit);
+		object-position: var(--pos);
+	}
+
+	[data-astro-image="full-width"] {
+		width: 100%;
+	}
+
+	[data-astro-image="constrained"] {
+		max-width: 100%;
+	}
+}
+
+/* =========================================================
+   COMPONENTS
+   ========================================================= */
+
+@layer components {
+	@import "./components/admonition.css";
+	@import "./components/github-card.css";
+	@import "./components/sweetalert.css";
+
+	
+}
+
+/* ---------------------------------------------------------*/

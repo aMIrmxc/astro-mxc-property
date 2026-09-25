@@ -1,0 +1,70 @@
+/* =========================================================
+   DESIGN TOKENS
+   ========================================================= */
+
+@theme {
+	/* Main */
+	--color-global-bg: #f9fafb;
+	--color-global-text: #374151;
+
+	/* Secondary */
+	--color-muted: #6b7280;
+	--color-quote: #4b5563;
+
+	/* Brand / Interactive */
+	/* رنگ اصلی برند */
+	--color-brand-primary: #0284c7;
+	/* اگر رنگ ندارد سیاه مناسب و در دارک مود سفید مناسب */
+	--color-brand-secondary: #111827;
+
+	/* رنگی که مال برند نیست اما تو از کالرپلت خودت استنتاج میکنی چه رنگی مکمل است و بهش می آید . رنگ ساده و غیر جیغ و مرتبط*/
+	--color-complementary: #2563eb;
+
+	--color-accent: var(--color-brand-primary);
+	--color-accent-2: var(--color-brand-secondary);
+
+	--color-link: var(--color-complementary);
+
+	/* Layout */
+	--max-width-8xl: 88rem;
+}
+
+/* =========================================================
+   DARK MODE
+   ========================================================= */
+
+html[data-theme="dark"] {
+	color-scheme: dark;
+
+	--color-global-bg: #111827;
+	--color-global-text: #e5e7eb;
+
+	--color-muted: #9ca3af;
+	--color-quote: #d1d5db;
+
+	--color-brand-primary: #38bdf8;
+	--color-brand-secondary: #f9fafb;
+
+	--color-complementary: #60a5fa;
+
+	--color-accent: var(--color-brand-primary);
+	--color-accent-2: var(--color-brand-secondary);
+
+	--color-link: var(--color-complementary);
+}
+
+/* =========================================================
+   ANIMATED COLOR TOKENS
+   ========================================================= */
+
+@property --color-global-bg {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: #f9fafb;
+}
+
+@property --color-global-text {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: #374151;
+}

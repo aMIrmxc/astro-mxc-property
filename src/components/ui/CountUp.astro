@@ -1,0 +1,119 @@
+---
+import type { CountUpElementOptions } from "@/utils/countUp";
+
+interface Props {
+	end: number;
+	start?: number;
+
+	duration?: number;
+	decimals?: number;
+
+	useGrouping?: boolean;
+	useIndianSeparators?: boolean;
+	useEasing?: boolean;
+
+	smartEasingThreshold?: number;
+	smartEasingAmount?: number;
+
+	separator?: string;
+	decimal?: string;
+
+	prefix?: string;
+	suffix?: string;
+
+	numerals?: string[];
+
+	autoAnimate?: boolean;
+	autoAnimateDelay?: number;
+	autoAnimateOnce?: boolean;
+
+	class?: string;
+	id?: string;
+	ariaLabel?: string;
+}
+
+const {
+	end,
+	start = 0,
+
+	duration = 2,
+	decimals = 0,
+
+	useGrouping = true,
+	useIndianSeparators = false,
+	useEasing = true,
+
+	smartEasingThreshold = 999,
+	smartEasingAmount = 333,
+
+	separator = ",",
+	decimal = ".",
+
+	prefix = "",
+	suffix = "",
+
+	numerals,
+
+	autoAnimate = true,
+	autoAnimateDelay = 200,
+	autoAnimateOnce = true,
+
+	class: className,
+	id,
+	ariaLabel,
+} = Astro.props;
+
+const options: CountUpElementOptions = {
+	startVal: start,
+	decimalPlaces: decimals,
+	duration,
+
+	useGrouping,
+	useIndianSeparators,
+	useEasing,
+
+	smartEasingThreshold,
+	smartEasingAmount,
+
+	separator,
+	decimal,
+
+	prefix,
+	suffix,
+
+	...(numerals ? { numerals } : {}),
+
+	autoAnimate,
+	autoAnimateDelay,
+	autoAnimateOnce,
+};
+
+const initialValue = `${prefix}${start.toLocaleString("en-US", {
+	minimumFractionDigits: decimals,
+	maximumFractionDigits: decimals,
+})}${suffix}`;
+---
+
+<span
+	id={id}
+	class={className}
+	data-countup
+	data-countup-end={end}
+	data-countup-options={JSON.stringify(options)}
+	aria-label={ariaLabel}
+>
+	{initialValue}
+</span>
+
+<script>
+	import { destroyCountUps, initCountUps } from "@/utils/countUp";
+
+	function init() {
+		initCountUps();
+	}
+
+	document.addEventListener("astro:page-load", init);
+	document.addEventListener("astro:before-swap", destroyCountUps);
+
+	init();
+</script>

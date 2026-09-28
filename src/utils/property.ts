@@ -57,13 +57,8 @@ export function formatRentPrice(property: Property): string {
   return formatPrice(price);
 }
 
-function slugify(text: string): string {
-  return text.trim().replace(/\s+/g, "-");
-}
-
 export function getPropertyUrl(property: Property): string {
-  const category = getCategorySlug(property);
-  return `/${slugify(property.data.province)}/${slugify(property.data.city)}/${category}/${property.id}`;
+  return `/properties/${property.data.id}`;
 }
 
 export function isPublished(property: Property): boolean {

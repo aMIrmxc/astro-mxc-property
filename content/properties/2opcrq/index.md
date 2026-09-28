@@ -23,9 +23,9 @@ elevator: true
 storage: true
 balcony: true
 images:
-  - src: "@/assets/image/properties/apartment-sale-tehran/living-room.jpeg"
+  - src: "@/assets/image/properties/2opcrq/living-room.jpeg"
     alt: پذیرایی آپارتمان
-  - src: "@/assets/image/properties/apartment-sale-tehran/bedroom.jpeg"
+  - src: "@/assets/image/properties/2opcrq/bedroom.jpeg"
     alt: اتاق خواب آپارتمان
 ---
 

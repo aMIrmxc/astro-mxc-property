@@ -23,9 +23,9 @@ elevator: false
 storage: true
 balcony: true
 images:
-  - src: "@/assets/image/properties/villa-sale-ramsar/villa.jpeg"
+  - src: "@/assets/image/properties/qxt6u7/villa.jpeg"
     alt: نمای ویلا
-  - src: "@/assets/image/properties/villa-sale-ramsar/garden.png"
+  - src: "@/assets/image/properties/qxt6u7/garden.png"
     alt: باغ ویلا
 ---
 

@@ -26,9 +26,9 @@ elevator: false
 storage: false
 balcony: false
 images:
-  - src: "@/assets/image/properties/apartment-rent-tehran/living-room.jpeg"
+  - src: "@/assets/image/properties/fomyrv/living-room.jpeg"
     alt: پذیرایی آپارتمان اجاره‌ای
-  - src: "@/assets/image/properties/apartment-rent-tehran/kitchen.png"
+  - src: "@/assets/image/properties/fomyrv/kitchen.png"
     alt: آشپزخانه آپارتمان اجاره‌ای
 ---
 

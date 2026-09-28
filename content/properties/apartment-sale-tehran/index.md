@@ -1,4 +1,5 @@
 ---
+id: 2opcrq
 title: آپارتمان ۸۵ متری در تهران، سعادت‌آباد
 dealType: sale
 propertyType: apartment

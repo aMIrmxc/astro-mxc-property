@@ -1,4 +1,5 @@
 ---
+id: fomyrv
 title: آپارتمان ۶۰ متری اجاره‌ای در تهران، جردن
 dealType: rent
 propertyType: apartment

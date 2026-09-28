@@ -1,4 +1,5 @@
 ---
+id: qxt6u7
 title: ویلا ۲۵۰ متری در رامسر، جنگلی
 dealType: sale
 propertyType: villa

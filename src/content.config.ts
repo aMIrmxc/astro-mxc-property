@@ -6,6 +6,7 @@ const properties = defineCollection({
   loader: glob({ base: "./content/properties", pattern: "**/*.{md,mdx}" }),
   schema: ({ image }) =>
     z.object({
+      id: z.string(),
       title: z.string(),
 
       dealType: z.enum(["sale", "rent"]),

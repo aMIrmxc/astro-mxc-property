@@ -20,16 +20,16 @@
 	},
 	"tailwindCSS.experimental.configFile": "./src/styles/global.css",
 	"workbench.colorCustomizations": {
-		"activityBar.background": "#411F4F",
-		"titleBar.activeBackground": "#5B2B6F",
+		"activityBar.background": "#256780",
+		"titleBar.activeBackground": "#1f9dbc",
 		"titleBar.activeForeground": "#FDFBFD",
-		"titleBar.inactiveBackground": "#411F4F",
+		"titleBar.inactiveBackground": "#1f1f4f",
 		"titleBar.inactiveForeground": "#FDFBFD",
-		"statusBar.background": "#411F4F",
+		"statusBar.background": "#401f4f",
 		"statusBar.foreground": "#FDFBFD",
-		"statusBar.debuggingBackground": "#411F4F",
+		"statusBar.debuggingBackground": "#471f4f",
 		"statusBar.debuggingForeground": "#FDFBFD",
-		"statusBar.noFolderBackground": "#411F4F",
+		"statusBar.noFolderBackground": "#441f4f",
 		"statusBar.noFolderForeground": "#FDFBFD"
 	}
 }

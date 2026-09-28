@@ -1,10 +1,9 @@
 ---
 import PageLayout from "@/layouts/Base.astro";
-import pageData from "../../data/pages/about.json";
 
 const meta = {
-	title: pageData.title,
-	description: pageData.description,
+	title: "about",
+	description: "description",
 };
 ---
 
@@ -12,11 +11,11 @@ const meta = {
 	<div class="mt-28 mb-20 px-4 sm:px-8">
 		<section class="mx-auto max-w-7xl">
 			<h1 class="text-accent-2 mb-12 text-2xl font-bold md:text-3xl">
-				{pageData.header}
+				About
 			</h1>
 
 			<div class="prose max-w-none">
-				<p>{pageData.paragraph}</p>
+				<p>Hi, I’m a starter Astro. I’m particularly great for getting you started with your own blogging website.</p>
 			</div>
 		</section>
 	</div>

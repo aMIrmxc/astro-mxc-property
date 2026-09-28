@@ -1,14 +1,10 @@
 import { config, fields, collection, singleton } from '@keystatic/core';
 
-
-
 export default config({
   storage: {
-  kind: 'cloud',
+    kind: 'local',
   },
-  cloud: {
-    project: 'amirmxc/astro-mxc',
-  },
+
 
   ui: {
     brand: { name: 'Admin Panel - MXC' },
@@ -22,18 +18,17 @@ export default config({
       schema: {
         title: fields.text({ label: 'عنوان صفحه', description: 'عنوانی که در تب مرورگر و هدر صفحه نمایش داده می‌شود.' }),
         description: fields.text({ label: 'توضیحات سئو', multiline: true, description: 'این متن برای متاتگ Description و سئوی صفحه استفاده می‌شود.' }),
-        
-      header: fields.text({
-        label: 'عنوان اصلی',
-        description: 'عنوان H1 که در ابتدای محتوای صفحه نمایش داده می‌شود.',
-      }),
 
-      paragraph: fields.text({
-        label: 'متن صفحه',
-        multiline: true,
-        description: 'متن اصلی صفحه درباره ما.',
-      }),
+        header: fields.text({
+          label: 'عنوان اصلی',
+          description: 'عنوان H1 که در ابتدای محتوای صفحه نمایش داده می‌شود.',
+        }),
 
+        paragraph: fields.text({
+          label: 'متن صفحه',
+          multiline: true,
+          description: 'متن اصلی صفحه درباره ما.',
+        }),
       },
     }),
     faq: singleton({
@@ -54,104 +49,172 @@ export default config({
   },
 
   collections: {
-    posts: collection({
-      label: 'مقالات (Posts)',
-      slugField: 'slug',
-      path: `content/posts/**/index`, 
+    properties: collection({
+      label: 'آگهی‌های املاک',
+      slugField: 'title',
+      path: 'content/properties/*/index',
       format: { contentField: 'content' },
       schema: {
-        
-        
-        
-        title: fields.text({
-          label: 'عنوان مقاله (Title)',
-          description: 'تیتر اصلی مقاله که به کاربر نمایش داده می‌شود. (مثال: آموزش جامع ریاضی - درس اول)',
-          validation: { length: { max: 60 }, isRequired: true },
-        }),
-        
-        description: fields.text({
-          label: 'توضیحات کوتاه (Description)',
-          description: 'یک پاراگراف کوتاه برای نمایش در لیست مقالات و سئوی گوگل.',
-          validation: { isRequired: true },
-          multiline: true,
+        title: fields.slug({
+          name: {
+            label: 'عنوان آگهی',
+            description: 'عنوان آگهی را وارد کنید. کد آگهی به صورت خودکار تولید می‌شود.',
+          },
+          slug: {
+            label: 'کد آگهی (سیستمی - تغییر ندهید)',
+            generate: () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`,
+          },
         }),
 
-        slug: fields.text({
-          label: 'آدرس url (Slug)',
-          description: `مهم: این فیلد آدرس مقاله را می‌سازد. برای دسته‌بندی تودرتو از اسلش استفاده کنید.
-          مثال:
-          math/learn/lesson-one (فقط حروف انگلیسی، بدون فاصله)`,
-          validation: { isRequired: true }
+        listingType: fields.select({
+          label: 'نوع آگهی',
+          options: [
+            { label: 'فروش', value: 'sale' },
+            { label: 'اجاره', value: 'rent' },
+          ],
+          defaultValue: 'sale',
         }),
-        
+
+        propertyType: fields.select({
+          label: 'نوع ملک',
+          options: [
+            { label: 'آپارتمان مسکونی', value: 'residential-apartment' },
+            { label: 'ویلا مسکونی', value: 'residential-villa' },
+            { label: 'تجاری', value: 'commercial' },
+          ],
+          defaultValue: 'residential-apartment',
+        }),
+
         publishDate: fields.date({
-          label: 'تاریخ انتشار (Publish Date)',
-          description: 'تاریخی که در سایت به عنوان زمان انتشار مقاله ثبت می‌شود.',
+          label: 'تاریخ انتشار',
+          defaultValue: { kind: 'today' },
+        }),
+
+        expireDate: fields.date({
+          label: 'تاریخ انقضا',
+          description: '(اختیاری) تاریخ پایان اعتبار آگهی',
+        }),
+
+        status: fields.select({
+          label: 'وضعیت آگهی',
+          options: [
+            { label: 'موجود', value: 'available' },
+            { label: 'رزرو', value: 'reserved' },
+            { label: 'فروخته‌شده', value: 'sold' },
+            { label: 'اجاره‌رفته', value: 'rented' },
+          ],
+          defaultValue: 'available',
+        }),
+
+        pinned: fields.checkbox({
+          label: 'آگهی ویژه',
+          description: 'آگهی‌های ویژه در بالای لیست نمایش داده می‌شوند.',
+          defaultValue: false,
+        }),
+
+        province: fields.text({
+          label: 'استان',
           validation: { isRequired: true },
         }),
-        
-        updatedDate: fields.date({
-          label: 'تاریخ بروزرسانی (Updated Date)',
-          description: '(اختیاری) اگر مقاله را آپدیت کردید، این تاریخ را تنظیم کنید.',
+
+        city: fields.text({
+          label: 'شهر',
+          validation: { isRequired: true },
         }),
 
-
-        coverImage: fields.object({
-          src: fields.image({
-            label: 'عکس کاور (Cover Image)',
-            description: '(اختیاری) عکسی که در بالای مقاله و کارت‌های وبلاگ نمایش داده می‌شود. اگر عکسی آپلود نکنید، چیزی نمایش داده نمی‌شود.',
-            directory: 'src/assets/image/posts',
-            publicPath: '@/assets/image/posts',
-          })
+        district: fields.text({
+          label: 'منطقه',
         }),
 
-        tags: fields.array(
-          fields.text({ label: 'نام تگ' }),
-          { 
-            label: 'تگ‌ها (Tags)', 
-            description: 'کلمات کلیدی مرتبط با مقاله.',
-            itemLabel: (props) => props.value 
+        neighborhood: fields.text({
+          label: 'محله',
+        }),
+
+        lat: fields.number({
+          label: 'عرض جغرافیایی (Latitude)',
+          validation: { isRequired: true },
+          step: 0.000001,
+        }),
+
+        lng: fields.number({
+          label: 'طول جغرافیایی (Longitude)',
+          validation: { isRequired: true },
+          step: 0.000001,
+        }),
+
+        area: fields.number({
+          label: 'متراژ (متر مربع)',
+          validation: { isRequired: true, min: 0 },
+        }),
+
+        rooms: fields.number({
+          label: 'تعداد اتاق',
+          validation: { isRequired: true, min: 0 },
+        }),
+
+        floor: fields.number({
+          label: 'طبقه',
+        }),
+
+        totalFloors: fields.number({
+          label: 'تعداد کل طبقات',
+        }),
+
+        year: fields.number({
+          label: 'سال ساخت',
+        }),
+
+        price: fields.number({
+          label: 'قیمت کل (میلیون تومان)',
+        }),
+
+        deposit: fields.number({
+          label: 'ودیعه (میلیون تومان)',
+        }),
+
+        monthlyRent: fields.number({
+          label: 'اجاره ماهانه (میلیون تومان)',
+        }),
+
+        hasParking: fields.checkbox({
+          label: 'پارکینگ',
+          defaultValue: false,
+        }),
+
+        hasElevator: fields.checkbox({
+          label: 'آسانسور',
+          defaultValue: false,
+        }),
+
+        hasStorage: fields.checkbox({
+          label: 'انباری',
+          defaultValue: false,
+        }),
+
+        hasBalcony: fields.checkbox({
+          label: 'بالکن',
+          defaultValue: false,
+        }),
+
+        coverImage: fields.array(
+          fields.image({
+            label: 'تصویر آگهی',
+            directory: 'content/properties',
+            publicPath: '@/assets/image/properties',
+          }),
+          {
+            label: 'تصاویر آگهی',
+            description: 'حداقل یک تصویر برای آگهی آپلود کنید.',
+            itemLabel: (props) => props.value?.filename ?? 'تصویر',
+            validation: { length: { min: 1 } },
           }
         ),
 
-
-        draft: fields.checkbox({
-          label: 'پیش‌نویس (Draft)',
-          description: 'اگر تیک بزنید، این مقاله به صورت پیش نویس در سایت نمایش داده خواهد شد.',
-          defaultValue: false,
-        }),
-        
-        english: fields.checkbox({
-          label: 'مقاله انگلیسی است؟ (English)',
-          description: 'اگر تیک بزنید، ساختار مقاله برای زبان انگلیسی (چپ‌چین) تنظیم می‌شود.',
-          defaultValue: false,
-        }),
-        
-        pinned: fields.checkbox({
-          label: 'پین شود؟ (Pinned)',
-          description: 'با زدن این تیک، این مقاله در بالای لیست مقالات سنجاق می‌شود.',
-          defaultValue: false,
-        }),
-
-        ogImage: fields.image({
-          label: 'عکس شبکه‌های اجتماعی (OG Image)',
-          description: '(اختیاری) عکسی که هنگام اشتراک‌گذاری لینک در تلگرام، توییتر و... نمایش داده می‌شود.',
-          directory: 'src/assets/image/posts',
-          publicPath: '@/assets/image/posts',
-        }),
-
-        content: fields.markdoc({
-          label: 'محتوای اصلی مقاله',
-          description: 'متن مقاله خود را اینجا بنویسید. برای آپلود عکس داخل متن، از دکمه اضافه کردن عکس در منو استفاده کنید.',
+        content: fields.mdx({
+          label: 'توضیحات تکمیلی',
+          description: 'توضیحات کامل و جزئیات ملک را اینجا بنویسید.',
           extension: 'md',
-          options: {
-            image: {
-              directory: 'src/assets/image/posts',
-              publicPath: '@/assets/image/posts',
-            },
-          },
-        }
-      ),
+        }),
       },
     }),
   },

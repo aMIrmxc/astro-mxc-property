@@ -1,0 +1,31 @@
+// src/data/property.ts
+import { type CollectionEntry, getCollection } from "astro:content";
+
+/** گرفتن تمام آگهی‌های فعال */
+export async function getAllProperties(): Promise<CollectionEntry<"properties">[]> {
+	return await getCollection("properties", ({ data }) => {
+		// در حالت پروداکشن، آگهی‌های فروخته/اجاره شده را فیلتر می‌کنیم (اختیاری)
+		return import.meta.env.PROD ? data.status === "available" : true;
+	});
+}
+
+/** مرتب‌سازی بر اساس تاریخ (جدیدترین‌ها) */
+export function sortPropertiesByDate(properties: CollectionEntry<"properties">[]) {
+	return properties.sort((a, b) => b.data.publishDate.getTime() - a.data.publishDate.getTime());
+}
+
+/** استخراج تمام ترکیب‌های یکتای (استان/شهر/نوع‌معامله/نوع‌ملک) برای ساخت صفحات استاتیک */
+export function getUniquePropertyPaths(properties: CollectionEntry<"properties">[]) {
+	const paths = new Set<string>();
+	
+	properties.forEach((prop) => {
+		const { province, city, deal, propertyType } = prop.data;
+		// ساخت یک کلید یکتا برای جلوگیری از مسیرهای تکراری
+		paths.add(`${province}|${city}|${deal.discriminant}|${propertyType}`);
+	});
+
+	return Array.from(paths).map((path) => {
+		const [province, city, discriminant, propertyType] = path.split("|");
+		return { province, city, discriminant, propertyType };
+	});
+}

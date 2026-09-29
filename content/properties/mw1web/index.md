@@ -1,12 +1,12 @@
 ---
-title: اجاره - عنوان آگهی
+title: 'اجاره - عنوان آگهی '
 propertyType: commercial
 area: 300
 deal:
   discriminant: rent
   value:
-    deposit: 5500000
-    monthlyRent: 55
+    deposit: 550000000
+    monthlyRent: 55000000
 publishDate: 2026-09-29
 status: available
 pinned: false
@@ -17,8 +17,8 @@ hasElevator: false
 hasStorage: false
 hasBalcony: false
 images:
-  - '@/assets/image/properties/VC1EPM/images/0.jpeg'
-  - '@/assets/image/properties/VC1EPM/images/1.png'
+  - '@/assets/image/properties/mw1web/images/0.jpeg'
+  - '@/assets/image/properties/mw1web/images/1.png'
   - null
 ---
-![](@/assets/image/properties/VC1EPM/test.jpeg)
+![](@/assets/image/properties/mw1web/test.jpeg)

@@ -18,7 +18,7 @@ export default config({
 
 
   ui: {
-    brand: { name: 'Admin Panel - MXC' },
+    brand: { name: 'Admin Panel by kara-code.ir' },
   },
 
   singletons: {
@@ -32,7 +32,7 @@ export default config({
 
         header: fields.text({
           label: 'عنوان اصلی',
-          description: 'عنوان H1 که در ابتدای محتوای صفحه نمایش داده می‌شود.',
+          description: 'عنوان که در ابتدای محتوای صفحه نمایش داده می‌شود.',
         }),
 
         paragraph: fields.text({
@@ -69,13 +69,12 @@ export default config({
         title: fields.slug({
           name: {
             label: 'عنوان آگهی',
-            description: 'مثال: آپارتمان ۱۲۰ متری نیاوران',
+            description: 'مثال: اجاره آپارتمان ۱۲۰ متری نیاوران',
             validation: { isRequired: true },
           },
           slug: {
             label: 'کد آگهی (سیستمی - تغییر ندهید)',
-            // تولید کد 6 رقمی (حروف بزرگ و عدد)
-            generate: () => Math.random().toString(36).slice(2, 8).toUpperCase().padEnd(6, 'X'),
+            generate: () => Math.random().toString(36).slice(2, 8).padEnd(6, 'X'),
           },
         }),
 
@@ -104,11 +103,11 @@ export default config({
           }),
           {
             sale: fields.object({
-              price: fields.number({ label: 'قیمت کل (تومان)', validation: { isRequired: true } }),
+              price: fields.number({ label: 'قیمت کل (تومان)', validation: { isRequired: true }, step: 1000000  }),
             }),
             rent: fields.object({
-              deposit: fields.number({ label: 'ودیعه (تومان)', validation: { isRequired: true } }),
-              monthlyRent: fields.number({ label: 'اجاره ماهانه (تومان)', validation: { isRequired: true } }),
+              deposit: fields.number({ label: 'ودیعه (تومان)', validation: { isRequired: true }, step: 1000000 }),
+              monthlyRent: fields.number({ label: 'اجاره ماهانه (تومان)', validation: { isRequired: true }, step: 1000000 }),
             }),
           }
         ),
@@ -140,13 +139,13 @@ export default config({
         city: fields.text({
           label: 'شهر',
           validation: { isRequired: true },
-          description: 'نام شهر را وارد کنید'
+          description: 'توجه مهم:‌ نام شهر را به دقت وارد کنید.( برای مثال اسلامشهر و اسلام شهر , ۲ شهر متفاوت در سیستم حساب میشوند)'
         }),
 
         district: fields.text({ label: 'منطقه / محله' }),
 
-        latitude: fields.number({ label: 'عرض جغرافیایی (Latitude)', step: 0.000001 }),
-        longitude: fields.number({ label: 'طول جغرافیایی (Longitude)', step: 0.000001 }),
+        latitude: fields.number({ label: 'عرض جغرافیایی (Latitude)'}),
+        longitude: fields.number({ label: 'طول جغرافیایی (Longitude)'}),
 
         
         rooms: fields.number({ label: 'تعداد اتاق', validation: { min: 0 } }),
@@ -159,7 +158,6 @@ export default config({
         hasStorage: fields.checkbox({ label: 'انباری' }),
         hasBalcony: fields.checkbox({ label: 'بالکن' }),
 
-        // بخش تصاویر اصلاح شده
         // بخش تصاویر گالری
         images: fields.array(
           fields.image({

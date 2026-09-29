@@ -1,5 +1,16 @@
 import { config, fields, collection, singleton } from '@keystatic/core';
 
+
+
+// لیست استان‌های ایران
+const provinces = [
+  'آذربایجان‌شرقی', 'آذربایجان‌غربی', 'اردبیل', 'اصفهان', 'البرز', 'ایلام', 'بوشهر', 'تهران',
+  'چهارمحال‌و‌بختیاری', 'خراسان‌جنوبی', 'خراسان‌رضوی', 'خراسان‌شمالی', 'خوزستان', 'زنجان',
+  'سمنان', 'سیستان‌و‌بلوچستان', 'فارس', 'قزوین', 'قم', 'کردستان', 'کرمان', 'کرمانشاه',
+  'کهگیلویه‌و‌بویراحمد', 'گلستان', 'گیلان', 'لرستان', 'مازندران', 'مرکزی', 'هرمزگان', 'همدان', 'یزد'
+].map(p => ({ label: p, value: p }));
+
+
 export default config({
   storage: {
     kind: 'local',
@@ -58,163 +69,133 @@ export default config({
         title: fields.slug({
           name: {
             label: 'عنوان آگهی',
-            description: 'عنوان آگهی را وارد کنید. کد آگهی به صورت خودکار تولید می‌شود.',
+            description: 'مثال: آپارتمان ۱۲۰ متری نیاوران',
+            validation: { isRequired: true },
           },
           slug: {
             label: 'کد آگهی (سیستمی - تغییر ندهید)',
-            generate: () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`,
+            // تولید کد 6 رقمی (حروف بزرگ و عدد)
+            generate: () => Math.random().toString(36).slice(2, 8).toUpperCase().padEnd(6, 'X'),
           },
-        }),
-
-        listingType: fields.select({
-          label: 'نوع آگهی',
-          options: [
-            { label: 'فروش', value: 'sale' },
-            { label: 'اجاره', value: 'rent' },
-          ],
-          defaultValue: 'sale',
         }),
 
         propertyType: fields.select({
           label: 'نوع ملک',
           options: [
-            { label: 'آپارتمان مسکونی', value: 'residential-apartment' },
-            { label: 'ویلا مسکونی', value: 'residential-villa' },
+            { label: 'آپارتمان مسکونی', value: 'apartment' },
+            { label: 'ویلا مسکونی', value: 'villa' },
             { label: 'تجاری', value: 'commercial' },
           ],
-          defaultValue: 'residential-apartment',
+          defaultValue: 'apartment',
         }),
 
-        publishDate: fields.date({
-          label: 'تاریخ انتشار',
-          defaultValue: { kind: 'today' },
-        }),
+        area: fields.number({ label: 'متراژ (متر مربع)', validation: { min: 0 , isRequired: true  } }),
 
-        expireDate: fields.date({
-          label: 'تاریخ انقضا',
-          description: '(اختیاری) تاریخ پایان اعتبار آگهی',
-        }),
+
+        // بخش شرطی معامله
+        deal: fields.conditional(
+          fields.select({
+            label: 'نوع معامله',
+            options: [
+              { label: 'فروش', value: 'sale' },
+              { label: 'اجاره', value: 'rent' },
+            ],
+            defaultValue: 'sale',
+          }),
+          {
+            sale: fields.object({
+              price: fields.number({ label: 'قیمت کل (تومان)', validation: { isRequired: true } }),
+            }),
+            rent: fields.object({
+              deposit: fields.number({ label: 'ودیعه (تومان)', validation: { isRequired: true } }),
+              monthlyRent: fields.number({ label: 'اجاره ماهانه (تومان)', validation: { isRequired: true } }),
+            }),
+          }
+        ),
+        
+
+        
+
+        publishDate: fields.date({ label: 'تاریخ انتشار', defaultValue: { kind: 'today' } }),
 
         status: fields.select({
           label: 'وضعیت آگهی',
           options: [
             { label: 'موجود', value: 'available' },
-            { label: 'رزرو', value: 'reserved' },
             { label: 'فروخته‌شده', value: 'sold' },
             { label: 'اجاره‌رفته', value: 'rented' },
           ],
           defaultValue: 'available',
         }),
+        
 
-        pinned: fields.checkbox({
-          label: 'آگهی ویژه',
-          description: 'آگهی‌های ویژه در بالای لیست نمایش داده می‌شوند.',
-          defaultValue: false,
-        }),
+        pinned: fields.checkbox({ label: 'آگهی ویژه' }),
 
-        province: fields.text({
+        province: fields.select({
           label: 'استان',
-          validation: { isRequired: true },
+          options: provinces,
+          defaultValue: 'تهران',
         }),
 
         city: fields.text({
           label: 'شهر',
           validation: { isRequired: true },
+          description: 'نام شهر را وارد کنید'
         }),
 
-        district: fields.text({
-          label: 'منطقه',
-        }),
+        district: fields.text({ label: 'منطقه / محله' }),
 
-        neighborhood: fields.text({
-          label: 'محله',
-        }),
+        latitude: fields.number({ label: 'عرض جغرافیایی (Latitude)', step: 0.000001 }),
+        longitude: fields.number({ label: 'طول جغرافیایی (Longitude)', step: 0.000001 }),
 
-        lat: fields.number({
-          label: 'عرض جغرافیایی (Latitude)',
-          validation: { isRequired: true },
-          step: 0.000001,
-        }),
+        
+        rooms: fields.number({ label: 'تعداد اتاق', validation: { min: 0 } }),
+        floor: fields.number({ label: 'طبقه' }),
+        totalFloors: fields.number({ label: 'تعداد کل طبقات' }),
+        yearBuilt: fields.number({ label: 'سال ساخت' }),
 
-        lng: fields.number({
-          label: 'طول جغرافیایی (Longitude)',
-          validation: { isRequired: true },
-          step: 0.000001,
-        }),
+        hasParking: fields.checkbox({ label: 'پارکینگ' }),
+        hasElevator: fields.checkbox({ label: 'آسانسور' }),
+        hasStorage: fields.checkbox({ label: 'انباری' }),
+        hasBalcony: fields.checkbox({ label: 'بالکن' }),
 
-        area: fields.number({
-          label: 'متراژ (متر مربع)',
-          validation: { isRequired: true, min: 0 },
-        }),
-
-        rooms: fields.number({
-          label: 'تعداد اتاق',
-          validation: { isRequired: true, min: 0 },
-        }),
-
-        floor: fields.number({
-          label: 'طبقه',
-        }),
-
-        totalFloors: fields.number({
-          label: 'تعداد کل طبقات',
-        }),
-
-        year: fields.number({
-          label: 'سال ساخت',
-        }),
-
-        price: fields.number({
-          label: 'قیمت کل (میلیون تومان)',
-        }),
-
-        deposit: fields.number({
-          label: 'ودیعه (میلیون تومان)',
-        }),
-
-        monthlyRent: fields.number({
-          label: 'اجاره ماهانه (میلیون تومان)',
-        }),
-
-        hasParking: fields.checkbox({
-          label: 'پارکینگ',
-          defaultValue: false,
-        }),
-
-        hasElevator: fields.checkbox({
-          label: 'آسانسور',
-          defaultValue: false,
-        }),
-
-        hasStorage: fields.checkbox({
-          label: 'انباری',
-          defaultValue: false,
-        }),
-
-        hasBalcony: fields.checkbox({
-          label: 'بالکن',
-          defaultValue: false,
-        }),
-
-        coverImage: fields.array(
+        // بخش تصاویر اصلاح شده
+        // بخش تصاویر گالری
+        images: fields.array(
           fields.image({
-            label: 'تصویر آگهی',
-            directory: 'content/properties',
+            label: 'فایل تصویر',
+            // مسیر به صورت مستقیم داخل پوشه کُد آگهی
+            directory: 'src/assets/image/properties',
             publicPath: '@/assets/image/properties',
           }),
           {
-            label: 'تصاویر آگهی',
-            description: 'حداقل یک تصویر برای آگهی آپلود کنید.',
-            itemLabel: (props) => props.value?.filename ?? 'تصویر',
-            validation: { length: { min: 1 } },
+            label: 'گالری تصاویر',
+            itemLabel: (props) => {
+              const val = props.value;
+              if (typeof val === 'string') {
+                return val.split('/').pop() || 'تصویر ذخیره شده';
+              }
+              if (val && typeof val === 'object' && 'filename' in val) {
+                return val.filename;
+              }
+              return 'بدون تصویر (فایلی انتخاب نشده)';
+            },
           }
         ),
 
+        // بخش ویرایشگر متن (MDX)
         content: fields.mdx({
           label: 'توضیحات تکمیلی',
-          description: 'توضیحات کامل و جزئیات ملک را اینجا بنویسید.',
           extension: 'md',
+          options: {
+            image: {
+              // مسیر عکس‌های داخل متن، دقیقاً مشابه گالری
+              directory: 'src/assets/image/properties',
+              publicPath: '@/assets/image/properties',
+            },
+          },
         }),
+
       },
     }),
   },

@@ -1,66 +1,70 @@
+// src/content.config.ts
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 
 const properties = defineCollection({
-  loader: glob({ base: "./content/properties", pattern: "**/*.{md,mdx}" }),
+  loader: glob({ base: "./content/properties", pattern: "**/index.{md,mdx}" }),
   schema: ({ image }) =>
     z.object({
-      id: z.string(),
       title: z.string(),
 
-      dealType: z.enum(["sale", "rent"]),
+      // دریافت دیتای شرطی قیمت از Keystatic
+      deal: z.object({
+        discriminant: z.enum(["sale", "rent"]),
+        value: z.object({
+          price: z.number().optional().nullable(),
+          deposit: z.number().optional().nullable(),
+          monthlyRent: z.number().optional().nullable(),
+        })
+      }),
+
       propertyType: z.enum(["apartment", "villa", "commercial"]),
 
-      publishDate: z
-        .string()
-        .or(z.date())
-        .transform((val) => new Date(val)),
+      publishDate: z.coerce.date(),
 
-      expiryDate: z
-        .string()
-        .or(z.date())
-        .optional()
-        .transform((str) => (str ? new Date(str) : undefined)),
-
-      status: z.enum(["available", "reserved", "sold", "rented"]).default("available"),
-
+      status: z.enum(["available", "sold", "rented"]).default("available"),
       pinned: z.boolean().default(false),
 
       province: z.string(),
       city: z.string(),
-      district: z.string().optional(),
-      neighborhood: z.string().optional(),
+      district: z.string().optional().nullable(),
 
-      latitude: z.number().optional(),
-      longitude: z.number().optional(),
+      latitude: z.number().optional().nullable(),
+      longitude: z.number().optional().nullable(),
 
       area: z.number(),
-      rooms: z.number(),
-      floor: z.number().nullish(),
-      totalFloors: z.number().nullish(),
-      yearBuilt: z.number().nullish(),
+      rooms: z.number().optional(),
+      floor: z.number().optional().nullable(),
+      totalFloors: z.number().optional().nullable(),
+      yearBuilt: z.number().optional().nullable(),
 
-      price: z.number(),
-      deposit: z.number().nullish(),
-      rent: z.number().nullish(),
+      hasParking: z.boolean().default(false),
+      hasElevator: z.boolean().default(false),
+      hasStorage: z.boolean().default(false),
+      hasBalcony: z.boolean().default(false),
 
-      parking: z.boolean().default(false),
-      elevator: z.boolean().default(false),
-      storage: z.boolean().default(false),
-      balcony: z.boolean().default(false),
 
-      images: z.preprocess(
-        (val: any) => (Array.isArray(val) ? val : undefined),
-        z
-          .array(
-            z.object({
-              src: image(),
-              alt: z.string().default("cover image"),
-            }),
-          )
-          .default([]),
-      ),
+      images: z
+        .preprocess(
+          // مرحله ۱: پاک‌سازی داده‌های خروجی از Keystatic
+          (val: any) => {
+            // اگر آرایه نبود، یک آرایه خالی برگردان
+            if (!Array.isArray(val)) return [];
+            // مقادیر null، undefined یا خالی را فیلتر کن (حذف کن)
+            return val.filter((item) => item !== null && item !== undefined && item !== "");
+          },
+          // مرحله ۲: اعتبارسنجی مقادیرِ باقی‌مانده به عنوان عکس در Astro
+          z.array(image())
+        )
+        .default([])
+        // مرحله ۳: تبدیل به فرمت دلخواه برای استفاده در کامپوننت‌ها
+        .transform((imgs) =>
+          imgs.map((src) => ({
+            src,
+            alt: "تصویر ملک",
+          }))
+        ),
     }),
 });
 

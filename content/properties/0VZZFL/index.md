@@ -1,0 +1,30 @@
+---
+title: عنوان آگهی
+propertyType: apartment
+area: 200
+deal:
+  discriminant: sale
+  value:
+    price: 200000000
+publishDate: 2026-09-29
+status: rented
+pinned: true
+province: تهران
+city: نترهان
+district: منطقه
+latitude: 50
+longitude: 50
+rooms: 1
+floor: 1
+totalFloors: 1
+yearBuilt: 1400
+hasParking: true
+hasElevator: false
+hasStorage: false
+hasBalcony: false
+images:
+  - '@/assets/image/properties/0VZZFL/images/0.jpeg'
+---
+توضیحات تکمیلی
+
+![](@/assets/image/properties/0VZZFL/test.jpeg)

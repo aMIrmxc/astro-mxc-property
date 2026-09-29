@@ -173,6 +173,7 @@ export default config({
             itemLabel: (props) => {
               const val = props.value;
               if (typeof val === 'string') {
+//@ts-ignore
                 return val.split('/').pop() || 'تصویر ذخیره شده';
               }
               if (val && typeof val === 'object' && 'filename' in val) {

@@ -17,8 +17,8 @@ hasElevator: false
 hasStorage: false
 hasBalcony: false
 images:
-  - '@/assets/image/properties/CPP1ZE/images/0.jpeg'
-  - '@/assets/image/properties/CPP1ZE/images/1.png'
+  - '@/assets/image/properties/VC1EPM/images/0.jpeg'
+  - '@/assets/image/properties/VC1EPM/images/1.png'
   - null
 ---
-![](@/assets/image/properties/CPP1ZE/test.jpeg)
+![](@/assets/image/properties/VC1EPM/test.jpeg)

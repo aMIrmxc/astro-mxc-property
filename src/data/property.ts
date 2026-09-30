@@ -26,6 +26,11 @@ export function getUniquePropertyPaths(properties: CollectionEntry<"properties">
 
 	return Array.from(paths).map((path) => {
 		const [province, city, discriminant, propertyType] = path.split("|");
-		return { province, city, discriminant, propertyType };
+        return { 
+			province: province as string, 
+			city: city as string, 
+			discriminant: discriminant as string, 
+			propertyType: propertyType as string 
+		};
 	});
 }

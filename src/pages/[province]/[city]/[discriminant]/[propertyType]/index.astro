@@ -31,8 +31,18 @@ interface Props {
 	properties: CollectionEntry<"properties">[];
 }
 
-const { province, city, discriminant, propertyType } = Astro.params;
 const { properties } = Astro.props;
+
+const { 
+    province: rawProvince, 
+    city: rawCity, 
+    discriminant, 
+    propertyType 
+} = Astro.params;
+
+// رمزگشایی حروف فارسی
+const province = decodeURI(rawProvince);
+const city = decodeURI(rawCity);
 
 // تبدیل دیتا به فرمتی که برای Alpine سبک و قابل خواندن باشد
 // نکته: فقط فیلدهایی که برای نمایش در کارت و فیلتر نیاز داریم را می‌فرستیم

@@ -30,8 +30,8 @@ const properties = defineCollection({
       city: z.string(),
       district: z.string().optional().nullable(),
 
-      latitude: z.number().optional().nullable(),
-      longitude: z.number().optional().nullable(),
+      latitude: z.number().nullable(),
+      longitude: z.number().nullable(),
 
       area: z.number(),
       rooms: z.number().optional(),

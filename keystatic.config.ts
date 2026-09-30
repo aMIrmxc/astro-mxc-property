@@ -144,8 +144,8 @@ export default config({
 
         district: fields.text({ label: 'منطقه / محله' }),
 
-        latitude: fields.number({ label: 'عرض جغرافیایی (Latitude)'}),
-        longitude: fields.number({ label: 'طول جغرافیایی (Longitude)'}),
+        latitude: fields.number({ label: 'عرض جغرافیایی (Latitude)' , validation: { isRequired: true } }),
+        longitude: fields.number({ label: 'طول جغرافیایی (Longitude)' , validation: { isRequired: true } }),
 
         
         rooms: fields.number({ label: 'تعداد اتاق', validation: { min: 0 } }),

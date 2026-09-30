@@ -58,13 +58,11 @@ const alpineData = properties.map((p) => ({
 }));
 
 const meta = {
-	title: `آگهی‌های ${discriminant === "sale" ? "فروش" : "اجاره"} ${propertyType} در ${city}`,
+	title: `آگهی‌های ${discriminant} ${propertyType} در ${city}`,
 	description: `جدیدترین آگهی‌های املاک در ${province} - ${city}`,
 };
 
 const titleMap: Record<string, string> = {
-	sale: "فروش",
-	rent: "اجاره",
 	آپارتمان: "آپارتمان",
 	ویلا: "ویلا",
 	تجاری: "تجاری",

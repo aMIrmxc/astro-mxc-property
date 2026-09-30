@@ -96,16 +96,16 @@ export default config({
           fields.select({
             label: 'نوع معامله',
             options: [
-              { label: 'فروش', value: 'sale' },
-              { label: 'اجاره', value: 'rent' },
+              { label: 'فروش', value: 'فروش' },
+              { label: 'اجاره', value: 'اجاره' },
             ],
-            defaultValue: 'sale',
+            defaultValue: 'فروش',
           }),
           {
-            sale: fields.object({
+            فروش: fields.object({
               price: fields.number({ label: 'قیمت کل (تومان)', validation: { isRequired: true }, step: 1000000  }),
             }),
-            rent: fields.object({
+            اجاره: fields.object({
               deposit: fields.number({ label: 'ودیعه (تومان)', validation: { isRequired: true }, step: 1000000 }),
               monthlyRent: fields.number({ label: 'اجاره ماهانه (تومان)', validation: { isRequired: true }, step: 1000000 }),
             }),
@@ -143,10 +143,10 @@ export default config({
         }),
 
         district: fields.text({ label: 'منطقه / محله' }),
-
+        
         latitude: fields.number({ label: 'عرض جغرافیایی (Latitude)' , validation: { isRequired: true } }),
         longitude: fields.number({ label: 'طول جغرافیایی (Longitude)' , validation: { isRequired: true } }),
-
+        
         
         floor: fields.number({ label: 'طبقه' }),
         totalFloors: fields.number({ label: 'تعداد کل طبقات' }),

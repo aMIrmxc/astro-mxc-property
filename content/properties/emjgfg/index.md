@@ -3,7 +3,7 @@ title: اجاره - عنوان آگهی  3
 propertyType: ویلا
 area: 300
 deal:
-  discriminant: rent
+  discriminant: اجاره
   value:
     deposit: 550000000
     monthlyRent: 55000000

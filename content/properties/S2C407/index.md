@@ -3,7 +3,7 @@ title: عنوان آگهی - فروش
 propertyType: آپارتمان
 area: 200
 deal:
-  discriminant: sale
+  discriminant: فروش
   value:
     price: 50000000001
 publishDate: 2026-09-29

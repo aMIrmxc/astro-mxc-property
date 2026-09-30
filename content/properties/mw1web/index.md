@@ -3,7 +3,7 @@ title: 'اجاره - عنوان آگهی '
 propertyType: تجاری
 area: 300
 deal:
-  discriminant: rent
+  discriminant: اجاره
   value:
     deposit: 550000000
     monthlyRent: 55000000

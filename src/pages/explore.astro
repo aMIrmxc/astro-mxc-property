@@ -17,7 +17,7 @@ const dic: Record<string, string> = {
 };
 
 // ۲. ساختار درختی ۵ سطحی: استان -> شهر -> نوع معامله -> نوع ملک -> تعداد
-// مثال: tree['تهران']['تهران']['sale']['آپارتمان'] = 12
+// مثال: tree['تهران']['تهران']['فروش']['آپارتمان'] = 12
 type PropertyTypeMap = Record<string, number>;
 type DiscriminantMap = Record<string, PropertyTypeMap>;
 type CityMap = Record<string, DiscriminantMap>;

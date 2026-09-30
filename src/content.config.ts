@@ -38,11 +38,26 @@ const properties = defineCollection({
       floor: z.number().optional().nullable(),
       totalFloors: z.number().optional().nullable(),
       yearBuilt: z.number().optional().nullable(),
+      
+      buildingDirection: z.enum(['شمالی', 'جنوبی', 'شرقی', 'غربی', 'نامشخص']).optional().nullable(),
 
       hasParking: z.boolean().default(false),
       hasElevator: z.boolean().default(false),
       hasStorage: z.boolean().default(false),
       hasBalcony: z.boolean().default(false),
+
+
+
+      // گروه امکانات تکمیلی
+      additionalFeatures: z.object({
+        coolingHeating: z.string().optional().nullable(),
+        floorMaterial: z.string().optional().nullable(),
+        restroom: z.string().optional().nullable(),
+        waterHeater: z.string().optional().nullable(),
+        documentStatus: z.string().optional().nullable(),
+        amenities: z.string().optional().nullable(),
+      }).optional(),
+
 
 
       images: z

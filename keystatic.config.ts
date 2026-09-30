@@ -120,11 +120,11 @@ export default config({
         status: fields.select({
           label: 'وضعیت آگهی',
           options: [
-            { label: 'موجود', value: 'available' },
-            { label: 'فروخته‌شده', value: 'sold' },
-            { label: 'اجاره‌رفته', value: 'rented' },
+            { label: 'موجود', value: 'موجود' },
+            { label: 'فروخته‌شده', value: 'فروخته‌شده' },
+            { label: 'اجاره‌رفته', value: 'اجاره‌رفته' },
           ],
-          defaultValue: 'available',
+          defaultValue: 'موجود',
         }),
         
 
@@ -148,17 +148,54 @@ export default config({
         longitude: fields.number({ label: 'طول جغرافیایی (Longitude)' , validation: { isRequired: true } }),
 
         
-        rooms: fields.number({ label: 'تعداد اتاق', validation: { min: 0 } }),
         floor: fields.number({ label: 'طبقه' }),
         totalFloors: fields.number({ label: 'تعداد کل طبقات' }),
+
+        rooms: fields.number({ label: 'تعداد اتاق', validation: { min: 0 } }),
+
         yearBuilt: fields.number({ label: 'سال ساخت' }),
+
+
+          buildingDirection: fields.select({
+            label: 'جهت ساختمان',
+            options: [
+              { label: 'شمالی', value: 'شمالی' },
+              { label: 'جنوبی', value: 'جنوبی' },
+              { label: 'شرقی', value: 'شرقی' },
+              { label: 'غربی', value: 'غربی' },
+              { label: 'نامشخص', value: 'نامشخص' },
+            ],
+            defaultValue: 'جنوبی',
+          }),
 
         hasParking: fields.checkbox({ label: 'پارکینگ' }),
         hasElevator: fields.checkbox({ label: 'آسانسور' }),
         hasStorage: fields.checkbox({ label: 'انباری' }),
         hasBalcony: fields.checkbox({ label: 'بالکن' }),
 
-        // بخش تصاویر گالری
+
+
+        // ==========================================
+        // بخش دوم: سایر مشخصات تکمیلی (دسته‌بندی شده)
+        // ==========================================
+        additionalFeatures: fields.object({
+
+coolingHeating: fields.text({ label: 'نوع سرمایش و گرمایش', description: 'مثال: داکت اسپلیت ال‌جی' }),
+floorMaterial: fields.text({ label: 'جنس کف', description: 'مثال: سنگ دهبید ۸۰*۸۰' }),
+restroom: fields.text({ label: 'نوع سرویس بهداشتی', description: 'مثال: ایرانی و فرنگی (وال‌هنگ)' }),
+waterHeater: fields.text({ label: 'نحوه تامین آب گرم', description: 'مثال: پکیج' }),
+documentStatus: fields.text({ label: 'وضعیت سند', description: 'مثال: تک‌برگ آماده انتقال' }),
+amenities: fields.text({ label: 'مشاعات و سایر امکانات', description: 'مثال: لابی مجلل، سرایدار مقیم', multiline: true }),
+        }, {
+          label: ' مشخصات تکمیلی',
+          description: 'جزئیات دقیق‌تر ملک',
+        }),
+
+
+
+        // ==========================================
+        // گالری و توضیحات
+        // ==========================================
         images: fields.array(
           fields.image({
             label: 'فایل تصویر',
@@ -181,6 +218,8 @@ export default config({
             },
           }
         ),
+
+        
 
         // بخش ویرایشگر متن (MDX)
         content: fields.mdx({

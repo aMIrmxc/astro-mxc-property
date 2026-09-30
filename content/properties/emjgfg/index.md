@@ -12,6 +12,8 @@ status: available
 pinned: false
 province: تهران
 city: شهرتهران
+latitude: 50
+longitude: 50
 hasParking: false
 hasElevator: false
 hasStorage: false

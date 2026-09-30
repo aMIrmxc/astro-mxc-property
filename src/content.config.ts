@@ -11,7 +11,7 @@ const properties = defineCollection({
 
       // دریافت دیتای شرطی قیمت از Keystatic
       deal: z.object({
-        discriminant: z.enum(["فروش", "اجاره"]),
+        discriminant: z.enum(["sale", "rent"]),
         value: z.object({
           price: z.number().optional().nullable(),
           deposit: z.number().optional().nullable(),
@@ -19,7 +19,7 @@ const properties = defineCollection({
         })
       }),
 
-      propertyType: z.enum(["آپارتمان", "ویلا", "تجاری"]),
+      propertyType: z.enum(["apartment", "villa", "commercial"]),
 
       publishDate: z.coerce.date(),
 

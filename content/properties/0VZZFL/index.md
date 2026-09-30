@@ -1,9 +1,9 @@
 ---
 title: عنوان آگهی
-propertyType: آپارتمان
+propertyType: apartment
 area: 200
 deal:
-  discriminant: فروش
+  discriminant: sale
   value:
     price: 200000000
 publishDate: 2026-09-29
@@ -23,9 +23,8 @@ hasElevator: false
 hasStorage: false
 hasBalcony: false
 images:
-  - "@/assets/image/properties/0VZZFL/images/0.jpeg"
+  - '@/assets/image/properties/0VZZFL/images/0.jpeg'
 ---
-
 توضیحات تکمیلی
 
 ![](@/assets/image/properties/0VZZFL/test.jpeg)

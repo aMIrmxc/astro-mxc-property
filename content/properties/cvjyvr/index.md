@@ -1,9 +1,9 @@
 ---
 title: اجاره - عنوان آگهی  2
-propertyType: تجاری
+propertyType: commercial
 area: 300
 deal:
-  discriminant: اجاره
+  discriminant: rent
   value:
     deposit: 550000000
     monthlyRent: 55000000

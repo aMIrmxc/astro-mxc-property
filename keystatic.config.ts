@@ -81,11 +81,11 @@ export default config({
         propertyType: fields.select({
           label: 'نوع ملک',
           options: [
-            { label: 'آپارتمان مسکونی', value: 'آپارتمان' },
-            { label: 'ویلا مسکونی', value: 'ویلا' },
-            { label: 'تجاری', value: 'تجاری' },
+            { label: 'آپارتمان مسکونی', value: 'apartment' },
+            { label: 'ویلا مسکونی', value: 'villa' },
+            { label: 'تجاری', value: 'commercial' },
           ],
-          defaultValue: 'آپارتمان',
+          defaultValue: 'apartment',
         }),
 
         area: fields.number({ label: 'متراژ (متر مربع)', validation: { min: 0 , isRequired: true  } }),
@@ -96,16 +96,16 @@ export default config({
           fields.select({
             label: 'نوع معامله',
             options: [
-              { label: 'فروش', value: 'فروش' },
-              { label: 'اجاره', value: 'اجاره' },
+              { label: 'فروش', value: 'sale' },
+              { label: 'اجاره', value: 'rent' },
             ],
-            defaultValue: 'فروش',
+            defaultValue: 'sale',
           }),
           {
-            فروش: fields.object({
+            sale: fields.object({
               price: fields.number({ label: 'قیمت کل (تومان)', validation: { isRequired: true }, step: 1000000  }),
             }),
-            اجاره: fields.object({
+            rent: fields.object({
               deposit: fields.number({ label: 'ودیعه (تومان)', validation: { isRequired: true }, step: 1000000 }),
               monthlyRent: fields.number({ label: 'اجاره ماهانه (تومان)', validation: { isRequired: true }, step: 1000000 }),
             }),
@@ -143,10 +143,10 @@ export default config({
         }),
 
         district: fields.text({ label: 'منطقه / محله' }),
-        
+
         latitude: fields.number({ label: 'عرض جغرافیایی (Latitude)' , validation: { isRequired: true } }),
         longitude: fields.number({ label: 'طول جغرافیایی (Longitude)' , validation: { isRequired: true } }),
-        
+
         
         floor: fields.number({ label: 'طبقه' }),
         totalFloors: fields.number({ label: 'تعداد کل طبقات' }),

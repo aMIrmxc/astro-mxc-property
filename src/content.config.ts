@@ -19,7 +19,7 @@ const properties = defineCollection({
         })
       }),
 
-      propertyType: z.enum(["apartment", "villa", "commercial"]),
+      propertyType: z.enum(["آپارتمان", "ویلا", "تجاری"]),
 
       publishDate: z.coerce.date(),
 

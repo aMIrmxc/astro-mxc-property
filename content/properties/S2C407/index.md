@@ -1,6 +1,6 @@
 ---
 title: عنوان آگهی - فروش
-propertyType: apartment
+propertyType: آپارتمان
 area: 200
 deal:
   discriminant: sale
@@ -21,6 +21,7 @@ hasStorage: false
 hasBalcony: false
 images: []
 ---
+
 توضیحات تکمیلی
 
 ![](@/assets/image/properties/S2C407/Screenshot_20260927_120049.png)

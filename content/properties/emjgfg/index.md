@@ -1,6 +1,6 @@
 ---
 title: اجاره - عنوان آگهی  3
-propertyType: villa
+propertyType: ویلا
 area: 300
 deal:
   discriminant: rent

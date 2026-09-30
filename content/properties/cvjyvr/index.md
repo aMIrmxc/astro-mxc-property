@@ -1,6 +1,6 @@
 ---
 title: اجاره - عنوان آگهی  2
-propertyType: commercial
+propertyType: تجاری
 area: 300
 deal:
   discriminant: rent

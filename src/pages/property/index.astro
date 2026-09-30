@@ -11,9 +11,9 @@ const uniquePaths = getUniquePropertyPaths(allProperties);
 const dic: Record<string, string> = {
 	sale: "فروش",
 	rent: "اجاره",
-	apartment: "آپارتمان",
-	villa: "ویلا",
-	commercial: "تجاری",
+	آپارتمان: "آپارتمان",
+	ویلا: "ویلا",
+	تجاری: "تجاری",
 };
 
 // ۳. محاسبه تعداد آگهی‌های هر مسیر و گروه‌بندی بر اساس "استان - شهر"
@@ -88,7 +88,7 @@ const meta = {
 												<span class="text-sm font-medium text-textColor group-hover:text-accent transition-colors flex items-center gap-2">
 													<!-- ایکون متناسب با نوع ملک -->
 													<Icon 
-														name={path.propertyType === 'apartment' ? 'mdi:domain' : path.propertyType === 'villa' ? 'mdi:home-variant' : 'mdi:storefront'} 
+														name={path.propertyType === 'آپارتمان' ? 'mdi:domain' : path.propertyType === 'ویلا' ? 'mdi:home-variant' : 'mdi:storefront'} 
 														class="w-4 h-4 text-muted group-hover:text-accent" 
 													/>
 													{dic[path.discriminant]} {dic[path.propertyType]}

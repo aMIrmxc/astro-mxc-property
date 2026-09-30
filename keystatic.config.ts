@@ -81,11 +81,11 @@ export default config({
         propertyType: fields.select({
           label: 'نوع ملک',
           options: [
-            { label: 'آپارتمان مسکونی', value: 'apartment' },
-            { label: 'ویلا مسکونی', value: 'villa' },
-            { label: 'تجاری', value: 'commercial' },
+            { label: 'آپارتمان مسکونی', value: 'آپارتمان' },
+            { label: 'ویلا مسکونی', value: 'ویلا' },
+            { label: 'تجاری', value: 'تجاری' },
           ],
-          defaultValue: 'apartment',
+          defaultValue: 'آپارتمان',
         }),
 
         area: fields.number({ label: 'متراژ (متر مربع)', validation: { min: 0 , isRequired: true  } }),

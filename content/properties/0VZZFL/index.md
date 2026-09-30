@@ -1,6 +1,6 @@
 ---
 title: عنوان آگهی
-propertyType: apartment
+propertyType: آپارتمان
 area: 200
 deal:
   discriminant: sale
@@ -23,8 +23,9 @@ hasElevator: false
 hasStorage: false
 hasBalcony: false
 images:
-  - '@/assets/image/properties/0VZZFL/images/0.jpeg'
+  - "@/assets/image/properties/0VZZFL/images/0.jpeg"
 ---
+
 توضیحات تکمیلی
 
 ![](@/assets/image/properties/0VZZFL/test.jpeg)

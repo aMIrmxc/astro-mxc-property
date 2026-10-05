@@ -18,7 +18,7 @@ export default config({
 
 
   ui: {
-    brand: { name: 'Admin Panel by kara-code.ir' },
+    brand: { name: 'Panel by kara-code.ir' },
   },
 
   singletons: {

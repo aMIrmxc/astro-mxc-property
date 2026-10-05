@@ -53,7 +53,7 @@ const alpineData = properties.map((p) => ({
 	area: p.data.area,
 	rooms: p.data.rooms || 0,
 	image: p.data.images[0]?.src?.src || "/placeholder.jpg",
-	url: `/property/${p.id}/`,
+	url: `/properties/${p.id}/`,
 	pinned: p.data.pinned,
 }));
 

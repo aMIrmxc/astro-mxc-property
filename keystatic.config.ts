@@ -156,17 +156,7 @@ export default config({
         yearBuilt: fields.number({ label: 'سال ساخت' }),
 
 
-          buildingDirection: fields.select({
-            label: 'جهت ساختمان',
-            options: [
-              { label: 'شمالی', value: 'شمالی' },
-              { label: 'جنوبی', value: 'جنوبی' },
-              { label: 'شرقی', value: 'شرقی' },
-              { label: 'غربی', value: 'غربی' },
-              { label: 'نامشخص', value: 'نامشخص' },
-            ],
-            defaultValue: 'جنوبی',
-          }),
+          
 
         hasParking: fields.checkbox({ label: 'پارکینگ' }),
         hasElevator: fields.checkbox({ label: 'آسانسور' }),

@@ -7,7 +7,7 @@ deal:
   value:
     price: 200000000
 publishDate: 2026-09-29
-status: rented
+status: اجاره‌رفته
 pinned: true
 province: تهران
 city: نترهان

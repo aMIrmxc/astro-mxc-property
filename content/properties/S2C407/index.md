@@ -7,7 +7,7 @@ deal:
   value:
     price: 50000000001
 publishDate: 2026-09-29
-status: available
+status: موجود
 pinned: true
 province: تهران
 city: اسلامشهر

@@ -23,7 +23,7 @@ const properties = defineCollection({
 
       publishDate: z.coerce.date(),
 
-      status: z.enum(["available", "sold", "rented"]).default("available"),
+      status: z.enum(["موجود", "فروخته‌شده", "اجاره‌رفته"]).default("موجود"),
       pinned: z.boolean().default(false),
 
       province: z.string(),
@@ -39,7 +39,7 @@ const properties = defineCollection({
       totalFloors: z.number().optional().nullable(),
       yearBuilt: z.number().optional().nullable(),
       
-      buildingDirection: z.enum(['شمالی', 'جنوبی', 'شرقی', 'غربی', 'نامشخص']).optional().nullable(),
+      
 
       hasParking: z.boolean().default(false),
       hasElevator: z.boolean().default(false),

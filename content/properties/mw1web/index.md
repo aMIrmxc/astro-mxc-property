@@ -8,7 +8,7 @@ deal:
     deposit: 550000000
     monthlyRent: 55000000
 publishDate: 2026-09-29
-status: available
+status: موجود
 pinned: false
 province: تهران
 city: شهرتهران

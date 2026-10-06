@@ -55,6 +55,7 @@ const properties = defineCollection({
 
     if (matches && matches.length >= 2) {
       const lat = parseFloat(matches[0]);
+//@ts-ignore
       const lng = parseFloat(matches[1]);
 
       // ۳. اعتبارسنجی محدوده جغرافیایی (اختیاری اما بسیار مفید)

@@ -30,8 +30,65 @@ const properties = defineCollection({
       city: z.string(),
       district: z.string().optional().nullable(),
 
-      latitude: z.number().nullable(),
-      longitude: z.number().nullable(),
+        latitude: z
+    .number()
+    .min(-90, { message: "عرض جغرافیایی نمی‌تواند کمتر از -90 باشد" })
+    .max(90, { message: "عرض جغرافیایی نمی‌تواند بیشتر از 90 باشد" })
+    .nullable(),
+
+  longitude: z
+    .number()
+    .min(-180, { message: "طول جغرافیایی نمی‌تواند کمتر از -180 باشد" })
+    .max(180, { message: "طول جغرافیایی نمی‌تواند بیشتر از 180 باشد" })
+    .nullable(),
+
+
+  coordinates: z.string().min(1, { message: "مختصات" }).transform((val, ctx) => {
+    // ۱. نرمال‌سازی ورودی: تبدیل ویرگول فارسی به انگلیسی و حذف نیم‌فاصله‌ها
+    const cleanVal = val
+      .replace(/[،]/g, ',')
+      .replace(/\u200c|\u200d/g, ' ')
+      .trim();
+
+    // ۲. استخراج اعداد (اعشاری یا صحیح، مثبت یا منفی) با رگکس
+    const matches = cleanVal.match(/[-+]?\d*\.?\d+/g);
+
+    if (matches && matches.length >= 2) {
+      const lat = parseFloat(matches[0]);
+      const lng = parseFloat(matches[1]);
+
+      // ۳. اعتبارسنجی محدوده جغرافیایی (اختیاری اما بسیار مفید)
+      if (isNaN(lat) || lat < -90 || lat > 90) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "عرض جغرافیایی (عدد اول) نامعتبر است (باید بین -90 تا 90 باشد)",
+        });
+        return z.NEVER;
+      }
+
+      if (isNaN(lng) || lng < -180 || lng > 180) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "طول جغرافیایی (عدد دوم) نامعتبر است (باید بین -180 تا 180 باشد)",
+        });
+        return z.NEVER;
+      }
+
+      return { lat, lng };
+    }
+
+    // ۴. اگر عددی پیدا نشد
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: "فرمت مختصات نامعتبر است. مثال صحیح: 32.632486,51.697940",
+    });
+    return z.NEVER;
+  }).optional(),
+        // مثال استفاده درون کد:
+        // const latitude = data.coordinates.lat;
+        // const longitude = data.coordinates.lng;
+
+
 
       area: z.number(),
       rooms: z.number().optional(),

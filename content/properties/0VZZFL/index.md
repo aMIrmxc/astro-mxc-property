@@ -14,14 +14,16 @@ city: نترهان
 district: منطقه
 latitude: 50
 longitude: 50
-rooms: 1
+coordinates: 32.632486 , 51.697940 مثال
 floor: 1
 totalFloors: 1
+rooms: 1
 yearBuilt: 1400
 hasParking: true
 hasElevator: false
 hasStorage: false
 hasBalcony: false
+additionalFeatures: {}
 images:
   - '@/assets/image/properties/0VZZFL/images/0.jpeg'
 ---

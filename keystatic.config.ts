@@ -144,8 +144,14 @@ export default config({
 
         district: fields.text({ label: 'منطقه / محله' }),
 
-        latitude: fields.number({ label: 'عرض جغرافیایی (Latitude)' , validation: { isRequired: true } }),
-        longitude: fields.number({ label: 'طول جغرافیایی (Longitude)' , validation: { isRequired: true } }),
+        latitude: fields.number({ label: 'عرض جغرافیایی (Latitude)' , validation: { isRequired: false } }),
+        longitude: fields.number({ label: 'طول جغرافیایی (Longitude)' , validation: { isRequired: false } }),
+
+
+        coordinates: fields.text({ label: "ورود مختصات به صورت یکجا (آزمایشی)" , description: "مثال: 32.632486,51.697940" , validation: { isRequired: false } }),
+        // مثال استفاده درون کد:
+        // const latitude = data.coordinates.lat;
+        // const longitude = data.coordinates.lng;
 
         
         floor: fields.number({ label: 'طبقه' }),

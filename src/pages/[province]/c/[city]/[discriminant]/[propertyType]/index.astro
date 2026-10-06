@@ -3,7 +3,7 @@ import type { CollectionEntry } from "astro:content";
 import type { GetStaticPaths } from "astro";
 import { Icon } from "astro-icon/components";
 import PageLayout from "@/layouts/Base.astro";
-// import PropertyPreview from "@/components/property/PropertyPreview.astro"; // کامپوننت کارت را بعدا میسازیم
+
 import { getAllProperties, getUniquePropertyPaths, sortPropertiesByDate } from "@/data/property";
 
 export const getStaticPaths = (async () => {

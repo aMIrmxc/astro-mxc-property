@@ -14,11 +14,15 @@ city: اسلامشهر
 district: منطقه
 latitude: 50
 longitude: 50
+floor: 2
+totalFloors: 3
 rooms: 0
+yearBuilt: 1400
 hasParking: false
 hasElevator: true
 hasStorage: false
 hasBalcony: false
+additionalFeatures: {}
 images: []
 ---
 توضیحات تکمیلی

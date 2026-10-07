@@ -14,10 +14,14 @@ province: تهران
 city: شهرتهران
 latitude: 50
 longitude: 50
+floor: 1
+totalFloors: 5
+yearBuilt: 1400
 hasParking: false
 hasElevator: false
 hasStorage: false
 hasBalcony: false
+additionalFeatures: {}
 images:
   - '@/assets/image/properties/emjgfg/images/0.jpeg'
   - '@/assets/image/properties/emjgfg/images/1.png'

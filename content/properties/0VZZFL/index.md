@@ -16,7 +16,7 @@ latitude: 50
 longitude: 50
 coordinates: 32.632486 , 51.697940 مثال
 floor: 1
-totalFloors: 1
+totalFloors: .nan
 rooms: 1
 yearBuilt: 1400
 hasParking: true

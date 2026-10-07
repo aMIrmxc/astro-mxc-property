@@ -14,10 +14,15 @@ province: تهران
 city: شهرتهران
 latitude: 50
 longitude: 50
+floor: 3
+totalFloors: 3
+rooms: 1
+yearBuilt: 1400
 hasParking: false
 hasElevator: false
 hasStorage: false
 hasBalcony: false
+additionalFeatures: {}
 images:
   - '@/assets/image/properties/cvjyvr/images/0.jpeg'
   - '@/assets/image/properties/cvjyvr/images/1.png'

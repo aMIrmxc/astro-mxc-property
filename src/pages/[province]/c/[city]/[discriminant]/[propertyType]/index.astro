@@ -63,7 +63,10 @@ const alpineDataPromises = properties.map(async (p) => {
         p: isRent ? (p.data.deal.value.deposit || 0) : (p.data.deal.value.price || 0), // قیمت/ودیعه
         r: isRent ? (p.data.deal.value.monthlyRent || 0) : 0, // اجاره
         a: p.data.area, // متراژ
-        b: p.data.rooms || 0, // اتاق
+        b: p.data.rooms ?? null, // اتاق (null در صورت نبود)
+        y: p.data.yearBuilt ?? null, // سال ساخت (null در صورت نبود)
+        f: p.data.floor ?? null, // طبقه (null در صورت نبود)
+        tf: p.data.totalFloors ?? null, // از چند طبقه (null در صورت نبود)
         i: optimizedImage, // تصویر بهینه‌شده
         u: `/${p.data.province}/c/${p.data.city}/${p.data.district || 'all'}/${p.data.propertyType}/${p.id}`,
         pi: p.data.pinned, // ویژه
@@ -81,11 +84,11 @@ const meta = {
 };
 
 const titleMap: Record<string, string> = {
-    sale: "فروش",
-    rent: "اجاره",
-    apartment: "آپارتمان",
-    villa: "ویلا",
-    commercial: "تجاری",
+    sale: " فروش",
+    rent: " اجاره",
+    apartment: " آپارتمان",
+    villa: " ویلا",
+    commercial: " تجاری",
 };
 ---
 
@@ -142,6 +145,45 @@ const titleMap: Record<string, string> = {
                                 <option value="2">2 خوابه</option>
                                 <option value="3">3 خوابه به بالا</option>
                             </select>
+                        </div>
+
+                        <!-- فیلتر سال ساخت (در یک خط جدا و بدون کاما) -->
+                        <div>
+                            <label class="text-muted mb-2 block text-sm">حداقل سال ساخت</label>
+                            <input
+                                type="text"
+                                x-model="tempFilters.minYearBuilt"
+                                @input="tempFilters.minYearBuilt = toEnNum($event.target.value).replace(/[^\d]/g, '')"
+                                inputmode="numeric"
+                                class="bg-background border-accent/30 focus:border-accent w-full rounded border px-3 py-2 text-sm transition-colors outline-none"
+                                placeholder="مثلا: 1390"
+                            />
+                        </div>
+
+                        <!-- فیلتر طبقه (حداقل و حداکثر در یک خط) -->
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="text-muted mb-2 block text-sm">حداقل طبقه</label>
+                                <input
+                                    type="text"
+                                    x-model="tempFilters.minFloor"
+                                    @input="tempFilters.minFloor = toEnNum($event.target.value).replace(/[^\d]/g, '')"
+                                    inputmode="numeric"
+                                    class="bg-background border-accent/30 focus:border-accent w-full rounded border px-3 py-2 text-sm transition-colors outline-none"
+                                    placeholder="مثلا: 2"
+                                />
+                            </div>
+                            <div>
+                                <label class="text-muted mb-2 block text-sm">حداکثر طبقه</label>
+                                <input
+                                    type="text"
+                                    x-model="tempFilters.maxFloor"
+                                    @input="tempFilters.maxFloor = toEnNum($event.target.value).replace(/[^\d]/g, '')"
+                                    inputmode="numeric"
+                                    class="bg-background border-accent/30 focus:border-accent w-full rounded border px-3 py-2 text-sm transition-colors outline-none"
+                                    placeholder="مثلا: 2"
+                                />
+                            </div>
                         </div>
 
                         <div>
@@ -262,16 +304,36 @@ const titleMap: Record<string, string> = {
                                     </div>
 
                                     <div
-                                        class="text-muted border-accent/10 mt-auto flex items-center gap-4 border-t pt-4 text-sm"
+                                        class="text-muted border-accent/10 mt-auto flex flex-wrap items-center gap-4 border-t pt-4 text-sm"
                                     >
                                         <span class="flex items-center gap-1"
                                             ><Icon name="mdi:texture-box" class="h-4 w-4" />
                                             <span x-text="prop.a + ' متر'"></span></span
                                         >
-                                        <span class="flex items-center gap-1"
-                                            ><Icon name="mdi:bed" class="h-4 w-4" />
-                                            <span x-text="prop.b + ' اتاق'"></span></span
-                                        >
+                                        
+                                        <!-- نمایش اتاق فقط اگر وجود داشت -->
+                                        <template x-if="prop.b !== null && prop.b > 0">
+                                            <span class="flex items-center gap-1">
+                                                <Icon name="mdi:bed" class="h-4 w-4" />
+                                                <span x-text="prop.b + ' اتاق'"></span>
+                                            </span>
+                                        </template>
+
+                                        <!-- نمایش سال ساخت -->
+                                        <template x-if="prop.y !== null">
+                                            <span class="flex items-center gap-1">
+                                                <Icon name="mdi:calendar" class="h-4 w-4" />
+                                                <span x-text="prop.y"></span>
+                                            </span>
+                                        </template>
+
+                                        <!-- نمایش طبقه -->
+                                        <template x-if="prop.f !== null">
+                                            <span class="flex items-center gap-1">
+                                                <Icon name="mdi:stairs-up" class="h-4 w-4" />
+                                                <span x-text="'طبقه ' + (prop.f === 0 ? 'همکف' : prop.f) + (prop.tf ? ' از ' + prop.tf : '')"></span>
+                                            </span>
+                                        </template>
                                     </div>
                                 </div>
                             </a>
@@ -288,7 +350,6 @@ const titleMap: Record<string, string> = {
                     </div>
 
                     <!-- Sentinel برای Infinite Scroll -->
-                    <!-- وقتی کاربر به این المان رسید، متد loadMore اجرا می‌شود -->
                     <div x-show="hasMore" x-intersect="loadMore()" class="flex justify-center py-10">
                         <span class="text-muted flex items-center gap-2">
                             <Icon name="mdi:loading" class="h-5 w-5 animate-spin" />
@@ -322,10 +383,9 @@ const titleMap: Record<string, string> = {
         Alpine.data("propertyFilter", (initialData, dealType) => ({
             allProperties: initialData,
             dealType: dealType,
-            itemsPerPage: 12, // تعداد آیتم‌های هر بار لود شدن
+            itemsPerPage: 12,
             currentPage: 1,
             
-            // لیست آگهی‌هایی که فعلاً به کاربر نشان داده شده است
             displayedProperties: [], 
 
             tempFilters: {
@@ -333,16 +393,21 @@ const titleMap: Record<string, string> = {
                 maxPrice: "",
                 maxMonthlyRent: "",
                 rooms: "",
+                minYearBuilt: "",
+                minFloor: "",
+                maxFloor: "", // اضافه شدن حداکثر طبقه
             },
             activeFilters: {
                 minArea: "",
                 maxPrice: "",
                 maxMonthlyRent: "",
                 rooms: "",
+                minYearBuilt: "",
+                minFloor: "",
+                maxFloor: "",
             },
 
             init() {
-                // مقداردهی اولیه لیست نمایش داده شده
                 this.displayedProperties = this.filteredProperties.slice(0, this.itemsPerPage);
             },
 
@@ -366,27 +431,41 @@ const titleMap: Record<string, string> = {
                 }
                 if (f.rooms) {
                     if (f.rooms === "3") {
-                        result = result.filter((p) => p.b >= 3);
+                        result = result.filter((p) => p.b !== null && p.b >= 3);
                     } else {
                         result = result.filter((p) => p.b === Number(f.rooms));
                     }
+                }
+                
+                // فیلتر حداقل سال ساخت
+                if (f.minYearBuilt !== "") {
+                    const minY = parseNum(f.minYearBuilt);
+                    result = result.filter((p) => p.y !== null && p.y >= minY);
+                }
+                
+                // فیلتر حداقل طبقه
+                if (f.minFloor !== "") {
+                    const minF = parseNum(f.minFloor);
+                    result = result.filter((p) => p.f !== null && p.f >= minF);
+                }
+
+                // فیلتر حداکثر طبقه
+                if (f.maxFloor !== "") {
+                    const maxF = parseNum(f.maxFloor);
+                    result = result.filter((p) => p.f !== null && p.f <= maxF);
                 }
 
                 return result;
             },
 
-            // آیا آگهی بیشتری برای لود کردن وجود دارد؟
             get hasMore() {
                 return this.displayedProperties.length < this.filteredProperties.length;
             },
 
-            // متد لود کردن آگهی‌های بیشتر برای Infinite Scroll
             loadMore() {
                 if (this.hasMore) {
                     this.currentPage++;
-                    const start = 0; 
                     const end = this.currentPage * this.itemsPerPage;
-                    // برش از ابتدای آرایه فیلتر شده تا پایان صفحه جدید
                     this.displayedProperties = this.filteredProperties.slice(0, end);
                 }
             },
@@ -402,8 +481,8 @@ const titleMap: Record<string, string> = {
                 let rawVal = toEnNum(this.tempFilters[field] || "0").replace(/[^\d]/g, "");
                 let currentVal = Number(rawVal) || 0;
                 
-                // گام‌های افزایش هوشمندتر
-                const stepAmount = field === 'maxMonthlyRent' ? 500000 : 50000000;
+                // گام‌های افزایش: ۵۰۰ میلیون برای قیمت/ودیعه، ۱ میلیون برای اجاره
+                const stepAmount = field === 'maxMonthlyRent' ? 1000000 : 500000000;
 
                 if (direction === "up") {
                     currentVal += stepAmount;
@@ -415,15 +494,19 @@ const titleMap: Record<string, string> = {
 
             applyFilters() {
                 this.activeFilters = JSON.parse(JSON.stringify(this.tempFilters));
-                // ریست کردن صفحه‌بندی و نمایش فقط آیتم‌های صفحه اول فیلتر جدید
                 this.currentPage = 1;
                 this.displayedProperties = this.filteredProperties.slice(0, this.itemsPerPage);
             },
 
             resetFilters() {
-                this.tempFilters = { minArea: "", maxPrice: "", maxMonthlyRent: "", rooms: "" };
-                this.activeFilters = { minArea: "", maxPrice: "", maxMonthlyRent: "", rooms: "" };
-                // ریست کردن صفحه‌بندی
+                this.tempFilters = { 
+                    minArea: "", maxPrice: "", maxMonthlyRent: "", rooms: "", 
+                    minYearBuilt: "", minFloor: "", maxFloor: "" 
+                };
+                this.activeFilters = { 
+                    minArea: "", maxPrice: "", maxMonthlyRent: "", rooms: "", 
+                    minYearBuilt: "", minFloor: "", maxFloor: "" 
+                };
                 this.currentPage = 1;
                 this.displayedProperties = this.filteredProperties.slice(0, this.itemsPerPage);
             },

@@ -10,8 +10,9 @@ deal:
 publishDate: 2026-09-29
 status: موجود
 pinned: false
-province: تهران
-city: شهرتهران
+region:
+  discriminant: تهران
+  value: ارجمند
 latitude: 50
 longitude: 50
 floor: 1

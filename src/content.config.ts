@@ -3,13 +3,26 @@ import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 
+// تابعی برای جلوگیری از خطای NaN در فیلدهای عددی اختیاری
+const safeNumber = z.preprocess((val) => {
+  if (val === null || val === undefined || val === "") return null;
+  if (typeof val === "number" && isNaN(val)) return null;
+  return val;
+}, z.number().nullable().optional());
+
+// تابعی برای محدودسازی سال ساخت
+const safeYear = z.preprocess((val) => {
+  if (val === null || val === undefined || val === "") return null;
+  if (typeof val === "number" && isNaN(val)) return null;
+  return val;
+}, z.number().min(1300).max(1500).nullable().optional());
+
 const properties = defineCollection({
   loader: glob({ base: "./content/properties", pattern: "**/index.{md,mdx}" }),
   schema: ({ image }) =>
     z.object({
       title: z.string(),
 
-      // دریافت دیتای شرطی قیمت از Keystatic
       deal: z.object({
         discriminant: z.enum(["sale", "rent"]),
         value: z.object({
@@ -20,27 +33,23 @@ const properties = defineCollection({
       }),
 
       propertyType: z.enum(["apartment", "villa", "commercial"]),
-
       publishDate: z.coerce.date(),
-
       status: z.enum(["موجود", "فروخته‌شده", "اجاره‌رفته"]).default("موجود"),
       pinned: z.boolean().default(false),
 
-      province: z.string(),
-      city: z.string(),
+            // تبدیل فیلد ترکیبی location به دو فیلد province و city مجزا
+      region: z.object({
+        discriminant: z.string(),
+        value: z.string()
+      }).transform(data => ({
+        province: data.discriminant,
+        city: data.value
+      })),
+
       district: z.string().optional().nullable(),
 
-        latitude: z
-    .number()
-    .min(-90, { message: "عرض جغرافیایی نمی‌تواند کمتر از -90 باشد" })
-    .max(90, { message: "عرض جغرافیایی نمی‌تواند بیشتر از 90 باشد" })
-    .nullable(),
-
-  longitude: z
-    .number()
-    .min(-180, { message: "طول جغرافیایی نمی‌تواند کمتر از -180 باشد" })
-    .max(180, { message: "طول جغرافیایی نمی‌تواند بیشتر از 180 باشد" })
-    .nullable(),
+      latitude: z.number().min(-90).max(90).nullable().optional(),
+      longitude: z.number().min(-180).max(180).nullable().optional(),
 
 
   coordinates: z.string().min(1, { message: "مختصات" }).transform((val, ctx) => {
@@ -90,23 +99,19 @@ const properties = defineCollection({
         // const longitude = data.coordinates.lng;
 
 
-
+        
+      // استفاده از توابع ایمن‌سازی عدد برای جلوگیری از NaN
       area: z.number(),
-      rooms: z.number().optional(),
-      floor: z.number().optional().nullable(),
-      totalFloors: z.number().optional().nullable(),
-      yearBuilt: z.number().optional().nullable(),
+      rooms: safeNumber,
+      floor: safeNumber,
+      totalFloors: safeNumber,
+      yearBuilt: safeYear,
       
-      
-
       hasParking: z.boolean().default(false),
       hasElevator: z.boolean().default(false),
       hasStorage: z.boolean().default(false),
       hasBalcony: z.boolean().default(false),
 
-
-
-      // گروه امکانات تکمیلی
       additionalFeatures: z.object({
         coolingHeating: z.string().optional().nullable(),
         floorMaterial: z.string().optional().nullable(),
@@ -116,22 +121,15 @@ const properties = defineCollection({
         amenities: z.string().optional().nullable(),
       }).optional(),
 
-
-
       images: z
         .preprocess(
-          // مرحله ۱: پاک‌سازی داده‌های خروجی از Keystatic
           (val: any) => {
-            // اگر آرایه نبود، یک آرایه خالی برگردان
             if (!Array.isArray(val)) return [];
-            // مقادیر null، undefined یا خالی را فیلتر کن (حذف کن)
             return val.filter((item) => item !== null && item !== undefined && item !== "");
           },
-          // مرحله ۲: اعتبارسنجی مقادیرِ باقی‌مانده به عنوان عکس در Astro
           z.array(image())
         )
         .default([])
-        // مرحله ۳: تبدیل به فرمت دلخواه برای استفاده در کامپوننت‌ها
         .transform((imgs) =>
           imgs.map((src) => ({
             src,

@@ -9,8 +9,9 @@ deal:
 publishDate: 2026-09-29
 status: اجاره‌رفته
 pinned: true
-province: تهران
-city: نترهان
+region:
+  discriminant: تهران
+  value: ارجمند
 district: منطقه
 latitude: 50
 longitude: 50

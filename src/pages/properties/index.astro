@@ -28,8 +28,8 @@ const groupedPaths = uniquePaths.reduce((acc, path) => {
 	// پیدا کردن تعداد آگهی‌های مربوط به این مسیر خاص
 	const count = allProperties.filter(
 		(p) =>
-			p.data.province === path.province &&
-			p.data.city === path.city &&
+			p.data.region.province === path.province &&
+			p.data.region.city === path.city &&
 			p.data.deal.discriminant === path.discriminant &&
 			p.data.propertyType === path.propertyType
 	).length;

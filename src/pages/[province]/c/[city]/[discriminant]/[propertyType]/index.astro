@@ -14,8 +14,8 @@ export const getStaticPaths = (async () => {
     return uniquePaths.map(({ province, city, discriminant, propertyType }) => {
         const filteredProperties = allProperties.filter(
             (p) =>
-                p.data.province === province &&
-                p.data.city === city &&
+                p.data.region.province === province &&
+                p.data.region.city === city &&
                 p.data.deal.discriminant === discriminant &&
                 p.data.propertyType === propertyType,
         );
@@ -68,7 +68,7 @@ const alpineDataPromises = properties.map(async (p) => {
         f: p.data.floor ?? null, // طبقه (null در صورت نبود)
         tf: p.data.totalFloors ?? null, // از چند طبقه (null در صورت نبود)
         i: optimizedImage, // تصویر بهینه‌شده
-        u: `/${p.data.province}/c/${p.data.city}/${p.data.district || 'all'}/${p.data.propertyType}/${p.id}`,
+        u: `/${p.data.region.province}/c/${p.data.region.city}/${p.data.district || 'all'}/${p.data.propertyType}/${p.id}`,
         pi: p.data.pinned, // ویژه
     };
 });

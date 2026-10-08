@@ -36,8 +36,8 @@ uniquePaths.forEach((path) => {
 	// محاسبه تعداد
 	const count = allProperties.filter(
 		(p) =>
-			p.data.province === province &&
-			p.data.city === city &&
+			p.data.region.province === province &&
+			p.data.region.city === city &&
 			p.data.deal.discriminant === discriminant &&
 			p.data.propertyType === propertyType,
 	).length;

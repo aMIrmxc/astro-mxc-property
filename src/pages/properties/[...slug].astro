@@ -2,16 +2,14 @@
 import { render } from "astro:content";
 import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
 import { getAllProperties } from "@/data/property";
-import PageLayout from "@/layouts/Base.astro";
-// اینجا بعدا یک PropertyLayout.astro اختصاصی بسازید
-// import PropertyLayout from "@/layouts/PropertyLayout.astro"; 
+import PropertyDetails from "@/layouts/PropertyDetails.astro";
 
 export const getStaticPaths = (async () => {
-	const propertyEntries = await getAllProperties();
-	return propertyEntries.map((property) => ({
-		params: { slug: property.id },
-		props: { property },
-	}));
+    const propertyEntries = await getAllProperties();
+    return propertyEntries.map((property) => ({
+        params: { slug: property.id },
+        props: { property },
+    }));
 }) satisfies GetStaticPaths;
 
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
@@ -20,14 +18,7 @@ const { property } = Astro.props;
 const { Content } = await render(property);
 ---
 
-<PageLayout meta={{ title: property.data.title }}>
-	<div class="mt-28 mb-20 px-4 sm:px-8">
-		<section class="mx-auto max-w-7xl">
-			<h1 class="text-3xl font-bold mb-6 text-accent">{property.data.title}</h1>
-			<!-- محتوای مارک‌دان (توضیحات آگهی) -->
-			<div class="prose dark:prose-invert max-w-none">
-				<Content />
-			</div>
-		</section>
-	</div>
-</PageLayout>
+<!-- تمام هدرها، اسلایدر، نقشه و فرم درون PropertyDetails لود می‌شوند -->
+<PropertyDetails property={property}>
+    <Content />
+</PropertyDetails>

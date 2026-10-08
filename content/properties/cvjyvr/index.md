@@ -1,5 +1,5 @@
 ---
-title: اجاره - عنوان آگهی  2
+title: اجاره ;  اطلاعات کامل
 propertyType: commercial
 area: 300
 deal:
@@ -9,24 +9,37 @@ deal:
     monthlyRent: 55000000
 publishDate: 2026-09-29
 status: موجود
-pinned: false
+pinned: true
 region:
   discriminant: تهران
   value: ارجمند
-latitude: 50
-longitude: 50
+district: منطقه / محله
+latitude: 34.6
+longitude: 50.8
+coordinates: ' 32.632486,51.697940 مثال'
 floor: 3
 totalFloors: 3
 rooms: 1
 yearBuilt: 1400
-hasParking: false
-hasElevator: false
-hasStorage: false
-hasBalcony: false
-additionalFeatures: {}
+hasParking: true
+hasElevator: true
+hasStorage: true
+hasBalcony: true
+additionalFeatures:
+  coolingHeating: نوع سرمایش و گرمایش
+  floorMaterial: جنس کف
+  restroom: نوع سرویس بهداشتی
+  waterHeater: نحوه تامین آب گرم
+  documentStatus: وضعیت سند
+  amenities: |
+    مشاعات و سایر امکانات
 images:
   - '@/assets/image/properties/cvjyvr/images/0.jpeg'
   - '@/assets/image/properties/cvjyvr/images/1.png'
   - null
 ---
+اینجا توضیحات اضافه :
+
 ![](@/assets/image/properties/cvjyvr/test.jpeg)
+
+خ.به؟

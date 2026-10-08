@@ -19,6 +19,9 @@ const meta = {
 	title: infoData.siteMeta.title,
 	description: infoData.siteMeta.description,
 };
+
+import { getCollection } from "astro:content";
+const properties = await getCollection("properties");
 ---
 
 <PageLayout meta={meta}>
@@ -170,5 +173,17 @@ const meta = {
 			</section>
 			<TestForm />
 		</div>
+	</div>
+
+	<div>
+		<ul>
+			{
+				properties.map((property) => (
+					<li>
+						<a href={`/properties/${property.id}`}>{property.data.title}</a>
+					</li>
+				))
+			}
+		</ul>
 	</div>
 </PageLayout>

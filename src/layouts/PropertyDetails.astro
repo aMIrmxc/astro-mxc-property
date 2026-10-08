@@ -1,0 +1,248 @@
+---
+import { Image } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+import BaseLayout from "./Base.astro";
+import Slider from "@/components/Slider.astro";
+
+interface Props {
+  property: CollectionEntry<"properties">;
+}
+
+const { property } = Astro.props;
+const { data } = property;
+
+// تابع تبدیل میلادی به شمسی
+const toPersianDate = (date: Date) => {
+  return new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  }).format(date);
+};
+
+const title = data.title;
+const description = property.body?.slice(0, 150) || "مشاهده جزئیات این ملک در سایت املاک";
+
+// ---------------- لاجیک مختصات (Fallback) ----------------
+let lat: number | null = null;
+let lng: number | null = null;
+
+if (data.coordinates && typeof data.coordinates.lat === "number" && typeof data.coordinates.lng === "number") {
+  lat = data.coordinates.lat;
+  lng = data.coordinates.lng;
+} else if (typeof data.latitude === "number" && typeof data.longitude === "number") {
+  lat = data.latitude;
+  lng = data.longitude;
+}
+
+const hasValidCoordinates = lat !== null && lng !== null;
+
+// ---------------- لاجیک تصاویر ----------------
+const hasImages = data.images && data.images.length > 0;
+
+// تعیین ogImage فقط در صورت وجود عکس
+// تغییر در این خط: استفاده از .src.src برای گرفتن رشته URL
+const socialImage = hasImages ? data.images[0]?.src.src : undefined;
+
+// ---------------- لاجیک فرمت قیمت ----------------
+const formatPrice = (price?: number | null) => price?.toLocaleString("fa-IR") || "توافق";
+
+const currentUrl = Astro.url.href;
+---
+
+<BaseLayout meta={{ title, description, ogImage: socialImage }}>
+  <div class="mt-28 mb-20 px-4 sm:px-8">
+    <section class="mx-auto max-w-7xl">
+      <article class="w-full grow break-words" dir="rtl">
+        
+        {/* بخش هدر آگهی */}
+        <div id="property-hero" class="mb-12 border-b border-gray-200 pb-8 dark:border-gray-800">
+          <div class="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <h1 class="text-accent-2 text-2xl font-bold md:text-3xl" data-pagefind-body data-pagefind-meta="title">
+                {data.title}
+              </h1>
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-2 mt-3">
+                <span class="text-muted font-semibold">
+                  {toPersianDate(data.publishDate)}
+                </span>
+                <span class="text-muted">/</span>
+                <span class="bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 text-xs px-2 py-1 rounded-md">
+                  {data.status}
+                </span>
+              </div>
+            </div>
+            <div class="bg-blue-50 dark:bg-slate-800 p-4 rounded-lg text-left min-w-[200px]">
+              <span class="block text-sm text-muted">قیمت پایه</span>
+              <span class="block text-lg font-bold text-accent">
+                {data.deal.discriminant === "sale" 
+                  ? `${formatPrice(data.deal.value.price)} تومان` 
+                  : `${formatPrice(data.deal.value.deposit)} / ${formatPrice(data.deal.value.monthlyRent)}`
+                }
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex w-full flex-col gap-8 lg:flex-row lg:items-start lg:gap-12">
+          
+          {/* ستون اصلی (تصاویر و توضیحات) */}
+          <div class="w-full max-w-none min-w-0 lg:max-w-4xl space-y-8">
+            
+            {/* رندر شرطی اسلایدر تصاویر */}
+            {hasImages ? (
+              <div class="rounded-xl overflow-hidden shadow-md">
+                <Slider navigation={true} pagination={true} effect="fade" class="aspect-video">
+                  {data.images.map((img, index) => (
+                    <div class="swiper-slide">
+                      <Image 
+                        src={img.src} 
+                        alt={img.alt || `تصویر ${index + 1}`} 
+                        layout="full-width" 
+                        class="w-full h-full object-cover"
+                      />
+                    </div>
+                  ))}
+                </Slider>
+              </div>
+            ) : null}
+
+            {/* توضیحات ملک */}
+            <div class="prose prose-base lg:prose-lg dark:prose-invert max-w-none w-full">
+              <slot />
+            </div>
+
+            {/* بخش نقشه و مختصات */}
+            {hasValidCoordinates ? (
+              <div class="mt-8 border-t border-gray-200 dark:border-gray-800 pt-8">
+                <h2 class="text-xl font-bold text-accent-2 mb-4">موقعیت روی نقشه</h2>
+                
+                {/* دکمه‌های لینک به اپلیکیشن‌ها */}
+                <div class="flex flex-wrap gap-3 mb-4">
+                  <a href={`https://www.google.com/maps?q=${lat},${lng}`} target="_blank" rel="noopener" class="bg-blue-600 hover:bg-blue-700 text-white text-sm px-3 py-1.5 rounded-md transition-colors">
+                    گوگل مپ
+                  </a>
+                  <a href={`https://nshn.ir?lat=${lat}&lng=${lng}`} target="_blank" rel="noopener" class="bg-purple-600 hover:bg-purple-700 text-white text-sm px-3 py-1.5 rounded-md transition-colors">
+                    نقشه نشان
+                  </a>
+                  <a href={`https://balad.ir/location?latitude=${lat}&longitude=${lng}`} target="_blank" rel="noopener" class="bg-green-600 hover:bg-green-700 text-white text-sm px-3 py-1.5 rounded-md transition-colors">
+                    نقشه بلد
+                  </a>
+                </div>
+
+                {/* iframe گوگل مپ */}
+                <div class="rounded-xl overflow-hidden shadow-md border border-gray-200 dark:border-gray-700">
+                  <iframe
+                    src={`https://www.google.com/maps?q=${lat},${lng}&output=embed`}
+                    frameborder="0"
+                    style="min-height: 400px; width: 100%; border: 0;"
+                    allowfullscreen
+                    loading="lazy"
+                    aria-hidden="false"
+                    tabindex="0">
+                  </iframe>
+                </div>
+              </div>
+            ) : null}
+
+          </div>
+
+          {/* ستون کناری (مشخصات و فرم) */}
+          <aside class="w-full lg:w-80 lg:flex-shrink-0 lg:sticky lg:top-24 space-y-6">
+            
+            {/* باکس مشخصات با آیکون */}
+            <div class="bg-white dark:bg-slate-800 rounded-xl shadow-md p-5 border border-gray-100 dark:border-slate-700">
+              <h2 class="text-lg font-bold mb-4 border-b border-gray-100 dark:border-slate-700 pb-2">مشخصات ملک</h2>
+              
+              <ul class="space-y-3 text-sm">
+                {data.area && (
+                  <li class="flex items-center justify-between">
+                    <span class="flex items-center gap-2 text-muted">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path></svg>
+                      متراژ
+                    </span>
+                    <span class="font-semibold">{data.area} متر</span>
+                  </li>
+                )}
+                {data.rooms && (
+                  <li class="flex items-center justify-between">
+                    <span class="flex items-center gap-2 text-muted">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                      اتاق خواب
+                    </span>
+                    <span class="font-semibold">{data.rooms}</span>
+                  </li>
+                )}
+                {data.yearBuilt && (
+                  <li class="flex items-center justify-between">
+                    <span class="flex items-center gap-2 text-muted">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                      سال ساخت
+                    </span>
+                    <span class="font-semibold">{data.yearBuilt}</span>
+                  </li>
+                )}
+                {/* امکانات چک‌باکسی */}
+                {(data.hasParking || data.hasElevator || data.hasStorage || data.hasBalcony) && (
+                  <li class="flex flex-wrap gap-2 pt-2 border-t border-gray-100 dark:border-slate-700 mt-2">
+                    {data.hasParking && <span class="bg-gray-100 dark:bg-slate-700 px-2 py-1 rounded text-xs">پارکینگ</span>}
+                    {data.hasElevator && <span class="bg-gray-100 dark:bg-slate-700 px-2 py-1 rounded text-xs">آسانسور</span>}
+                    {data.hasStorage && <span class="bg-gray-100 dark:bg-slate-700 px-2 py-1 rounded text-xs">انباری</span>}
+                    {data.hasBalcony && <span class="bg-gray-100 dark:bg-slate-700 px-2 py-1 rounded text-xs">بالکن</span>}
+                  </li>
+                )}
+              </ul>
+            </div>
+
+            {/* فرم درخواست ملک */}
+            <div class="bg-white dark:bg-slate-800 rounded-xl shadow-md p-5 border border-gray-100 dark:border-slate-700" x-data="{ open: false, submitted: false }">
+              
+              <button 
+                @click="open = !open" 
+                class="w-full bg-accent hover:bg-accent/90 text-white font-bold py-3 rounded-lg transition-colors duration-200"
+              >
+                این ملک را می‌خواهم
+              </button>
+
+              <div x-show="open" x-transition class="mt-5">
+                <form 
+                  action="https://formspree.io/f/YOUR_FORM_ID" 
+                  method="POST"
+                  class="space-y-3"
+                  @submit="submitted = true"
+                >
+                  <input type="hidden" name="property_url" value={currentUrl} />
+                  <input type="hidden" name="property_title" value={title} />
+                  
+                  <div>
+                    <label class="block text-sm font-medium text-muted mb-1">نام و نام خانوادگی</label>
+                    <input type="text" name="name" required class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 dark:bg-slate-900 rounded-md focus:ring-2 focus:ring-accent" />
+                  </div>
+                  
+                  <div>
+                    <label class="block text-sm font-medium text-muted mb-1">شماره تماس</label>
+                    <input type="tel" name="phone" required class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 dark:bg-slate-900 rounded-md focus:ring-2 focus:ring-accent" />
+                  </div>
+                  
+                  <div>
+                    <label class="block text-sm font-medium text-muted mb-1">توضیحات (اختیاری)</label>
+                    <textarea name="description" rows="3" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 dark:bg-slate-900 rounded-md focus:ring-2 focus:ring-accent"></textarea>
+                  </div>
+
+                  <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2 rounded-md transition-colors">
+                    ارسال درخواست تماس
+                  </button>
+                </form>
+              </div>
+
+              <div x-show="submitted" x-transition class="mt-4 p-3 bg-green-50 text-green-700 dark:bg-green-900/30 dark:text-green-400 rounded-md text-sm">
+                درخواست شما با موفقیت ثبت شد. مشاور املاک در سریع‌ترین زمان با شما تماس خواهند گرفت.
+              </div>
+            </div>
+
+          </aside>
+        </div>
+      </article>
+    </section>
+  </div>
+</BaseLayout>

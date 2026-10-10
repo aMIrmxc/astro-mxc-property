@@ -4,6 +4,8 @@ import { Icon } from "astro-icon/components";
 import type { CollectionEntry } from "astro:content";
 import BaseLayout from "./Base.astro";
 import Slider from "@/components/Slider.astro";
+import SplitForm from "@/components/ui/SplitForm.astro";
+import { siteUrl } from "@/data/settings"; // ایمپورت آدرس سایت
 
 interface Props {
   property: CollectionEntry<"properties">;
@@ -12,6 +14,7 @@ interface Props {
 const { property } = Astro.props;
 const { data } = property;
 
+// 1. تابع تاریخ
 const toPersianDate = (date: Date) => {
   return new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
     year: "numeric",
@@ -20,9 +23,27 @@ const toPersianDate = (date: Date) => {
   }).format(date);
 };
 
-const title = data.title;
-const description = property.body?.slice(0, 150) || "مشاهده جزئیات این ملک در سایت املاک";
+// دیکشنری‌ها
+const propertyTypes = { apartment: "آپارتمان", villa: "ویلایی", commercial: "تجاری/اداری" };
+const dealTypes = { sale: "فروش", rent: "رهن و اجاره" };
 
+const formatPrice = (price?: number | null) => price ? price.toLocaleString("fa-IR") : "توافقی";
+
+// 2. ساخت خودکار SEO Description بر اساس مشخصات ملک
+const features: string[] = [];
+if (data.hasParking) features.push("پارکینگ");
+if (data.hasElevator) features.push("آسانسور");
+if (data.hasStorage) features.push("انباری");
+if (data.hasBalcony) features.push("بالکن");
+const featuresText = features.length > 0 ? `دارای ${features.join("، ")}.` : "";
+const basePrice = data.deal.discriminant === 'sale' ? data.deal.value.price : data.deal.value.deposit;
+
+const autoDescription = `${dealTypes[data.deal.discriminant]} ${propertyTypes[data.propertyType]} ${data.area} متری ${data.rooms ? data.rooms + ' خوابه' : ''} در ${data.region.province}، ${data.region.city}. ${featuresText} ${basePrice ? `قیمت/ودیعه: ${formatPrice(basePrice)} تومان.` : ''} کد ملک: ${property.id}`.trim();
+
+const title = `${dealTypes[data.deal.discriminant]} ${propertyTypes[data.propertyType]} ${data.area} متری در ${data.region.city}`;
+const description = autoDescription.slice(0, 160); // محدود کردن به 160 کاراکتر برای سئو
+
+// 3. مختصات و تصاویر
 let lat: number | null = null;
 let lng: number | null = null;
 
@@ -38,23 +59,37 @@ const hasValidCoordinates = lat !== null && lng !== null;
 const hasImages = data.images && data.images.length > 0;
 const socialImage = hasImages ? data.images[0]?.src.src : undefined;
 
-const formatPrice = (price?: number | null) => price ? price.toLocaleString("fa-IR") : "توافقی";
+// ساخت آدرس کامل برای اشتراک‌گذاری
+const fullUrl = `${siteUrl.replace(/\/$/, '')}${Astro.url.pathname}`;
 
-const currentUrl = Astro.url.href;
 
-const propertyTypes = { apartment: "آپارتمان", villa: "ویلایی", commercial: "تجاری/اداری" };
-const dealTypes = { sale: "فروش", rent: "رهن و اجاره" };
+
+const sharePrice = data.deal.discriminant === "sale" 
+  ? `قیمت: ${formatPrice(data.deal.value.price)} تومان` 
+  : `رهن: ${formatPrice(data.deal.value.deposit)} تومان | اجاره: ${formatPrice(data.deal.value.monthlyRent)} تومان`;
+
+// متنی که قرار است در کلیپ‌بورد کپی شود
+const shareText = `🏡 ${data.title}
+📍 ${data.region.province}، ${data.region.city}
+📐 متراژ: ${data.area} متر ${data.rooms ? `| ${data.rooms} خواب` : ''}
+💰 ${sharePrice}
+🔑 کد ملک: ${property.id}
+
+🔗 مشاهده جزئیات بیشتر:
+${fullUrl}`;
+
 ---
 
 <BaseLayout meta={{ title, description, ogImage: socialImage }}>
   <div dir="rtl" class="pt-24 pb-20 px-4 sm:px-6 lg:px-8 bg-gray-50 dark:bg-slate-900 min-h-screen">
     <div class="mx-auto max-w-7xl">
       
+      <!-- نویگیشن Breadcrumb -->
       <nav class="flex mb-6 text-sm text-gray-500 dark:text-gray-400" aria-label="Breadcrumb">
         <ol class="inline-flex items-center space-x-2 space-x-reverse rtl:space-x-reverse">
           <li><a href="/" class="hover:text-accent transition-colors">خانه</a></li>
           <li class="flex items-center"><Icon name="mdi:chevron-left" class="w-4 h-4 mx-1" /> <a href="/properties" class="hover:text-accent transition-colors">املاک</a></li>
-          <li class="flex items-center"><Icon name="mdi:chevron-left" class="w-4 h-4 mx-1" /> <a href={`/properties/${data.region.province}`} class="hover:text-accent transition-colors">{data.region.province}</a></li>
+          <li class="flex items-center"><Icon name="mdi:chevron-left" class="w-4 h-4 mx-1" /> <a class="text-gray-700 dark:text-gray-200">{data.region.province}</a></li>
           <li class="flex items-center"><Icon name="mdi:chevron-left" class="w-4 h-4 mx-1" /> <span class="text-gray-700 dark:text-gray-200">{data.region.city}</span></li>
         </ol>
       </nav>
@@ -66,7 +101,15 @@ const dealTypes = { sale: "فروش", rent: "رهن و اجاره" };
           
           {/* گالری تصاویر حرفه‌ای */}
           {hasImages && (
-            <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm overflow-hidden border border-gray-100 dark:border-slate-700">
+            <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm overflow-hidden border border-gray-100 dark:border-slate-700 relative">
+              
+              <!-- برچسب ویژه درخواستی در صورت پین بودن -->
+              {data.pinned && (
+                 <span class="bg-accent text-background absolute top-4 right-4 z-10 rounded px-3 py-1 text-sm font-bold shadow-md">
+                   ویژه
+                 </span>
+              )}
+
               <div class="grid grid-cols-1 md:grid-cols-4 gap-2 p-2">
                 <div class="md:col-span-3 relative rounded-xl overflow-hidden aspect-video md:aspect-auto md:h-full">
                   <Slider navigation={true} pagination={true} effect="fade">
@@ -93,12 +136,13 @@ const dealTypes = { sale: "فروش", rent: "رهن و اجاره" };
                       />
                     </a>
                   ))}
-                  {data.images.length > 4 && (
-                    <a href={data.images[4]?.src.src} class="glightbox relative rounded-lg overflow-hidden aspect-square bg-gray-900/50 flex items-center justify-center text-white font-bold text-lg" data-gallery="property-gallery">
-                      <Image src={data.images[4]?.src} alt="تصویر بیشتر" class="absolute inset-0 w-full h-full object-cover opacity-50" />
-                      <span class="relative z-10">+{data.images.length - 4} عکس</span>
-                    </a>
-                  )}
+                  {data.images.length > 4 && data.images[4] && (
+  <a href={data.images[4].src.src} class="glightbox relative rounded-lg overflow-hidden aspect-square bg-gray-900/50 flex items-center justify-center text-white font-bold text-lg cursor-pointer" data-gallery="property-gallery">
+    <Image src={data.images[4].src} alt="تصویر بیشتر" class="absolute inset-0 w-full h-full object-cover opacity-50" />
+    <span class="relative z-10">+{data.images.length - 4} عکس</span>
+  </a>
+)}
+
                 </div>
               </div>
             </div>
@@ -129,13 +173,59 @@ const dealTypes = { sale: "فروش", rent: "رهن و اجاره" };
                   </span>
                 </div>
               </div>
+              
+              <!-- دکمه‌های اشتراک گذاری -->
               <div class="flex gap-2">
-                <button class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-slate-700 text-gray-500 transition-colors" title="اشتراک‌گذاری">
-                  <Icon name="mdi:share-variant-outline" class="w-6 h-6" />
-                </button>
-                <button class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-slate-700 text-gray-500 transition-colors" title="ذخیره">
-                  <Icon name="mdi:heart-outline" class="w-6 h-6" />
-                </button>
+                <div 
+  x-data="{ 
+    copied: false,
+    textToCopy: decodeURIComponent(`{encodeURIComponent(shareText)}`),
+    async copy() {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(this.textToCopy);
+        } else {
+          // فال‌بک برای محیط‌هایی که پروتکل امن یا دسترسی مستقیم ندارند
+          const textArea = document.createElement('textarea');
+          textArea.value = this.textToCopy;
+          textArea.style.position = 'fixed';
+          textArea.style.left = '-999999px';
+          document.body.appendChild(textArea);
+          textArea.focus();
+          textArea.select();
+          document.execCommand('copy');
+          textArea.remove();
+        }
+        
+        this.copied = true;
+        setTimeout(() => this.copied = false, 2500);
+
+        // استفاده از Modal که در utils/alert شما وجود دارد
+        if (window.Swal) {
+          window.Swal.fire({
+            title: 'کپی شد!',
+            text: 'مشخصات و لینک آگهی در کلیپ‌بورد کپی شد.',
+            icon: 'success',
+            timer: 2000,
+            showConfirmButton: false
+          });
+        }
+      } catch (err) {
+        console.error('Copy error:', err);
+      }
+    }
+  }"
+>
+  <button 
+  id="share-btn"
+  type="button"
+  data-share-text={shareText}
+  class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-slate-700 text-gray-500 transition-colors flex items-center justify-center cursor-pointer" 
+  title="اشتراک‌گذاری و کپی اطلاعات"
+>
+  <Icon name="mdi:share-variant-outline" class="w-6 h-6" />
+</button>
+</div>
               </div>
             </div>
 
@@ -156,7 +246,7 @@ const dealTypes = { sale: "فروش", rent: "رهن و اجاره" };
                 <div class="text-center">
                   <Icon name="mdi:home-floor-1" class="w-8 h-8 mx-auto text-accent mb-1" />
                   <div class="text-sm text-gray-500 dark:text-gray-400">طبقه</div>
-                  <div class="font-bold text-gray-900 dark:text-white">{data.floor} از {data.totalFloors}</div>
+                  <div class="font-bold text-gray-900 dark:text-white">{data.floor} {data.totalFloors ? `از ${data.totalFloors}` : ''}</div>
                 </div>
               )}
               {data.yearBuilt !== null && (
@@ -277,7 +367,7 @@ const dealTypes = { sale: "فروش", rent: "رهن و اجاره" };
               </div>
               <div class="rounded-xl overflow-hidden border border-gray-200 dark:border-slate-700">
                 <iframe
-                  src={`https://www.google.com/maps?q=${lat},${lng}&output=embed`}
+                  src={`https://www.google.com/maps?q=${lat},${lng}&z=15&output=embed`}
                   frameborder="0"
                   style="min-height: 400px; width: 100%; border: 0;"
                   allowfullscreen
@@ -289,8 +379,18 @@ const dealTypes = { sale: "فروش", rent: "رهن و اجاره" };
         </div>
 
         {/* ستون کناری */}
+        {/* ستون کناری */}
         <aside class="lg:col-span-4 space-y-6">
-          <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg p-6 border border-gray-100 dark:border-slate-700 lg:sticky lg:top-24">
+          <!-- تغییر lg:top-24 به lg:top-6 برای کاهش فاصله از بالا هنگام اسکرول -->
+          <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg p-6 border border-gray-100 dark:border-slate-700 lg:sticky lg:top-6">
+            
+            <!-- نمایش کد آگهی -->
+            <div class="flex justify-between items-center mb-6 pb-4 border-b border-gray-100 dark:border-slate-700">
+               <span class="text-sm font-medium text-gray-500 dark:text-gray-400">کد آگهی:</span>
+               <span class="font-mono text-sm bg-gray-100 dark:bg-slate-700 px-2 py-1 rounded text-gray-700 dark:text-gray-300">{property.id}</span>
+            </div>
+
+            <!-- قیمت -->
             <div class="mb-6">
               <span class="text-sm text-gray-500 dark:text-gray-400 block mb-1">
                 {data.deal.discriminant === "sale" ? "قیمت کل" : "مبلغ رهن و اجاره"}
@@ -317,59 +417,58 @@ const dealTypes = { sale: "فروش", rent: "رهن و اجاره" };
               </div>
               <div>
                 <div class="font-bold text-gray-900 dark:text-white">مشاور املاک</div>
-                <div class="text-sm text-gray-500 dark:text-gray-400">پاسخگوی ۲۴ ساعته</div>
+                <div class="text-sm text-gray-500 dark:text-gray-400">پاسخگوی درخواست‌های شما</div>
               </div>
             </div>
 
-            <div x-data="{ open: false, submitted: false }">
+            <div x-data="{ open: false }">
+              <!-- اضافه شدن x-show="!open" برای مخفی شدن دکمه پس از کلیک -->
               <button 
-                @click="open = !open" 
+                x-show="!open"
+                @click="open = true" 
+                x-transition
                 class="w-full bg-accent hover:bg-accent/90 text-white font-bold py-3 rounded-xl transition-all duration-200 flex items-center justify-center gap-2 shadow-md hover:shadow-lg"
               >
                 <Icon name="mdi:phone-in-talk" class="w-5 h-5" />
                 درخواست بازدید و تماس
               </button>
 
-              <div x-show="open" x-transition x-cloak class="mt-5">
-                <form 
-                  action="https://formspree.io/f/YOUR_FORM_ID" 
-                  method="POST"
-                  class="space-y-4"
-                  @submit="submitted = true"
-                >
-                  <input type="hidden" name="property_url" value={currentUrl} />
-                  <input type="hidden" name="property_title" value={title} />
+              <div x-show="open" x-collapse x-cloak class="mt-2">
+                <SplitForm accessKey="YOUR_SPLITFORM_ACCESS_KEY" class="space-y-4">
+                  <input type="hidden" name="کد_آگهی" value={property.id} />
+                  <input type="hidden" name="لینک_آگهی" value={fullUrl} />
                   
                   <div>
                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">نام و نام خانوادگی</label>
-                    <input type="text" name="name" required class="w-full px-4 py-2.5 border border-gray-200 dark:border-slate-600 dark:bg-slate-900 rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent outline-none transition-all" />
+                    <input type="text" name="نام" required class="w-full px-4 py-2.5 border border-gray-200 dark:border-slate-600 dark:bg-slate-900 rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent outline-none transition-all" />
                   </div>
                   
                   <div>
                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">شماره تماس</label>
-                    <input type="tel" name="phone" required class="w-full px-4 py-2.5 border border-gray-200 dark:border-slate-600 dark:bg-slate-900 rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent outline-none transition-all" />
+                    <input type="tel" name="شماره_تماس" required class="w-full px-4 py-2.5 border border-gray-200 dark:border-slate-600 dark:bg-slate-900 rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent outline-none transition-all" />
                   </div>
                   
                   <div>
                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">توضیحات</label>
-                    <textarea name="description" rows="3" placeholder="مثلا: امکان بازدید در روزهای تعطیل هست؟" class="w-full px-4 py-2.5 border border-gray-200 dark:border-slate-600 dark:bg-slate-900 rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent outline-none transition-all resize-none"></textarea>
+                    <textarea name="توضیحات" rows="3" placeholder="مثلا: امکان بازدید در روزهای تعطیل هست؟" class="w-full px-4 py-2.5 border border-gray-200 dark:border-slate-600 dark:bg-slate-900 rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent outline-none transition-all resize-none"></textarea>
                   </div>
 
-                  <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-lg transition-colors flex items-center justify-center gap-2">
-                    <Icon name="mdi:send" class="w-5 h-5" />
-                    ارسال درخواست
-                  </button>
-                </form>
-              </div>
-
-              <div x-show="submitted" x-transition x-cloak class="mt-4 p-4 bg-green-50 text-green-700 dark:bg-green-900/30 dark:text-green-400 rounded-lg text-sm text-center font-medium">
-                <Icon name="mdi:check-circle" class="w-6 h-6 mx-auto mb-1" />
-                درخواست شما ثبت شد.
+                  <div class="flex gap-2">
+                    <button type="submit" class="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-lg transition-colors flex items-center justify-center gap-2">
+                      <Icon name="mdi:send" class="w-5 h-5" />
+                      ارسال 
+                    </button>
+                    <!-- دکمه انصراف برای بستن فرم و نمایش مجدد دکمه اصلی -->
+                    <button type="button" @click="open = false" class="bg-gray-200 hover:bg-gray-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-gray-700 dark:text-gray-200 font-bold py-3 px-4 rounded-lg transition-colors">
+                      انصراف
+                    </button>
+                  </div>
+                </SplitForm>
               </div>
             </div>
             
-            <div class="mt-6 pt-6 border-t border-gray-100 dark:border-slate-700 text-center">
-              <p class="text-xs text-gray-500 dark:text-gray-400 mb-1">تاریخ ثبت آگهی</p>
+            <div class="mt-6 pt-6 border-t border-gray-100 dark:border-slate-700 text-center flex justify-between items-center">
+              <p class="text-xs text-gray-500 dark:text-gray-400">تاریخ ثبت آگهی:</p>
               <p class="text-sm font-medium text-gray-700 dark:text-gray-300">{toPersianDate(data.publishDate)}</p>
             </div>
           </div>
@@ -379,3 +478,61 @@ const dealTypes = { sale: "فروش", rent: "رهن و اجاره" };
     </div>
   </div>
 </BaseLayout>
+
+<script>
+  import { Modal } from "@/utils/alert";
+
+  function setupShareButton() {
+    const shareBtn = document.getElementById("share-btn");
+    if (!shareBtn || shareBtn.dataset.initialized === "true") return;
+
+    shareBtn.dataset.initialized = "true";
+
+    shareBtn.addEventListener("click", async () => {
+      const textToCopy = shareBtn.getAttribute("data-share-text");
+      if (!textToCopy) return;
+
+      try {
+        // روش مدرن کپی
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(textToCopy);
+        } else {
+          // روش جایگزین (Fallback) در صورت فعال نبودن HTTPS
+          const textArea = document.createElement("textarea");
+          textArea.value = textToCopy;
+          textArea.style.position = "fixed";
+          textArea.style.left = "-999999px";
+          textArea.style.top = "-999999px";
+          document.body.appendChild(textArea);
+          textArea.focus();
+          textArea.select();
+          document.execCommand("copy");
+          textArea.remove();
+        }
+
+        // نمایش پیام موفقیت با ابزار alert خود پروژه
+        await Modal.fire({
+          title: "کپی شد!",
+          text: "مشخصات و لینک آگهی در کلیپ‌بورد ذخیره شد.",
+          icon: "success",
+          timer: 2000,
+          showConfirmButton: false,
+        });
+      } catch (err) {
+        console.error("خطا در کپی کردن:", err);
+        Modal.fire({
+          title: "خطا",
+          text: "امکان کپی در کلیپ‌بورد وجود ندارد.",
+          icon: "error",
+          confirmButtonText: "متوجه شدم",
+        });
+      }
+    });
+  }
+
+  // اجرای بلافاصله در لود عادی
+  setupShareButton();
+
+  // سازگاری با رفت‌وآمد بین صفحات در Astro
+  document.addEventListener("astro:page-load", setupShareButton);
+</script>

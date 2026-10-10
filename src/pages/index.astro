@@ -14,6 +14,7 @@ import CountUp from "@/components/ui/CountUp.astro";
 import TestForm from "@/components/ui/TestForm.astro";
 
 import infoData from "../../data/info.json";
+import LatestProperties from "@/components/LatestProperties.astro";
 
 const meta = {
 	title: infoData.siteMeta.title,
@@ -173,17 +174,21 @@ const properties = await getCollection("properties");
 			</section>
 			<TestForm />
 		</div>
-	</div>
 
-	<div>
-		<ul>
-			{
-				properties.map((property) => (
-					<li>
-						<a href={`/properties/${property.id}`}>{property.data.title}</a>
-					</li>
-				))
-			}
-		</ul>
+		<div>
+			<ul>
+				{
+					properties.map((property) => (
+						<li>
+							<a href={`/properties/${property.id}`}>{property.data.title}</a>
+						</li>
+					))
+				}
+			</ul>
+		</div>
+
+		<div>
+			<LatestProperties title="جدیدترین فایل‌های مشاورین"  />
+		</div>
 	</div>
 </PageLayout>

@@ -12,7 +12,7 @@ status: موجود
 pinned: false
 region:
   discriminant: تهران
-  value: ارجمند
+  value: دماوند
 latitude: 50
 longitude: 50
 floor: 1

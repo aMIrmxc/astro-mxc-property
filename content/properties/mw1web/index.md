@@ -12,13 +12,14 @@ status: موجود
 pinned: false
 region:
   discriminant: تهران
-  value: ارجمند
+  value: جوادآباد
 latitude: 50
 longitude: 50
 hasParking: false
 hasElevator: false
 hasStorage: false
 hasBalcony: false
+additionalFeatures: {}
 images:
   - '@/assets/image/properties/mw1web/images/0.jpeg'
   - '@/assets/image/properties/mw1web/images/1.png'

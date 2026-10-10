@@ -68,7 +68,7 @@ const alpineDataPromises = properties.map(async (p) => {
         f: p.data.floor ?? null, // طبقه (null در صورت نبود)
         tf: p.data.totalFloors ?? null, // از چند طبقه (null در صورت نبود)
         i: optimizedImage, // تصویر بهینه‌شده
-        u: `/${p.data.region.province}/c/${p.data.region.city}/${p.data.district || 'all'}/${p.data.propertyType}/${p.id}`,
+        u: `/properties/${p.id}`,
         pi: p.data.pinned, // ویژه
     };
 });

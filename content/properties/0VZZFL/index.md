@@ -10,12 +10,12 @@ publishDate: 2026-09-29
 status: اجاره‌رفته
 pinned: true
 region:
-  discriminant: تهران
-  value: ارجمند
+  discriminant: اصفهان
+  value: اصفهان
 district: منطقه
+coordinates: 32.632486 , 51.697940 مثال
 latitude: 50
 longitude: 50
-coordinates: 32.632486 , 51.697940 مثال
 floor: 1
 totalFloors: .nan
 rooms: 1

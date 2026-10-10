@@ -57,7 +57,27 @@ const currentUrl = Astro.url.href;
         
         {/* بخش هدر آگهی */}
         <div id="property-hero" class="mb-12 border-b border-gray-200 pb-8 dark:border-gray-800">
+            
           <div class="flex flex-wrap items-start justify-between gap-4">
+
+                        {/* رندر شرطی اسلایدر تصاویر */}
+            {hasImages ? (
+              <div class="rounded-xl overflow-hidden shadow-md">
+                <Slider navigation={true} pagination={true} effect="fade" class="aspect-video">
+                  {data.images.map((img, index) => (
+                    <div class="swiper-slide">
+                      <Image 
+                        src={img.src} 
+                        alt={img.alt || `تصویر ${index + 1}`} 
+                        layout="full-width" 
+                        class="w-full h-full object-cover"
+                      />
+                    </div>
+                  ))}
+                </Slider>
+              </div>
+            ) : null}
+
             <div>
               <h1 class="text-accent-2 text-2xl font-bold md:text-3xl" data-pagefind-body data-pagefind-meta="title">
                 {data.title}
@@ -89,28 +109,6 @@ const currentUrl = Astro.url.href;
           {/* ستون اصلی (تصاویر و توضیحات) */}
           <div class="w-full max-w-none min-w-0 lg:max-w-4xl space-y-8">
             
-            {/* رندر شرطی اسلایدر تصاویر */}
-            {hasImages ? (
-              <div class="rounded-xl overflow-hidden shadow-md">
-                <Slider navigation={true} pagination={true} effect="fade" class="aspect-video">
-                  {data.images.map((img, index) => (
-                    <div class="swiper-slide">
-                      <Image 
-                        src={img.src} 
-                        alt={img.alt || `تصویر ${index + 1}`} 
-                        layout="full-width" 
-                        class="w-full h-full object-cover"
-                      />
-                    </div>
-                  ))}
-                </Slider>
-              </div>
-            ) : null}
-
-            {/* توضیحات ملک */}
-            <div class="prose prose-base lg:prose-lg dark:prose-invert max-w-none w-full">
-              <slot />
-            </div>
 
             {/* بخش نقشه و مختصات */}
             {hasValidCoordinates ? (
@@ -144,6 +142,11 @@ const currentUrl = Astro.url.href;
                 </div>
               </div>
             ) : null}
+
+                        {/* توضیحات ملک */}
+            <div class="prose prose-base lg:prose-lg dark:prose-invert max-w-none w-full">
+              <slot />
+            </div>
 
           </div>
 

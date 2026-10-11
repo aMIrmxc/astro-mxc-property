@@ -8,7 +8,7 @@ import SplitForm from "@/components/ui/SplitForm.astro";
 import { siteUrl } from "@/data/settings";
 
 interface Props {
-  property: CollectionEntry<"properties">;
+	property: CollectionEntry<"properties">;
 }
 
 const { property } = Astro.props;
@@ -16,42 +16,69 @@ const { data } = property;
 
 // ۱. توابع و دیکشنری‌ها
 const toPersianDate = (date: Date) => {
-  return new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  }).format(date);
+	return new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+		year: "numeric",
+		month: "long",
+		day: "numeric",
+	}).format(date);
 };
 
-const propertyTypes = { apartment: "آپارتمان", villa: "ویلایی", commercial: "تجاری/اداری" };
-const dealTypes = { sale: "فروش", rent: "رهن و اجاره" };
+const propertyTypes = { apartment: " آپارتمان", villa: " ویلایی", commercial: " تجاری/اداری" };
+const dealTypes = { sale: " فروش", rent: " رهن و اجاره" };
 
 const formatPrice = (price?: number | null) => (price ? price.toLocaleString("fa-IR") : "توافقی");
 
-// ۲. ساخت خودکار SEO Description بر اساس مشخصات ملک
+// ۲. ساخت خودکار SEO Description
 const features: string[] = [];
 if (data.hasParking) features.push("پارکینگ");
 if (data.hasElevator) features.push("آسانسور");
 if (data.hasStorage) features.push("انباری");
 if (data.hasBalcony) features.push("بالکن");
-const featuresText = features.length > 0 ? `دارای ${features.join("، ")}.` : "";
-const basePrice = data.deal.discriminant === "sale" ? data.deal.value.price : data.deal.value.deposit;
+const featuresText = features.length > 0 ? `دارای ${features.join("، ")}` : "";
 
-const autoDescription = `${dealTypes[data.deal.discriminant]} ${propertyTypes[data.propertyType]} ${data.area} متری ${data.rooms ? data.rooms + " خوابه" : ""} در ${data.region.province}، ${data.region.city}. ${featuresText} ${basePrice ? `قیمت/ودیعه: ${formatPrice(basePrice)} تومان.` : ""} کد ملک: ${property.id}`.trim();
+const locationText = [data.region.province, data.region.city, data.district]
+	.filter(Boolean)
+	.join("، ");
+const floorText =
+	data.floor !== null && data.floor !== undefined
+		? `طبقه ${data.floor === 0 ? "همکف" : data.floor}${data.totalFloors ? ` از ${data.totalFloors}` : ""}`
+		: "";
+const yearText = data.yearBuilt ? `ساخت ${data.yearBuilt}` : "";
 
-const title = `${dealTypes[data.deal.discriminant]} ${propertyTypes[data.propertyType]} ${data.area} متری در ${data.region.city}`;
-const description = autoDescription.slice(0, 160);
+const priceDetail =
+	data.deal.discriminant === "sale"
+		? `قیمت: ${formatPrice(data.deal.value.price)} تومان`
+		: `ودیعه: ${formatPrice(data.deal.value.deposit)} تومان | اجاره: ${formatPrice(data.deal.value.monthlyRent)} تومان`;
+
+const autoDescription = [
+	`${dealTypes[data.deal.discriminant]} ${propertyTypes[data.propertyType]} ${data.area} متری${data.rooms ? `، ${data.rooms} خواب` : ""}`,
+	`در ${locationText}`,
+	floorText || null,
+	yearText || null,
+	featuresText || null,
+	priceDetail,
+]
+	.filter(Boolean)
+	.join(" - ");
+
+const title = data.title;
+const description =
+	autoDescription.length > 160 ? `${autoDescription.slice(0, 157)}...` : autoDescription;
 
 // ۳. مختصات و تصاویر
 let lat: number | null = null;
 let lng: number | null = null;
 
-if (data.coordinates && typeof data.coordinates.lat === "number" && typeof data.coordinates.lng === "number") {
-  lat = data.coordinates.lat;
-  lng = data.coordinates.lng;
+if (
+	data.coordinates &&
+	typeof data.coordinates.lat === "number" &&
+	typeof data.coordinates.lng === "number"
+) {
+	lat = data.coordinates.lat;
+	lng = data.coordinates.lng;
 } else if (typeof data.latitude === "number" && typeof data.longitude === "number") {
-  lat = data.latitude;
-  lng = data.longitude;
+	lat = data.latitude;
+	lng = data.longitude;
 }
 
 const hasValidCoordinates = lat !== null && lng !== null;
@@ -60,427 +87,659 @@ const socialImage = hasImages ? data.images[0]?.src.src : undefined;
 
 const fullUrl = `${siteUrl.replace(/\/$/, "")}${Astro.url.pathname}`;
 
-const sharePrice =
-  data.deal.discriminant === "sale"
-    ? `قیمت: ${formatPrice(data.deal.value.price)} تومان`
-    : `رهن: ${formatPrice(data.deal.value.deposit)} تومان | اجاره: ${formatPrice(data.deal.value.monthlyRent)} تومان`;
+// ۵. ساخت خودکار متن اشتراک‌گذاری (shareText)
+const shareSpecs: string[] = [];
+if (floorText) shareSpecs.push(floorText);
+if (yearText) shareSpecs.push(`سال ${yearText}`);
 
-const shareText = `🏡 ${data.title}
-📍 ${data.region.province}، ${data.region.city}
-📐 متراژ: ${data.area} متر ${data.rooms ? `| ${data.rooms} خواب` : ""}
-💰 ${sharePrice}
-🔑 کد ملک: ${property.id}
+const shareLines = [
+	`🏡 ${dealTypes[data.deal.discriminant]} ${propertyTypes[data.propertyType]}: ${data.title}`,
+	`📍 موقعیت: ${locationText}`,
+	`📐 متراژ: ${data.area} متر${data.rooms ? ` | ${data.rooms} خواب` : ""}`,
+	shareSpecs.length > 0 ? `🏢 مشخصات: ${shareSpecs.join(" | ")}` : null,
+	features.length > 0 ? `✨ امکانات: ${features.join("، ")}` : null,
+	data.additionalFeatures?.documentStatus
+		? `📄 وضعیت سند: ${data.additionalFeatures.documentStatus}`
+		: null,
+	`💰 ${priceDetail}`,
+	data.status !== "موجود" ? `📌 وضعیت: ${data.status}` : null,
+	`🔑 کد ملک: ${property.id}`,
+	`\n🔗 جزئیات بیشتر و تصاویر:\n${fullUrl}`,
+].filter(Boolean);
 
-🔗 مشاهده جزئیات بیشتر:
-${fullUrl}`;
+const shareText = shareLines.join("\n");
 ---
 
 <BaseLayout meta={{ title, description, ogImage: socialImage }}>
-  {/* ======================================================== */}
-  {/* بخش اختصاصی ایندکس Pagefind                             */}
-  {/* فقط عنوان، توضیحات خودکار و کد آگهی ایندکس می‌شوند      */}
-  {/* ======================================================== */}
-  <div data-pagefind-body class="sr-only">
-    <h1 data-pagefind-meta="title">{data.title}</h1>
-    <p>{autoDescription}</p>
-    <span>کد ملک: {property.id}</span>
-    <span>{property.id}</span>
-    {socialImage && (
-      <img src={socialImage} alt={data.title} data-pagefind-meta="image[src]" />
-    )}
-  </div>
+	{/* ======================================================== */}
+	{/* بخش اختصاصی ایندکس Pagefind                             */}
+	{/* فقط عنوان، توضیحات خودکار و کد آگهی ایندکس می‌شوند      */}
+	{/* ======================================================== */}
+	<div data-pagefind-body class="sr-only">
+		<h1 data-pagefind-meta="title">{data.title}</h1>
+		<p>{autoDescription}</p>
+		<span>کد ملک: {property.id}</span>
+		<span>{property.id}</span>
+		<!-- {socialImage && <img src={socialImage} alt={data.title} data-pagefind-meta="image[src]" />} -->
+	</div>
 
-  <div dir="rtl" class="pt-24 pb-20 px-4 sm:px-6 lg:px-8 bg-gray-50 dark:bg-slate-900 min-h-screen">
-    <div class="mx-auto max-w-7xl">
-      <!-- Breadcrumb -->
-      <nav class="flex mb-6 text-sm text-gray-500 dark:text-gray-400" aria-label="Breadcrumb">
-        <ol class="inline-flex items-center space-x-2 space-x-reverse rtl:space-x-reverse">
-          <li><a href="/" class="hover:text-accent transition-colors">خانه</a></li>
-          <li class="flex items-center"><Icon name="mdi:chevron-left" class="w-4 h-4 mx-1" /> <a href="/properties" class="hover:text-accent transition-colors">املاک</a></li>
-          <li class="flex items-center"><Icon name="mdi:chevron-left" class="w-4 h-4 mx-1" /> <a class="text-gray-700 dark:text-gray-200">{data.region.province}</a></li>
-          <li class="flex items-center"><Icon name="mdi:chevron-left" class="w-4 h-4 mx-1" /> <span class="text-gray-700 dark:text-gray-200">{data.region.city}</span></li>
-        </ol>
-      </nav>
+	<div dir="rtl" class="min-h-screen bg-gray-50 px-4 pt-24 pb-20 sm:px-6 lg:px-8 dark:bg-slate-900">
+		<div class="mx-auto max-w-7xl">
+			<!-- Breadcrumb -->
+			<nav class="mb-6 flex text-sm text-gray-500 dark:text-gray-400" aria-label="Breadcrumb">
+				<ol class="inline-flex items-center space-x-2 space-x-reverse rtl:space-x-reverse">
+					<li><a href="/" class="hover:text-accent transition-colors">خانه</a></li>
+					<li class="flex items-center">
+						<Icon name="mdi:chevron-left" class="mx-1 h-4 w-4" />
+						<a href="/properties" class="hover:text-accent transition-colors">املاک</a>
+					</li>
+					<li class="flex items-center">
+						<Icon name="mdi:chevron-left" class="mx-1 h-4 w-4" />
+						<a class="text-gray-700 dark:text-gray-200">{data.region.province}</a>
+					</li>
+					<li class="flex items-center">
+						<Icon name="mdi:chevron-left" class="mx-1 h-4 w-4" />
+						<span class="text-gray-700 dark:text-gray-200">{data.region.city}</span>
+					</li>
+				</ol>
+			</nav>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        {/* ستون اصلی */}
-        <div class="lg:col-span-8 space-y-6">
-          {/* گالری تصاویر */}
-          {hasImages && (
-            <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm overflow-hidden border border-gray-100 dark:border-slate-700 relative">
-              {data.pinned && (
-                <span class="bg-accent text-background absolute top-4 right-4 z-10 rounded px-3 py-1 text-sm font-bold shadow-md">
-                  ویژه
-                </span>
-              )}
+			<div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
+				{/* ستون اصلی */}
+				<div class="space-y-6 lg:col-span-8">
+					{/* گالری تصاویر */}
+					{
+						hasImages && (
+							<div class="relative overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800">
+								{data.pinned && (
+									<span class="bg-accent text-background absolute top-4 right-4 z-10 rounded px-3 py-1 text-sm font-bold shadow-md">
+										ویژه
+									</span>
+								)}
 
-              <div class="grid grid-cols-1 md:grid-cols-4 gap-2 p-2">
-                <div class="md:col-span-3 relative rounded-xl overflow-hidden aspect-video md:aspect-auto md:h-full">
-                  <Slider navigation={true} pagination={true} effect="fade">
-                    {data.images.map((img, index) => (
-                      <div class="swiper-slide">
-                        <a href={img.src.src} class="glightbox h-full block" data-gallery="property-gallery">
-                          <Image
-                            src={img.src}
-                            alt={img.alt || `تصویر ${index + 1}`}
-                            class="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
-                          />
-                        </a>
-                      </div>
-                    ))}
-                  </Slider>
-                </div>
-                <div class="hidden md:grid grid-cols-1 gap-2">
-                  {data.images.slice(1, 4).map((img, index) => (
-                    <a href={img.src.src} class="glightbox relative rounded-lg overflow-hidden aspect-square" data-gallery="property-gallery">
-                      <Image
-                        src={img.src}
-                        alt={img.alt || `تصویر ${index + 2}`}
-                        class="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
-                      />
-                    </a>
-                  ))}
-                  {data.images.length > 4 && data.images[4] && (
-                    <a href={data.images[4].src.src} class="glightbox relative rounded-lg overflow-hidden aspect-square bg-gray-900/50 flex items-center justify-center text-white font-bold text-lg cursor-pointer" data-gallery="property-gallery">
-                      <Image src={data.images[4].src} alt="تصویر بیشتر" class="absolute inset-0 w-full h-full object-cover opacity-50" />
-                      <span class="relative z-10">+{data.images.length - 4} عکس</span>
-                    </a>
-                  )}
-                </div>
-              </div>
-            </div>
-          )}
+								<div class="grid grid-cols-1 gap-2 p-2 md:grid-cols-4">
+									<div class="relative aspect-video overflow-hidden rounded-xl md:col-span-3 md:aspect-auto md:h-full">
+										<Slider navigation={true} pagination={true} effect="fade">
+											{data.images.map((img, index) => (
+												<div class="swiper-slide">
+													<a
+														href={img.src.src}
+														class="glightbox block h-full"
+														data-gallery="property-gallery"
+													>
+														<Image
+															src={img.src}
+															alt={img.alt || `تصویر ${index + 1}`}
+															class="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
+														/>
+													</a>
+												</div>
+											))}
+										</Slider>
+									</div>
+									<div class="hidden grid-cols-1 gap-2 md:grid">
+										{data.images.slice(1, 4).map((img, index) => (
+											<a
+												href={img.src.src}
+												class="glightbox relative aspect-square overflow-hidden rounded-lg"
+												data-gallery="property-gallery"
+											>
+												<Image
+													src={img.src}
+													alt={img.alt || `تصویر ${index + 2}`}
+													class="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
+												/>
+											</a>
+										))}
+										{data.images.length > 4 && data.images[4] && (
+											<a
+												href={data.images[4].src.src}
+												class="glightbox relative flex aspect-square cursor-pointer items-center justify-center overflow-hidden rounded-lg bg-gray-900/50 text-lg font-bold text-white"
+												data-gallery="property-gallery"
+											>
+												<Image
+													src={data.images[4].src}
+													alt="تصویر بیشتر"
+													class="absolute inset-0 h-full w-full object-cover opacity-50"
+												/>
+												<span class="relative z-10">+{data.images.length - 4} عکس</span>
+											</a>
+										)}
+									</div>
+								</div>
+							</div>
+						)
+					}
 
-          {/* هدر و عنوان ملک */}
-          <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm p-6 border border-gray-100 dark:border-slate-700">
-            <div class="flex flex-wrap items-start justify-between gap-4 mb-4">
-              <div>
-                <div class="flex items-center gap-2 mb-2">
-                  <span class="bg-accent-2/10 text-accent-2 text-xs font-bold px-3 py-1 rounded-full">
-                    {dealTypes[data.deal.discriminant]} {propertyTypes[data.propertyType]}
-                  </span>
-                  <span class={`text-xs font-bold px-3 py-1 rounded-full ${
-                    data.status === "موجود" ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400" : "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
-                  }`}>
-                    {data.status}
-                  </span>
-                </div>
-                <h1 class="text-2xl md:text-3xl font-extrabold text-gray-900 dark:text-white">
-                  {data.title}
-                </h1>
-                <div class="flex items-center gap-2 text-gray-500 dark:text-gray-400 mt-2">
-                  <Icon name="mdi:map-marker-outline" class="w-5 h-5 text-accent" />
-                  <span>
-                    {data.region.province}، {data.region.city}
-                    {data.district && `، ${data.district}`}
-                  </span>
-                </div>
-              </div>
+					{/* هدر و عنوان ملک */}
+					<div
+						class="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-800"
+					>
+						<div class="mb-4 flex flex-wrap items-start justify-between gap-4">
+							<div>
+								<div class="mb-2 flex items-center gap-2">
+									<span
+										class="bg-accent-2/10 text-accent-2 rounded-full px-3 py-1 text-xs font-bold"
+									>
+										{dealTypes[data.deal.discriminant]}
+										{propertyTypes[data.propertyType]}
+									</span>
+									<span
+										class={`text-xs font-bold px-3 py-1 rounded-full ${
+											data.status === "موجود"
+												? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
+												: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
+										}`}
+									>
+										{data.status}
+									</span>
+								</div>
+								<h1 class="text-2xl font-extrabold text-gray-900 md:text-3xl dark:text-white">
+									{data.title}
+								</h1>
+								<div class="mt-2 flex items-center gap-2 text-gray-500 dark:text-gray-400">
+									<Icon name="mdi:map-marker-outline" class="text-accent h-5 w-5" />
+									<span>
+										{data.region.province}، {data.region.city}
+										{data.district && `، ${data.district}`}
+									</span>
+								</div>
+							</div>
 
-              <!-- دکمه اشتراک‌گذاری -->
-              <div class="flex gap-2">
-                <button
-                  id="share-btn"
-                  type="button"
-                  data-share-text={shareText}
-                  class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-slate-700 text-gray-500 transition-colors flex items-center justify-center cursor-pointer"
-                  title="اشتراک‌گذاری و کپی اطلاعات"
-                >
-                  <Icon name="mdi:share-variant-outline" class="w-6 h-6" />
-                </button>
-              </div>
-            </div>
+							<div class="flex gap-2">
+								<!-- دکمه کپی در کلیپ‌بورد -->
+								<button
+									id="copy-btn"
+									type="button"
+									data-copy-text={shareText}
+									class="flex cursor-pointer items-center justify-center rounded-full p-2 text-gray-500 transition-colors hover:bg-gray-100 dark:hover:bg-slate-700"
+									title="کپی در کلیپ‌بورد"
+								>
+									<Icon name="mdi:content-copy" class="h-6 w-6" />
+								</button>
 
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 pt-6 border-t border-gray-100 dark:border-slate-700">
-              <div class="text-center">
-                <Icon name="mdi:expand-all" class="w-8 h-8 mx-auto text-accent mb-1" />
-                <div class="text-sm text-gray-500 dark:text-gray-400">متراژ</div>
-                <div class="font-bold text-gray-900 dark:text-white">{data.area} متر</div>
-              </div>
-              {data.rooms !== null && (
-                <div class="text-center">
-                  <Icon name="mdi:bed-king-outline" class="w-8 h-8 mx-auto text-accent mb-1" />
-                  <div class="text-sm text-gray-500 dark:text-gray-400">اتاق خواب</div>
-                  <div class="font-bold text-gray-900 dark:text-white">{data.rooms}</div>
-                </div>
-              )}
-              {data.floor !== null && (
-                <div class="text-center">
-                  <Icon name="mdi:home-floor-1" class="w-8 h-8 mx-auto text-accent mb-1" />
-                  <div class="text-sm text-gray-500 dark:text-gray-400">طبقه</div>
-                  <div class="font-bold text-gray-900 dark:text-white">{data.floor} {data.totalFloors ? `از ${data.totalFloors}` : ""}</div>
-                </div>
-              )}
-              {data.yearBuilt !== null && (
-                <div class="text-center">
-                  <Icon name="mdi:calendar-clock" class="w-8 h-8 mx-auto text-accent mb-1" />
-                  <div class="text-sm text-gray-500 dark:text-gray-400">سال ساخت</div>
-                  <div class="font-bold text-gray-900 dark:text-white">{data.yearBuilt}</div>
-                </div>
-              )}
-            </div>
-          </div>
+								<!-- دکمه اشتراک‌گذاری سیستم‌عامل -->
+								<button
+									id="native-share-btn"
+									type="button"
+									class="flex cursor-pointer items-center justify-center rounded-full p-2 text-gray-500 transition-colors hover:bg-gray-100 dark:hover:bg-slate-700"
+									title="اشتراک‌گذاری لینک"
+								>
+									<Icon name="mdi:share-variant-outline" class="h-6 w-6" />
+								</button>
+							</div>
+						</div>
 
-          {/* امکانات و ویژگی‌ها */}
-          <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm p-6 border border-gray-100 dark:border-slate-700">
-            <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-              <Icon name="mdi:star-outline" class="w-6 h-6 text-accent" />
-              امکانات و ویژگی‌ها
-            </h2>
-            <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
-              {data.hasParking && (
-                <div class="flex items-center gap-2 p-3 bg-gray-50 dark:bg-slate-700/50 rounded-lg">
-                  <Icon name="mdi:car-outline" class="w-5 h-5 text-green-500" />
-                  <span class="text-sm font-medium text-gray-700 dark:text-gray-300">پارکینگ</span>
-                </div>
-              )}
-              {data.hasElevator && (
-                <div class="flex items-center gap-2 p-3 bg-gray-50 dark:bg-slate-700/50 rounded-lg">
-                  <Icon name="mdi:elevator-passenger" class="w-5 h-5 text-blue-500" />
-                  <span class="text-sm font-medium text-gray-700 dark:text-gray-300">آسانسور</span>
-                </div>
-              )}
-              {data.hasStorage && (
-                <div class="flex items-center gap-2 p-3 bg-gray-50 dark:bg-slate-700/50 rounded-lg">
-                  <Icon name="mdi:archive-outline" class="w-5 h-5 text-orange-500" />
-                  <span class="text-sm font-medium text-gray-700 dark:text-gray-300">انباری</span>
-                </div>
-              )}
-              {data.hasBalcony && (
-                <div class="flex items-center gap-2 p-3 bg-gray-50 dark:bg-slate-700/50 rounded-lg">
-                  <Icon name="mdi:balcony" class="w-5 h-5 text-purple-500" />
-                  <span class="text-sm font-medium text-gray-700 dark:text-gray-300">بالکن</span>
-                </div>
-              )}
-              {data.additionalFeatures?.coolingHeating && (
-                <div class="flex items-center gap-2 p-3 bg-gray-50 dark:bg-slate-700/50 rounded-lg">
-                  <Icon name="mdi:thermometer-lines" class="w-5 h-5 text-red-500" />
-                  <span class="text-sm font-medium text-gray-700 dark:text-gray-300">سرمایش/گرمایش: {data.additionalFeatures.coolingHeating}</span>
-                </div>
-              )}
-              {data.additionalFeatures?.floorMaterial && (
-                <div class="flex items-center gap-2 p-3 bg-gray-50 dark:bg-slate-700/50 rounded-lg">
-                  <Icon name="mdi:format-underline" class="w-5 h-5 text-yellow-600" />
-                  <span class="text-sm font-medium text-gray-700 dark:text-gray-300">کف: {data.additionalFeatures.floorMaterial}</span>
-                </div>
-              )}
-              {data.additionalFeatures?.waterHeater && (
-                <div class="flex items-center gap-2 p-3 bg-gray-50 dark:bg-slate-700/50 rounded-lg">
-                  <Icon name="mdi:water-boiler" class="w-5 h-5 text-teal-500" />
-                  <span class="text-sm font-medium text-gray-700 dark:text-gray-300">آبگرمکن: {data.additionalFeatures.waterHeater}</span>
-                </div>
-              )}
-              {data.additionalFeatures?.restroom && (
-                <div class="flex items-center gap-2 p-3 bg-gray-50 dark:bg-slate-700/50 rounded-lg">
-                  <Icon name="mdi:toilet" class="w-5 h-5 text-gray-500" />
-                  <span class="text-sm font-medium text-gray-700 dark:text-gray-300">سرویس: {data.additionalFeatures.restroom}</span>
-                </div>
-              )}
-              {data.additionalFeatures?.documentStatus && (
-                <div class="flex items-center gap-2 p-3 bg-gray-50 dark:bg-slate-700/50 rounded-lg">
-                  <Icon name="mdi:file-document-outline" class="w-5 h-5 text-indigo-500" />
-                  <span class="text-sm font-medium text-gray-700 dark:text-gray-300">سند: {data.additionalFeatures.documentStatus}</span>
-                </div>
-              )}
-            </div>
-            {data.additionalFeatures?.amenities && (
-              <div class="mt-4 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-100 dark:border-blue-800">
-                <h3 class="font-bold text-blue-800 dark:text-blue-300 mb-2 flex items-center gap-2">
-                  <Icon name="mdi:sparkles" class="w-5 h-5" />
-                  سایر امکانات رفاهی
-                </h3>
-                <p class="text-sm text-blue-700 dark:text-blue-400 leading-relaxed">{data.additionalFeatures.amenities}</p>
-              </div>
-            )}
-          </div>
+						<div
+							class="grid grid-cols-2 gap-4 border-t border-gray-100 pt-6 md:grid-cols-4 dark:border-slate-700"
+						>
+							<div class="text-center">
+								<Icon name="mdi:expand-all" class="text-accent mx-auto mb-1 h-8 w-8" />
+								<div class="text-sm text-gray-500 dark:text-gray-400">متراژ</div>
+								<div class="font-bold text-gray-900 dark:text-white">{data.area} متر</div>
+							</div>
+							{
+								data.rooms !== null && (
+									<div class="text-center">
+										<Icon name="mdi:bed-king-outline" class="text-accent mx-auto mb-1 h-8 w-8" />
+										<div class="text-sm text-gray-500 dark:text-gray-400">اتاق خواب</div>
+										<div class="font-bold text-gray-900 dark:text-white">{data.rooms}</div>
+									</div>
+								)
+							}
+							{
+								data.floor !== null && (
+									<div class="text-center">
+										<Icon name="mdi:home-floor-1" class="text-accent mx-auto mb-1 h-8 w-8" />
+										<div class="text-sm text-gray-500 dark:text-gray-400">طبقه</div>
+										<div class="font-bold text-gray-900 dark:text-white">
+											{data.floor} {data.totalFloors ? `از ${data.totalFloors}` : ""}
+										</div>
+									</div>
+								)
+							}
+							{
+								data.yearBuilt !== null && (
+									<div class="text-center">
+										<Icon name="mdi:calendar-clock" class="text-accent mx-auto mb-1 h-8 w-8" />
+										<div class="text-sm text-gray-500 dark:text-gray-400">سال ساخت</div>
+										<div class="font-bold text-gray-900 dark:text-white">{data.yearBuilt}</div>
+									</div>
+								)
+							}
+						</div>
+					</div>
 
-          {/* توضیحات مارک‌داون (توسط Pagefind نادیده گرفته می‌شود) */}
-          <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm p-6 border border-gray-100 dark:border-slate-700">
-            <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-              <Icon name="mdi:text-box-outline" class="w-6 h-6 text-accent" />
-              توضیحات آگهی
-            </h2>
-            <div class="prose prose-base lg:prose-lg dark:prose-invert max-w-none w-full text-gray-600 dark:text-gray-300">
-              <slot />
-            </div>
-          </div>
+					{/* امکانات و ویژگی‌ها */}
+					<div
+						class="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-800"
+					>
+						<h2
+							class="mb-4 flex items-center gap-2 text-xl font-bold text-gray-900 dark:text-white"
+						>
+							<Icon name="mdi:star-outline" class="text-accent h-6 w-6" />
+							امکانات و ویژگی‌ها
+						</h2>
+						<div class="grid grid-cols-2 gap-4 md:grid-cols-3">
+							{
+								data.hasParking && (
+									<div class="flex items-center gap-2 rounded-lg bg-gray-50 p-3 dark:bg-slate-700/50">
+										<Icon name="mdi:car-outline" class="h-5 w-5 text-green-500" />
+										<span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+											پارکینگ
+										</span>
+									</div>
+								)
+							}
+							{
+								data.hasElevator && (
+									<div class="flex items-center gap-2 rounded-lg bg-gray-50 p-3 dark:bg-slate-700/50">
+										<Icon name="mdi:elevator-passenger" class="h-5 w-5 text-blue-500" />
+										<span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+											آسانسور
+										</span>
+									</div>
+								)
+							}
+							{
+								data.hasStorage && (
+									<div class="flex items-center gap-2 rounded-lg bg-gray-50 p-3 dark:bg-slate-700/50">
+										<Icon name="mdi:archive-outline" class="h-5 w-5 text-orange-500" />
+										<span class="text-sm font-medium text-gray-700 dark:text-gray-300">انباری</span>
+									</div>
+								)
+							}
+							{
+								data.hasBalcony && (
+									<div class="flex items-center gap-2 rounded-lg bg-gray-50 p-3 dark:bg-slate-700/50">
+										<Icon name="mdi:balcony" class="h-5 w-5 text-purple-500" />
+										<span class="text-sm font-medium text-gray-700 dark:text-gray-300">بالکن</span>
+									</div>
+								)
+							}
+							{
+								data.additionalFeatures?.coolingHeating && (
+									<div class="flex items-center gap-2 rounded-lg bg-gray-50 p-3 dark:bg-slate-700/50">
+										<Icon name="mdi:thermometer-lines" class="h-5 w-5 text-red-500" />
+										<span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+											سرمایش/گرمایش: {data.additionalFeatures.coolingHeating}
+										</span>
+									</div>
+								)
+							}
+							{
+								data.additionalFeatures?.floorMaterial && (
+									<div class="flex items-center gap-2 rounded-lg bg-gray-50 p-3 dark:bg-slate-700/50">
+										<Icon name="mdi:format-underline" class="h-5 w-5 text-yellow-600" />
+										<span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+											کف: {data.additionalFeatures.floorMaterial}
+										</span>
+									</div>
+								)
+							}
+							{
+								data.additionalFeatures?.waterHeater && (
+									<div class="flex items-center gap-2 rounded-lg bg-gray-50 p-3 dark:bg-slate-700/50">
+										<Icon name="mdi:water-boiler" class="h-5 w-5 text-teal-500" />
+										<span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+											آبگرمکن: {data.additionalFeatures.waterHeater}
+										</span>
+									</div>
+								)
+							}
+							{
+								data.additionalFeatures?.restroom && (
+									<div class="flex items-center gap-2 rounded-lg bg-gray-50 p-3 dark:bg-slate-700/50">
+										<Icon name="mdi:toilet" class="h-5 w-5 text-gray-500" />
+										<span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+											سرویس: {data.additionalFeatures.restroom}
+										</span>
+									</div>
+								)
+							}
+							{
+								data.additionalFeatures?.documentStatus && (
+									<div class="flex items-center gap-2 rounded-lg bg-gray-50 p-3 dark:bg-slate-700/50">
+										<Icon name="mdi:file-document-outline" class="h-5 w-5 text-indigo-500" />
+										<span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+											سند: {data.additionalFeatures.documentStatus}
+										</span>
+									</div>
+								)
+							}
+						</div>
+						{
+							data.additionalFeatures?.amenities && (
+								<div class="mt-4 rounded-lg border border-blue-100 bg-blue-50 p-4 dark:border-blue-800 dark:bg-blue-900/20">
+									<h3 class="mb-2 flex items-center gap-2 font-bold text-blue-800 dark:text-blue-300">
+										<Icon name="mdi:sparkles" class="h-5 w-5" />
+										سایر امکانات رفاهی
+									</h3>
+									<p class="text-sm leading-relaxed text-blue-700 dark:text-blue-400">
+										{data.additionalFeatures.amenities}
+									</p>
+								</div>
+							)
+						}
+					</div>
 
-          {/* موقعیت روی نقشه */}
-          {hasValidCoordinates && (
-            <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm p-6 border border-gray-100 dark:border-slate-700">
-              <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-                <Icon name="mdi:map-marker-radius" class="w-6 h-6 text-accent" />
-                موقعیت روی نقشه
-              </h2>
-              <div class="flex flex-wrap gap-3 mb-4">
-                <a href={`https://www.google.com/maps?q=${lat},${lng}`} target="_blank" rel="noopener" class="flex items-center gap-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 text-sm font-medium px-4 py-2 rounded-lg transition-colors">
-                  <Icon name="mdi:google-maps" class="w-4 h-4" />
-                  گوگل مپ
-                </a>
-                <a href={`https://nshn.ir?lat=${lat}&lng=${lng}`} target="_blank" rel="noopener" class="flex items-center gap-1.5 bg-purple-50 hover:bg-purple-100 text-purple-700 text-sm font-medium px-4 py-2 rounded-lg transition-colors">
-                  <Icon name="mdi:map" class="w-4 h-4" />
-                  نقشه نشان
-                </a>
-                <a href={`https://balad.ir/location?latitude=${lat}&longitude=${lng}`} target="_blank" rel="noopener" class="flex items-center gap-1.5 bg-green-50 hover:bg-green-100 text-green-700 text-sm font-medium px-4 py-2 rounded-lg transition-colors">
-                  <Icon name="mdi:map-outline" class="w-4 h-4" />
-                  نقشه بلد
-                </a>
-              </div>
-              <div class="rounded-xl overflow-hidden border border-gray-200 dark:border-slate-700">
-                <iframe
-                  src={`https://www.google.com/maps?q=${lat},${lng}&z=15&output=embed`}
-                  style="min-height: 400px; width: 100%; border: 0;"
-                  allowfullscreen
-                  loading="lazy"
-                ></iframe>
-              </div>
-            </div>
-          )}
-        </div>
+					{/* توضیحات مارک‌داون (توسط Pagefind نادیده گرفته می‌شود) */}
+					<div
+						class="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-800"
+					>
+						<h2
+							class="mb-4 flex items-center gap-2 text-xl font-bold text-gray-900 dark:text-white"
+						>
+							<Icon name="mdi:text-box-outline" class="text-accent h-6 w-6" />
+							توضیحات آگهی
+						</h2>
+						<div
+							class="prose prose-base lg:prose-lg dark:prose-invert w-full max-w-none text-gray-600 dark:text-gray-300"
+						>
+							<slot />
+						</div>
+					</div>
 
-        {/* ستون کناری */}
-        <aside class="lg:col-span-4 space-y-6">
-          <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg p-6 border border-gray-100 dark:border-slate-700 lg:sticky lg:top-6">
-            <!-- کد آگهی -->
-            <div class="flex justify-between items-center mb-6 pb-4 border-b border-gray-100 dark:border-slate-700">
-              <span class="text-sm font-medium text-gray-500 dark:text-gray-400">کد آگهی:</span>
-              <span class="font-mono text-sm bg-gray-100 dark:bg-slate-700 px-2 py-1 rounded text-gray-700 dark:text-gray-300">{property.id}</span>
-            </div>
+					{/* موقعیت روی نقشه */}
+					{
+						hasValidCoordinates && (
+							<div class="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-800">
+								<h2 class="mb-4 flex items-center gap-2 text-xl font-bold text-gray-900 dark:text-white">
+									<Icon name="mdi:map-marker-radius" class="text-accent h-6 w-6" />
+									موقعیت روی نقشه
+								</h2>
+								<div class="mb-4 flex flex-wrap gap-3">
+									<a
+										href={`https://www.google.com/maps?q=${lat},${lng}`}
+										target="_blank"
+										rel="noopener"
+										class="flex items-center gap-1.5 rounded-lg bg-blue-50 px-4 py-2 text-sm font-medium text-blue-700 transition-colors hover:bg-blue-100"
+									>
+										<Icon name="mdi:google-maps" class="h-4 w-4" />
+										گوگل مپ
+									</a>
+									<a
+										href={`https://nshn.ir?lat=${lat}&lng=${lng}`}
+										target="_blank"
+										rel="noopener"
+										class="flex items-center gap-1.5 rounded-lg bg-purple-50 px-4 py-2 text-sm font-medium text-purple-700 transition-colors hover:bg-purple-100"
+									>
+										<Icon name="mdi:map" class="h-4 w-4" />
+										نقشه نشان
+									</a>
+									<a
+										href={`https://balad.ir/location?latitude=${lat}&longitude=${lng}`}
+										target="_blank"
+										rel="noopener"
+										class="flex items-center gap-1.5 rounded-lg bg-green-50 px-4 py-2 text-sm font-medium text-green-700 transition-colors hover:bg-green-100"
+									>
+										<Icon name="mdi:map-outline" class="h-4 w-4" />
+										نقشه بلد
+									</a>
+								</div>
+								<div class="overflow-hidden rounded-xl border border-gray-200 dark:border-slate-700">
+									<iframe
+										src={`https://www.google.com/maps?q=${lat},${lng}&z=15&output=embed`}
+										style="min-height: 400px; width: 100%; border: 0;"
+										allowfullscreen
+										loading="lazy"
+									/>
+								</div>
+							</div>
+						)
+					}
+				</div>
 
-            <!-- قیمت -->
-            <div class="mb-6">
-              <span class="text-sm text-gray-500 dark:text-gray-400 block mb-1">
-                {data.deal.discriminant === "sale" ? "قیمت کل" : "مبلغ رهن و اجاره"}
-              </span>
-              {data.deal.discriminant === "sale" ? (
-                <div class="text-2xl font-extrabold text-accent">
-                  {data.deal.value.price ? `${formatPrice(data.deal.value.price)} تومان` : "توافقی"}
-                </div>
-              ) : (
-                <div class="space-y-1">
-                  <div class="text-lg font-bold text-gray-900 dark:text-white">
-                    <span class="text-gray-500 dark:text-gray-400 text-sm font-normal">رهن:</span> {formatPrice(data.deal.value.deposit)} تومان
-                  </div>
-                  <div class="text-lg font-bold text-gray-900 dark:text-white">
-                    <span class="text-gray-500 dark:text-gray-400 text-sm font-normal">اجاره:</span> {formatPrice(data.deal.value.monthlyRent)} تومان
-                  </div>
-                </div>
-              )}
-            </div>
+				{/* ستون کناری */}
+				<aside class="space-y-6 lg:col-span-4">
+					<div
+						class="rounded-2xl border border-gray-100 bg-white p-6 shadow-lg lg:sticky lg:top-6 dark:border-slate-700 dark:bg-slate-800"
+					>
+						<!-- کد آگهی -->
+						<div
+							class="mb-6 flex items-center justify-between border-b border-gray-100 pb-4 dark:border-slate-700"
+						>
+							<span class="text-sm font-medium text-gray-500 dark:text-gray-400">کد آگهی:</span>
+							<span
+								class="rounded bg-gray-100 px-2 py-1 font-mono text-sm text-gray-700 dark:bg-slate-700 dark:text-gray-300"
+								>{property.id}</span
+							>
+						</div>
 
-            <div class="flex items-center gap-3 p-4 bg-gray-50 dark:bg-slate-700/50 rounded-xl mb-6">
-              <div class="w-12 h-12 bg-accent/20 rounded-full flex items-center justify-center">
-                <Icon name="mdi:account-tie" class="w-6 h-6 text-accent" />
-              </div>
-              <div>
-                <div class="font-bold text-gray-900 dark:text-white">مشاور املاک</div>
-                <div class="text-sm text-gray-500 dark:text-gray-400">پاسخگوی درخواست‌های شما</div>
-              </div>
-            </div>
+						<!-- قیمت -->
+						<div class="mb-6">
+							<span class="mb-1 block text-sm text-gray-500 dark:text-gray-400">
+								{data.deal.discriminant === "sale" ? "قیمت کل" : "مبلغ رهن و اجاره"}
+							</span>
+							{
+								data.deal.discriminant === "sale" ? (
+									<div class="text-accent text-2xl font-extrabold">
+										{data.deal.value.price
+											? `${formatPrice(data.deal.value.price)} تومان`
+											: "توافقی"}
+									</div>
+								) : (
+									<div class="space-y-1">
+										<div class="text-lg font-bold text-gray-900 dark:text-white">
+											<span class="text-sm font-normal text-gray-500 dark:text-gray-400">رهن:</span>{" "}
+											{formatPrice(data.deal.value.deposit)} تومان
+										</div>
+										<div class="text-lg font-bold text-gray-900 dark:text-white">
+											<span class="text-sm font-normal text-gray-500 dark:text-gray-400">
+												اجاره:
+											</span>{" "}
+											{formatPrice(data.deal.value.monthlyRent)} تومان
+										</div>
+									</div>
+								)
+							}
+						</div>
 
-            <div x-data="{ open: false }">
-              <button
-                x-show="!open"
-                @click="open = true"
-                x-transition
-                class="w-full bg-accent hover:bg-accent/90 text-white font-bold py-3 rounded-xl transition-all duration-200 flex items-center justify-center gap-2 shadow-md hover:shadow-lg"
-              >
-                <Icon name="mdi:phone-in-talk" class="w-5 h-5" />
-                درخواست بازدید و تماس
-              </button>
+						<div
+							class="mb-6 flex items-center gap-3 rounded-xl bg-gray-50 p-4 dark:bg-slate-700/50"
+						>
+							<div class="bg-accent/20 flex h-12 w-12 items-center justify-center rounded-full">
+								<Icon name="mdi:account-tie" class="text-accent h-6 w-6" />
+							</div>
+							<div>
+								<div class="font-bold text-gray-900 dark:text-white">مشاور املاک</div>
+								<div class="text-sm text-gray-500 dark:text-gray-400">پاسخگوی درخواست‌های شما</div>
+							</div>
+						</div>
 
-              <div x-show="open" x-collapse x-cloak class="mt-2">
-                <SplitForm accessKey="YOUR_SPLITFORM_ACCESS_KEY" class="space-y-4">
-                  <input type="hidden" name="کد_آگهی" value={property.id} />
-                  <input type="hidden" name="لینک_آگهی" value={fullUrl} />
+						<div x-data="{ open: false }">
+							<button
+								x-show="!open"
+								@click="open = true"
+								x-transition
+								class="bg-accent hover:bg-accent/90 flex w-full items-center justify-center gap-2 rounded-xl py-3 font-bold text-white shadow-md transition-all duration-200 hover:shadow-lg"
+							>
+								<Icon name="mdi:phone-in-talk" class="h-5 w-5" />
+								درخواست بازدید و تماس
+							</button>
 
-                  <div>
-                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">نام و نام خانوادگی</label>
-                    <input type="text" name="نام" required class="w-full px-4 py-2.5 border border-gray-200 dark:border-slate-600 dark:bg-slate-900 rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent outline-none transition-all" />
-                  </div>
+							<div x-show="open" x-collapse x-cloak class="mt-2">
+								<SplitForm accessKey="YOUR_SPLITFORM_ACCESS_KEY" class="space-y-4">
+									<input type="hidden" name="کد_آگهی" value={property.id} />
+									<input type="hidden" name="لینک_آگهی" value={fullUrl} />
 
-                  <div>
-                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">شماره تماس</label>
-                    <input type="tel" name="شماره_تماس" required class="w-full px-4 py-2.5 border border-gray-200 dark:border-slate-600 dark:bg-slate-900 rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent outline-none transition-all" />
-                  </div>
+									<div>
+										<label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300"
+											>نام و نام خانوادگی</label
+										>
+										<input
+											type="text"
+											name="نام"
+											required
+											class="focus:ring-accent w-full rounded-lg border border-gray-200 px-4 py-2.5 transition-all outline-none focus:border-transparent focus:ring-2 dark:border-slate-600 dark:bg-slate-900"
+										/>
+									</div>
 
-                  <div>
-                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">توضیحات</label>
-                    <textarea name="توضیحات" rows="3" placeholder="مثلا: امکان بازدید در روزهای تعطیل هست؟" class="w-full px-4 py-2.5 border border-gray-200 dark:border-slate-600 dark:bg-slate-900 rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent outline-none transition-all resize-none"></textarea>
-                  </div>
+									<div>
+										<label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300"
+											>شماره تماس</label
+										>
+										<input
+											type="tel"
+											name="شماره_تماس"
+											required
+											class="focus:ring-accent w-full rounded-lg border border-gray-200 px-4 py-2.5 transition-all outline-none focus:border-transparent focus:ring-2 dark:border-slate-600 dark:bg-slate-900"
+										/>
+									</div>
 
-                  <div class="flex gap-2">
-                    <button type="submit" class="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-lg transition-colors flex items-center justify-center gap-2">
-                      <Icon name="mdi:send" class="w-5 h-5" />
-                      ارسال
-                    </button>
-                    <button type="button" @click="open = false" class="bg-gray-200 hover:bg-gray-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-gray-700 dark:text-gray-200 font-bold py-3 px-4 rounded-lg transition-colors">
-                      انصراف
-                    </button>
-                  </div>
-                </SplitForm>
-              </div>
-            </div>
+									<div>
+										<label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300"
+											>توضیحات</label
+										>
+										<textarea
+											name="توضیحات"
+											rows="3"
+											placeholder="مثلا: امکان بازدید در روزهای تعطیل هست؟"
+											class="focus:ring-accent w-full resize-none rounded-lg border border-gray-200 px-4 py-2.5 transition-all outline-none focus:border-transparent focus:ring-2 dark:border-slate-600 dark:bg-slate-900"
+										></textarea>
+									</div>
 
-            <div class="mt-6 pt-6 border-t border-gray-100 dark:border-slate-700 text-center flex justify-between items-center">
-              <p class="text-xs text-gray-500 dark:text-gray-400">تاریخ ثبت آگهی:</p>
-              <p class="text-sm font-medium text-gray-700 dark:text-gray-300">{toPersianDate(data.publishDate)}</p>
-            </div>
-          </div>
-        </aside>
-      </div>
-    </div>
-  </div>
+									<div class="flex gap-2">
+										<button
+											type="submit"
+											class="flex flex-1 items-center justify-center gap-2 rounded-lg bg-green-600 py-3 font-bold text-white transition-colors hover:bg-green-700"
+										>
+											<Icon name="mdi:send" class="h-5 w-5" />
+											ارسال
+										</button>
+										<button
+											type="button"
+											@click="open = false"
+											class="rounded-lg bg-gray-200 px-4 py-3 font-bold text-gray-700 transition-colors hover:bg-gray-300 dark:bg-slate-700 dark:text-gray-200 dark:hover:bg-slate-600"
+										>
+											انصراف
+										</button>
+									</div>
+								</SplitForm>
+							</div>
+						</div>
+
+						<div
+							class="mt-6 flex items-center justify-between border-t border-gray-100 pt-6 text-center dark:border-slate-700"
+						>
+							<p class="text-xs text-gray-500 dark:text-gray-400">تاریخ ثبت آگهی:</p>
+							<p class="text-sm font-medium text-gray-700 dark:text-gray-300">
+								{toPersianDate(data.publishDate)}
+							</p>
+						</div>
+					</div>
+				</aside>
+			</div>
+		</div>
+	</div>
 </BaseLayout>
 
 <script>
-  import { Modal } from "@/utils/alert";
+	import { Modal } from "@/utils/alert";
 
-  function setupShareButton() {
-    const shareBtn = document.getElementById("share-btn");
-    if (!shareBtn || shareBtn.dataset.initialized === "true") return;
+	function setupShareButton() {
+		const shareBtn = document.getElementById("share-btn");
+		if (!shareBtn || shareBtn.dataset.initialized === "true") return;
 
-    shareBtn.dataset.initialized = "true";
+		shareBtn.dataset.initialized = "true";
 
-    shareBtn.addEventListener("click", async () => {
-      const textToCopy = shareBtn.getAttribute("data-share-text");
-      if (!textToCopy) return;
+		shareBtn.addEventListener("click", async () => {
+			const textToCopy = shareBtn.getAttribute("data-share-text");
+			if (!textToCopy) return;
 
-      try {
-        if (navigator.clipboard && window.isSecureContext) {
-          await navigator.clipboard.writeText(textToCopy);
-        } else {
-          const textArea = document.createElement("textarea");
-          textArea.value = textToCopy;
-          textArea.style.position = "fixed";
-          textArea.style.left = "-999999px";
-          textArea.style.top = "-999999px";
-          document.body.appendChild(textArea);
-          textArea.focus();
-          textArea.select();
-          document.execCommand("copy");
-          textArea.remove();
-        }
+			try {
+				if (navigator.clipboard && window.isSecureContext) {
+					await navigator.clipboard.writeText(textToCopy);
+				} else {
+					const textArea = document.createElement("textarea");
+					textArea.value = textToCopy;
+					textArea.style.position = "fixed";
+					textArea.style.left = "-999999px";
+					textArea.style.top = "-999999px";
+					document.body.appendChild(textArea);
+					textArea.focus();
+					textArea.select();
+					document.execCommand("copy");
+					textArea.remove();
+				}
 
-        await Modal.fire({
-          title: "کپی شد!",
-          text: "مشخصات و لینک آگهی در کلیپ‌بورد ذخیره شد.",
-          icon: "success",
-          timer: 2000,
-          showConfirmButton: false,
-        });
-      } catch (err) {
-        console.error("خطا در کپی کردن:", err);
-        Modal.fire({
-          title: "خطا",
-          text: "امکان کپی در کلیپ‌بورد وجود ندارد.",
-          icon: "error",
-          confirmButtonText: "متوجه شدم",
-        });
-      }
-    });
-  }
+				await Modal.fire({
+					title: "کپی شد!",
+					text: "مشخصات و لینک آگهی در کلیپ‌بورد ذخیره شد.",
+					icon: "success",
+					timer: 2000,
+					showConfirmButton: false,
+				});
+			} catch (err) {
+				console.error("خطا در کپی کردن:", err);
+				Modal.fire({
+					title: "خطا",
+					text: "امکان کپی در کلیپ‌بورد وجود ندارد.",
+					icon: "error",
+					confirmButtonText: "متوجه شدم",
+				});
+			}
+		});
+	}
 
-  setupShareButton();
-  document.addEventListener("astro:page-load", setupShareButton);
+	setupShareButton();
+	document.addEventListener("astro:page-load", setupShareButton);
+</script>
+
+<script is:inline>
+	document.addEventListener("DOMContentLoaded", () => {
+		// --- منطق دکمه کپی در کلیپ‌بورد ---
+		const copyBtn = document.getElementById("copy-btn");
+		if (copyBtn) {
+			copyBtn.addEventListener("click", async () => {
+				const textToCopy = copyBtn.getAttribute("data-copy-text") || window.location.href;
+
+				try {
+					await navigator.clipboard.writeText(textToCopy);
+
+					// تغییر موقت آیکون به تیک سبز برای بازخورد کاربر
+					const originalHTML = copyBtn.innerHTML;
+					copyBtn.innerHTML =
+						'<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" class="h-6 w-6 text-green-500"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>';
+
+					// برگرداندن آیکون اصلی بعد از 2 ثانیه
+					setTimeout(() => {
+						copyBtn.innerHTML = originalHTML;
+					}, 2000);
+				} catch (err) {
+					console.error("خطا در کپی کردن:", err);
+				}
+			});
+		}
+
+		// --- منطق دکمه اشتراک‌گذاری سیستم‌عامل (Web Share API) ---
+		const nativeShareBtn = document.getElementById("native-share-btn");
+		if (nativeShareBtn) {
+			nativeShareBtn.addEventListener("click", async () => {
+				// اگر مرورگر از Web Share API پشتیبانی کند
+				if (navigator.share) {
+					try {
+						await navigator.share({
+							title: document.title,
+							text: "به این ملک نگاهی بیندازید:",
+							url: window.location.href,
+						});
+					} catch (err) {
+						// اگر کاربر منوی شیر را ببندد بدون انتخاب اپلیکیشن، ارور لاگ می‌خورد که نیازی نیست نگران آن باشیم
+						// console.error('Share canceled or failed:', err);
+					}
+				} else {
+					//Fallback برای دسکتاپ‌هایی که Web Share API ندارند (لینک را کپی می‌کند)
+					try {
+						await navigator.clipboard.writeText(window.location.href);
+						// از آنجایی که SweetAlert در پروژه شما موجود است می‌توانید اینجوری استفاده کنید:
+						// Swal.fire({ title: 'لینک کپی شد!', icon: 'success', timer: 1500, showConfirmButton: false });
+						alert("مرورگر شما از اشتراک‌گذاری مستقیم پشتیبانی نمی‌کند، لینک کپی شد.");
+					} catch (err) {
+						console.error("خطا در کپی لینک:", err);
+					}
+				}
+			});
+		}
+	});
 </script>

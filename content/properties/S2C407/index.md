@@ -13,8 +13,6 @@ province: تهران
 region:
   discriminant: تهران
   value: ارجمند
-latitude: 50
-longitude: 50
 floor: 2
 totalFloors: 3
 rooms: 0

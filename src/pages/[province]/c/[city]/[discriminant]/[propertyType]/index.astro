@@ -270,6 +270,7 @@ const titleMap: Record<string, string> = {
                         <template x-for="prop in displayedProperties" :key="prop.id">
                             <a
                                 :href="prop.u"
+                                target="_blank" rel="noopener noreferrer"
                                 class="group bg-surface border-accent/10 hover:border-accent/50 flex flex-col overflow-hidden rounded-xl border transition-colors"
                             >
                                 <div class="bg-muted/20 relative aspect-video w-full overflow-hidden">

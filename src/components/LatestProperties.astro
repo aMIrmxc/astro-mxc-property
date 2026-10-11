@@ -75,7 +75,7 @@ const dealTypes = { sale: "فروش", rent: "رهن و اجاره" };
 							]}
 							style={isHidden ? 'display: none;' : ''}
 						>
-							<a href={`/properties/${id}`} class="block flex h-full flex-col">
+							<a href={`/properties/${id}`} target="_blank" rel="noopener noreferrer" class="block flex h-full flex-col">
 								<div class="relative aspect-[16/10] overflow-hidden bg-gray-100 dark:bg-slate-700">
 									{mainImage ? (
 										<Image

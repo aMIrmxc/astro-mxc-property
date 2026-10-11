@@ -13,8 +13,6 @@ pinned: false
 region:
   discriminant: تهران
   value: جوادآباد
-latitude: 50
-longitude: 50
 hasParking: false
 hasElevator: false
 hasStorage: false

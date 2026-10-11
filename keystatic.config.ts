@@ -4,20 +4,7 @@ import citiesData from './src/data/cities.json';
 // استخراج لیست استان‌ها از فایل JSON
 const provinces = citiesData.map(p => ({ label: p.name, value: p.name }));
 
-// ساخت یک آبجکت از فیلدهای شرطی برای شهرها
-const cityConditionalFields = Object.fromEntries(
-  citiesData.map(province => {
-    const cityOptions = province.cities.map(c => ({ label: c.name, value: c.name }));
-    return [
-      province.name,
-      fields.select({
-        label: 'شهر',
-        options: cityOptions,
-        defaultValue: cityOptions[0]?.value || '',
-      })
-    ];
-  })
-);
+
 
 export default config({
   storage: {
@@ -159,8 +146,8 @@ export default config({
 
         coordinates: fields.text({ label: "ورود مختصات به صورت یکجا (آزمایشی)", description: "مثال: 32.632486,51.697940", validation: { isRequired: false } }),
 
-        latitude: fields.number({ label: 'عرض جغرافیایی (Latitude)', validation: { isRequired: false } }),
-        longitude: fields.number({ label: 'طول جغرافیایی (Longitude)', validation: { isRequired: false } }),
+        // latitude: fields.number({ label: 'عرض جغرافیایی (Latitude)', validation: { isRequired: false } }),
+        // longitude: fields.number({ label: 'طول جغرافیایی (Longitude)', validation: { isRequired: false } }),
 
 
 
@@ -214,6 +201,14 @@ export default config({
           }
         ),
 
+
+         // فیلد یادداشت شخصی ادمین
+        adminNote: fields.text({
+          label: 'یادداشت شخصی (فقط ادمین)',
+          description: 'این یادداشت در سایت نمایش داده نخواهد شد و فقط برای مدیریت و یادآوری شخصی شماست.',
+          multiline: true,
+        }),
+        
         content: fields.mdx({
           label: 'توضیحات تکمیلی',
           extension: 'md',

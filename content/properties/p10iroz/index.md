@@ -15,8 +15,6 @@ region:
   value: اسلامشهر
 district: منطقه / محله
 coordinates: ' 32.632486,51.697940 مثال'
-latitude: 34.6
-longitude: 50.8
 floor: 3
 totalFloors: 3
 rooms: 1

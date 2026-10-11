@@ -14,8 +14,7 @@ region:
   discriminant: تهران
   value: ارجمند
 district: منطقه / محله
-latitude: 34.6
-longitude: 50.8
+
 coordinates: ' 32.632486,51.697940 مثال'
 floor: 3
 totalFloors: 3

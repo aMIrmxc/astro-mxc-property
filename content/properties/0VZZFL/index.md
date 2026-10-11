@@ -14,8 +14,7 @@ region:
   value: اصفهان
 district: منطقه
 coordinates: 32.632486 , 51.697940 مثال
-latitude: 50
-longitude: 50
+
 floor: 1
 totalFloors: .nan
 rooms: 1

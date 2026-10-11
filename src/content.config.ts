@@ -121,6 +121,8 @@ const properties = defineCollection({
         amenities: z.string().optional().nullable(),
       }).optional(),
 
+        adminNote: z.string().optional().nullable(),
+        
       images: z
         .preprocess(
           (val: any) => {

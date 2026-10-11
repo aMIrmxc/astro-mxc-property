@@ -13,8 +13,7 @@ pinned: false
 region:
   discriminant: تهران
   value: دماوند
-latitude: 50
-longitude: 50
+
 floor: 1
 totalFloors: 5
 yearBuilt: 1400

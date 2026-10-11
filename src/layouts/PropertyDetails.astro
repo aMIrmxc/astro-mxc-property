@@ -61,9 +61,18 @@ const autoDescription = [
 	.filter(Boolean)
 	.join(" - ");
 
+
+
+
 const title = data.title;
 const description =
 	autoDescription.length > 160 ? `${autoDescription.slice(0, 157)}...` : autoDescription;
+// بررسی فیلد indexInSearch: اگر false بود، noindex برابر true می‌شود
+// اگر در فایل md تعریف نشده بود، به دلیل default(true) در content.config.ts، مقدارش true است و noindex می‌شود false
+const noindex = data.indexInSearch === false;
+
+
+
 
 // ۳. مختصات و تصاویر
 let lat: number | null = null;
@@ -110,7 +119,7 @@ const shareLines = [
 const shareText = shareLines.join("\n");
 ---
 
-<BaseLayout meta={{ title, description, ogImage: socialImage }}>
+<BaseLayout meta={{ title, description, ogImage: socialImage, noindex: noindex }}>
 	{/* ======================================================== */}
 	{/* بخش اختصاصی ایندکس Pagefind                             */}
 	{/* فقط عنوان، توضیحات خودکار و کد آگهی ایندکس می‌شوند      */}

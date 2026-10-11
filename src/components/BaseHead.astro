@@ -5,10 +5,10 @@ import type { SiteMeta } from "@/types";
 import "@/styles/global.css";
 import infoData from "../../data/info.json";
 
+// اضافه کردن noindex به پراپ‌های دریافتی
+type Props = SiteMeta & { noindex?: boolean };
 
-type Props = SiteMeta;
-
-const { articleDate, description, title, ogImage } = Astro.props;
+const { articleDate, description, title, ogImage, noindex = false } = Astro.props;
 
 const titleSeparator = "•";
 
@@ -16,19 +16,18 @@ const pageTitle = title;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const socialImageURL = ogImage
-	? new URL(ogImage, Astro.url).href
-	: new URL("/og-image.jpg", Astro.url).href;
+    ? new URL(ogImage, Astro.url).href
+    : new URL("/og-image.jpg", Astro.url).href;
 
-// مسیرهایی که نباید توسط گوگل ایندکس شوند
-const shouldNoIndex = noindexPaths.some((path) => Astro.url.pathname.startsWith(path));
+// مسیرهایی که نباید توسط گوگل ایندکس شوند یا اگر پراپ noindex ارسال شده باشد
+const shouldNoIndex = noindex || noindexPaths.some((path) => Astro.url.pathname.startsWith(path));
 
 // استراکچرد دیتا برای ثبت نام سایت در گوگل
-// (نام سایت که در نتایج جستجو نمایش داده می‌شود)
 const jsonLd = {
-	"@context": "https://schema.org",
-	"@type": "WebSite",
-	name: infoData.siteMeta.title,
-	url: Astro.site?.href || canonicalURL.origin,
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: infoData.siteMeta.title,
+    url: Astro.site?.href || canonicalURL.origin,
 };
 ---
 

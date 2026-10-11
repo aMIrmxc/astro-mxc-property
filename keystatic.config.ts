@@ -201,14 +201,13 @@ export default config({
           }
         ),
 
+        indexInSearch: fields.checkbox({
+  label: "نمایش در نتایج گوگل (Index)",
+  description: "اگر تیک بخورد، آگهی در گوگل ایندکس می‌شود. اگر تیک نخورد , آگهی مخفی می‌ماند.",
+  defaultValue: true,
+}),
 
-         // فیلد یادداشت شخصی ادمین
-        adminNote: fields.text({
-          label: 'یادداشت شخصی (فقط ادمین)',
-          description: 'این یادداشت در سایت نمایش داده نخواهد شد و فقط برای مدیریت و یادآوری شخصی شماست.',
-          multiline: true,
-        }),
-        
+
         content: fields.mdx({
           label: 'توضیحات تکمیلی',
           extension: 'md',
@@ -218,6 +217,14 @@ export default config({
               publicPath: '@/assets/image/properties',
             },
           },
+        }),
+
+
+         // فیلد یادداشت شخصی ادمین
+        adminNote: fields.text({
+          label: 'یادداشت شخصی (فقط ادمین)',
+          description: 'این یادداشت در سایت نمایش داده نخواهد شد و فقط برای مدیریت و یادآوری شخصی شماست.',
+          multiline: true,
         }),
 
       },

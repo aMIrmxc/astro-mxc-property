@@ -121,7 +121,11 @@ const properties = defineCollection({
         amenities: z.string().optional().nullable(),
       }).optional(),
 
+        // فیلد جدید برای کنترل ایندکس شدن در گوگل
+        indexInSearch: z.boolean().default(true),
+
         adminNote: z.string().optional().nullable(),
+
         
       images: z
         .preprocess(

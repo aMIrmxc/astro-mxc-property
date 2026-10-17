@@ -1,194 +1,76 @@
 ---
 import PageLayout from "@/layouts/Base.astro";
-// import LatestPosts from "@/components/LatestPosts.astro";
-import { Image } from "astro:assets";
-import amirmxc from "/src/assets/image/amirmxc.png";
-
-import Slider from "@/components/Slider.astro";
+import LatestProperties from "@/components/LatestProperties.astro";
+import Explore from "@/components/explore.astro";
 import { Icon } from "astro-icon/components";
 
-import TestAlert from "@/components/TestAlert.astro";
-import TestWizardAlert from "@/components/TestWizardAlert.astro";
-
-import CountUp from "@/components/ui/CountUp.astro";
-import TestForm from "@/components/ui/TestForm.astro";
-
-import infoData from "../../data/info.json";
-import LatestProperties from "@/components/LatestProperties.astro";
 
 const meta = {
-	title: infoData.siteMeta.title,
-	description: infoData.siteMeta.description,
+  title: "مشاور املاک | خرید، فروش و اجاره املاک",
+  description: "مرجع تخصصی خرید، فروش و اجاره املاک مسکونی و تجاری. با ما بهترین انتخاب را داشته باشید.",
 };
-
-import { getCollection } from "astro:content";
-const properties = await getCollection("properties");
 ---
 
-<PageLayout meta={meta}>
-	<div class="flex w-full flex-col items-center justify-center text-center">
-		<!-- Hero Slider Section -->
-		<!-- کانتینر اصلی اسلایدر با استایل گوشه‌های گرد و سایه -->
-		<section class="group relative h-[500px] w-full overflow-hidden shadow-2xl md:h-[650px]">
-			<Slider
-				navigation
-				pagination
-				loop
-				autoplay={{ delay: 5000, disableOnInteraction: false }}
-				effect="fade"
-				class="h-full w-full"
-			>
-				<!-- ================= اسلاید اول ================= -->
-				<div
-					class="swiper-slide relative flex h-full w-full items-center justify-center overflow-hidden"
+<PageLayout meta={meta} showHeader={false}>
+    <!-- Full-Width Hero Section -->
+    <section class="relative flex h-screen w-full items-center justify-center overflow-hidden bg-gray-900">
+        <!-- تصویر پس‌زمینه -->
+        <img
+            src="/home.png"
+            alt="مشاور املاک"
+            class="absolute inset-0 h-full w-full object-cover opacity-60"
+        />
+        
+        <!-- پوشش گرادیان برای خوانایی بهتر متن -->
+        <div class="absolute inset-0 bg-gradient-to-b from-black/50 via-black/30 to-black/70"></div>
+
+        <!-- محتوای وسط صفحه -->
+        <div class="relative z-10 flex flex-col items-center px-4 text-center text-white">
+            <img src="/logo.svg" alt="لوگوی مشاور املاک" class="mb-8 h-20 w-20 md:h-24 md:w-24" />
+            
+            <h1 class="mb-4 text-3xl font-bold tracking-tight md:text-5xl">
+                مشاور املاک شما در منطقه
+            </h1>
+            
+            <p class="max-w-2xl text-base text-gray-200 md:text-xl">
+                خرید، فروش و اجاره املاک مسکونی و تجاری با خیال راحت
+            </p>
+
+            <!-- دکمه اقدام (Call to Action) -->
+            <a
+					href="/properties"
+					class="bg-accent hover:bg-accent/90 inline-flex items-center gap-2 rounded-xl px-8 py-3 font-bold text-white shadow-md transition-all hover:shadow-lg mt-10 "
 				>
-					<!-- بک‌گراند (بهینه‌شده توسط Astro) -->
-					<Image
-						src={amirmxc}
-						alt="Background Slide 1"
-						class="absolute inset-0 z-0 h-full w-full object-cover"
-						loading="eager"
-					/>
+					ورود به صفحه تمام آگهی‌ها
+					<Icon name="mdi:arrow-left" class="h-5 w-5" />
+				</a>
+        </div>
 
-					<!-- لایه تاریک‌کننده برای خوانایی متن -->
-					<div
-						class="absolute inset-0 z-10 bg-gradient-to-t from-black/80 via-black/40 to-black/20"
-					>
-					</div>
+        <!-- علامت اسکرول پایین -->
+        <a 
+            href="#latest" 
+            class="absolute bottom-10 left-1/2 z-10 -translate-x-1/2 animate-bounce text-white/80 hover:text-white"
+            aria-label="اسکرول به پایین"
+        >
+            <Icon name="mdi:chevron-down" class="h-10 w-10" />
+        </a>
+    </section>
 
-					<!-- محتوای متنی و دکمه -->
-					<div class="relative z-20 flex flex-col items-center px-4 px-8 py-8 text-center">
-						<h2
-							class="mb-6 text-4xl leading-tight font-extrabold text-white md:text-6xl lg:text-7xl"
-						>
-							کشف مرزهای جدید
-						</h2>
+    <!-- Wrapper اصلی محتوای استاندارد صفحه -->
+    <div class="mt-28 mb-20 px-4 sm:px-8" id="latest">
+        
+		<!-- سکشن اکسپلور (کاوش در مناطق یا دسته‌بندی‌ها) -->
+        <section class="max-w-7xl mx-auto mt-20">
+            <Explore />
+        </section>
+        
 
-						<p class="mb-10 max-w-2xl text-lg font-light text-gray-200 md:text-xl">
-							با معماری مدرن ما، صدها قالب را با بالاترین سرعت و بهینه‌ترین کدها پیاده‌سازی کنید.
-							تجربه کاربری در سطح جهانی را به مشتریان خود هدیه دهید.
-						</p>
+        <!-- سکشن آخرین املاک -->
+        <section class="max-w-7xl mx-auto">
 
-						<a
-							href="#"
-							class="rounded-full bg-white px-8 py-3.5 text-black transition-all duration-300 hover:scale-105 hover:bg-gray-100"
-						>
-							مشاهده مستندات
-						</a>
-					</div>
-				</div>
+            <LatestProperties />
+        </section>
 
-				<!-- ================= اسلاید دوم (جهت تست تعویض اسلاید) ================= -->
-				<div
-					class="swiper-slide relative flex h-full w-full items-center justify-center overflow-hidden"
-				>
-					<!-- می‌توانید یک عکس دیگر بگذارید، اما فعلاً همان عکس را استفاده کردیم -->
-					<Image
-						src={amirmxc}
-						alt="Background Slide 2"
-						class="absolute inset-0 z-0 h-full w-full scale-105 transform object-cover"
-					/>
 
-					<!-- لایه تاریک‌کننده با رنگ متفاوت -->
-					<div class="absolute inset-0 z-10 bg-indigo-900/70 mix-blend-multiply"></div>
-
-					<div class="relative z-20 flex flex-col items-center p-8 px-4 text-center">
-						<h2 class="mb-6 text-4xl leading-tight font-extrabold text-white md:text-6xl">
-							طراحی بی‌نهایت <br /> انعطاف‌پذیر
-						</h2>
-						<p class="mb-10 max-w-2xl text-lg text-gray-200 md:text-xl">
-							بدون نوشتن یک خط جاوااسکریپت اضافی، پیشرفته‌ترین المان‌های تعاملی را در سایت خود داشته
-							باشید.
-						</p>
-						<a
-							href="#"
-							class="rounded-full border-2 border-white px-8 py-3.5 font-bold text-white transition-all duration-300 hover:bg-white hover:text-indigo-900"
-						>
-							همکاری با ما
-						</a>
-					</div>
-				</div>
-
-				<!-- ================= دکمه‌های ناوبری کاستوم (فقط در دسکتاپ ظاهر می‌شوند) ================= -->
-				<button
-					slot="prev-btn"
-					data-slider-prev
-					class="absolute top-1/2 right-4 z-30 hidden h-12 w-12 translate-x-4 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-white/10 text-white opacity-0 backdrop-blur-md transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100 hover:bg-white hover:text-black md:right-8 md:flex"
-					aria-label="اسلاید قبلی"
-				>
-					<Icon name="mdi:chevron-right" class="text-3xl" />
-					<!-- در سایت‌های RTL فلش راست برای قبلی است -->
-				</button>
-
-				<button
-					slot="next-btn"
-					data-slider-next
-					class="absolute top-1/2 left-4 z-30 hidden h-12 w-12 -translate-x-4 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-white/10 text-white opacity-0 backdrop-blur-md transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100 hover:bg-white hover:text-black md:left-8 md:flex"
-					aria-label="اسلاید بعدی"
-				>
-					<Icon name="mdi:chevron-left" class="text-3xl" />
-				</button>
-			</Slider>
-		</section>
-		<div class="mt-28 mb-20 px-4 sm:px-8">
-			<section>
-				<div class="max-w-7xl px-4 sm:px-8">
-					<h1 class="wow animate__animated animate__fadeInDown title m-4" data-wow-delay="0.2s">
-						Hello World ! سلام بر شما ای دنیا
-					</h1>
-
-					<div class="wow animate__fadeInUp flex justify-center" data-wow-delay="0.5s">
-						<Image src={amirmxc} alt="amirmxc" width={400} class="mb-4 rounded-xl shadow-lg" />
-					</div>
-
-					<p class="wow animate__fadeInUp m-4" data-wow-delay="0.8s">
-						Hi, I’m a theme for Astro, a simple starter that you can use to create your website.
-					</p>
-				</div>
-			</section>
-
-			<section>
-				<div class="grid grid-cols-2 gap-6 md:grid-cols-4">
-					<article class="text-center">
-						<CountUp end={250} suffix="+" class="block text-4xl font-bold tabular-nums" />
-						<p class="mt-2 text-sm">پروژه موفق</p>
-					</article>
-
-					<article class="text-center">
-						<CountUp end={98} suffix="%" class="block text-4xl font-bold tabular-nums" />
-						<p class="mt-2 text-sm">رضایت مشتریان</p>
-					</article>
-
-					<article class="text-center">
-						<CountUp end={12} suffix="+" class="block text-4xl font-bold tabular-nums" />
-						<p class="mt-2 text-sm">سال تجربه</p>
-					</article>
-
-					<article class="text-center">
-						<CountUp end={1250000} class="block text-4xl font-bold tabular-nums" />
-						<p class="mt-2 text-sm">کاربر</p>
-					</article>
-				</div>
-				<TestAlert />
-				<TestWizardAlert />
-			</section>
-			<TestForm />
-		</div>
-
-		<div>
-			<ul>
-				{
-					properties.map((property) => (
-						<li>
-							<a href={`/properties/${property.id}`}>{property.data.title}</a>
-						</li>
-					))
-				}
-			</ul>
-		</div>
-
-		<div>
-			<LatestProperties title="جدیدترین فایل‌های مشاورین"  />
-		</div>
-	</div>
+    </div>
 </PageLayout>

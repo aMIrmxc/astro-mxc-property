@@ -11,10 +11,12 @@ import infoData from "../../data/info.json";
 
 interface Props {
 	meta: SiteMeta;
+	showHeader?: boolean;
 }
 
 const {
 	meta: { articleDate, description = infoData.siteMeta.description, ogImage, title },
+	showHeader = true,
 } = Astro.props;
 ---
 
@@ -26,7 +28,7 @@ const {
 
 	<body class="bg-global-bg text-global-text min-h-screen antialiased">
 		<SkipLink />
-		<Header />
+		{showHeader && <Header />}
 
 		<main class="w-full" id="main">
 			<slot />

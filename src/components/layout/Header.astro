@@ -1,123 +1,73 @@
 ---
+import { Icon } from 'astro-icon/components';
 import Search from "@/components/Search.astro";
 import ThemeToggle from "@/components/ThemeToggle.astro";
 
 import infoData from "../../../data/info.json";
-
+const siteTitle = infoData?.siteMeta?.title || "مشاور املاک";
+// فرض بر این است که شماره تماس در infoData موجود است. در غیر این صورت یک نمونه قرار دهید.
+const phoneNumber = infoData?.siteMeta?.phone || "02112345678"; 
+const phoneHref = `tel:+98${phoneNumber.replace(/^0/, '').replace(/\s/g, '')}`;
 ---
 
-<header class:list={["group relative flex items-center justify-between sm:ps-18"]} id="main-header">
-	<div class="flex px-4 pt-6 pb-18 sm:flex-col sm:items-start sm:px-8">
-		<a
-			aria-current={Astro.url.pathname === "/" ? "page" : false}
-			class="inline-flex items-center transition-all duration-300 hover:opacity-80 sm:relative sm:inline-block sm:grayscale sm:hover:filter-none"
-			href="/"
-			aria-label="صفحه اصلی"
-		>
-			{
-				(
-					<svg
-						aria-hidden="true"
-						class="me-3 h-10 w-6 drop-shadow-sm sm:absolute sm:-inset-s-18 sm:me-0 sm:h-20 sm:w-12"
-						fill="none"
-						focusable="false"
-						viewBox="0 0 272 480"
-						xmlns="http://www.w3.org/2000/svg"
-					>
-						<path
-							fill="#cdffb8"
-							d="M181.334 93.333v-40L226.667 80v40zM136.001 53.333 90.667 26.667v426.666L136.001 480zM45.333 220 0 193.334v140L45.333 360z"
-						/>
-						<path
-							fill="#d482ab"
-							d="M90.667 26.667 136.001 0l45.333 26.667-45.333 26.666zM181.334 53.33l45.333-26.72L272 53.33 226.667 80zM136 240l-45.333-26.67v53.34zM0 193.33l45.333-26.72 45.334 26.72L45.333 220zM181.334 93.277 226.667 120l-45.333 26.67z"
-						/>
-						<path
-							fill="#2abc89"
-							d="m136 53.333 45.333-26.666v120L226.667 120V80L272 53.333V160l-90.667 53.333v240L136 480V306.667L45.334 360V220l45.333-26.667v73.334L136 240z"
-						/>
-					</svg>
-				)
-			}
-			<span class="text-accent-2 text-xl font-bold tracking-wide sm:text-2xl">
-				{infoData.siteMeta.title}
-			</span>
-		</a>
+<header
+dir="rtl"
+    x-data="{ 
+        visible: window.location.pathname !== '/' || window.scrollY > (window.innerHeight * 0.8) 
+    }"
+    @scroll.window="visible = window.location.pathname !== '/' || window.scrollY > (window.innerHeight * 0.8)"
+    :class="visible ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0 pointer-events-none'"
+    class="fixed top-0 left-0 right-0 z-50 border-b border-[var(--color-muted)] bg-[var(--color-global-bg)] shadow-lg backdrop-blur-md transition-all duration-300 ease-in-out"
+>
+    <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 md:px-6">
+        
+        <!-- لوگو و عنوان سایت -->
+        <a href="/" class="flex items-center gap-2 shrink-0">
+            <img src="/logo.svg" alt={siteTitle} class="h-8 w-8 md:h-10 md:w-10" />
+            <span class="hidden text-lg font-bold text-[var(--color-brand-primary)] md:block">
+                {siteTitle}
+            </span>
+        </a>
 
-		<nav
-			aria-label="منوی اصلی"
-			class="text-accent bg-global-bg/95 absolute -inset-x-4 top-14 hidden flex-col divide-y rounded-b-lg px-2 py-4 shadow-lg backdrop-blur-md group-[.menu-open]:z-50 group-[.menu-open]:flex sm:static sm:z-auto sm:-ms-4 sm:mt-1 sm:flex sm:flex-row sm:divide-x sm:divide-y-0 sm:bg-transparent sm:p-0 sm:shadow-none sm:backdrop-blur-none"
-			id="navigation-menu"
-		>
-			<!-- <MenuLinks /> -->
-		</nav>
-	</div>
+        <!-- فرم جستجو (در دسکتاپ) -->
+        <div class="hidden flex-1 max-w-md md:block">
+            <Search />
+        </div>
 
-	<!-- بخش دکمه‌های عملیاتی (جستجو، تم، منوی موبایل) -->
-	<div class="flex items-center gap-3 sm:gap-4">
-		<Search />
-		<ThemeToggle />
+        <!-- بخش راست: تماس و تغییر تم -->
+        <div class="flex items-center gap-3 md:gap-5">
+            
+            <!-- دکمه شماره تماس -->
+            <a 
+                href={phoneHref} 
+                class="group flex items-center gap-2 transition-colors"
+                aria-label="تماس با مشاور املاک"
+            >
+                <span class="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--color-complementary)]/20 transition-colors group-hover:bg-[var(--color-complementary)]/40">
+                    <Icon name="mdi:phone" class="h-5 w-5 text-[var(--color-brand-primary)]" />
+                </span>
+                <div class="hidden flex-col text-right leading-tight md:flex">
+                    <span class="text-xs text-[var(--color-muted)]">تماس مستقیم</span>
+                    <span class="text-sm font-bold text-[var(--color-global-text)]" dir="ltr">
+                        {phoneNumber}
+                    </span>
+                </div>
+            </a>
 
-		<mobile-button>
-			<button
-				aria-expanded="false"
-				aria-haspopup="menu"
-				aria-controls="navigation-menu"
-				class="group relative flex h-8 w-8 items-center justify-center rounded-md transition-colors hover:bg-black/5 sm:invisible sm:hidden dark:hover:bg-white/10"
-				id="toggle-navigation-menu"
-				type="button"
-			>
-				<span class="sr-only">باز و بسته کردن منو</span>
-				<svg
-					aria-hidden="true"
-					class="absolute h-6 w-6 transition-transform duration-300 group-aria-expanded:scale-0 group-aria-expanded:opacity-0"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="1.5"
-					viewBox="0 0 24 24"
-					xmlns="http://www.w3.org/2000/svg"
-				>
-					<path d="M3.75 9h16.5m-16.5 6.75h16.5" stroke-linecap="round" stroke-linejoin="round"
-					></path>
-				</svg>
-				<svg
-					aria-hidden="true"
-					class="text-accent absolute h-6 w-6 scale-0 opacity-0 transition-transform duration-300 group-aria-expanded:scale-100 group-aria-expanded:opacity-100"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="1.5"
-					viewBox="0 0 24 24"
-					xmlns="http://www.w3.org/2000/svg"
-				>
-					<path d="M6 18L18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"></path>
-				</svg>
-			</button>
-		</mobile-button>
-	</div>
+            <!-- تغییر تم (Dark/Light) -->
+            <ThemeToggle />
+
+            <!-- دکمه منو (فقط برای موبایل - در صورت نیاز فعال کنید) -->
+            <!-- 
+            <button class="md:hidden text-[var(--color-global-text)]">
+                <Icon name="mdi:menu" class="h-6 w-6" />
+            </button> 
+            -->
+        </div>
+    </div>
+    
+    <!-- فرم جستجو (در موبایل - زیر هدر) -->
+    <div class="border-t border-[var(--color-muted)] px-4 py-2 md:hidden">
+        <Search />
+    </div>
 </header>
-
-<script>
-	import { toggleClass } from "@/utils/domElement";
-
-	class MobileNavBtn extends HTMLElement {
-		#menuOpen: boolean = false;
-
-		connectedCallback() {
-			// به جای استفاده از آیدی ثابت، هدر والد را پیدا می‌کنیم (کپسوله‌سازی بهتر)
-			const headerEl = this.closest("header");
-			const mobileButtonEl = this.querySelector<HTMLButtonElement>("button");
-
-			if (!headerEl || !mobileButtonEl) return;
-
-			mobileButtonEl.addEventListener("click", () => {
-				toggleClass(headerEl, "menu-open");
-				this.#menuOpen = !this.#menuOpen;
-				mobileButtonEl.setAttribute("aria-expanded", this.#menuOpen.toString());
-			});
-		}
-	}
-
-	if (!customElements.get("mobile-button")) {
-		customElements.define("mobile-button", MobileNavBtn);
-	}
-</script>

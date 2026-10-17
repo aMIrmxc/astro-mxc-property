@@ -8,27 +8,27 @@ import PageLayout from "@/layouts/Base.astro";
 import { getAllProperties, getUniquePropertyPaths, sortPropertiesByDate } from "@/data/property";
 
 export const getStaticPaths = (async () => {
-    const allProperties = await getAllProperties();
-    const uniquePaths = getUniquePropertyPaths(allProperties);
+	const allProperties = await getAllProperties();
+	const uniquePaths = getUniquePropertyPaths(allProperties);
 
-    return uniquePaths.map(({ province, city, discriminant, propertyType }) => {
-        const filteredProperties = allProperties.filter(
-            (p) =>
-                p.data.region.province === province &&
-                p.data.region.city === city &&
-                p.data.deal.discriminant === discriminant &&
-                p.data.propertyType === propertyType,
-        );
+	return uniquePaths.map(({ province, city, discriminant, propertyType }) => {
+		const filteredProperties = allProperties.filter(
+			(p) =>
+				p.data.region.province === province &&
+				p.data.region.city === city &&
+				p.data.deal.discriminant === discriminant &&
+				p.data.propertyType === propertyType,
+		);
 
-        return {
-            params: { province, city, discriminant, propertyType },
-            props: { properties: sortPropertiesByDate(filteredProperties) },
-        };
-    });
+		return {
+			params: { province, city, discriminant, propertyType },
+			props: { properties: sortPropertiesByDate(filteredProperties) },
+		};
+	});
 }) satisfies GetStaticPaths;
 
 interface Props {
-    properties: CollectionEntry<"properties">[];
+	properties: CollectionEntry<"properties">[];
 }
 
 const { properties } = Astro.props;
@@ -41,36 +41,36 @@ const isRent = discriminant === "rent";
 
 // بهینه‌سازی تصاویر در زمان Build و کاهش حجم JSON
 const alpineDataPromises = properties.map(async (p) => {
-    let optimizedImage : string | null = null; // تغییر این بخش: اگر عکسی نبود null برمی‌گرداند
-    
-    if (p.data.images[0]?.src) {
-        try {
-            const optimized = await getImage({
-                src: p.data.images[0].src,
-                width: 400,
-                format: 'webp',
-                quality: 70
-            });
-            optimizedImage = optimized.src;
-        } catch (e) {
-            console.error(`Error optimizing image for property ${p.id}:`, e);
-        }
-    }
+	let optimizedImage: string | null = null; // تغییر این بخش: اگر عکسی نبود null برمی‌گرداند
 
-    return {
-        id: p.id,
-        t: p.data.title,
-        p: isRent ? (p.data.deal.value.deposit || 0) : (p.data.deal.value.price || 0),
-        r: isRent ? (p.data.deal.value.monthlyRent || 0) : 0,
-        a: p.data.area,
-        b: p.data.rooms ?? null,
-        y: p.data.yearBuilt ?? null,
-        f: p.data.floor ?? null,
-        tf: p.data.totalFloors ?? null,
-        i: optimizedImage, // اگر عکس نباشد این فیلد null می‌شود
-        u: `/properties/${p.id}`,
-        pi: p.data.pinned,
-    };
+	if (p.data.images[0]?.src) {
+		try {
+			const optimized = await getImage({
+				src: p.data.images[0].src,
+				width: 400,
+				format: "webp",
+				quality: 70,
+			});
+			optimizedImage = optimized.src;
+		} catch (e) {
+			console.error(`Error optimizing image for property ${p.id}:`, e);
+		}
+	}
+
+	return {
+		id: p.id,
+		t: p.data.title,
+		p: isRent ? p.data.deal.value.deposit || 0 : p.data.deal.value.price || 0,
+		r: isRent ? p.data.deal.value.monthlyRent || 0 : 0,
+		a: p.data.area,
+		b: p.data.rooms ?? null,
+		y: p.data.yearBuilt ?? null,
+		f: p.data.floor ?? null,
+		tf: p.data.totalFloors ?? null,
+		i: optimizedImage, // اگر عکس نباشد این فیلد null می‌شود
+		u: `/properties/${p.id}`,
+		pi: p.data.pinned,
+	};
 });
 
 const alpineData = await Promise.all(alpineDataPromises);
@@ -79,440 +79,471 @@ const alpineData = await Promise.all(alpineDataPromises);
 const safeData = JSON.stringify(alpineData).replace(/'/g, "&#39;");
 
 const meta = {
-    title: `آگهی‌های ${discriminant === "sale" ? "فروش" : "اجاره"} ${propertyType} در ${city}`,
-    description: `جدیدترین آگهی‌های املاک در ${province} - ${city}`,
+	title: `آگهی‌های ${discriminant === "sale" ? "فروش" : "اجاره"} ${propertyType} در ${city}`,
+	description: `جدیدترین آگهی‌های املاک در ${province} - ${city}`,
 };
 
 const titleMap: Record<string, string> = {
-    sale: " فروش",
-    rent: " اجاره",
-    apartment: " آپارتمان",
-    villa: " ویلا",
-    commercial: " تجاری",
+	sale: " فروش",
+	rent: " اجاره",
+	apartment: " آپارتمان",
+	villa: " ویلا",
+	commercial: " تجاری",
 };
 ---
 
 <PageLayout meta={meta}>
-    <div
-        dir="rtl"
-        class="mt-28 mb-20 px-4 sm:px-8"
-        x-data={`propertyFilter(${safeData}, '${discriminant}')`}
-    >
-        <section class="mx-auto max-w-7xl">
-            <!-- هدر صفحه -->
-            <div class="border-accent/20 mb-12 border-b pb-6">
-                <h1 class="text-accent-2 flex items-center gap-2 text-2xl font-bold md:text-3xl">
-                    <Icon name="mdi:home-search" class="text-accent h-8 w-8" />
-                    آگهی‌های {titleMap[discriminant] || discriminant}
-                    {titleMap[propertyType] || propertyType} در {city}
-                </h1>
-                <p class="text-muted mt-2">
-                    <span x-text="filteredProperties.length"></span> ملک یافت شد
-                </p>
-            </div>
+	<div
+		dir="rtl"
+		class="mt-28 mb-20 px-4 sm:px-8"
+		x-data={`propertyFilter(${safeData}, '${discriminant}')`}
+	>
+		<section class="mx-auto max-w-7xl">
+			<!-- هدر صفحه -->
+			<div class="border-accent/20 mb-12 border-b pb-6">
+				<h1 class="text-accent-2 flex items-center gap-2 text-2xl font-bold md:text-3xl">
+					<Icon name="mdi:home-search" class="text-accent h-8 w-8" />
+					آگهی‌های {titleMap[discriminant] || discriminant}
+					{titleMap[propertyType] || propertyType} در {city}
+				</h1>
+				<p class="text-muted mt-2">
+					<span x-text="filteredProperties.length"></span> ملک یافت شد
+				</p>
+			</div>
 
-            <div class="grid gap-8 sm:grid-cols-[1fr_3fr] sm:gap-x-8 sm:gap-y-16">
-                <!-- سایدبار فیلترها -->
-                <aside
-                    class="bg-surface border-accent/10 sticky top-24 order-1 h-fit rounded-xl border p-6 sm:col-start-1 sm:row-start-1"
-                >
-                    <h2 class="text-accent-2 mb-6 flex items-center gap-2 text-xl font-bold">
-                        <Icon name="mdi:filter-variant" class="text-muted h-6 w-6" />
-                        فیلتر پیشرفته
-                    </h2>
+			<div class="grid gap-8 sm:grid-cols-[1fr_3fr] sm:gap-x-8 sm:gap-y-16">
+				<!-- سایدبار فیلترها -->
+				<aside
+					class="bg-surface border-accent/10 order-1 h-fit rounded-xl border p-6 sm:sticky sm:top-24 sm:col-start-1 sm:row-start-1"
+				>
+					<h2 class="text-accent-2 mb-6 flex items-center gap-2 text-xl font-bold">
+						<Icon name="mdi:filter-variant" class="text-muted h-6 w-6" />
+						فیلتر پیشرفته
+					</h2>
 
-                    <div class="space-y-6">
-                        <div>
-                            <label class="text-muted mb-2 block text-sm">حداقل متراژ (متر)</label>
-                            <input
-                                type="text"
-                                x-model="tempFilters.minArea"
-                                @input="formatNumberInput('minArea', $event)"
-                                inputmode="numeric"
-                                class="bg-background border-accent/30 focus:border-accent w-full rounded border px-3 py-2 text-sm transition-colors outline-none"
-                                placeholder="مثلا: 80"
-                            />
-                        </div>
+					<div class="space-y-6">
+						<div>
+							<label class="text-muted mb-2 block text-sm">حداقل متراژ (متر)</label>
+							<input
+								type="text"
+								x-model="tempFilters.minArea"
+								@input="formatNumberInput('minArea', $event)"
+								inputmode="numeric"
+								class="bg-background border-accent/30 focus:border-accent w-full rounded border px-3 py-2 text-sm transition-colors outline-none"
+								placeholder="مثلا: 80"
+							/>
+						</div>
 
-                        <div>
-                            <label class="text-muted mb-2 block text-sm">تعداد اتاق</label>
-                            <select
-                                x-model="tempFilters.rooms"
-                                class="bg-background border-accent/30 focus:border-accent w-full rounded border px-3 py-2 text-sm outline-none"
-                            >
-                                <option value="">همه</option>
-                                <option value="1">1 خوابه</option>
-                                <option value="2">2 خوابه</option>
-                                <option value="3">3 خوابه به بالا</option>
-                            </select>
-                        </div>
+						<div>
+							<label class="text-muted mb-2 block text-sm">تعداد اتاق</label>
+							<select
+								x-model="tempFilters.rooms"
+								class="bg-background border-accent/30 focus:border-accent w-full rounded border px-3 py-2 text-sm outline-none"
+							>
+								<option value="">همه</option>
+								<option value="1">1 خوابه</option>
+								<option value="2">2 خوابه</option>
+								<option value="3">3 خوابه به بالا</option>
+							</select>
+						</div>
 
-                        <!-- فیلتر سال ساخت (در یک خط جدا و بدون کاما) -->
-                        <div>
-                            <label class="text-muted mb-2 block text-sm">حداقل سال ساخت</label>
-                            <input
-                                type="text"
-                                x-model="tempFilters.minYearBuilt"
-                                @input="tempFilters.minYearBuilt = toEnNum($event.target.value).replace(/[^\d]/g, '')"
-                                inputmode="numeric"
-                                class="bg-background border-accent/30 focus:border-accent w-full rounded border px-3 py-2 text-sm transition-colors outline-none"
-                                placeholder="مثلا: 1390"
-                            />
-                        </div>
+						<!-- فیلتر سال ساخت (در یک خط جدا و بدون کاما) -->
+						<div>
+							<label class="text-muted mb-2 block text-sm">حداقل سال ساخت</label>
+							<input
+								type="text"
+								x-model="tempFilters.minYearBuilt"
+								@input="tempFilters.minYearBuilt = toEnNum($event.target.value).replace(/[^\d]/g, '')"
+								inputmode="numeric"
+								class="bg-background border-accent/30 focus:border-accent w-full rounded border px-3 py-2 text-sm transition-colors outline-none"
+								placeholder="مثلا: 1390"
+							/>
+						</div>
 
-                        <!-- فیلتر طبقه (حداقل و حداکثر در یک خط) -->
-                        <div class="grid grid-cols-2 gap-4">
-                            <div>
-                                <label class="text-muted mb-2 block text-sm">حداقل طبقه</label>
-                                <input
-                                    type="text"
-                                    x-model="tempFilters.minFloor"
-                                    @input="tempFilters.minFloor = toEnNum($event.target.value).replace(/[^\d]/g, '')"
-                                    inputmode="numeric"
-                                    class="bg-background border-accent/30 focus:border-accent w-full rounded border px-3 py-2 text-sm transition-colors outline-none"
-                                    placeholder="مثلا: 2"
-                                />
-                            </div>
-                            <div>
-                                <label class="text-muted mb-2 block text-sm">حداکثر طبقه</label>
-                                <input
-                                    type="text"
-                                    x-model="tempFilters.maxFloor"
-                                    @input="tempFilters.maxFloor = toEnNum($event.target.value).replace(/[^\d]/g, '')"
-                                    inputmode="numeric"
-                                    class="bg-background border-accent/30 focus:border-accent w-full rounded border px-3 py-2 text-sm transition-colors outline-none"
-                                    placeholder="مثلا: 2"
-                                />
-                            </div>
-                        </div>
+						<!-- فیلتر طبقه (حداقل و حداکثر در یک خط) -->
+						<div class="grid grid-cols-2 gap-4">
+							<div>
+								<label class="text-muted mb-2 block text-sm">حداقل طبقه</label>
+								<input
+									type="text"
+									x-model="tempFilters.minFloor"
+									@input="tempFilters.minFloor = toEnNum($event.target.value).replace(/[^\d]/g, '')"
+									inputmode="numeric"
+									class="bg-background border-accent/30 focus:border-accent w-full rounded border px-3 py-2 text-sm transition-colors outline-none"
+									placeholder="مثلا: 2"
+								/>
+							</div>
+							<div>
+								<label class="text-muted mb-2 block text-sm">حداکثر طبقه</label>
+								<input
+									type="text"
+									x-model="tempFilters.maxFloor"
+									@input="tempFilters.maxFloor = toEnNum($event.target.value).replace(/[^\d]/g, '')"
+									inputmode="numeric"
+									class="bg-background border-accent/30 focus:border-accent w-full rounded border px-3 py-2 text-sm transition-colors outline-none"
+									placeholder="مثلا: 2"
+								/>
+							</div>
+						</div>
 
-                        <div>
-                            <label class="text-muted mb-2 block text-sm">
-                                {isRent ? "حداکثر ودیعه" : "حداکثر قیمت"} (تومان)
-                            </label>
-                            <div class="flex items-center gap-2">
-                                <button
-                                    type="button"
-                                    @click="stepValue('maxPrice', 'down')"
-                                    class="border-accent/30 text-accent hover:bg-muted/20 flex h-[38px] w-10 items-center justify-center rounded border text-lg font-bold transition-colors"
-                                >
-                                    -
-                                </button>
-                                <input
-                                    type="text"
-                                    x-model="tempFilters.maxPrice"
-                                    @input="formatNumberInput('maxPrice', $event)"
-                                    inputmode="numeric"
-                                    class="bg-background border-accent/30 focus:border-accent w-full rounded border px-3 py-2 text-center text-sm transition-colors outline-none"
-                                    placeholder="مبلغ به تومان"
-                                />
-                                <button
-                                    type="button"
-                                    @click="stepValue('maxPrice', 'up')"
-                                    class="border-accent/30 text-accent hover:bg-muted/20 flex h-[38px] w-10 items-center justify-center rounded border text-lg font-bold transition-colors"
-                                >
-                                    +
-                                </button>
-                            </div>
-                        </div>
+						<div>
+							<label class="text-muted mb-2 block text-sm">
+								{isRent ? "حداکثر ودیعه" : "حداکثر قیمت"} (تومان)
+							</label>
+							<div class="flex items-center gap-2">
+								<button
+									type="button"
+									@click="stepValue('maxPrice', 'down')"
+									class="border-accent/30 text-accent hover:bg-muted/20 flex h-[38px] w-10 items-center justify-center rounded border text-lg font-bold transition-colors"
+								>
+									-
+								</button>
+								<input
+									type="text"
+									x-model="tempFilters.maxPrice"
+									@input="formatNumberInput('maxPrice', $event)"
+									inputmode="numeric"
+									class="bg-background border-accent/30 focus:border-accent w-full rounded border px-3 py-2 text-center text-sm transition-colors outline-none"
+									placeholder="مبلغ به تومان"
+								/>
+								<button
+									type="button"
+									@click="stepValue('maxPrice', 'up')"
+									class="border-accent/30 text-accent hover:bg-muted/20 flex h-[38px] w-10 items-center justify-center rounded border text-lg font-bold transition-colors"
+								>
+									+
+								</button>
+							</div>
+						</div>
 
-                        {
-                            isRent && (
-                                <div>
-                                    <label class="text-muted mb-2 block text-sm">حداکثر اجاره ماهیانه (تومان)</label>
-                                    <div class="flex items-center gap-2">
-                                        <button
-                                            type="button"
-                                            @click="stepValue('maxMonthlyRent', 'down')"
-                                            class="border-accent/30 text-accent hover:bg-muted/20 flex h-[38px] w-10 items-center justify-center rounded border text-lg font-bold transition-colors"
-                                        >
-                                            -
-                                        </button>
-                                        <input
-                                            type="text"
-                                            x-model="tempFilters.maxMonthlyRent"
-                                            @input="formatNumberInput('maxMonthlyRent', $event)"
-                                            inputmode="numeric"
-                                            class="bg-background border-accent/30 focus:border-accent w-full rounded border px-3 py-2 text-center text-sm transition-colors outline-none"
-                                            placeholder="مبلغ به تومان"
-                                        />
-                                        <button
-                                            type="button"
-                                            @click="stepValue('maxMonthlyRent', 'up')"
-                                            class="border-accent/30 text-accent hover:bg-muted/20 flex h-[38px] w-10 items-center justify-center rounded border text-lg font-bold transition-colors"
-                                        >
-                                            +
-                                        </button>
-                                    </div>
-                                </div>
-                            )
-                        }
+						{
+							isRent && (
+								<div>
+									<label class="text-muted mb-2 block text-sm">حداکثر اجاره ماهیانه (تومان)</label>
+									<div class="flex items-center gap-2">
+										<button
+											type="button"
+											@click="stepValue('maxMonthlyRent', 'down')"
+											class="border-accent/30 text-accent hover:bg-muted/20 flex h-[38px] w-10 items-center justify-center rounded border text-lg font-bold transition-colors"
+										>
+											-
+										</button>
+										<input
+											type="text"
+											x-model="tempFilters.maxMonthlyRent"
+											@input="formatNumberInput('maxMonthlyRent', $event)"
+											inputmode="numeric"
+											class="bg-background border-accent/30 focus:border-accent w-full rounded border px-3 py-2 text-center text-sm transition-colors outline-none"
+											placeholder="مبلغ به تومان"
+										/>
+										<button
+											type="button"
+											@click="stepValue('maxMonthlyRent', 'up')"
+											class="border-accent/30 text-accent hover:bg-muted/20 flex h-[38px] w-10 items-center justify-center rounded border text-lg font-bold transition-colors"
+										>
+											+
+										</button>
+									</div>
+								</div>
+							)
+						}
 
-                        <button
-                            @click="applyFilters()"
-                            class="bg-accent text-background hover:bg-accent-2 mt-2 w-full rounded py-2 text-sm font-bold transition-colors"
-                        >
-                            اعمال فیلترها
-                        </button>
-                        <button
-                            @click="resetFilters()"
-                            class="text-accent hover:text-accent-2 border-accent mt-2 w-full rounded border py-2 text-sm transition-colors"
-                        >
-                            حذف فیلترها
-                        </button>
-                    </div>
-                </aside>
+						<button
+							@click="applyFilters()"
+							class="bg-accent text-background hover:bg-accent-2 mt-2 w-full rounded py-2 text-sm font-bold transition-colors"
+						>
+							اعمال فیلترها
+						</button>
+						<button
+							@click="resetFilters()"
+							class="text-accent hover:text-accent-2 border-accent mt-2 w-full rounded border py-2 text-sm transition-colors"
+						>
+							حذف فیلترها
+						</button>
+					</div>
+				</aside>
 
-                <!-- لیست آگهی‌ها -->
-                <section id="property-list" class="order-2 sm:col-start-2 sm:row-start-1">
-                    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-2">
-                        <template x-for="prop in displayedProperties" :key="prop.id">
-                            <a
-                                :href="prop.u"
-                                target="_blank" rel="noopener noreferrer"
-                                class="group bg-surface border-accent/10 hover:border-accent/50 flex flex-col overflow-hidden rounded-xl border transition-colors"
-                            >
-                                <!-- بخش تصویر با شرایط کنترلی Alpine -->
-                                <div class="bg-muted/20 relative aspect-video w-full overflow-hidden">
-                                    <template x-if="prop.i">
-                                        <img
-                                            :src="prop.i"
-                                            :alt="prop.t"
-                                            class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                                            loading="lazy"
-                                            decoding="async"
-                                            width="400"
-                                            height="225"
-                                        />
-                                    </template>
-                                    
-                                    <!-- نمایش آیکون در صورت عدم وجود عکس -->
-                                    <template x-if="!prop.i">
-                                        <div class="flex h-full w-full items-center justify-center text-gray-400">
-                                            <Icon name="mdi:image-off-outline" class="h-12 w-12" />
-                                        </div>
-                                    </template>
+				<!-- لیست آگهی‌ها -->
+				<section id="property-list" class="order-2 sm:col-start-2 sm:row-start-1">
+					<div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-2">
+						<template x-for="prop in displayedProperties" :key="prop.id">
+							<a
+								:href="prop.u"
+								target="_blank"
+								rel="noopener noreferrer"
+								class="group bg-surface border-accent/10 hover:border-accent/50 flex flex-col overflow-hidden rounded-xl border transition-colors"
+							>
+								<!-- بخش تصویر با شرایط کنترلی Alpine -->
+								<div class="bg-muted/20 relative aspect-video w-full overflow-hidden">
+									<template x-if="prop.i">
+										<img
+											:src="prop.i"
+											:alt="prop.t"
+											class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+											loading="lazy"
+											decoding="async"
+											width="400"
+											height="225"
+										/>
+									</template>
 
-                                    <template x-if="prop.pi">
-                                        <span class="bg-accent text-background absolute top-2 right-2 rounded px-2 py-1 text-xs">ویژه</span>
-                                    </template>
-                                </div>
-                                
-                                <div class="flex flex-grow flex-col p-4">
-                                    <h3 class="text-accent-2 mb-2 line-clamp-1 text-lg font-bold" x-text="prop.t"></h3>
-                                    <div class="text-accent mb-4 font-bold">
-                                        <span x-text="(dealType === 'sale' ? 'قیمت: ' : 'ودیعه: ') + formatPrice(prop.p) + ' تومان'"></span>
-                                        <template x-if="prop.r > 0">
-                                            <span class="text-muted mr-2 block" x-text="'اجاره: ' + formatPrice(prop.r) + ' تومان'"></span>
-                                        </template>
-                                    </div>
+									<!-- نمایش آیکون در صورت عدم وجود عکس -->
+									<template x-if="!prop.i">
+										<div class="flex h-full w-full items-center justify-center text-gray-400">
+											<Icon name="mdi:image-off-outline" class="h-12 w-12" />
+										</div>
+									</template>
 
-                                    <div class="text-muted border-accent/10 mt-auto flex flex-wrap items-center gap-4 border-t pt-4 text-sm">
-                                        <span class="flex items-center gap-1">
-                                            <Icon name="mdi:texture-box" class="h-4 w-4" />
-                                            <span x-text="prop.a + ' متر'"></span>
-                                        </span>
-                                        
-                                        <template x-if="prop.b !== null && prop.b > 0">
-                                            <span class="flex items-center gap-1">
-                                                <Icon name="mdi:bed" class="h-4 w-4" />
-                                                <span x-text="prop.b + ' اتاق'"></span>
-                                            </span>
-                                        </template>
+									<template x-if="prop.pi">
+										<span
+											class="bg-accent text-white absolute top-2 right-2 rounded px-2 py-1 text-xs"
+											>ویژه</span
+										>
+									</template>
+								</div>
 
-                                        <template x-if="prop.y !== null">
-                                            <span class="flex items-center gap-1">
-                                                <Icon name="mdi:calendar" class="h-4 w-4" />
-                                                <span x-text="prop.y"></span>
-                                            </span>
-                                        </template>
+								<div class="flex flex-grow flex-col p-4">
+									<h3 class="text-accent-2 mb-2 line-clamp-1 text-lg font-bold" x-text="prop.t">
+									</h3>
+									<div class="text-accent mb-4 font-bold">
+										<span
+											x-text="(dealType === 'sale' ? 'قیمت: ' : 'ودیعه: ') + formatPrice(prop.p) + ' تومان'"
+										></span>
+										<template x-if="prop.r > 0">
+											<span
+												class="text-muted mr-2 block"
+												x-text="'اجاره: ' + formatPrice(prop.r) + ' تومان'"></span>
+										</template>
+									</div>
 
-                                        <template x-if="prop.f !== null">
-                                            <span class="flex items-center gap-1">
-                                                <Icon name="mdi:stairs-up" class="h-4 w-4" />
-                                                <span x-text="'طبقه ' + (prop.f === 0 ? 'همکف' : prop.f) + (prop.tf ? ' از ' + prop.tf : '')"></span>
-                                            </span>
-                                        </template>
-                                    </div>
-                                </div>
-                            </a>
-                        </template>
-                    </div>
+									<div
+										class="text-muted border-accent/10 mt-auto flex flex-wrap items-center gap-4 border-t pt-4 text-sm"
+									>
+										<span class="flex items-center gap-1">
+											<Icon name="mdi:texture-box" class="h-4 w-4" />
+											<span x-text="prop.a + ' متر'"></span>
+										</span>
 
-                    <div x-show="filteredProperties.length === 0" class="text-muted py-12 text-center" x-cloak>
-                        هیچ ملکی با این مشخصات یافت نشد.
-                    </div>
+										<template x-if="prop.b !== null && prop.b > 0">
+											<span class="flex items-center gap-1">
+												<Icon name="mdi:bed" class="h-4 w-4" />
+												<span x-text="prop.b + ' اتاق'"></span>
+											</span>
+										</template>
 
-                    <div x-show="hasMore" x-intersect="loadMore()" class="flex justify-center py-10">
-                        <span class="text-muted flex items-center gap-2">
-                            <Icon name="mdi:loading" class="h-5 w-5 animate-spin" />
-                            در حال بارگذاری آگهی‌های بیشتر...
-                        </span>
-                    </div>
-                    
-                    <div x-show="!hasMore && filteredProperties.length > 0" class="text-muted py-10 text-center" x-cloak>
-                        همه آگهی‌ها نمایش داده شد.
-                    </div>
-                </section>
-            </div>
-        </section>
-    </div>
+										<template x-if="prop.y !== null">
+											<span class="flex items-center gap-1">
+												<Icon name="mdi:calendar" class="h-4 w-4" />
+												<span x-text="prop.y"></span>
+											</span>
+										</template>
+
+										<template x-if="prop.f !== null">
+											<span class="flex items-center gap-1">
+												<Icon name="mdi:stairs-up" class="h-4 w-4" />
+												<span
+													x-text="'طبقه ' + (prop.f === 0 ? 'همکف' : prop.f) + (prop.tf ? ' از ' + prop.tf : '')"
+												></span>
+											</span>
+										</template>
+									</div>
+								</div>
+							</a>
+						</template>
+					</div>
+
+					<div
+						x-show="filteredProperties.length === 0"
+						class="text-muted py-12 text-center"
+						x-cloak
+					>
+						هیچ ملکی با این مشخصات یافت نشد.
+					</div>
+
+					<div x-show="hasMore" x-intersect="loadMore()" class="flex justify-center py-10">
+						<span class="text-muted flex items-center gap-2">
+							<Icon name="mdi:loading" class="h-5 w-5 animate-spin" />
+							در حال بارگذاری آگهی‌های بیشتر...
+						</span>
+					</div>
+
+					<div
+						x-show="!hasMore && filteredProperties.length > 0"
+						class="text-muted py-10 text-center"
+						x-cloak
+					>
+						همه آگهی‌ها نمایش داده شد.
+					</div>
+				</section>
+			</div>
+		</section>
+	</div>
 </PageLayout>
 
-<!-- لاجیک Alpine.js برای فیلتر و Infinite Scroll -->
+<!-- لاجیک Alpine.umberای فیلتر و Infinite Scroll -->
 <script is:inline>
-    const toEnNum = (str) => {
-        if (!str) return str;
-        return str.toString().replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d));
-    };
+	const toEnNum = (str) => {
+		if (!str) return str;
+		return str.toString().replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d));
+	};
 
-    const formatWithCommas = (num) => {
-        if (!num && num !== 0) return "";
-        return new Intl.NumberFormat("en-US").format(Number(num));
-    };
+	const formatWithCommas = (num) => {
+		if (!num && num !== 0) return "";
+		return new Intl.NumberFormat("en-US").format(Number(num));
+	};
 
-    document.addEventListener("alpine:init", () => {
-        Alpine.data("propertyFilter", (initialData, dealType) => ({
-            allProperties: initialData,
-            dealType: dealType,
-            itemsPerPage: 12,
-            currentPage: 1,
-            
-            displayedProperties: [], 
+	document.addEventListener("alpine:init", () => {
+		Alpine.data("propertyFilter", (initialData, dealType) => ({
+			allProperties: initialData,
+			dealType: dealType,
+			itemsPerPage: 12,
+			currentPage: 1,
 
-            tempFilters: {
-                minArea: "",
-                maxPrice: "",
-                maxMonthlyRent: "",
-                rooms: "",
-                minYearBuilt: "",
-                minFloor: "",
-                maxFloor: "", // اضافه شدن حداکثر طبقه
-            },
-            activeFilters: {
-                minArea: "",
-                maxPrice: "",
-                maxMonthlyRent: "",
-                rooms: "",
-                minYearBuilt: "",
-                minFloor: "",
-                maxFloor: "",
-            },
+			displayedProperties: [],
 
-            init() {
-                this.displayedProperties = this.filteredProperties.slice(0, this.itemsPerPage);
-            },
+			tempFilters: {
+				minArea: "",
+				maxPrice: "",
+				maxMonthlyRent: "",
+				rooms: "",
+				minYearBuilt: "",
+				minFloor: "",
+				maxFloor: "", // اضافه شدن حداکثر طبقه
+			},
+			activeFilters: {
+				minArea: "",
+				maxPrice: "",
+				maxMonthlyRent: "",
+				rooms: "",
+				minYearBuilt: "",
+				minFloor: "",
+				maxFloor: "",
+			},
 
-            get filteredProperties() {
-                let result = this.allProperties;
-                const f = this.activeFilters;
+			init() {
+				this.displayedProperties = this.filteredProperties.slice(0, this.itemsPerPage);
+			},
 
-                const parseNum = (str) => Number(toEnNum(str).replace(/[^\d]/g, "")) || 0;
+			get filteredProperties() {
+				let result = this.allProperties;
+				const f = this.activeFilters;
 
-                if (f.minArea) {
-                    const min = parseNum(f.minArea);
-                    if (min > 0) result = result.filter((p) => p.a >= min);
-                }
-                if (f.maxPrice) {
-                    const max = parseNum(f.maxPrice);
-                    if (max > 0) result = result.filter((p) => p.p <= max);
-                }
-                if (this.dealType === "rent" && f.maxMonthlyRent) {
-                    const maxRent = parseNum(f.maxMonthlyRent);
-                    if (maxRent > 0) result = result.filter((p) => p.r <= maxRent);
-                }
-                if (f.rooms) {
-                    if (f.rooms === "3") {
-                        result = result.filter((p) => p.b !== null && p.b >= 3);
-                    } else {
-                        result = result.filter((p) => p.b === Number(f.rooms));
-                    }
-                }
-                
-                // فیلتر حداقل سال ساخت
-                if (f.minYearBuilt !== "") {
-                    const minY = parseNum(f.minYearBuilt);
-                    result = result.filter((p) => p.y !== null && p.y >= minY);
-                }
-                
-                // فیلتر حداقل طبقه
-                if (f.minFloor !== "") {
-                    const minF = parseNum(f.minFloor);
-                    result = result.filter((p) => p.f !== null && p.f >= minF);
-                }
+				const parseNum = (str) => Number(toEnNum(str).replace(/[^\d]/g, "")) || 0;
 
-                // فیلتر حداکثر طبقه
-                if (f.maxFloor !== "") {
-                    const maxF = parseNum(f.maxFloor);
-                    result = result.filter((p) => p.f !== null && p.f <= maxF);
-                }
+				if (f.minArea) {
+					const min = parseNum(f.minArea);
+					if (min > 0) result = result.filter((p) => p.a >= min);
+				}
+				if (f.maxPrice) {
+					const max = parseNum(f.maxPrice);
+					if (max > 0) result = result.filter((p) => p.p <= max);
+				}
+				if (this.dealType === "rent" && f.maxMonthlyRent) {
+					const maxRent = parseNum(f.maxMonthlyRent);
+					if (maxRent > 0) result = result.filter((p) => p.r <= maxRent);
+				}
+				if (f.rooms) {
+					if (f.rooms === "3") {
+						result = result.filter((p) => p.b !== null && p.b >= 3);
+					} else {
+						result = result.filter((p) => p.b === Number(f.rooms));
+					}
+				}
 
-                return result;
-            },
+				// فیلتر حداقل سال ساخت
+				if (f.minYearBuilt !== "") {
+					const minY = parseNum(f.minYearBuilt);
+					result = result.filter((p) => p.y !== null && p.y >= minY);
+				}
 
-            get hasMore() {
-                return this.displayedProperties.length < this.filteredProperties.length;
-            },
+				// فیلتر حداقل طبقه
+				if (f.minFloor !== "") {
+					const minF = parseNum(f.minFloor);
+					result = result.filter((p) => p.f !== null && p.f >= minF);
+				}
 
-            loadMore() {
-                if (this.hasMore) {
-                    this.currentPage++;
-                    const end = this.currentPage * this.itemsPerPage;
-                    this.displayedProperties = this.filteredProperties.slice(0, end);
-                }
-            },
+				// فیلتر حداکثر طبقه
+				if (f.maxFloor !== "") {
+					const maxF = parseNum(f.maxFloor);
+					result = result.filter((p) => p.f !== null && p.f <= maxF);
+				}
 
-            formatNumberInput(field, event) {
-                let val = event.target.value;
-                val = toEnNum(val);
-                val = val.replace(/[^\d]/g, "");
-                this.tempFilters[field] = val ? formatWithCommas(val) : "";
-            },
+				return result;
+			},
 
-            stepValue(field, direction) {
-                let rawVal = toEnNum(this.tempFilters[field] || "0").replace(/[^\d]/g, "");
-                let currentVal = Number(rawVal) || 0;
-                
-                // گام‌های افزایش: ۵۰۰ میلیون برای قیمت/ودیعه، ۱ میلیون برای اجاره
-                const stepAmount = field === 'maxMonthlyRent' ? 1000000 : 500000000;
+			get hasMore() {
+				return this.displayedProperties.length < this.filteredProperties.length;
+			},
 
-                if (direction === "up") {
-                    currentVal += stepAmount;
-                } else {
-                    currentVal = Math.max(0, currentVal - stepAmount);
-                }
-                this.tempFilters[field] = formatWithCommas(currentVal);
-            },
+			loadMore() {
+				if (this.hasMore) {
+					this.currentPage++;
+					const end = this.currentPage * this.itemsPerPage;
+					this.displayedProperties = this.filteredProperties.slice(0, end);
+				}
+			},
 
-            applyFilters() {
-                this.activeFilters = JSON.parse(JSON.stringify(this.tempFilters));
-                this.currentPage = 1;
-                this.displayedProperties = this.filteredProperties.slice(0, this.itemsPerPage);
-            },
+			formatNumberInput(field, event) {
+				let val = event.target.value;
+				val = toEnNum(val);
+				val = val.replace(/[^\d]/g, "");
+				this.tempFilters[field] = val ? formatWithCommas(val) : "";
+			},
 
-            resetFilters() {
-                this.tempFilters = { 
-                    minArea: "", maxPrice: "", maxMonthlyRent: "", rooms: "", 
-                    minYearBuilt: "", minFloor: "", maxFloor: "" 
-                };
-                this.activeFilters = { 
-                    minArea: "", maxPrice: "", maxMonthlyRent: "", rooms: "", 
-                    minYearBuilt: "", minFloor: "", maxFloor: "" 
-                };
-                this.currentPage = 1;
-                this.displayedProperties = this.filteredProperties.slice(0, this.itemsPerPage);
-            },
+			stepValue(field, direction) {
+				let rawVal = toEnNum(this.tempFilters[field] || "0").replace(/[^\d]/g, "");
+				let currentVal = Number(rawVal) || 0;
 
-            formatPrice(num) {
-                if (!num) return "توافقی";
-                return new Intl.NumberFormat("fa-IR").format(num);
-            },
-        }));
-    });
+				// گام‌های افزایش: ۵۰۰ میلیون برای قیمت/ودیعه، ۱ میلیون برای اجاره
+				const stepAmount = field === "maxMonthlyRent" ? 1000000 : 500000000;
+
+				if (direction === "up") {
+					currentVal += stepAmount;
+				} else {
+					currentVal = Math.max(0, currentVal - stepAmount);
+				}
+				this.tempFilters[field] = formatWithCommas(currentVal);
+			},
+
+			applyFilters() {
+				this.activeFilters = JSON.parse(JSON.stringify(this.tempFilters));
+				this.currentPage = 1;
+				this.displayedProperties = this.filteredProperties.slice(0, this.itemsPerPage);
+			},
+
+			resetFilters() {
+				this.tempFilters = {
+					minArea: "",
+					maxPrice: "",
+					maxMonthlyRent: "",
+					rooms: "",
+					minYearBuilt: "",
+					minFloor: "",
+					maxFloor: "",
+				};
+				this.activeFilters = {
+					minArea: "",
+					maxPrice: "",
+					maxMonthlyRent: "",
+					rooms: "",
+					minYearBuilt: "",
+					minFloor: "",
+					maxFloor: "",
+				};
+				this.currentPage = 1;
+				this.displayedProperties = this.filteredProperties.slice(0, this.itemsPerPage);
+			},
+
+			formatPrice(num) {
+				if (!num) return "توافقی";
+				return new Intl.NumberFormat("fa-IR").format(num);
+			},
+		}));
+	});
 </script>
 
 <style>
-    [x-cloak] {
-        display: none !important;
-    }
+	[x-cloak] {
+		display: none !important;
+	}
 </style>

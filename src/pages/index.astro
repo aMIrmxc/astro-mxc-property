@@ -3,11 +3,12 @@ import PageLayout from "@/layouts/Base.astro";
 import LatestProperties from "@/components/LatestProperties.astro";
 import Explore from "@/components/explore.astro";
 import { Icon } from "astro-icon/components";
+import infoData from "../../data/info.json";
 
 
 const meta = {
-  title: "مشاور املاک | خرید، فروش و اجاره املاک",
-  description: "مرجع تخصصی خرید، فروش و اجاره املاک مسکونی و تجاری. با ما بهترین انتخاب را داشته باشید.",
+  title: infoData.siteMeta.title,
+  description: infoData.siteMeta.description ,
 };
 ---
 
@@ -16,7 +17,7 @@ const meta = {
     <section class="relative flex h-screen w-full items-center justify-center overflow-hidden bg-gray-900">
         <!-- تصویر پس‌زمینه -->
         <img
-            src="/home.png"
+            src="/home.jpg"
             alt="مشاور املاک"
             class="absolute inset-0 h-full w-full object-cover opacity-60"
         />
@@ -29,14 +30,15 @@ const meta = {
             <img src="/logo.svg" alt="لوگوی مشاور املاک" class="mb-8 h-20 w-20 md:h-24 md:w-24" />
             
             <h1 class="mb-4 text-3xl font-bold tracking-tight md:text-5xl">
-                مشاور املاک شما در منطقه
+               {infoData.siteMeta.title}
             </h1>
             
             <p class="max-w-2xl text-base text-gray-200 md:text-xl">
-                خرید، فروش و اجاره املاک مسکونی و تجاری با خیال راحت
+               {infoData.siteMeta.description}
             </p>
 
             <!-- دکمه اقدام (Call to Action) -->
+            <div class="space-y-10 gap-5">
             <a
 					href="/properties"
 					class="bg-accent hover:bg-accent/90 inline-flex items-center gap-2 rounded-xl px-8 py-3 font-bold text-white shadow-md transition-all hover:shadow-lg mt-10 "
@@ -44,6 +46,14 @@ const meta = {
 					ورود به صفحه تمام آگهی‌ها
 					<Icon name="mdi:arrow-left" class="h-5 w-5" />
 				</a>
+                <a
+					class="bg-accent hover:bg-accent/90 inline-flex items-center gap-2 rounded-xl px-8 py-3 font-bold text-white shadow-md transition-all hover:shadow-lg mt-10 "
+				>
+				سرچ در آگهی ها
+					<Icon name="mdi:search" class="h-5 w-5" />
+
+				</a>
+            </div>
         </div>
 
         <!-- علامت اسکرول پایین -->

@@ -4,70 +4,141 @@ import Search from "@/components/Search.astro";
 import ThemeToggle from "@/components/ThemeToggle.astro";
 
 import infoData from "../../../data/info.json";
+
 const siteTitle = infoData?.siteMeta?.title || "مشاور املاک";
-// فرض بر این است که شماره تماس در infoData موجود است. در غیر این صورت یک نمونه قرار دهید.
-const phoneNumber = infoData?.siteMeta?.phone || "02112345678"; 
-const phoneHref = `tel:+98${phoneNumber.replace(/^0/, '').replace(/\s/g, '')}`;
+const phoneNumber = infoData?.siteMeta?.phone || "02112345678";
+const phoneHref = `tel:+98${String(phoneNumber).replace(/^0/, '').replace(/\s/g, '')}`;
 ---
 
 <header
-dir="rtl"
-    x-data="{ 
-        visible: window.location.pathname !== '/' || window.scrollY > (window.innerHeight * 0.8) 
-    }"
-    @scroll.window="visible = window.location.pathname !== '/' || window.scrollY > (window.innerHeight * 0.8)"
-    :class="visible ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0 pointer-events-none'"
-    class="fixed top-0 left-0 right-0 z-50 border-b border-[var(--color-muted)] bg-[var(--color-global-bg)] shadow-lg backdrop-blur-md transition-all duration-300 ease-in-out"
+    dir="rtl"
+    x-data="{ mobileMenuOpen: false }"
+    class="relative z-50 border-b border-gray-100 bg-white/90 dark:border-slate-700 dark:bg-slate-800/90"
 >
-    <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 md:px-6">
-        
+    <!-- هدر اصلی -->
+    <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-3 sm:px-4 md:px-6">
+
         <!-- لوگو و عنوان سایت -->
-        <a href="/" class="flex items-center gap-2 shrink-0">
-            <img src="/logo.svg" alt={siteTitle} class="h-8 w-8 md:h-10 md:w-10" />
-            <span class="hidden text-lg font-bold text-[var(--color-brand-primary)] md:block">
+        <a href="/" class="flex shrink-0 items-center gap-2">
+            <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-accent/10 dark:bg-accent/20">
+                <img src="/logo.svg" alt={siteTitle} class="h-6 w-6" />
+            </div>
+
+            <span class="hidden text-base font-extrabold text-gray-900 sm:block md:text-lg dark:text-white">
                 {siteTitle}
             </span>
         </a>
 
-        <!-- فرم جستجو (در دسکتاپ) -->
-        <div class="hidden flex-1 max-w-md md:block">
-            <Search />
-        </div>
+        <!-- دکمه‌های سمت چپ -->
+        <div class="flex shrink-0 items-center gap-2 sm:gap-3">
 
-        <!-- بخش راست: تماس و تغییر تم -->
-        <div class="flex items-center gap-3 md:gap-5">
-            
-            <!-- دکمه شماره تماس -->
-            <a 
-                href={phoneHref} 
-                class="group flex items-center gap-2 transition-colors"
+            <!-- تماس مستقیم -->
+            <a
+                href={phoneHref}
+                class="group flex shrink-0 items-center gap-2 rounded-lg transition-colors"
                 aria-label="تماس با مشاور املاک"
             >
-                <span class="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--color-complementary)]/20 transition-colors group-hover:bg-[var(--color-complementary)]/40">
-                    <Icon name="mdi:phone" class="h-5 w-5 text-[var(--color-brand-primary)]" />
+                <span class="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--color-complementary)]/20 transition-colors group-hover:bg-[var(--color-complementary)]/40">
+                    <Icon
+                        name="mdi:phone"
+                        class="h-4.5 w-4.5 text-[var(--color-brand-primary)]"
+                    />
                 </span>
+
                 <div class="hidden flex-col text-right leading-tight md:flex">
-                    <span class="text-xs text-[var(--color-muted)]">تماس مستقیم</span>
-                    <span class="text-sm font-bold text-[var(--color-global-text)]" dir="ltr">
+                    <span class="text-[11px] text-[var(--color-muted)]">
+                        تماس مستقیم
+                    </span>
+                    <span
+                        class="text-sm font-bold text-[var(--color-global-text)]"
+                        dir="ltr"
+                    >
                         {phoneNumber}
                     </span>
                 </div>
             </a>
 
-            <!-- تغییر تم (Dark/Light) -->
-            <ThemeToggle />
+            <!-- جستجو -->
+            <div class="flex shrink-0 items-center justify-center">
+                <Search />
+            </div>
 
-            <!-- دکمه منو (فقط برای موبایل - در صورت نیاز فعال کنید) -->
-            <!-- 
-            <button class="md:hidden text-[var(--color-global-text)]">
-                <Icon name="mdi:menu" class="h-6 w-6" />
-            </button> 
-            -->
+            <!-- تغییر پوسته -->
+            <div class="flex shrink-0 items-center justify-center">
+                <ThemeToggle />
+            </div>
+
+            <!-- منوی موبایل -->
+            <button
+                type="button"
+                @click="mobileMenuOpen = !mobileMenuOpen"
+                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-gray-700 transition-colors hover:bg-gray-200 md:hidden dark:bg-slate-700 dark:text-gray-200 dark:hover:bg-slate-600"
+                aria-label="منو"
+                :aria-expanded="mobileMenuOpen"
+            >
+                <Icon
+                    x-show="!mobileMenuOpen"
+                    name="mdi:menu"
+                    class="h-5 w-5"
+                />
+                <Icon
+                    x-show="mobileMenuOpen"
+                    name="mdi:close"
+                    class="h-5 w-5"
+                    x-cloak
+                />
+            </button>
         </div>
     </div>
-    
-    <!-- فرم جستجو (در موبایل - زیر هدر) -->
-    <div class="border-t border-[var(--color-muted)] px-4 py-2 md:hidden">
-        <Search />
+
+    <!-- منوی کشویی موبایل -->
+    <div
+        x-show="mobileMenuOpen"
+        x-transition:enter="transition ease-out duration-200"
+        x-transition:enter-start="opacity-0 -translate-y-2"
+        x-transition:enter-end="opacity-100 translate-y-0"
+        x-transition:leave="transition ease-in duration-150"
+        x-transition:leave-start="opacity-100 translate-y-0"
+        x-transition:leave-end="opacity-0 -translate-y-2"
+        @keydown.escape.window="mobileMenuOpen = false"
+        x-cloak
+        class="border-t border-gray-100 bg-white px-4 py-3 shadow-lg md:hidden dark:border-slate-700 dark:bg-slate-800"
+    >
+        <nav class="flex flex-col gap-1">
+
+            <a
+                href="/"
+                class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-gray-700 transition-colors hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-slate-700"
+            >
+                <Icon name="mdi:home-outline" class="h-5 w-5 text-accent" />
+                خانه
+            </a>
+
+            <a
+                href="/properties"
+                class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-gray-700 transition-colors hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-slate-700"
+            >
+                <Icon name="mdi:office-building-outline" class="h-5 w-5 text-accent" />
+                لیست املاک
+            </a>
+
+            <a
+                href="/explore"
+                class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-gray-700 transition-colors hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-slate-700"
+            >
+                <Icon name="mdi:map-search-outline" class="h-5 w-5 text-accent" />
+                کاوش املاک
+            </a>
+
+            
+
+            <a
+                href={phoneHref}
+                class="mt-2 flex items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-accent/90"
+            >
+                <Icon name="mdi:phone-in-talk" class="h-5 w-5" />
+                تماس با مشاور: {phoneNumber}
+            </a>
+        </nav>
     </div>
 </header>

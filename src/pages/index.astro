@@ -1,9 +1,11 @@
 ---
+import Search from "@/components/Search.astro";
 import PageLayout from "@/layouts/Base.astro";
 import LatestProperties from "@/components/LatestProperties.astro";
 import Explore from "@/components/explore.astro";
 import { Icon } from "astro-icon/components";
 import infoData from "../../data/info.json";
+import "@/styles/blocks/hero.css";
 
 
 const meta = {
@@ -13,58 +15,94 @@ const meta = {
 ---
 
 <PageLayout meta={meta} showHeader={false}>
-    <!-- Full-Width Hero Section -->
-    <section class="relative flex h-screen w-full items-center justify-center overflow-hidden bg-gray-900">
-        <!-- تصویر پس‌زمینه -->
+
+
+<!-- Full-Width Hero Section -->
+<section
+    class="hero-section relative isolate flex min-h-[100svh] w-full items-center justify-center overflow-hidden"
+>
+    <!-- Background Image -->
+    <img
+        src="/home.jpg"
+        alt=""
+        fetchpriority="high"
+        loading="eager"
+        class="absolute inset-0 h-full w-full object-cover object-center"
+    />
+
+    <!-- Brand Blue Tint -->
+    <div
+        aria-hidden="true"
+        class="hero-blue-tint pointer-events-none absolute inset-0"
+    ></div>
+
+    <!-- Image Contrast Overlay -->
+    <div
+        aria-hidden="true"
+        class="hero-shade pointer-events-none absolute inset-0"
+    ></div>
+
+    <!-- Main Content -->
+    <div
+        class="relative z-10 mx-auto flex w-full max-w-5xl flex-col items-center px-4 py-28 text-center sm:px-6 sm:py-32 lg:px-8"
+    >
+        <!-- Logo -->
         <img
-            src="/home.jpg"
-            alt="مشاور املاک"
-            class="absolute inset-0 h-full w-full object-cover opacity-60"
+            src="/logo.svg"
+            alt="لوگوی مشاور املاک"
+            width="96"
+            height="96"
+            class="mb-6 h-16 w-16 object-contain drop-shadow-md sm:mb-8 sm:h-20 sm:w-20 md:h-24 md:w-24"
         />
-        
-        <!-- پوشش گرادیان برای خوانایی بهتر متن -->
-        <div class="absolute inset-0 bg-gradient-to-b from-black/50 via-black/30 to-black/70"></div>
 
-        <!-- محتوای وسط صفحه -->
-        <div class="relative z-10 flex flex-col items-center px-4 text-center text-white">
-            <img src="/logo.svg" alt="لوگوی مشاور املاک" class="mb-8 h-20 w-20 md:h-24 md:w-24" />
-            
-            <h1 class="mb-4 text-3xl font-bold tracking-tight md:text-5xl">
-               {infoData.siteMeta.title}
-            </h1>
-            
-            <p class="max-w-2xl text-base text-gray-200 md:text-xl">
-               {infoData.siteMeta.description}
-            </p>
+        <!-- Title -->
+        <h1
+            class="mb-4 max-w-4xl text-3xl leading-tight font-extrabold tracking-tight text-white text-balance sm:text-4xl md:text-5xl lg:text-6xl"
+        >
+            {infoData.siteMeta.title}
+        </h1>
 
-            <!-- دکمه اقدام (Call to Action) -->
-            <div class="space-y-10 gap-5">
+        <!-- Description -->
+        <p
+            class="max-w-2xl text-sm leading-7 text-white/85 sm:text-base sm:leading-8 md:text-xl md:leading-9"
+        >
+            {infoData.siteMeta.description}
+        </p>
+
+        <!-- Action Buttons -->
+        <div
+            class="flex w-full max-w-xl flex-col items-stretch justify-center gap-3 sm:w-auto sm:flex-row sm:gap-4"
+        >
+            <!-- Primary Button -->
             <a
 					href="/properties"
 					class="bg-accent hover:bg-accent/90 inline-flex items-center gap-2 rounded-xl px-8 py-3 font-bold text-white shadow-md transition-all hover:shadow-lg mt-10 "
 				>
+                <Icon name="mdi:arrow-left" class="h-5 w-5" />
 					ورود به صفحه تمام آگهی‌ها
-					<Icon name="mdi:arrow-left" class="h-5 w-5" />
 				</a>
-                <a
-					class="bg-accent hover:bg-accent/90 inline-flex items-center gap-2 rounded-xl px-8 py-3 font-bold text-white shadow-md transition-all hover:shadow-lg mt-10 "
+
+            <a
+					class="bg-background text-accent-2 hover:bg-brand-secondary/90 inline-flex items-center gap-2 rounded-xl px-8 py-3 font-bold  shadow-md transition-all hover:shadow-lg mt-10  "
+	
+                    style="background-color: var(--color-global-bg) !important;"
 				>
+                <Icon name="mdi:search" class="h-5 w-5" />
 				سرچ در آگهی ها
-					<Icon name="mdi:search" class="h-5 w-5" />
 
 				</a>
-            </div>
         </div>
+    </div>
 
-        <!-- علامت اسکرول پایین -->
-        <a 
-            href="#latest" 
-            class="absolute bottom-10 left-1/2 z-10 -translate-x-1/2 animate-bounce text-white/80 hover:text-white"
-            aria-label="اسکرول به پایین"
-        >
-            <Icon name="mdi:chevron-down" class="h-10 w-10" />
-        </a>
-    </section>
+    <!-- Scroll Indicator -->
+    <a
+        href="#latest"
+        aria-label="اسکرول به پایین"
+        class="absolute bottom-4 left-1/2 z-10 -translate-x-1/2 rounded-full p-2 text-white/80 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-safe:animate-bounce sm:bottom-6"
+    >
+        <Icon name="mdi:chevron-down" class="h-8 w-8 sm:h-10 sm:w-10" />
+    </a>
+</section>
 
     <!-- Wrapper اصلی محتوای استاندارد صفحه -->
     <div class="mt-28 mb-20 px-4 sm:px-8" id="latest">

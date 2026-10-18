@@ -1,0 +1,81 @@
+/* =========================================================
+   HERO - BRAND COLORS
+   ========================================================= */
+
+.hero-blue-tint {
+    background-color: color-mix(
+        in srgb,
+        var(--color-brand-primary) 12%,
+        transparent
+    );
+
+    transition: background-color 350ms ease;
+}
+
+.hero-shade {
+    background: linear-gradient(
+        to bottom,
+        rgb(17 24 39 / 42%) 0%,
+        rgb(17 24 39 / 32%) 45%,
+        rgb(17 24 39 / 76%) 100%
+    );
+
+    transition: background 350ms ease;
+}
+
+/* =========================================================
+   DARK MODE
+   ========================================================= */
+
+html[data-theme="dark"] .hero-blue-tint {
+    background-color: color-mix(
+        in srgb,
+        var(--color-brand-primary) 19%,
+        transparent
+    );
+}
+
+html[data-theme="dark"] .hero-shade {
+    background: linear-gradient(
+        to bottom,
+        rgb(3 7 18 / 62%) 0%,
+        rgb(15 23 42 / 55%) 45%,
+        rgb(3 7 18 / 88%) 100%
+    );
+}
+
+/* =========================================================
+   PRIMARY BUTTON
+   ========================================================= */
+
+.hero-primary-btn {
+    background-color: var(--color-brand-primary);
+    color: #111827;
+}
+
+.hero-primary-btn:hover {
+    filter: brightness(0.94);
+}
+
+.hero-primary-btn:focus-visible {
+    outline-color: var(--color-brand-primary);
+}
+
+/* =========================================================
+   REDUCED MOTION
+   ========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-blue-tint,
+    .hero-shade {
+        transition: none;
+    }
+
+    .hero-primary-btn {
+        transition: none;
+    }
+
+    .hero-primary-btn:hover {
+        transform: none;
+    }
+}

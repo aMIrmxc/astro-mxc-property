@@ -1,0 +1,50 @@
+---
+import { Icon } from "astro-icon/components"; 
+
+interface Props {
+  href?: string;
+  variant?: "primary" | "secondary";
+  class?: string;
+  icon?: string;
+  type?: "button" | "submit" | "reset";
+  [x: string]: any; // برای پشتیبانی از سایر اتریبیوت‌ها مثل target="_blank"
+}
+
+const {
+  href,
+  variant = "primary",
+  class: className = "",
+  icon,
+  type = "button",
+  ...rest
+} = Astro.props;
+
+// استایل‌های مشترک بین هر دو دکمه
+const baseStyles = "inline-flex items-center justify-center gap-2 rounded-xl px-8 py-3 font-bold shadow-md transition-all hover:shadow-lg";
+
+// استایل‌های اختصاصی هر نوع
+const variants = {
+  primary: "bg-accent hover:bg-accent/90 text-white",
+  secondary: "bg-background text-accent-2 hover:bg-brand-secondary/90",
+};
+
+// ترکیب کلاس‌ها
+const combinedClasses = `${baseStyles} ${variants[variant]} ${className}`;
+
+// استایل درون‌خطی که برای دکمه ثانویه در نظر گرفته بودید
+const inlineStyle = variant === "secondary" ? "background-color: var(--color-global-bg) !important;" : "";
+---
+
+{
+  href ? (
+    <a href={href} class={combinedClasses} style={inlineStyle} {...rest}>
+      {icon && <Icon name={icon} class="h-5 w-5" />}
+      <slot />
+    </a>
+  ) : (
+    <button type={type} class={combinedClasses} style={inlineStyle} {...rest}>
+      {icon && <Icon name={icon} class="h-5 w-5" />}
+      <slot />
+    </button>
+  )
+}

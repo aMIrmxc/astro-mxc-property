@@ -1,4 +1,5 @@
 ---
+// /src/components/Search.astro
 import "@/styles/blocks/search.css";
 ---
 
@@ -16,6 +17,34 @@ import "@/styles/blocks/search.css";
 	baseUrl={`${import.meta.env.BASE_URL}`}
 	bundle-path={`${import.meta.env.BASE_URL.replace(/\/$/, "")}/pagefind/`}></pagefind-config>
     
-<!-- تغییر: حذف ms-auto برای هماهنگی با flex-gap در هدر -->
-<pagefind-modal-trigger id="search" hide-shortcut compact></pagefind-modal-trigger>
+<!-- تغییر ۱: دکمه پیش‌فرض پیج‌فایند را مخفی می‌کنیم -->
+<div dir="rtl" style="display: none;">
+    <pagefind-modal-trigger id="search" hide-shortcut compact></pagefind-modal-trigger>
+</div>
+
 <pagefind-modal></pagefind-modal>
+
+<!-- تغییر ۲: اسکریپت برای اتصال دکمه‌ی کاستوم به مودال پیج‌فایند -->
+<script>
+    document.addEventListener('click', (e) => {
+        // بررسی می‌کنیم که آیا روی عنصری با کلاس custom-search-btn کلیک شده است یا خیر
+        const target = e.target as HTMLElement;
+        const customBtn = target.closest('.custom-search-btn');
+        
+        if (customBtn) {
+            e.preventDefault();
+            
+            // پیدا کردن تریگر مخفی پیج‌فایند
+            const pfTrigger = document.querySelector('pagefind-modal-trigger');
+            if (pfTrigger) {
+                // کلیک روی دکمه داخلی پیج‌فایند
+                const internalBtn = pfTrigger.shadowRoot?.querySelector('button') || pfTrigger.querySelector('button');
+                if (internalBtn) {
+                    (internalBtn as HTMLElement).click();
+                } else {
+                    (pfTrigger as HTMLElement).click();
+                }
+            }
+        }
+    });
+</script>

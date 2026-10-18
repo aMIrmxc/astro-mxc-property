@@ -2,6 +2,9 @@
 import { getCollection } from "astro:content";
 import { Image } from "astro:assets";
 import { Icon } from "astro-icon/components";
+import Button from "@/components/ui/Button.astro"; 
+
+
 
 interface Props {
 	title?: string;
@@ -170,13 +173,15 @@ const dealTypes = { sale: "فروش", rent: "رهن و اجاره" };
 
 		{showViewAll && (
 			<div class="js-mobile-view-all sm:hidden" style="display: none;">
-				<a
-					href="/properties"
-					class="bg-accent hover:bg-accent/90 inline-flex items-center gap-2 rounded-xl px-8 py-3 font-bold text-white shadow-md transition-all hover:shadow-lg"
-				>
-					ورود به صفحه تمام آگهی‌ها
-					<Icon name="mdi:arrow-left" class="h-5 w-5" />
-				</a>
+				<!-- دکمه Primary (ورود به صفحه تمام آگهی‌ها) -->
+<Button 
+  href="/properties" 
+  variant="primary" 
+  icon="mdi:arrow-left" 
+  class="mt-10"
+>
+  ورود به صفحه تمام آگهی‌ها
+</Button>
 			</div>
 		)}
 	</div>

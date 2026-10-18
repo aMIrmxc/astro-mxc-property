@@ -1,124 +1,110 @@
 ---
-import Search from "@/components/Search.astro";
 import PageLayout from "@/layouts/Base.astro";
 import LatestProperties from "@/components/LatestProperties.astro";
 import Explore from "@/components/explore.astro";
 import { Icon } from "astro-icon/components";
 import infoData from "../../data/info.json";
 import "@/styles/blocks/hero.css";
+import Button from "@/components/ui/Button.astro"; // مسیر ایمپورت را بر اساس ساختار پوشه خود اصلاح کنید
 
+import Search from "@/components/Search.astro";
 
 const meta = {
-  title: infoData.siteMeta.title,
-  description: infoData.siteMeta.description ,
+	title: infoData.siteMeta.title,
+	description: infoData.siteMeta.description,
 };
 ---
 
 <PageLayout meta={meta} showHeader={false}>
+    
+	<Search />
 
+	<!-- Full-Width Hero Section -->
+	<section
+		class="hero-section relative isolate flex min-h-[100svh] w-full items-center justify-center overflow-hidden"
+	>
+		<!-- Background Image -->
+		<img
+			src="/home.jpg"
+			alt=""
+			fetchpriority="high"
+			loading="eager"
+			class="absolute inset-0 h-full w-full object-cover object-center"
+		/>
 
-<!-- Full-Width Hero Section -->
-<section
-    class="hero-section relative isolate flex min-h-[100svh] w-full items-center justify-center overflow-hidden"
->
-    <!-- Background Image -->
-    <img
-        src="/home.jpg"
-        alt=""
-        fetchpriority="high"
-        loading="eager"
-        class="absolute inset-0 h-full w-full object-cover object-center"
-    />
+		<!-- Brand Blue Tint -->
+		<div aria-hidden="true" class="hero-blue-tint pointer-events-none absolute inset-0"></div>
 
-    <!-- Brand Blue Tint -->
-    <div
-        aria-hidden="true"
-        class="hero-blue-tint pointer-events-none absolute inset-0"
-    ></div>
+		<!-- Image Contrast Overlay -->
+		<div aria-hidden="true" class="hero-shade pointer-events-none absolute inset-0"></div>
 
-    <!-- Image Contrast Overlay -->
-    <div
-        aria-hidden="true"
-        class="hero-shade pointer-events-none absolute inset-0"
-    ></div>
+		<!-- Main Content -->
+		<div
+			class="relative z-10 mx-auto flex w-full max-w-5xl flex-col items-center px-4 py-28 text-center sm:px-6 sm:py-32 lg:px-8"
+		>
+			<!-- Logo -->
+			<img
+				src="/logo.svg"
+				alt="لوگوی مشاور املاک"
+				width="96"
+				height="96"
+				class="mb-6 h-16 w-16 object-contain drop-shadow-md sm:mb-8 sm:h-20 sm:w-20 md:h-24 md:w-24"
+			/>
 
-    <!-- Main Content -->
-    <div
-        class="relative z-10 mx-auto flex w-full max-w-5xl flex-col items-center px-4 py-28 text-center sm:px-6 sm:py-32 lg:px-8"
-    >
-        <!-- Logo -->
-        <img
-            src="/logo.svg"
-            alt="لوگوی مشاور املاک"
-            width="96"
-            height="96"
-            class="mb-6 h-16 w-16 object-contain drop-shadow-md sm:mb-8 sm:h-20 sm:w-20 md:h-24 md:w-24"
-        />
+			<!-- Title -->
+			<h1
+				class="mb-4 max-w-4xl text-3xl leading-tight font-extrabold tracking-tight text-balance text-white sm:text-4xl md:text-5xl lg:text-6xl"
+			>
+				{infoData.siteMeta.title}
+			</h1>
 
-        <!-- Title -->
-        <h1
-            class="mb-4 max-w-4xl text-3xl leading-tight font-extrabold tracking-tight text-white text-balance sm:text-4xl md:text-5xl lg:text-6xl"
-        >
-            {infoData.siteMeta.title}
-        </h1>
+			<!-- Description -->
+			<p
+				class="max-w-2xl text-sm leading-7 text-white/85 sm:text-base sm:leading-8 md:text-xl md:leading-9"
+			>
+				{infoData.siteMeta.description}
+			</p>
 
-        <!-- Description -->
-        <p
-            class="max-w-2xl text-sm leading-7 text-white/85 sm:text-base sm:leading-8 md:text-xl md:leading-9"
-        >
-            {infoData.siteMeta.description}
-        </p>
-
-        <!-- Action Buttons -->
-        <div
-            class="flex w-full max-w-xl flex-col items-stretch justify-center gap-3 sm:w-auto sm:flex-row sm:gap-4"
-        >
-            <!-- Primary Button -->
-            <a
-					href="/properties"
-					class="bg-accent hover:bg-accent/90 inline-flex items-center gap-2 rounded-xl px-8 py-3 font-bold text-white shadow-md transition-all hover:shadow-lg mt-10 "
-				>
-                <Icon name="mdi:arrow-left" class="h-5 w-5" />
+			<!-- Action Buttons -->
+			<div
+				class="flex w-full max-w-xl flex-col items-stretch justify-center gap-3 sm:w-auto sm:flex-row sm:gap-4"
+			>
+				<!-- Primary Button -->
+				<Button href="/properties" variant="primary" icon="mdi:arrow-left" class="mt-10">
 					ورود به صفحه تمام آگهی‌ها
-				</a>
+				</Button>
 
-            <a
-					class="bg-background text-accent-2 hover:bg-brand-secondary/90 inline-flex items-center gap-2 rounded-xl px-8 py-3 font-bold  shadow-md transition-all hover:shadow-lg mt-10  "
-	
-                    style="background-color: var(--color-global-bg) !important;"
+				<!-- دکمه Secondary (سرچ در آگهی ها) -->
+				<Button
+					variant="secondary"
+					icon="mdi:search"
+					class="custom-search-btn mt-10 cursor-pointer"
 				>
-                <Icon name="mdi:search" class="h-5 w-5" />
-				سرچ در آگهی ها
+					سرچ در آگهی ها
+				</Button>
+			</div>
+		</div>
 
-				</a>
-        </div>
-    </div>
+		<!-- Scroll Indicator -->
+		<a
+			href="#latest"
+			aria-label="اسکرول به پایین"
+			class="absolute bottom-4 left-1/2 z-10 -translate-x-1/2 rounded-full p-2 text-white/80 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-safe:animate-bounce sm:bottom-6"
+		>
+			<Icon name="mdi:chevron-down" class="h-8 w-8 sm:h-10 sm:w-10" />
+		</a>
+	</section>
 
-    <!-- Scroll Indicator -->
-    <a
-        href="#latest"
-        aria-label="اسکرول به پایین"
-        class="absolute bottom-4 left-1/2 z-10 -translate-x-1/2 rounded-full p-2 text-white/80 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-safe:animate-bounce sm:bottom-6"
-    >
-        <Icon name="mdi:chevron-down" class="h-8 w-8 sm:h-10 sm:w-10" />
-    </a>
-</section>
-
-    <!-- Wrapper اصلی محتوای استاندارد صفحه -->
-    <div class="mt-28 mb-20 px-4 sm:px-8" id="latest">
-        
+	<!-- Wrapper اصلی محتوای استاندارد صفحه -->
+	<div class="mt-28 mb-20 px-4 sm:px-8" id="latest">
 		<!-- سکشن اکسپلور (کاوش در مناطق یا دسته‌بندی‌ها) -->
-        <section class="max-w-7xl mx-auto mt-20">
-            <Explore />
-        </section>
-        
+		<section class="mx-auto mt-20 max-w-7xl">
+			<Explore />
+		</section>
 
-        <!-- سکشن آخرین املاک -->
-        <section class="max-w-7xl mx-auto">
-
-            <LatestProperties />
-        </section>
-
-
-    </div>
+		<!-- سکشن آخرین املاک -->
+		<section class="mx-auto max-w-7xl">
+			<LatestProperties />
+		</section>
+	</div>
 </PageLayout>

@@ -25,11 +25,11 @@ const {
 		<BaseHead articleDate={articleDate} description={description} ogImage={ogImage} title={title} />
 		<ThemeProvider />
 	</head>
+	
 
 	<body class="bg-global-bg text-global-text min-h-screen antialiased">
 		<SkipLink />
 		{showHeader && <Header />}
-
 		<main class="w-full" id="main">
 			<slot />
 		</main>

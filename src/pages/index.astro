@@ -10,13 +10,13 @@ import Button from "@/components/ui/Button.astro"; // مسیر ایمپورت ر
 import Search from "@/components/Search.astro";
 
 const meta = {
-	title: infoData.siteMeta.title,
+	title: "صفحه ی نخست",
 	description: infoData.siteMeta.description,
 };
 ---
 
 <PageLayout meta={meta} showHeader={false}>
-    
+
 	<Search />
 
 	<!-- Full-Width Hero Section -->
@@ -80,7 +80,7 @@ const meta = {
 					icon="mdi:search"
 					class="custom-search-btn mt-10 cursor-pointer"
 				>
-					سرچ در آگهی ها
+					جستجو در آگهی ها
 				</Button>
 			</div>
 		</div>

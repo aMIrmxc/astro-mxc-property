@@ -12,7 +12,7 @@ const { articleDate, description, title, ogImage, noindex = false } = Astro.prop
 
 const titleSeparator = "•";
 
-const pageTitle = title;
+const pageTitle = `${title} ${titleSeparator} ${infoData.siteMeta.title}`;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const socialImageURL = ogImage
@@ -34,7 +34,7 @@ const jsonLd = {
 <meta charset="utf-8" />
 <meta content="width=device-width, initial-scale=1.0" name="viewport" />
 
-<title>{`${pageTitle} ${titleSeparator} ${infoData.siteMeta.title}`}</title>
+<title>{pageTitle}</title>
 
 {/* Google Site Name Schema */}
 <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />

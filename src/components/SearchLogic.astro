@@ -1,14 +1,83 @@
 ---
-// /src/components/Search.astro
+// /src/components/SearchLogic.astro
 import "@/styles/blocks/search.css";
 ---
 
 <script>
 	(() => {
-		// if (import.meta.env.DEV) return;
 		const onIdle = window.requestIdleCallback || ((cb) => setTimeout(cb, 1));
 		onIdle(async () => {
 			await import("@pagefind/component-ui");
+
+			const setupAdvancedSearch = () => {
+				const modal = document.querySelector("pagefind-modal");
+				if (!modal) return;
+				const root = modal.shadowRoot || modal;
+
+				// ۱. رفع ارور تایپ‌اسکریپت برای window.pagefind و افزایش طول خلاصه متن
+				const win = window as any;
+
+				const checkPagefindInterval = setInterval(async () => {
+					if (win.pagefind) {
+						clearInterval(checkPagefindInterval);
+						try {
+							await win.pagefind.options({ excerptLength: 5000 });
+						} catch (e) {
+							console.error(e);
+						}
+					}
+				}, 100);
+
+				const observer = new MutationObserver(() => {
+					// تعریف نوع ورودی به عنوان HTMLInputElement
+					const input = root.querySelector("input[type='text'], input[type='search']") as HTMLInputElement;
+
+					if (input && !input.dataset.exactBound) {
+						input.dataset.exactBound = "true";
+
+						// مخفی کردن کوتیشن‌ها از دید کاربر ضمن انجام Exact Match
+						const originalDescriptor = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+						
+						Object.defineProperty(input, 'value', {
+							get() {
+								const realValue = originalDescriptor?.get?.call(this) || "";
+								const trimmed = realValue.trim();
+
+								if (trimmed && !trimmed.startsWith('"') && !trimmed.endsWith('"')) {
+									return `"${trimmed}"`;
+								}
+								return realValue;
+							},
+							set(val) {
+								originalDescriptor?.set?.call(this, val);
+							}
+						});
+					}
+
+					// ۲. رفع محدودیت نمایش خطوط برای متن‌های طولانی (رفع ارور dataset با کست کردن)
+					const resultsArea = root.querySelector(".pagefind-ui__results-area") as HTMLElement;
+					
+					if (resultsArea && !resultsArea.dataset.styleBound) {
+						resultsArea.dataset.styleBound = "true";
+						const style = document.createElement("style");
+						style.textContent = `
+							.pagefind-ui__result-excerpt {
+								display: block !important;
+								-webkit-line-clamp: unset !important;
+								overflow: visible !important;
+								white-space: normal !important;
+								max-height: none !important;
+							}
+						`;
+						root.appendChild(style);
+					}
+				});
+
+				observer.observe(root, { childList: true, subtree: true });
+			};
+
+			setupAdvancedSearch();
+			document.addEventListener("astro:page-load", setupAdvancedSearch);
 		});
 	})();
 </script>
@@ -48,3 +117,65 @@ import "@/styles/blocks/search.css";
         }
     });
 </script>
+
+<style is:global>
+	/* ======================================================== */
+	/* شخصی‌سازی اندازه کادر و استایل هایلایت بر روی استایل اصلی */
+	/* ======================================================== */
+
+	:root {
+		/* بزرگ‌تر کردن عرض کلی مودال برای فضای بیشتر خواندن متن */
+		--pagefind-ui-scale: 1.15;
+		--pagefind-ui-max-width: 900px !important;
+	}
+
+	/* کادر ورودی سرچ (Input) */
+	.pagefind-ui .pagefind-ui__search-input {
+		min-height: 3.5rem !important;
+		font-size: 1.15rem !important;
+		padding: 0.75rem 1.25rem !important;
+		border-radius: 0.75rem !important;
+	}
+
+	/* کادرهای نمایش نتیجه ملک */
+	.pagefind-ui .pagefind-ui__result {
+		padding: 1.5rem !important;
+		margin-bottom: 1rem !important;
+		border-radius: 0.75rem !important;
+		border: 1px solid var(--border-color, #e2e8f0) !important;
+		background-color: var(--bg-card, #ffffff) !important;
+	}
+
+	/* استایل درخشان برای هایلایت کردن کلمات پیدا شده */
+	.pagefind-ui mark,
+	pagefind-modal mark {
+		background-color: #fef08a !important; /* زرد ملایم */
+		color: #854d0e !important;            /* متن تیره برای کنتراست */
+		font-weight: 900 !important;
+		padding: 0.15rem 0.35rem !important;
+		border-radius: 0.25rem !important;
+		box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+	}
+
+	/* استایل هایلایت در حالت دارک‌مود */
+	.dark .pagefind-ui mark,
+	.dark pagefind-modal mark {
+		background-color: #ca8a04 !important;
+		color: #ffffff !important;
+	}
+
+	/* استایل متن آگهی (Excerpt) برای نمایش کامل */
+	.pagefind-ui .pagefind-ui__result-excerpt {
+		font-size: 1.05rem !important;
+		line-height: 2 !important;
+		margin-top: 0.75rem !important;
+		color: var(--text-color, #475569) !important;
+		
+		/* تضمین برای اینکه خطوط هرگز قیچی نشوند */
+		display: block !important;
+		-webkit-line-clamp: unset !important;
+		overflow: visible !important;
+		max-height: none !important;
+		white-space: normal !important;
+	}
+</style>

@@ -9,6 +9,9 @@ import type { SiteMeta } from "@/types";
 
 import infoData from "../../data/info.json";
 
+import info from '../../data/info.json';
+const { defaultTheme, colors } = info.ui;
+
 interface Props {
 	meta: SiteMeta;
 	showHeader?: boolean;
@@ -21,11 +24,27 @@ const {
 ---
 
 <html class="scroll-smooth">
-	<head>
+	<head data-theme={defaultTheme}>
 		<BaseHead articleDate={articleDate} description={description} ogImage={ogImage} title={title} />
 		<ThemeProvider />
+
+		<style
+			define:vars={{
+				"cfg-primary-light": colors.light.brandPrimary,
+				"cfg-secondary-light": colors.light.brandSecondary,
+				"cfg-primary-dark": colors.dark.brandPrimary,
+				"cfg-secondary-dark": colors.dark.brandSecondary,
+			}}
+		>
+			:root {
+				/* ساخت متغیرهای پایه برای استفاده در CSS اصلی */
+				--theme-primary-light: var(--cfg-primary-light);
+				--theme-secondary-light: var(--cfg-secondary-light);
+				--theme-primary-dark: var(--cfg-primary-dark);
+				--theme-secondary-dark: var(--cfg-secondary-dark);
+			}
+		</style>
 	</head>
-	
 
 	<body class="bg-global-bg text-global-text min-h-screen antialiased">
 		<SkipLink />

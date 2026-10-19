@@ -1,9 +1,51 @@
 {
     "siteMeta": {
-    "title": "املاک پارسی",
-    "description": "خرید، فروش و اجاره املاک مسکونی و تجاری با خیال راحت",
-    "phone": "09130350774",
-    "address": "اصفهان , میدان آزادی",
-    "email": "amlak@gmail.com"
+        "title": "املاک پارسی",
+        "description": "خرید، فروش و اجاره املاک مسکونی و تجاری با خیال راحت",
+        "phone": "09130350774",
+        "email": "amlak@gmail.com",
+        "logo": "logo.png",
+        "heroImage": "hero-image.jpg"
+    },
+    "moreInfo": {
+        "workingHours": "شنبه تا پنجشنبه، ۹:۰۰ صبح تا ۸:۰۰ شب",
+        "shortAbout": "املاک پارسی با سال‌ها تجربه تخصصی در بازار املاک، آماده ارائه بهترین مشاوره‌ها برای سرمایه‌گذاری و سکونت شما عزیزان است. صداقت و سرعت عمل، استراتژی ماست.",
+        "address": "اصفهان، میدان آزادی، مجتمع تجاری آرمان، طبقه ۳، واحد ۳۰۵",
+        "mapCoordinates": "32.6539, 51.6660"
+    },
+    "social": {
+        "telegram": {
+            "pv": "https://t.me/amlak_parsi_admin",
+            "channel": "https://t.me/amlak_parsi"
+        },
+        "whatsapp": {
+            "pv": "https://wa.me/989130350774",
+            "channel": "https://whatsapp.com/channel/0029Va..."
+        },
+        "bale": {
+            "pv": "https://ble.ir/amlak_parsi_admin?start=1",
+            "channel": "https://ble.ir/amlak_parsi"
+        },
+        
+        "eitaa": {
+            "pv": "https://eitaa.com/amlak_parsi_admin",
+            "channel": "https://eitaa.com/amlak_parsi"
+        },
+        "instagram": {
+            "url": "https://instagram.com/amlak_parsi"
+        }
+    },
+    "ui": {
+    "defaultTheme": "light", 
+    "colors": {
+        "light": {
+        "brandPrimary": "#0284c7",
+        "brandSecondary": "#111827"
+        },
+        "dark": {
+        "brandPrimary": "#38bdf8",
+        "brandSecondary": "#f9fafb"
+        }
+        }
     }
 }

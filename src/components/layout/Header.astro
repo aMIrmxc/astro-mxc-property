@@ -1,11 +1,11 @@
 ---
 import { Icon } from "astro-icon/components";
 import ThemeToggle from "@/components/ThemeToggle.astro";
+import type { ImageMetadata } from "astro";
 
 interface Props {
   class?: string; // برای اینکه بتوانید فاصله‌ها (مثل mt-10) را در صفحات مختلف تغییر دهید
 }
-
 
 import infoData from "../../../data/info.json";
 import SearchButton from "../SearchButton.astro";
@@ -13,6 +13,17 @@ import SearchButton from "../SearchButton.astro";
 const siteTitle = infoData?.siteMeta?.title || "مشاور املاک";
 const phoneNumber = infoData?.siteMeta?.phone || "02112345678";
 const phoneHref = `tel:+98${String(phoneNumber).replace(/^0/, "").replace(/\s/g, "")}`;
+
+// جستجوی فایل‌های لوگو در پوشه src/assets به صورت کاملا استاتیک
+const logos = import.meta.glob<{ default: ImageMetadata }>('/src/assets/logo.{svg,png}', { eager: true });
+
+const svgLogo = logos['/src/assets/logo.svg']?.default;
+const pngLogo = logos['/src/assets/logo.png']?.default;
+
+// اولویت با svg است، اگر نبود png را انتخاب میکند
+const activeLogo = svgLogo || pngLogo;
+// استخراج مسیر نهایی فایل برای استفاده در تگ img
+const logoSrc = activeLogo?.src || "/favicon-32x32.png";
 ---
 
 <header
@@ -27,7 +38,8 @@ const phoneHref = `tel:+98${String(phoneNumber).replace(/^0/, "").replace(/\s/g,
 			<div
 				class="bg-accent/10 dark:bg-accent/20 flex h-9 w-9 items-center justify-center rounded-lg"
 			>
-				<img src="/logo.svg" alt={siteTitle} class="h-6 w-6" />
+                <!-- استفاده از لوگوی پیدا شده در زمان بیلد -->
+				<img src={logoSrc} alt={siteTitle} class="h-6 w-6 object-contain" />
 			</div>
 
 			<span

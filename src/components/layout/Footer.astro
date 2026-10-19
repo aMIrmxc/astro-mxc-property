@@ -5,8 +5,21 @@ import infoData from "../../../data/info.json";
 const { title, description } = infoData.siteMeta;
 const phoneNumber = infoData?.siteMeta?.phone;
 const phoneHref = `tel:+98${String(phoneNumber).replace(/^0/, "").replace(/\s/g, "")}`;
-const address = infoData?.siteMeta?.address;
+const address = infoData?.moreInfo.address;
 const email = infoData?.siteMeta?.email;
+
+
+
+// جستجوی فایل‌های لوگو در پوشه src/assets به صورت کاملا استاتیک
+const logos = import.meta.glob<{ default: ImageMetadata }>('/src/assets/logo.{svg,png}', { eager: true });
+
+const svgLogo = logos['/src/assets/logo.svg']?.default;
+const pngLogo = logos['/src/assets/logo.png']?.default;
+
+// اولویت با svg است، اگر نبود png را انتخاب میکند
+const activeLogo = svgLogo || pngLogo;
+// استخراج مسیر نهایی فایل برای استفاده در تگ img
+const logoSrc = activeLogo?.src || "/favicon-32x32.png";
 
 const currentYear = new Date().getFullYear();
 
@@ -63,7 +76,7 @@ const serviceLinks = [
 					<div
 						class="bg-accent/10 dark:bg-accent/20 flex h-10 w-10 items-center justify-center rounded-xl"
 					>
-						<img src="/logo.svg" alt={title} class="h-6 w-6" />
+						<img src={logoSrc} alt={title} class="h-6 w-6" />
 					</div>
 					<span class="text-xl font-extrabold text-gray-900 dark:text-white">{title}</span>
 				</a>

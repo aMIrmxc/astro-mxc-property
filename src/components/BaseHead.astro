@@ -2,8 +2,21 @@
 import { WEBMENTION_PINGBACK, WEBMENTION_URL } from "astro:env/client";
 import { noindexPaths } from "@/data/settings";
 import type { SiteMeta } from "@/types";
+import type { ImageMetadata } from "astro";
 import "@/styles/global.css";
 import infoData from "../../data/info.json";
+
+// جستجوی فایل‌های لوگو در پوشه src/assets به صورت کاملا استاتیک (بدون استفاده از fs)
+const logos = import.meta.glob<{ default: ImageMetadata }>('/src/assets/logo.{svg,png}', { eager: true });
+
+const svgLogo = logos['/src/assets/logo.svg']?.default;
+const pngLogo = logos['/src/assets/logo.png']?.default;
+
+// اولویت با svg است، اگر نبود png را انتخاب میکند
+const activeLogo = svgLogo || pngLogo;
+// اگر به هر دلیلی هیچکدام نبودند، یک مقدار پیش‌فرض ایمن قرار میدهیم
+const logoPath = activeLogo?.src || "/favicon-32x32.png";
+const logoMimeType = svgLogo ? "image/svg+xml" : "image/png";
 
 // اضافه کردن noindex به پراپ‌های دریافتی
 type Props = SiteMeta & { noindex?: boolean };
@@ -19,6 +32,9 @@ const socialImageURL = ogImage
     ? new URL(ogImage, Astro.url).href
     : new URL("/og-image.jpg", Astro.url).href;
 
+// ساخت آدرس کامل برای لوگو جهت استفاده در اسکیما گوگل
+const absoluteLogoUrl = new URL(logoPath, Astro.site?.href || canonicalURL.origin).href;
+
 // مسیرهایی که نباید توسط گوگل ایندکس شوند یا اگر پراپ noindex ارسال شده باشد
 const shouldNoIndex = noindex || noindexPaths.some((path) => Astro.url.pathname.startsWith(path));
 
@@ -28,6 +44,15 @@ const jsonLd = {
     "@type": "WebSite",
     name: infoData.siteMeta.title,
     url: Astro.site?.href || canonicalURL.origin,
+    image: absoluteLogoUrl,
+    publisher: {
+        "@type": "Organization",
+        name: infoData.siteMeta.title,
+        logo: {
+            "@type": "ImageObject",
+            url: absoluteLogoUrl
+        }
+    }
 };
 ---
 
@@ -39,8 +64,8 @@ const jsonLd = {
 {/* Google Site Name Schema */}
 <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 
-{/* Icons */}
-<link href="/logo.svg" rel="icon" type="image/svg+xml" />
+{/* Icons - بر اساس فایلی که در assets پیدا شده */}
+<link href={logoPath} rel="icon" type={logoMimeType} />
 
 {
 	import.meta.env.PROD && (

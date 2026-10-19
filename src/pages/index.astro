@@ -7,7 +7,7 @@ import infoData from "../../data/info.json";
 import "@/styles/blocks/hero.css";
 import Button from "@/components/ui/Button.astro"; // مسیر ایمپورت را بر اساس ساختار پوشه خود اصلاح کنید
 
-import Search from "@/components/Search.astro";
+import SearchLogic from "@/components/SearchLogic.astro";
 
 const meta = {
 	title: "صفحه ی نخست",
@@ -17,7 +17,7 @@ const meta = {
 
 <PageLayout meta={meta} showHeader={false}>
 
-	<Search />
+	<SearchLogic />
 
 	<!-- Full-Width Hero Section -->
 	<section
@@ -25,7 +25,7 @@ const meta = {
 	>
 		<!-- Background Image -->
 		<img
-			src="/home.jpg"
+			src="/hero-image.jpg"
 			alt=""
 			fetchpriority="high"
 			loading="eager"

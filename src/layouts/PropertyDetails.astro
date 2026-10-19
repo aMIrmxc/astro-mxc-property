@@ -127,7 +127,6 @@ const shareText = shareLines.join("\n");
 	<div data-pagefind-body class="sr-only">
 		<h1 data-pagefind-meta="title">{data.title}</h1>
 		<p>{autoDescription}</p>
-		<span>کد ملک: {property.id}</span>
 		<span>{property.id}</span>
 		<!-- {socialImage && <img src={socialImage} alt={data.title} data-pagefind-meta="image[src]" />} -->
 	</div>
@@ -246,6 +245,7 @@ const shareText = shareLines.join("\n");
 								<h1 class="text-2xl font-extrabold text-gray-900 md:text-3xl dark:text-white">
 									{data.title}
 								</h1>
+								<p>{autoDescription}</p>
 								<div class="mt-2 flex items-center gap-2 text-gray-500 dark:text-gray-400">
 									<Icon name="mdi:map-marker-outline" class="text-accent h-5 w-5" />
 									<span>

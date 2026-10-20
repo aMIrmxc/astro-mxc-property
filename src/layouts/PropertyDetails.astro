@@ -129,6 +129,22 @@ const shareText = shareLines.join("\n");
 		<p>{autoDescription}</p>
 		<span>{property.id}</span>
 		<!-- {socialImage && <img src={socialImage} alt={data.title} data-pagefind-meta="image[src]" />} -->
+
+		{/* فیلترهای اختصاصی Pagefind برای سرچ هوشمند */}
+		<span data-pagefind-filter="نوع معامله">{dealTypes[data.deal.discriminant]}</span>
+		<span data-pagefind-filter="نوع ملک">{propertyTypes[data.propertyType]}</span>
+		<span data-pagefind-filter="استان">{data.region.province}</span>
+		<span data-pagefind-filter="شهر">{data.region.city}</span>
+		{data.district && <span data-pagefind-filter="محله">{data.district}</span>}
+		{data.rooms !== null && <span data-pagefind-filter="تعداد اتاق">{data.rooms} خواب</span>}
+		<span data-pagefind-filter="وضعیت">{data.status}</span>
+		{data.hasParking && <span data-pagefind-filter="امکانات">پارکینگ</span>}
+		{data.hasElevator && <span data-pagefind-filter="امکانات">آسانسور</span>}
+		{data.hasStorage && <span data-pagefind-filter="امکانات">انباری</span>}
+		{data.hasBalcony && <span data-pagefind-filter="امکانات">بالکن</span>}
+		{data.additionalFeatures?.documentStatus && (
+			<span data-pagefind-filter="وضعیت سند">{data.additionalFeatures.documentStatus}</span>
+		)}
 	</div>
 
 	<div dir="rtl" class="min-h-screen bg-gray-50 px-4 pt-24 pb-20 sm:px-6 lg:px-8 dark:bg-slate-900">

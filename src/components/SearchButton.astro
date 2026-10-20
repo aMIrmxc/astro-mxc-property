@@ -1,7 +1,6 @@
 ---
 // src/components/SearchButton.astro
 import { Icon } from "astro-icon/components";
-import SearchLogic from "./SearchLogic.astro";
 
 interface Props {
 	class?: string;
@@ -9,7 +8,6 @@ interface Props {
 
 const { class: className = "" } = Astro.props;
 ---
-	<SearchLogic />
 
 <!-- دکمه دسکتاپ و تبلت: شبیه اینپوت واقعی و عریض در مرکز هدر -->
 <button

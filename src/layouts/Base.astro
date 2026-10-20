@@ -11,6 +11,8 @@ import infoData from "../../data/info.json";
 
 import info from '../../data/info.json';
 
+import SearchLogic from "@/components/SearchLogic.astro";
+
 
 const { defaultTheme, colors } = info.ui;
 
@@ -57,6 +59,7 @@ const dir = lang === 'fa' || lang === 'ar' ? 'rtl' : 'ltr';
 	</head>
 
 	<body  class="bg-global-bg text-global-text min-h-screen antialiased">
+		
 		<SkipLink />
 		{showHeader && <Header />}
 		<main class="w-full" id="main" >
@@ -64,6 +67,8 @@ const dir = lang === 'fa' || lang === 'ar' ? 'rtl' : 'ltr';
 		</main>
 		<ToTopButton />
 		<Footer />
+
+		<SearchLogic />
 
 		<script is:inline type="speculationrules">
 			{

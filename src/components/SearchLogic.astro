@@ -212,7 +212,7 @@ import "@/styles/blocks/search.css";
 	<pagefind-modal-trigger id="search" hide-shortcut compact></pagefind-modal-trigger>
 </div>
 
-<pagefind-modal show-filters="true"></pagefind-modal>
+<pagefind-modal ></pagefind-modal>
 
 <!-- اسکریپت اتصال دکمه‌های کاستوم به مودال و فوکوس خودکار روی اینپوت -->
 <script>
@@ -260,33 +260,3 @@ import "@/styles/blocks/search.css";
 		}
 	});
 </script>
-
-<style is:global>
-	:root {
-		--pagefind-ui-scale: 1.05;
-		--pagefind-ui-max-width: 1200px !important;
-	}
-
-	dialog.pf-modal {
-		max-width: 1200px !important;
-		width: 96vw !important;
-		direction: rtl !important;
-	}
-
-	/* هایلایت زرد رنگ کلمات و اعداد پیدا شده */
-	.pagefind-ui mark,
-	pagefind-modal mark {
-		background-color: #fef08a !important;
-		color: #854d0e !important;
-		font-weight: 900 !important;
-		padding: 0.15rem 0.35rem !important;
-		border-radius: 0.25rem !important;
-		box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-	}
-
-	.dark .pagefind-ui mark,
-	.dark pagefind-modal mark {
-		background-color: #ca8a04 !important;
-		color: #ffffff !important;
-	}
-</style>

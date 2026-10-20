@@ -1,137 +1,48 @@
 ---
-import "@pagefind/default-ui/css/ui.css";
-import "@/styles/blocks/search.css";
+// src/components/SearchButton.astro
+import { Icon } from "astro-icon/components";
+import SearchLogic from "./SearchLogic.astro";
+
+interface Props {
+	class?: string;
+}
+
+const { class: className = "" } = Astro.props;
 ---
+	<SearchLogic />
 
-<!-- دکمه باز کردن سرچ -->
+<!-- دکمه دسکتاپ و تبلت: شبیه اینپوت واقعی و عریض در مرکز هدر -->
 <button
-	id="open-search-modal"
 	type="button"
-	aria-label="جستجو"
-	class="flex items-center gap-2 rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-1.5 text-sm text-neutral-600 transition hover:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700"
+	class:list={[
+		"custom-search-btn group relative hidden md:flex items-center justify-between w-full h-10.5 px-4 rounded-xl border border-gray-200/90 bg-gray-50/80 text-right shadow-2xs transition-all duration-200 hover:border-accent hover:bg-white hover:shadow-md dark:border-slate-700/80 dark:bg-slate-900/50 dark:hover:border-accent dark:hover:bg-slate-900",
+		className,
+	]}
+	aria-label="جستجو در املاک"
 >
-	<svg
-		xmlns="http://www.w3.org/2000/svg"
-		class="size-4"
-		fill="none"
-		viewBox="0 0 24 24"
-		stroke="currentColor"
-	>
-		<path
-			stroke-linecap="round"
-			stroke-linejoin="round"
-			stroke-width="2"
-			d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-	</svg>
-	<span>جستجوی پیشرفته املاک...</span>
-</button>
-
-<!-- پنجره مودال -->
-<dialog
-	id="search-dialog"
-	class="backdrop:bg-black/50 backdrop:backdrop-blur-sm m-auto w-full max-w-3xl rounded-2xl bg-white p-6 shadow-2xl open:flex open:flex-col dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800"
->
-	<div class="mb-4 flex items-center justify-between border-b pb-3 dark:border-neutral-800">
-		<h3 class="text-base font-bold text-neutral-800 dark:text-neutral-100">فیلتر و جستجوی املاک</h3>
-		<button
-			id="close-search-modal"
-			type="button"
-			class="rounded-lg p-1 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 dark:hover:bg-neutral-800"
-		>
-			<svg xmlns="http://www.w3.org/2000/svg" class="size-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-				<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-			</svg>
-		</button>
+	<div class="flex items-center gap-2.5 overflow-hidden">
+		<Icon
+			name="mdi:magnify"
+			class="h-5 w-5 shrink-0 text-gray-400 transition-colors group-hover:text-accent dark:text-gray-400"
+		/>
+		<span class="truncate text-xs lg:text-sm font-medium text-gray-500 group-hover:text-gray-700 dark:text-gray-400 dark:group-hover:text-gray-200">
+			جستجوی ملک، منطقه، قیمت، متراژ، کد ملک...
+		</span>
 	</div>
 
-	<!-- کانتینر اصلی سرچ و فیلترها -->
-	<div id="search" class="w-full"></div>
-</dialog>
+	<!-- میانبر کیبورد برای حرفه‌ای‌تر شدن رابط کاربری -->
+	<div class="hidden lg:flex items-center gap-1 shrink-0">
+		<kbd class="pointer-events-none rounded-md border border-gray-200 bg-white px-2 py-0.5 text-[11px] font-sans font-semibold text-gray-400 shadow-2xs dark:border-slate-700 dark:bg-slate-800 dark:text-gray-400">
+			Ctrl + K
+		</kbd>
+	</div>
+</button>
 
-<script>
-	const initSearch = async () => {
-		const searchContainer = document.querySelector("#search");
-		const dialog = document.querySelector("#search-dialog") as HTMLDialogElement;
-		const openBtn = document.querySelector("#open-search-modal");
-		const closeBtn = document.querySelector("#close-search-modal");
-
-		// مدیریت باز و بسته شدن مودال
-		if (openBtn && dialog && !openBtn.hasAttribute("data-bound")) {
-			openBtn.setAttribute("data-bound", "true");
-			openBtn.addEventListener("click", () => dialog.showModal());
-		}
-
-		if (closeBtn && dialog && !closeBtn.hasAttribute("data-bound")) {
-			closeBtn.setAttribute("data-bound", "true");
-			closeBtn.addEventListener("click", () => dialog.close());
-		}
-
-		// بستن مودال با کلیک روی بک‌گراند
-		dialog?.addEventListener("click", (e) => {
-			if (e.target === dialog) dialog.close();
-		});
-
-		// ساخت اینستنس PagefindUI تنها در صورتی که قبلاً ساخته نشده باشد
-		if (searchContainer && !searchContainer.hasChildNodes()) {
-			const { PagefindUI } = await import("@pagefind/default-ui");
-
-			new PagefindUI({
-				element: "#search",
-				showFilters: true,
-				showSubResults: true,
-				showImages: true,
-				baseUrl: import.meta.env.BASE_URL,
-				bundlePath: `${import.meta.env.BASE_URL.replace(/\/$/, "")}/pagefind/`,
-				translations: {
-					placeholder: "جستجو براساس نام، محله، قیمت یا کد ملک...",
-					clear_search: "پاک کردن",
-					load_more: "نمایش موارد بیشتر",
-					search_label: "جستجو",
-					filters_label: "فیلترهای املاک",
-					zero_results: "هیچ ملکی با مشخصات «[SEARCH_TERM]» پیدا نشد",
-					many_results: "[COUNT] ملک منطبق پیدا شد",
-					one_result: "[COUNT] ملک منطبق پیدا شد",
-					searching: "در حال جستجو..."
-				}
-			});
-		}
-	};
-
-	initSearch();
-	document.addEventListener("astro:page-load", initSearch);
-</script>
-
-<style is:global>
-	/* استایل‌دهی فیلترهای Pagefind برای هماهنگی با زبان فارسی و دارک‌مود */
-	.pagefind-ui {
-		--pagefind-ui-direction: rtl;
-		--pagefind-ui-primary: #2563eb;
-		--pagefind-ui-font: inherit;
-	}
-
-	.pagefind-ui .pagefind-ui__drawer {
-		gap: 1.5rem;
-	}
-
-	/* کادر فیلترها (استان، شهر، نوع ملک و ...) */
-	.pagefind-ui .pagefind-ui__filter-panel {
-		border-radius: 0.75rem;
-		border: 1px solid var(--border-color, #e5e7eb);
-		padding: 1rem;
-		background: #f9fafb;
-	}
-
-	.dark .pagefind-ui .pagefind-ui__filter-panel {
-		background: #171717;
-		border-color: #262626;
-	}
-
-	.pagefind-ui .pagefind-ui__filter-name {
-		font-weight: 700;
-		margin-bottom: 0.5rem;
-	}
-
-	.pagefind-ui .pagefind-ui__filter-value {
-		margin-inline-end: 0.5rem;
-	}
-</style>
+<!-- دکمه نسخه موبایل: آیکون جمع‌وجور و متناسب با ابعاد نوار موبایل -->
+<button
+	type="button"
+	class="custom-search-btn flex md:hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-gray-700 transition-colors hover:bg-gray-200 dark:bg-slate-700 dark:text-gray-200 dark:hover:bg-slate-600"
+	aria-label="جستجوی سریع ملک"
+>
+	<Icon name="mdi:magnify" class="h-5 w-5" />
+</button>

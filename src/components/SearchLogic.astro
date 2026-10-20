@@ -4,6 +4,23 @@ import "@/styles/blocks/search.css";
 ---
 
 <script>
+	// ۱. تابع تبدیل ارقام فارسی و عربی به انگلیسی
+	const toEnglishDigits = (str: string) => {
+		if (!str) return "";
+		return str
+			.replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 1776))
+			.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632));
+	};
+
+	// ۲. فرمت کردن کوتیشن برای اعداد مستقل (Exact Match بدون نمایش به کاربر)
+	const formatSearchQuery = (str: string) => {
+		if (!str) return "";
+		let clean = toEnglishDigits(str).trim();
+		// اعداد مجزایی که داخل کوتیشن نیستند را در کوتیشن قرار می‌دهد (مثلاً ۳ -> "3" تا ۱۳۹۰ را نیاورد)
+		clean = clean.replace(/(?<!["\d])(\d+)(?!["\d])/g, '"$1"');
+		return clean;
+	};
+
 	(() => {
 		const onIdle = window.requestIdleCallback || ((cb) => setTimeout(cb, 1));
 		onIdle(async () => {
@@ -14,9 +31,9 @@ import "@/styles/blocks/search.css";
 				if (!modal) return;
 				const root = modal.shadowRoot || modal;
 
-				// ۱. رفع ارور تایپ‌اسکریپت برای window.pagefind و افزایش طول خلاصه متن
 				const win = window as any;
 
+				// تنظیم طول گزیده متن برای نمایش حداکثری مشخصات ملک
 				const checkPagefindInterval = setInterval(async () => {
 					if (win.pagefind) {
 						clearInterval(checkPagefindInterval);
@@ -29,44 +46,148 @@ import "@/styles/blocks/search.css";
 				}, 100);
 
 				const observer = new MutationObserver(() => {
-					// تعریف نوع ورودی به عنوان HTMLInputElement
-					const input = root.querySelector("input[type='text'], input[type='search']") as HTMLInputElement;
+					// الف) تنظیم هوشمند فیلد جستجو (تبدیل اعداد و Exact Match)
+					const input = root.querySelector(
+						"input[type='text'], input[type='search']",
+					) as HTMLInputElement;
 
 					if (input && !input.dataset.exactBound) {
 						input.dataset.exactBound = "true";
 
-						// مخفی کردن کوتیشن‌ها از دید کاربر ضمن انجام Exact Match
-						const originalDescriptor = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
-						
-						Object.defineProperty(input, 'value', {
+						const originalDescriptor = Object.getOwnPropertyDescriptor(
+							HTMLInputElement.prototype,
+							"value",
+						);
+
+						Object.defineProperty(input, "value", {
 							get() {
 								const realValue = originalDescriptor?.get?.call(this) || "";
-								const trimmed = realValue.trim();
-
-								if (trimmed && !trimmed.startsWith('"') && !trimmed.endsWith('"')) {
-									return `"${trimmed}"`;
-								}
-								return realValue;
+								return formatSearchQuery(realValue);
 							},
 							set(val) {
 								originalDescriptor?.set?.call(this, val);
+							},
+						});
+
+						// تبدیل زنده اعداد فارسی تایپ‌شده در کادر به انگلیسی
+						input.addEventListener("input", () => {
+							const current = originalDescriptor?.get?.call(input) || "";
+							const converted = toEnglishDigits(current);
+							if (converted !== current) {
+								originalDescriptor?.set?.call(input, converted);
 							}
 						});
 					}
 
-					// ۲. رفع محدودیت نمایش خطوط برای متن‌های طولانی (رفع ارور dataset با کست کردن)
-					const resultsArea = root.querySelector(".pagefind-ui__results-area") as HTMLElement;
-					
-					if (resultsArea && !resultsArea.dataset.styleBound) {
-						resultsArea.dataset.styleBound = "true";
+					// ب) نمایش بلادرنگ نتایج با تغییر چک‌باکس‌های فیلتر
+					if (!root.querySelector(".pagefind-ui")?.hasAttribute("data-filter-sync")) {
+						const uiContainer = root.querySelector(".pagefind-ui");
+						if (uiContainer) {
+							uiContainer.setAttribute("data-filter-sync", "true");
+							uiContainer.addEventListener("change", (e) => {
+								const target = e.target as HTMLElement;
+								if (target && target.matches('input[type="checkbox"]')) {
+									const drawer = root.querySelector<HTMLElement>(".pagefind-ui__drawer");
+									if (drawer) {
+										drawer.setAttribute("aria-hidden", "false");
+									}
+								}
+							});
+						}
+					}
+
+					// ج) تزریق استایل‌های ساختار دو ستونه و نمایش کامل متن به درون Shadow DOM
+					if (!root.querySelector("#custom-shadow-style")) {
 						const style = document.createElement("style");
+						style.id = "custom-shadow-style";
 						style.textContent = `
+							:host {
+								--pagefind-ui-direction: rtl;
+								direction: rtl !important;
+							}
+							dialog.pf-modal,
+							.pf-modal-dialog,
+							dialog {
+								max-width: 1200px !important;
+								width: 96vw !important;
+								border-radius: 1rem !important;
+								padding: 1.5rem !important;
+								direction: rtl !important;
+							}
+							.pagefind-ui__search-input {
+								min-height: 3.75rem !important;
+								font-size: 1.15rem !important;
+								padding: 0.85rem 1.25rem !important;
+								border-radius: 0.85rem !important;
+								width: 100% !important;
+							}
+							/* باز بودن مداوم دراور */
+							.pagefind-ui__drawer {
+								display: flex !important;
+								flex-direction: column !important;
+								gap: 1.5rem !important;
+								margin-top: 1.5rem !important;
+							}
+							/* ساختار دو ستونه دسکتاپ: فیلترها در راست، نتایج در چپ */
+							@media (min-width: 768px) {
+								.pagefind-ui__drawer {
+									flex-direction: row !important;
+									align-items: flex-start !important;
+									gap: 2rem !important;
+								}
+								.pagefind-ui__filter-panel,
+								.pagefind-ui__filters {
+									width: 290px !important;
+									min-width: 270px !important;
+									max-width: 320px !important;
+									flex-shrink: 0 !important;
+									position: sticky !important;
+									top: 0.5rem !important;
+									max-height: 75vh !important;
+									overflow-y: auto !important;
+								}
+								.pagefind-ui__results-area {
+									flex: 1 1 0% !important;
+									min-width: 0 !important;
+								}
+							}
+							.pagefind-ui__filter-panel,
+							.pagefind-ui__filters {
+								background: #f8fafc;
+								border: 1px solid #e2e8f0;
+								border-radius: 0.85rem;
+								padding: 1.25rem;
+							}
+							:host-context(.dark) .pagefind-ui__filter-panel,
+							:host-context(.dark) .pagefind-ui__filters {
+								background: #18181b;
+								border-color: #27272a;
+							}
+							/* مخفی بودن بخش نتایج تا زمانی که جستجو یا فیلتری اعمال نشده */
+							.pagefind-ui__results-area:empty {
+								display: none !important;
+							}
+							/* عدم قیچی شدن متن آگهی */
 							.pagefind-ui__result-excerpt {
 								display: block !important;
 								-webkit-line-clamp: unset !important;
+								line-clamp: unset !important;
 								overflow: visible !important;
 								white-space: normal !important;
 								max-height: none !important;
+								font-size: 1rem !important;
+								line-height: 2 !important;
+								margin-top: 0.75rem !important;
+							}
+							.pagefind-ui__result {
+								padding: 1.25rem !important;
+								margin-bottom: 1rem !important;
+								border-radius: 0.85rem !important;
+								border: 1px solid #e2e8f0 !important;
+							}
+							:host-context(.dark) .pagefind-ui__result {
+								border-color: #27272a !important;
+								background-color: #141416 !important;
 							}
 						`;
 						root.appendChild(style);
@@ -85,97 +206,87 @@ import "@/styles/blocks/search.css";
 <pagefind-config
 	baseUrl={`${import.meta.env.BASE_URL}`}
 	bundle-path={`${import.meta.env.BASE_URL.replace(/\/$/, "")}/pagefind/`}></pagefind-config>
-    
-<!-- تغییر ۱: دکمه پیش‌فرض پیج‌فایند را مخفی می‌کنیم -->
+
+<!-- دکمه مخفی پیش‌فرض پیج‌فایند -->
 <div dir="rtl" style="display: none;">
-    <pagefind-modal-trigger id="search" hide-shortcut compact></pagefind-modal-trigger>
+	<pagefind-modal-trigger id="search" hide-shortcut compact></pagefind-modal-trigger>
 </div>
 
 <pagefind-modal show-filters="true"></pagefind-modal>
 
-<!-- تغییر ۲: اسکریپت برای اتصال دکمه‌ی کاستوم به مودال پیج‌فایند -->
+<!-- اسکریپت اتصال دکمه‌های کاستوم به مودال و فوکوس خودکار روی اینپوت -->
 <script>
-    document.addEventListener('click', (e) => {
-        // بررسی می‌کنیم که آیا روی عنصری با کلاس custom-search-btn کلیک شده است یا خیر
-        const target = e.target as HTMLElement;
-        const customBtn = target.closest('.custom-search-btn');
-        
-        if (customBtn) {
-            e.preventDefault();
-            
-            // پیدا کردن تریگر مخفی پیج‌فایند
-            const pfTrigger = document.querySelector('pagefind-modal-trigger');
-            if (pfTrigger) {
-                // کلیک روی دکمه داخلی پیج‌فایند
-                const internalBtn = pfTrigger.shadowRoot?.querySelector('button') || pfTrigger.querySelector('button');
-                if (internalBtn) {
-                    (internalBtn as HTMLElement).click();
-                } else {
-                    (pfTrigger as HTMLElement).click();
-                }
-            }
-        }
-    });
+	document.addEventListener("click", (e) => {
+		const target = e.target as HTMLElement;
+		const customBtn = target.closest(".custom-search-btn");
+
+		if (customBtn) {
+			e.preventDefault();
+
+			const pfTrigger = document.querySelector("pagefind-modal-trigger");
+			if (pfTrigger) {
+				const internalBtn =
+					pfTrigger.shadowRoot?.querySelector("button") || pfTrigger.querySelector("button");
+				if (internalBtn) {
+					(internalBtn as HTMLElement).click();
+				} else {
+					(pfTrigger as HTMLElement).click();
+				}
+
+				// فوکوس خودکار روی اینپوت بعد از باز شدن مودال
+				const focusInput = () => {
+					const modal = document.querySelector("pagefind-modal");
+					if (!modal) return;
+					const root = modal.shadowRoot || modal;
+					const input = root.querySelector(
+						"input[type='text'], input[type='search']",
+					) as HTMLInputElement;
+					input?.focus();
+				};
+
+				setTimeout(focusInput, 50);
+				setTimeout(focusInput, 150);
+				setTimeout(focusInput, 300);
+			}
+		}
+	});
+
+	// فعال‌سازی باز شدن مودال جستجو با کلید میانبر Ctrl + K یا Cmd + K
+	window.addEventListener("keydown", (e) => {
+		if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+			e.preventDefault();
+			const btn = document.querySelector<HTMLElement>(".custom-search-btn");
+			btn?.click();
+		}
+	});
 </script>
 
 <style is:global>
-	/* ======================================================== */
-	/* شخصی‌سازی اندازه کادر و استایل هایلایت بر روی استایل اصلی */
-	/* ======================================================== */
-
 	:root {
-		/* بزرگ‌تر کردن عرض کلی مودال برای فضای بیشتر خواندن متن */
-		--pagefind-ui-scale: 1.15;
-		--pagefind-ui-max-width: 900px !important;
+		--pagefind-ui-scale: 1.05;
+		--pagefind-ui-max-width: 1200px !important;
 	}
 
-	/* کادر ورودی سرچ (Input) */
-	.pagefind-ui .pagefind-ui__search-input {
-		min-height: 3.5rem !important;
-		font-size: 1.15rem !important;
-		padding: 0.75rem 1.25rem !important;
-		border-radius: 0.75rem !important;
+	dialog.pf-modal {
+		max-width: 1200px !important;
+		width: 96vw !important;
+		direction: rtl !important;
 	}
 
-	/* کادرهای نمایش نتیجه ملک */
-	.pagefind-ui .pagefind-ui__result {
-		padding: 1.5rem !important;
-		margin-bottom: 1rem !important;
-		border-radius: 0.75rem !important;
-		border: 1px solid var(--border-color, #e2e8f0) !important;
-		background-color: var(--bg-card, #ffffff) !important;
-	}
-
-	/* استایل درخشان برای هایلایت کردن کلمات پیدا شده */
+	/* هایلایت زرد رنگ کلمات و اعداد پیدا شده */
 	.pagefind-ui mark,
 	pagefind-modal mark {
-		background-color: #fef08a !important; /* زرد ملایم */
-		color: #854d0e !important;            /* متن تیره برای کنتراست */
+		background-color: #fef08a !important;
+		color: #854d0e !important;
 		font-weight: 900 !important;
 		padding: 0.15rem 0.35rem !important;
 		border-radius: 0.25rem !important;
 		box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 	}
 
-	/* استایل هایلایت در حالت دارک‌مود */
 	.dark .pagefind-ui mark,
 	.dark pagefind-modal mark {
 		background-color: #ca8a04 !important;
 		color: #ffffff !important;
-	}
-
-	/* استایل متن آگهی (Excerpt) برای نمایش کامل */
-	.pagefind-ui .pagefind-ui__result-excerpt {
-		font-size: 1.05rem !important;
-		line-height: 2 !important;
-		margin-top: 0.75rem !important;
-		color: var(--text-color, #475569) !important;
-		
-		/* تضمین برای اینکه خطوط هرگز قیچی نشوند */
-		display: block !important;
-		-webkit-line-clamp: unset !important;
-		overflow: visible !important;
-		max-height: none !important;
-		white-space: normal !important;
 	}
 </style>

@@ -27,6 +27,12 @@ const propertyTypes = { apartment: " آپارتمان", villa: " ویلایی", 
 const dealTypes = { sale: " فروش", rent: " رهن و اجاره" };
 
 const formatPrice = (price?: number | null) => (price ? price.toLocaleString("fa-IR") : "توافقی");
+// تابع تبدیل ارقام انگلیسی به فارسی
+const toFa = (val: number | string | null | undefined): string => {
+	if (val == null) return "";
+
+	return String(val).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)] ?? d);
+};
 
 // ۲. ساخت خودکار SEO Description
 const features: string[] = [];
@@ -47,8 +53,8 @@ const yearText = data.yearBuilt ? `ساخت ${data.yearBuilt}` : "";
 
 const priceDetail =
 	data.deal.discriminant === "sale"
-		? `قیمت: ${formatPrice(data.deal.value.price)} تومان`
-		: `ودیعه: ${formatPrice(data.deal.value.deposit)} تومان | اجاره: ${formatPrice(data.deal.value.monthlyRent)} تومان`;
+		? `قیمت: ${data.deal.value.price} تومان`
+		: `ودیعه: ${data.deal.value.deposit} تومان | اجاره: ${data.deal.value.monthlyRent} تومان`;
 
 const autoDescription = [
 	`${dealTypes[data.deal.discriminant]} ${propertyTypes[data.propertyType]} ${data.area} متری${data.rooms ? `، ${data.rooms} خواب` : ""}`,
@@ -61,18 +67,12 @@ const autoDescription = [
 	.filter(Boolean)
 	.join(" - ");
 
-
-
-
 const title = data.title;
 const description =
 	autoDescription.length > 160 ? `${autoDescription.slice(0, 157)}...` : autoDescription;
 // بررسی فیلد indexInSearch: اگر false بود، noindex برابر true می‌شود
 // اگر در فایل md تعریف نشده بود، به دلیل default(true) در content.config.ts، مقدارش true است و noindex می‌شود false
 const noindex = data.indexInSearch === false;
-
-
-
 
 // ۳. مختصات و تصاویر
 let lat: number | null = null;
@@ -139,7 +139,6 @@ const shareText = shareLines.join("\n");
 		{data.hasElevator && <span data-pagefind-filter="امکانات">آسانسور</span>}
 		{data.hasStorage && <span data-pagefind-filter="امکانات">انباری</span>}
 		{data.hasBalcony && <span data-pagefind-filter="امکانات">بالکن</span>} -->
-		
 	</div>
 
 	<div dir="rtl" class="min-h-screen bg-gray-50 px-4 pt-24 pb-20 sm:px-6 lg:px-8 dark:bg-slate-900">
@@ -171,7 +170,7 @@ const shareText = shareLines.join("\n");
 						hasImages && (
 							<div class="relative overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800">
 								{data.pinned && (
-									<span class="bg-accent text-white absolute top-4 right-4 z-10 rounded px-3 py-1 text-sm font-bold shadow-md">
+									<span class="bg-accent absolute top-4 right-4 z-10 rounded px-3 py-1 text-sm font-bold text-white shadow-md">
 										ویژه
 									</span>
 								)}
@@ -293,37 +292,48 @@ const shareText = shareLines.join("\n");
 						<div
 							class="grid grid-cols-2 gap-4 border-t border-gray-100 pt-6 md:grid-cols-4 dark:border-slate-700"
 						>
+							<!-- متراژ -->
 							<div class="text-center">
 								<Icon name="mdi:expand-all" class="text-accent mx-auto mb-1 h-8 w-8" />
 								<div class="text-sm text-gray-500 dark:text-gray-400">متراژ</div>
-								<div class="font-bold text-gray-900 dark:text-white">{data.area} متر</div>
+								<div class="font-bold text-gray-900 dark:text-white">
+									{toFa(data.area)} متر
+								</div>
 							</div>
+
+							<!-- تعداد اتاق خواب -->
 							{
 								data.rooms !== null && (
 									<div class="text-center">
 										<Icon name="mdi:bed-king-outline" class="text-accent mx-auto mb-1 h-8 w-8" />
 										<div class="text-sm text-gray-500 dark:text-gray-400">اتاق خواب</div>
-										<div class="font-bold text-gray-900 dark:text-white">{data.rooms}</div>
+										<div class="font-bold text-gray-900 dark:text-white">{toFa(data.rooms)}</div>
 									</div>
 								)
 							}
+
+							<!-- طبقه و تعداد کل طبقات -->
 							{
 								data.floor !== null && (
 									<div class="text-center">
 										<Icon name="mdi:home-floor-1" class="text-accent mx-auto mb-1 h-8 w-8" />
 										<div class="text-sm text-gray-500 dark:text-gray-400">طبقه</div>
 										<div class="font-bold text-gray-900 dark:text-white">
-											{data.floor} {data.totalFloors ? `از ${data.totalFloors}` : ""}
+											{toFa(data.floor)} {data.totalFloors ? `از ${toFa(data.totalFloors)}` : ""}
 										</div>
 									</div>
 								)
 							}
+
+							<!-- سال ساخت -->
 							{
 								data.yearBuilt !== null && (
 									<div class="text-center">
 										<Icon name="mdi:calendar-clock" class="text-accent mx-auto mb-1 h-8 w-8" />
 										<div class="text-sm text-gray-500 dark:text-gray-400">سال ساخت</div>
-										<div class="font-bold text-gray-900 dark:text-white">{data.yearBuilt}</div>
+										<div class="font-bold text-gray-900 dark:text-white">
+											{toFa(data.yearBuilt)}
+										</div>
 									</div>
 								)
 							}

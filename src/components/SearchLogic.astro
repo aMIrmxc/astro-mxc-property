@@ -96,7 +96,7 @@ import "@/styles/blocks/search.css";
 						}
 					}
 
-					// ج) تزریق استایل‌های ساختار دو ستونه، عکس ملک و نمایش کامل متن به درون Shadow DOM
+					// ج) تزریق استایل‌های ساختار دو ستونه، نمایش عکس و بهینه‌سازی تم به درون Shadow DOM
 					if (!root.querySelector("#custom-shadow-style")) {
 						const style = document.createElement("style");
 						style.id = "custom-shadow-style";
@@ -104,6 +104,7 @@ import "@/styles/blocks/search.css";
 							:host {
 								--pagefind-ui-direction: rtl;
 								direction: rtl !important;
+								--pagefind-ui-image-width: 140px !important;
 							}
 							dialog.pf-modal,
 							.pf-modal-dialog,
@@ -167,14 +168,15 @@ import "@/styles/blocks/search.css";
 							.pagefind-ui__results-area:empty {
 								display: none !important;
 							}
-							/* کانتینر هر نتیجه جستجو */
+
+							/* کانتینر هر آیتم ملک پیدا شده */
 							.pagefind-ui__result {
 								padding: 1.25rem !important;
 								margin-bottom: 1rem !important;
 								border-radius: 0.85rem !important;
 								border: 1px solid #e2e8f0 !important;
 								display: flex !important;
-								flex-direction: row-reverse !important;
+								flex-direction: row !important;
 								align-items: flex-start !important;
 								gap: 1.25rem !important;
 							}
@@ -182,44 +184,50 @@ import "@/styles/blocks/search.css";
 								border-color: #27272a !important;
 								background-color: #141416 !important;
 							}
-							/* بخش داخلی مشخصات و عنوان */
-							.pagefind-ui__result-inner {
-								flex: 1 1 0% !important;
-								min-width: 0 !important;
-							}
-							/* نمایش و استایل تصویر ملک در نتایج جستجو */
+
+							/* قاب تصویر ملک */
 							.pagefind-ui__result-thumb {
-								width: 120px !important;
-								height: 100px !important;
-								min-width: 120px !important;
-								max-width: 120px !important;
+								display: block !important;
+								width: 130px !important;
+								min-width: 130px !important;
+								max-width: 130px !important;
+								height: 105px !important;
 								border-radius: 0.65rem !important;
 								overflow: hidden !important;
 								flex-shrink: 0 !important;
-								margin: 0 !important;
-								background-color: #f1f5f9;
-								border: 1px solid #e2e8f0;
+								background-color: #e2e8f0;
+								border: 1px solid #cbd5e1;
 							}
 							:host-context(.dark) .pagefind-ui__result-thumb {
 								background-color: #27272a;
 								border-color: #3f3f46;
 							}
+
+							/* تصویر داخل قاب */
 							.pagefind-ui__result-image {
+								display: block !important;
 								width: 100% !important;
 								height: 100% !important;
 								object-fit: cover !important;
-								display: block !important;
 							}
+
+							/* بخش مشخصات و متن */
+							.pagefind-ui__result-inner {
+								flex: 1 1 0% !important;
+								min-width: 0 !important;
+							}
+
 							@media (max-width: 640px) {
 								.pagefind-ui__result {
-									flex-direction: column-reverse !important;
+									flex-direction: column !important;
 								}
 								.pagefind-ui__result-thumb {
 									width: 100% !important;
 									max-width: 100% !important;
-									height: 180px !important;
+									height: 175px !important;
 								}
 							}
+
 							/* عدم قیچی شدن متن آگهی */
 							.pagefind-ui__result-excerpt {
 								display: block !important;
@@ -246,16 +254,18 @@ import "@/styles/blocks/search.css";
 	})();
 </script>
 
+<!-- ! فعال‌سازی صریح نمایش عکس‌ها در پیکربندی Pagefind -->
 <pagefind-config
 	baseUrl={`${import.meta.env.BASE_URL}`}
-	bundle-path={`${import.meta.env.BASE_URL.replace(/\/$/, "")}/pagefind/`}></pagefind-config>
+	bundle-path={`${import.meta.env.BASE_URL.replace(/\/$/, "")}/pagefind/`}
+	show-images="true"></pagefind-config>
 
 <!-- دکمه مخفی پیش‌فرض پیج‌فایند -->
 <div dir="rtl" style="display: none;">
 	<pagefind-modal-trigger id="search" hide-shortcut compact></pagefind-modal-trigger>
 </div>
 
-<!-- ! فعال کردن نمایش تصاویر و فیلترها در مودال جستجو -->
+<!-- ! فعال‌سازی هم‌زمان نمایش فیلترها و تصاویر -->
 <pagefind-modal show-filters="true" show-images="true"></pagefind-modal>
 
 <!-- اسکریپت اتصال دکمه‌های کاستوم به مودال و فوکوس خودکار روی اینپوت -->

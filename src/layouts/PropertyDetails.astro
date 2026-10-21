@@ -92,8 +92,13 @@ if (
 
 const hasValidCoordinates = lat !== null && lng !== null;
 const hasImages = data.images && data.images.length > 0;
-const socialImage = hasImages ? data.images[0]?.src.src : undefined;
 
+// ! استخراج امن آدرس تصویر (چه به صورت آبجکت Astro باشد چه رشته مستقیم)
+const firstImgSrc = data.images?.[0]?.src;
+const socialImage = hasImages 
+    ? (typeof firstImgSrc === "string" ? firstImgSrc : firstImgSrc?.src) 
+    : undefined;
+	
 const fullUrl = `${siteUrl.replace(/\/$/, "")}${Astro.url.pathname}`;
 
 // ۵. ساخت خودکار متن اشتراک‌گذاری (shareText)

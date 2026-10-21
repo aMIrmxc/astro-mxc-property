@@ -1,5 +1,6 @@
 ---
-import { Icon } from "astro-icon/components"; 
+import { Icon } from "astro-icon/components";
+import { cn } from "../../utils/cn";
 
 interface Props {
   href?: string;
@@ -19,8 +20,8 @@ const {
   ...rest
 } = Astro.props;
 
-// استایل‌های مشترک بین هر دو دکمه
-const baseStyles = "inline-flex items-center justify-center gap-2 rounded-xl px-8 py-3 font-bold shadow-md transition-all hover:shadow-lg";
+// استایل‌های مشترک بین هر دو دکمه (بهینه‌سازی شده برای موبایل با ابعاد و پدینگ کمتر)
+const baseStyles = "inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-xl px-4 py-2 sm:px-6 sm:py-2.5 md:px-8 md:py-3 text-xs sm:text-sm md:text-base font-semibold sm:font-bold whitespace-nowrap shadow-md transition-all hover:shadow-lg active:scale-95 w-fit self-center sm:self-auto sm:w-auto";
 
 // استایل‌های اختصاصی هر نوع
 const variants = {
@@ -28,8 +29,8 @@ const variants = {
   secondary: "bg-background text-accent-2 hover:bg-brand-secondary/90",
 };
 
-// ترکیب کلاس‌ها
-const combinedClasses = `${baseStyles} ${variants[variant]} ${className}`;
+// ترکیب ایمن کلاس‌ها با پشتیبانی از بازنویسی کلاس‌های ورودی
+const combinedClasses = cn(baseStyles, variants[variant], className);
 
 // استایل درون‌خطی که برای دکمه ثانویه در نظر گرفته بودید
 const inlineStyle = variant === "secondary" ? "background-color: var(--color-global-bg) !important;" : "";
@@ -38,12 +39,12 @@ const inlineStyle = variant === "secondary" ? "background-color: var(--color-glo
 {
   href ? (
     <a href={href} class={combinedClasses} style={inlineStyle} {...rest}>
-      {icon && <Icon name={icon} class="h-5 w-5" />}
+      {icon && <Icon name={icon} class="h-4 w-4 sm:h-5 sm:w-5 shrink-0" />}
       <slot />
     </a>
   ) : (
     <button type={type} class={combinedClasses} style={inlineStyle} {...rest}>
-      {icon && <Icon name={icon} class="h-5 w-5" />}
+      {icon && <Icon name={icon} class="h-4 w-4 sm:h-5 sm:w-5 shrink-0" />}
       <slot />
     </button>
   )

@@ -4,8 +4,8 @@
     "description": "خرید، فروش و اجاره املاک مسکونی و تجاری با خیال راحت",
     "phone": "09130350774",
     "email": "amlak@gmail.com",
-    "logo": "@/assets/logo.jpg",
-    "heroImage": "@/assets/heroImage.jpg"
+    "logo": "@/assets/siteMeta/logo.jpg",
+    "heroImage": "@/assets/siteMeta/heroImage.jpg"
   },
   "moreInfo": {
     "workingHours": "شنبه تا پنجشنبه، ۹:۰۰ صبح تا ۸:۰۰ شب",

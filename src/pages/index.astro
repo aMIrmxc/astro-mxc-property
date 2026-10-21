@@ -9,23 +9,24 @@ import Button from "@/components/ui/Button.astro"; // مسیر ایمپورت ر
 import { Image } from "astro:assets";
 
 // جستجوی فایل‌های لوگو در پوشه src/assets به صورت کاملا استاتیک
-const logos = import.meta.glob<{ default: ImageMetadata }>("/src/assets/logo.{svg,png}", {
+const logos = import.meta.glob<{ default: ImageMetadata }>("/src/assets/siteMeta/logo.{svg,png,jpg}", {
 	eager: true,
 });
 
 
 // ! استخراج و بارگذاری امن تصویر هیرو از مسیر src/assets
-const assetImages = import.meta.glob<{ default: ImageMetadata }>("/src/assets/*.{jpeg,jpg,png,webp,avif}");
+const assetImages = import.meta.glob<{ default: ImageMetadata }>("/src/assets/siteMeta/*.{jpeg,jpg,png,webp,avif}");
 const heroFilename = infoData?.siteMeta?.heroImage?.split("/").pop();
 const matchedKey = heroFilename ? Object.keys(assetImages).find((path) => path.endsWith(`/${heroFilename}`)) : null;
 const heroImage = matchedKey ? (await assetImages[matchedKey]()).default : null;
 
 
-const svgLogo = logos["/src/assets/logo.svg"]?.default;
-const pngLogo = logos["/src/assets/logo.png"]?.default;
+const svgLogo = logos["/src/assets/siteMeta/logo.svg"]?.default;
+const pngLogo = logos["/src/assets/siteMeta/logo.png"]?.default;
+const jpgLogo = logos["/src/assets/siteMeta/logo.jpg"]?.default;
 
 // اولویت با svg است، اگر نبود png را انتخاب میکند
-const activeLogo = svgLogo || pngLogo;
+const activeLogo = svgLogo || pngLogo || jpgLogo;
 // استخراج مسیر نهایی فایل برای استفاده در تگ img
 const logoSrc = activeLogo?.src || "/favicon-32x32.png";
 

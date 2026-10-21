@@ -7,10 +7,10 @@ import "@/styles/global.css";
 import infoData from "../../data/info.json";
 
 // جستجوی فایل‌های لوگو در پوشه src/assets به صورت کاملا استاتیک (بدون استفاده از fs)
-const logos = import.meta.glob<{ default: ImageMetadata }>('/src/assets/logo.{svg,png}', { eager: true });
+const logos = import.meta.glob<{ default: ImageMetadata }>('/src/assets/siteMeta/logo.{svg,png,jpg}', { eager: true });
 
-const svgLogo = logos['/src/assets/logo.svg']?.default;
-const pngLogo = logos['/src/assets/logo.png']?.default;
+const svgLogo = logos['/src/assets/siteMeta/logo.svg']?.default;
+const pngLogo = logos['/src/assets/siteMeta/logo.png']?.default;
 
 // اولویت با svg است، اگر نبود png را انتخاب میکند
 const activeLogo = svgLogo || pngLogo;

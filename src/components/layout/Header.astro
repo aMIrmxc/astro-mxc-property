@@ -16,9 +16,9 @@ const phoneNumber = infoData?.siteMeta?.phone || "02112345678";
 const phoneHref = `tel:+98${String(phoneNumber).replace(/^0/, "").replace(/\s/g, "")}`;
 
 // جستجوی استاتیک فایل‌های لوگو در زمان بیلد
-const logos = import.meta.glob<{ default: ImageMetadata }>("/src/assets/logo.{svg,png}", { eager: true });
-const svgLogo = logos["/src/assets/logo.svg"]?.default;
-const pngLogo = logos["/src/assets/logo.png"]?.default;
+const logos = import.meta.glob<{ default: ImageMetadata }>("/src/assets/siteMeta/logo.{svg,png}", { eager: true });
+const svgLogo = logos["/src/assets/siteMeta/logo.svg"]?.default;
+const pngLogo = logos["/src/assets/siteMeta/logo.png"]?.default;
 const activeLogo = svgLogo || pngLogo;
 const logoSrc = activeLogo?.src || "/favicon-32x32.png";
 ---

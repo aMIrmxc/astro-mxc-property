@@ -6,15 +6,23 @@ import { Icon } from "astro-icon/components";
 import infoData from "../../data/info.json";
 import "@/styles/blocks/hero.css";
 import Button from "@/components/ui/Button.astro"; // مسیر ایمپورت را بر اساس ساختار پوشه خود اصلاح کنید
-
-
-
+import { Image } from "astro:assets";
 
 // جستجوی فایل‌های لوگو در پوشه src/assets به صورت کاملا استاتیک
-const logos = import.meta.glob<{ default: ImageMetadata }>('/src/assets/logo.{svg,png}', { eager: true });
+const logos = import.meta.glob<{ default: ImageMetadata }>("/src/assets/logo.{svg,png}", {
+	eager: true,
+});
 
-const svgLogo = logos['/src/assets/logo.svg']?.default;
-const pngLogo = logos['/src/assets/logo.png']?.default;
+
+// ! استخراج و بارگذاری امن تصویر هیرو از مسیر src/assets
+const assetImages = import.meta.glob<{ default: ImageMetadata }>("/src/assets/*.{jpeg,jpg,png,webp,avif}");
+const heroFilename = infoData?.siteMeta?.heroImage?.split("/").pop();
+const matchedKey = heroFilename ? Object.keys(assetImages).find((path) => path.endsWith(`/${heroFilename}`)) : null;
+const heroImage = matchedKey ? (await assetImages[matchedKey]()).default : null;
+
+
+const svgLogo = logos["/src/assets/logo.svg"]?.default;
+const pngLogo = logos["/src/assets/logo.png"]?.default;
 
 // اولویت با svg است، اگر نبود png را انتخاب میکند
 const activeLogo = svgLogo || pngLogo;
@@ -25,25 +33,25 @@ const meta = {
 	title: "صفحه ی نخست",
 	description: infoData.siteMeta.description,
 };
-
-
 ---
 
 <PageLayout meta={meta} showHeader={false}>
-
-
 	<!-- Full-Width Hero Section -->
 	<section
 		class="hero-section relative isolate flex min-h-[100svh] w-full items-center justify-center overflow-hidden"
 	>
 		<!-- Background Image -->
-		<img
-			src="/hero-image.jpg"
-			alt=""
-			fetchpriority="high"
-			loading="eager"
-			class="absolute inset-0 h-full w-full object-cover object-center"
-		/>
+		{
+			heroImage && (
+				<Image
+					src={heroImage}
+					alt={infoData?.siteMeta?.title || "تصویر اصلی"}
+					fetchpriority="high"
+					loading="eager"
+					class="absolute inset-0 h-full w-full object-cover object-center"
+				/>
+			)
+		}
 
 		<!-- Brand Blue Tint -->
 		<div aria-hidden="true" class="hero-blue-tint pointer-events-none absolute inset-0"></div>
@@ -73,7 +81,7 @@ const meta = {
 
 			<!-- Description -->
 			<p
-				class="max-w-2xl text-sm leading-7 text-white/85 sm:text-base sm:leading-8 md:text-xl md:leading-9 mb-10"
+				class="mb-10 max-w-2xl text-sm leading-7 text-white/85 sm:text-base sm:leading-8 md:text-xl md:leading-9"
 			>
 				{infoData.siteMeta.description}
 			</p>
@@ -88,11 +96,7 @@ const meta = {
 				</Button>
 
 				<!-- دکمه Secondary (سرچ در آگهی ها) -->
-				<Button
-					variant="secondary"
-					icon="mdi:search"
-					class="custom-search-btn cursor-pointer"
-				>
+				<Button variant="secondary" icon="mdi:search" class="custom-search-btn cursor-pointer">
 					جستجو در آگهی ها
 				</Button>
 			</div>

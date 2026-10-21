@@ -14,6 +14,135 @@ export default config({
   },
 
   singletons: {
+    // ==============================
+    // سینگلتون اطلاعات پایه و تنظیمات سایت (data/info.json)
+    // ==============================
+    info: singleton({
+      label: 'اطلاعات و تنظیمات سایت (Info)',
+      path: 'data/info',
+      format: { data: 'json' },
+      schema: {
+        siteMeta: fields.object(
+          {
+            title: fields.text({
+              label: 'عنوان سایت',
+              validation: { isRequired: true },
+            }),
+            description: fields.text({
+              label: 'توضیحات سئو سایت',
+              multiline: true,
+              validation: { isRequired: true },
+            }),
+            phone: fields.text({
+              label: 'شماره تماس اصلی',
+              validation: { isRequired: true },
+            }),
+            email: fields.text({
+              label: 'ایمیل',
+            }),
+            logo: fields.image({
+              label: 'فایل لوگو (logo.png یا logo.svg)',
+              directory: 'src/assets/',
+              publicPath: '@/assets',
+              validation: { isRequired: true },
+            }),
+            heroImage: fields.image({
+              label: 'تصویر هیرو',
+              directory: 'src/assets/',
+              publicPath: '@/assets',
+              validation: { isRequired: true },
+            }),
+          },
+          { label: 'اطلاعات عمومی (Site Meta)' }
+        ),
+
+        moreInfo: fields.object(
+          {
+            workingHours: fields.text({ label: 'ساعات کاری دفتر', description: 'مثال: شنبه تا پنجشنبه، ۹:۰۰ صبح تا ۸:۰۰ شب' }),
+            shortAbout: fields.text({ label: 'توضیح کوتاه درباره مجموعه', multiline: true }),
+            address: fields.text({ label: 'آدرس فیزیکی دفتر', multiline: true }),
+            mapCoordinates: fields.text({
+              label: 'مختصات جغرافیایی دفتر روی نقشه',
+              description: 'طول و عرض جغرافیایی (مثال: 32.6539, 51.6660)',
+            }),
+          },
+          { label: 'اطلاعات تکمیلی و موقعیت مکانی' }
+        ),
+
+        social: fields.object(
+          {
+            telegram: fields.object(
+              {
+                pv: fields.text({ label: 'لینک ارتباط مستقیم تلگرام (PV)' }),
+                channel: fields.text({ label: 'لینک کانال تلگرام' }),
+              },
+              { label: 'تلگرام' }
+            ),
+            whatsapp: fields.object(
+              {
+                pv: fields.text({ label: 'لینک شماره شخصی واتساپ' }),
+                channel: fields.text({ label: 'لینک کانال واتساپ' }),
+              },
+              { label: 'واتساپ' }
+            ),
+            bale: fields.object(
+              {
+                pv: fields.text({ label: 'لینک ارتباط بله' }),
+                channel: fields.text({ label: 'لینک کانال بله' }),
+              },
+              { label: 'بله' }
+            ),
+            eitaa: fields.object(
+              {
+                pv: fields.text({ label: 'لینک ارتباط ایتا' }),
+                channel: fields.text({ label: 'لینک کانال ایتا' }),
+              },
+              { label: 'ایتا' }
+            ),
+            instagram: fields.object(
+              {
+                url: fields.text({ label: 'لینک صفحه اینستاگرام' }),
+              },
+              { label: 'اینستاگرام' }
+            ),
+          },
+          { label: 'شبکه‌های اجتماعی و پیام‌رسان‌ها' }
+        ),
+
+        ui: fields.object(
+          {
+            defaultTheme: fields.select({
+              label: 'تم پیش‌فرض',
+              options: [
+                { label: 'روشن (Light)', value: 'light' },
+                { label: 'تاریک (Dark)', value: 'dark' },
+              ],
+              defaultValue: 'light',
+            }),
+            colors: fields.object(
+              {
+                light: fields.object(
+                  {
+                    brandPrimary: fields.text({ label: 'رنگ اصلی (HEX)', defaultValue: '#0284c7' }),
+                    brandSecondary: fields.text({ label: 'رنگ ثانویه (HEX)', defaultValue: '#111827' }),
+                  },
+                  { label: 'رنگ‌های تم روشن' }
+                ),
+                dark: fields.object(
+                  {
+                    brandPrimary: fields.text({ label: 'رنگ اصلی (HEX)', defaultValue: '#38bdf8' }),
+                    brandSecondary: fields.text({ label: 'رنگ ثانویه (HEX)', defaultValue: '#f9fafb' }),
+                  },
+                  { label: 'رنگ‌های تم تاریک' }
+                ),
+              },
+              { label: 'رنگ‌بندی رابط کاربری' }
+            ),
+          },
+          { label: 'تنظیمات ظاهری (UI)' }
+        ),
+      },
+    }),
     about: singleton({
       label: 'درباره ما (About)',
       path: 'data/pages/about',
@@ -175,6 +304,7 @@ export default config({
             itemLabel: (props) => {
               const val = props.value;
               if (typeof val === 'string') {
+//@ts-ignore
                 return val.split('/').pop() || 'تصویر ذخیره شده';
               }
               if (val && typeof val === 'object' && 'filename' in val) {

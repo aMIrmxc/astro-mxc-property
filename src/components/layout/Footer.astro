@@ -3,15 +3,52 @@ import { Icon } from "astro-icon/components";
 import { activeLogo } from "@/utils/siteAssets";
 import infoData from "../../../data/info.json";
 
-const { title, description } = infoData.siteMeta;
+const title = infoData?.siteMeta?.title;
 const phoneNumber = infoData?.siteMeta?.phone;
-const phoneHref = `tel:+98${String(phoneNumber).replace(/^0/, "").replace(/\s/g, "")}`;
-const address = infoData?.moreInfo.address;
+const phoneHref = phoneNumber
+	? `tel:+98${String(phoneNumber).replace(/^0/, "").replace(/\s/g, "")}`
+	: null;
 const email = infoData?.siteMeta?.email;
 
+const address = infoData?.moreInfo?.address;
+const shortAbout = infoData?.moreInfo?.shortAbout;
+const workingHours = infoData?.moreInfo?.workingHours;
+
+const social = infoData?.social;
+
+// استخراج پیوندهای شبکه‌های اجتماعی موجود
+const socialLinks = [
+	(social?.telegram?.channel || social?.telegram?.pv) && {
+		title: "تلگرام",
+		href: social.telegram.channel || social.telegram.pv,
+		icon: "mdi:send",
+	},
+	
+	social?.instagram?.url && {
+		title: "اینستاگرام",
+		href: social.instagram.url,
+		icon: "mdi:instagram",
+	},
+	(social?.whatsapp?.pv || social?.whatsapp?.channel) && {
+		title: "واتساپ",
+		href: social.whatsapp.pv || social.whatsapp.channel,
+		icon: "mdi:whatsapp",
+	},
+	(social?.bale?.channel || social?.bale?.pv) && {
+		title: "بله",
+		href: social.bale.channel || social.bale.pv,
+		icon: "bale", // اشاره مستقیم به src/icons/bale.svg
+	},
+	(social?.eitaa?.channel || social?.eitaa?.pv) && {
+		title: "ایتا",
+		href: social.eitaa.channel || social.eitaa.pv,
+		icon: "eitaa", // اشاره مستقیم به src/icons/eitaa.svg
+	},
+	
+].filter(Boolean) as { title: string; href: string; icon: string }[];
 
 
-// استخراج مسیر نهایی فایل برای استفاده در تگ img
+// استخراج مسیر نهایی فایل لوگو
 const logoSrc = activeLogo?.src || "/favicon-32x32.png";
 
 const currentYear = new Date().getFullYear();
@@ -21,6 +58,7 @@ const navLinks = [
 	{ href: "/properties", label: "لیست املاک", icon: "mdi:office-building-outline" },
 	{ href: "/explore", label: "کاوش املاک", icon: "mdi:map-search-outline" },
 	{ href: "/about", label: "درباره ما", icon: "mdi:information-outline" },
+	{ href: "/faq", label: "سوالات متداول", icon: "mdi:help-circle-outline" },
 ];
 
 const serviceLinks = [
@@ -35,47 +73,53 @@ const serviceLinks = [
 	class="border-t border-gray-100 bg-gray-50 dark:border-slate-700 dark:bg-slate-900"
 >
 	<!-- بنر دعوت به اقدام (CTA) و تماس سریع -->
-	<div class="bg-accent text-white">
-		<div class="mx-auto max-w-7xl px-4 py-8 md:px-6">
-			<div class="flex flex-col items-center justify-between gap-6 md:flex-row">
-				<div class="flex items-center gap-4 text-center md:text-right">
-					<div
-						class="flex h-14 w-14 items-center justify-center rounded-full bg-white/20 backdrop-blur-sm"
-					>
-						<Icon name="mdi:headset" class="h-7 w-7" />
-					</div>
-					<div>
-						<h3 class="text-lg font-extrabold md:text-xl">نیاز به مشاوره رایگان دارید؟</h3>
-						<p class="text-sm text-white/80">همین حالا با کارشناسان ما تماس بگیرید</p>
+	{
+		phoneNumber && (
+			<div class="bg-accent text-white">
+				<div class="mx-auto max-w-7xl px-4 py-8 md:px-6">
+					<div class="flex flex-col items-center justify-between gap-6 md:flex-row">
+						<div class="flex items-center gap-4 text-center md:text-right">
+							<div class="flex h-14 w-14 items-center justify-center rounded-full bg-white/20 backdrop-blur-sm">
+								<Icon name="mdi:headset" class="h-7 w-7" />
+							</div>
+							<div>
+								<h3 class="text-lg font-extrabold md:text-xl">نیاز به مشاوره رایگان دارید؟</h3>
+								<p class="text-sm text-white/80">همین حالا با کارشناسان ما تماس بگیرید</p>
+							</div>
+						</div>
+						<a
+							href={phoneHref}
+							class="text-accent flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-lg font-bold shadow-lg transition-transform hover:scale-105"
+						>
+							<Icon name="mdi:phone" class="h-5 w-5" />
+							<span>{phoneNumber}</span>
+						</a>
 					</div>
 				</div>
-				<a
-					href={phoneHref}
-					class="text-accent flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-lg font-bold shadow-lg transition-transform hover:scale-105"
-				>
-					<Icon name="mdi:phone" class="h-5 w-5" />
-					{phoneNumber}
-				</a>
 			</div>
-		</div>
-	</div>
+		)
+	}
 
 	<!-- محتوای اصلی فوتر -->
 	<div class="mx-auto max-w-7xl px-4 py-12 md:px-6 lg:py-16">
 		<div class="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4">
-			<!-- ستون اول: درباره ما و اطلاعات تماس -->
+			<!-- ستون اول: درباره ما -->
 			<div class="lg:col-span-1">
 				<a href="/" class="mb-5 flex items-center gap-3">
 					<div
 						class="bg-accent/10 dark:bg-accent/20 flex h-10 w-10 items-center justify-center rounded-xl"
 					>
-						<img src={logoSrc} alt={title} class="h-6 w-6" />
+						<img src={logoSrc} alt={title ?? "لوگو"} class="h-6 w-6" />
 					</div>
-					<span class="text-xl font-extrabold text-gray-900 dark:text-white">{title}</span>
+					{title && <span class="text-xl font-extrabold text-gray-900 dark:text-white">{title}</span>}
 				</a>
-				<p class="mb-6 text-sm leading-relaxed text-gray-500 dark:text-gray-400">
-					{description}
-				</p>
+				{
+					shortAbout && (
+						<p class="mb-6 text-sm leading-relaxed text-gray-500 dark:text-gray-400">
+							{shortAbout}
+						</p>
+					)
+				}
 			</div>
 
 			<!-- ستون دوم: دسترسی سریع -->
@@ -119,62 +163,60 @@ const serviceLinks = [
 				</nav>
 			</div>
 
-			<!-- ستون چهارم: خبرنامه و شبکه‌های اجتماعی -->
-			<div class="space-y-10">
-				<div class="space-y-3">
-					<div class="flex items-start gap-3 text-sm text-gray-600 dark:text-gray-300">
-						<Icon name="mdi:map-marker-outline" class="text-accent mt-0.5 h-5 w-5 shrink-0" />
-						<span>{address}</span>
-					</div>
-					<div class="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-300">
-						<Icon name="mdi:email-outline" class="text-accent h-5 w-5 shrink-0" />
-						<a href={`mailto:${email}`} class="hover:text-accent transition-colors" dir="ltr"
-							>{email}</a
-						>
-					</div>
-					<div class="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-300">
-						<Icon name="mdi:clock-outline" class="text-accent h-5 w-5 shrink-0" />
-						<span>شنبه تا پنج‌شنبه | ۹ صبح الی ۹ شب</span>
-					</div>
-				</div>
+			<!-- ستون چهارم: اطلاعات تماس و شبکه‌های اجتماعی -->
+			<div class="space-y-8">
+				{
+					(address || email || workingHours) && (
+						<div class="space-y-3">
+							{address && (
+								<div class="flex items-start gap-3 text-sm text-gray-600 dark:text-gray-300">
+									<Icon name="mdi:map-marker-outline" class="text-accent mt-0.5 h-5 w-5 shrink-0" />
+									<span>{address}</span>
+								</div>
+							)}
+							{email && (
+								<div class="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-300">
+									<Icon name="mdi:email-outline" class="text-accent h-5 w-5 shrink-0" />
+									<a
+										href={`mailto:${email}`}
+										class="hover:text-accent transition-colors"
+										dir="ltr"
+									>
+										{email}
+									</a>
+								</div>
+							)}
+							{workingHours && (
+								<div class="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-300">
+									<Icon name="mdi:clock-outline" class="text-accent h-5 w-5 shrink-0" />
+									<span>{workingHours}</span>
+								</div>
+							)}
+						</div>
+					)
+				}
 
-				<h4 class="mb-3 text-sm font-bold text-gray-900 dark:text-white">ما را دنبال کنید:</h4>
-				<div class="flex gap-3">
-					<a
-						href="https://t.me"
-						target="_blank"
-						rel="noopener noreferrer"
-						class="hover:bg-accent flex h-9 w-9 items-center justify-center rounded-lg bg-gray-100 text-gray-500 transition-all hover:text-white dark:bg-slate-800 dark:text-gray-400"
-						aria-label="تلگرام"
-					>
-						<Icon name="mdi:send" class="h-5 w-5" />
-					</a>
-					<a
-						href="https://instagram.com"
-						target="_blank"
-						rel="noopener noreferrer"
-						class="hover:bg-accent flex h-9 w-9 items-center justify-center rounded-lg bg-gray-100 text-gray-500 transition-all hover:text-white dark:bg-slate-800 dark:text-gray-400"
-						aria-label="اینستاگرام"
-					>
-						<Icon name="mdi:instagram" class="h-5 w-5" />
-					</a>
-					<a
-						href="https://wa.me/"
-						target="_blank"
-						rel="noopener noreferrer"
-						class="hover:bg-accent flex h-9 w-9 items-center justify-center rounded-lg bg-gray-100 text-gray-500 transition-all hover:text-white dark:bg-slate-800 dark:text-gray-400"
-						aria-label="واتساپ"
-					>
-						<Icon name="mdi:whatsapp" class="h-5 w-5" />
-					</a>
-					<a
-						href="/rss.xml"
-						class="hover:bg-accent flex h-9 w-9 items-center justify-center rounded-lg bg-gray-100 text-gray-500 transition-all hover:text-white dark:bg-slate-800 dark:text-gray-400"
-						aria-label="آر اس اس"
-					>
-						<Icon name="mdi:rss" class="h-5 w-5" />
-					</a>
-				</div>
+				{
+					socialLinks.length > 0 && (
+						<div>
+							<h4 class="mb-3 text-sm font-bold text-gray-900 dark:text-white">ما را دنبال کنید:</h4>
+							<div class="flex flex-wrap gap-3">
+								{socialLinks.map((item) => (
+									<a
+										href={item.href}
+										target="_blank"
+										rel="noopener noreferrer"
+										class="hover:bg-accent flex h-9 w-9 items-center justify-center rounded-lg bg-gray-100 text-gray-500 transition-all hover:text-white dark:bg-slate-800 dark:text-gray-400"
+										aria-label={item.title}
+										title={item.title}
+									>
+										<Icon name={item.icon} class="h-5 w-5" />
+									</a>
+								))}
+							</div>
+						</div>
+					)
+				}
 			</div>
 		</div>
 	</div>
@@ -186,8 +228,8 @@ const serviceLinks = [
 		>
 			<p class="text-xs text-gray-500 dark:text-gray-400">
 				© {currentYear}&nbsp
-				<span class="font-bold text-gray-700 dark:text-gray-200">{title}</span>&nbsp تمامی حقوق محفوظ
-				است.&nbsp
+				{title && <span class="font-bold text-gray-700 dark:text-gray-200">{title}</span>}
+				&nbspتمامی حقوق محفوظ است.
 			</p>
 
 			<div class="flex items-center gap-4">
@@ -199,7 +241,7 @@ const serviceLinks = [
 						rel="noopener noreferrer"
 						class="font-bold text-[#ba25c2] transition-colors hover:text-[#72238a]"
 					>
-						&nbsp&nbsp_&nbsp;&lt;&nbsp;c
+						&nbsp;&nbsp;_&nbsp;&lt;&nbsp;c
 					</a>
 				</p>
 			</div>

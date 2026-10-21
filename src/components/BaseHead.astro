@@ -2,21 +2,20 @@
 import { WEBMENTION_PINGBACK, WEBMENTION_URL } from "astro:env/client";
 import { noindexPaths } from "@/data/settings";
 import type { SiteMeta } from "@/types";
-import type { ImageMetadata } from "astro";
 import "@/styles/global.css";
 import infoData from "../../data/info.json";
 
-// جستجوی فایل‌های لوگو در پوشه src/assets به صورت کاملا استاتیک (بدون استفاده از fs)
-const logos = import.meta.glob<{ default: ImageMetadata }>('/src/assets/siteMeta/logo.{svg,png,jpg}', { eager: true });
+import { activeLogo , logoMimeType } from "@/utils/siteAssets";
 
-const svgLogo = logos['/src/assets/siteMeta/logo.svg']?.default;
-const pngLogo = logos['/src/assets/siteMeta/logo.png']?.default;
 
-// اولویت با svg است، اگر نبود png را انتخاب میکند
-const activeLogo = svgLogo || pngLogo;
+
 // اگر به هر دلیلی هیچکدام نبودند، یک مقدار پیش‌فرض ایمن قرار میدهیم
 const logoPath = activeLogo?.src || "/favicon-32x32.png";
-const logoMimeType = svgLogo ? "image/svg+xml" : "image/png";
+
+
+
+
+
 
 // اضافه کردن noindex به پراپ‌های دریافتی
 type Props = SiteMeta & { noindex?: boolean };
@@ -64,8 +63,10 @@ const jsonLd = {
 {/* Google Site Name Schema */}
 <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 
-{/* Icons - بر اساس فایلی که در assets پیدا شده */}
-<link href={logoPath} rel="icon" type={logoMimeType} />
+
+{activeLogo && (
+    <link rel="icon" type={logoMimeType} href={activeLogo.src} />
+)}
 
 {
 	import.meta.env.PROD && (

@@ -4,8 +4,6 @@ import citiesData from './src/data/cities.json';
 // استخراج لیست استان‌ها از فایل JSON
 const provinces = citiesData.map(p => ({ label: p.name, value: p.name }));
 
-
-
 export default config({
   storage: {
     kind: 'local',
@@ -19,12 +17,18 @@ export default config({
     about: singleton({
       label: 'درباره ما (About)',
       path: 'data/pages/about',
-      format: { data: 'json' },
+      format: { contentField: 'content' },
       schema: {
-        title: fields.text({ label: 'عنوان صفحه', description: 'عنوانی که در تب مرورگر و هدر صفحه نمایش داده می‌شود.' }),
-        description: fields.text({ label: 'توضیحات سئو', multiline: true, description: 'این متن برای متاتگ Description و سئوی صفحه استفاده می‌شود.' }),
-        header: fields.text({ label: 'عنوان اصلی', description: 'عنوان که در ابتدای محتوای صفحه نمایش داده می‌شود.' }),
-        paragraph: fields.text({ label: 'متن صفحه', multiline: true, description: 'متن اصلی صفحه درباره ما.' }),
+        content: fields.mdx({
+          label: 'محتوای صفحه',
+          extension: 'mdx',
+          options: {
+            image: {
+              directory: 'src/assets/image',
+              publicPath: '@/assets/image',
+            },
+          },
+        }),
       },
     }),
     faq: singleton({
@@ -51,7 +55,6 @@ export default config({
       path: 'content/properties/*/index',
       format: { contentField: 'content' },
 
-      
       schema: {
         title: fields.slug({
           name: {
@@ -61,7 +64,6 @@ export default config({
           },
           slug: {
             label: 'کد آگهی (سیستمی - تغییر ندهید)',
-            // generate: () => Math.random().toString(36).slice(2, 8).padEnd(6, 'X'),
             generate: () => 'p' + Date.now().toString(36).slice(-6),
           },
         }),
@@ -112,12 +114,6 @@ export default config({
 
         pinned: fields.checkbox({ label: 'آگهی ویژه' }),
 
-        // ==============================
-        // بخش شرطی استان و شهر
-        // ==============================
-                // ==============================
-        // بخش ترکیبی استان و شهر (شرطی و هوشمند)
-        // ==============================
         region: fields.conditional(
           fields.select({
             label: 'استان',
@@ -140,23 +136,12 @@ export default config({
         ),
 
         district: fields.text({ label: 'منطقه / محله' }),
-
-
-
-
         coordinates: fields.text({ label: "ورود مختصات به صورت یکجا (آزمایشی)", description: "مثال: 32.632486,51.697940", validation: { isRequired: false } }),
-
-        // latitude: fields.number({ label: 'عرض جغرافیایی (Latitude)', validation: { isRequired: false } }),
-        // longitude: fields.number({ label: 'طول جغرافیایی (Longitude)', validation: { isRequired: false } }),
-
-
-
         
         floor: fields.number({ label: 'طبقه' }),
         totalFloors: fields.number({ label: 'تعداد کل طبقات' }),
         rooms: fields.number({ label: 'تعداد اتاق', validation: { min: 0 } }),
         
-        // اعمال محدودیت سال ساخت
         yearBuilt: fields.number({ 
           label: 'سال ساخت', 
           validation: { min: 1300, max: 1500 } 
@@ -190,7 +175,6 @@ export default config({
             itemLabel: (props) => {
               const val = props.value;
               if (typeof val === 'string') {
-//@ts-ignore
                 return val.split('/').pop() || 'تصویر ذخیره شده';
               }
               if (val && typeof val === 'object' && 'filename' in val) {
@@ -202,11 +186,10 @@ export default config({
         ),
 
         indexInSearch: fields.checkbox({
-  label: "نمایش در نتایج گوگل (Index)",
-  description: "اگر تیک بخورد، آگهی در گوگل ایندکس می‌شود. اگر تیک نخورد , آگهی مخفی می‌ماند.",
-  defaultValue: true,
-}),
-
+          label: "نمایش در نتایج گوگل (Index)",
+          description: "اگر تیک بخورد، آگهی در گوگل ایندکس می‌شود. اگر تیک نخورد , آگهی مخفی می‌ماند.",
+          defaultValue: true,
+        }),
 
         content: fields.mdx({
           label: 'توضیحات تکمیلی',
@@ -219,14 +202,11 @@ export default config({
           },
         }),
 
-
-         // فیلد یادداشت شخصی ادمین
         adminNote: fields.text({
           label: 'یادداشت شخصی (فقط ادمین)',
           description: 'این یادداشت در سایت نمایش داده نخواهد شد و فقط برای مدیریت و یادآوری شخصی شماست.',
           multiline: true,
         }),
-
       },
     }),
   },

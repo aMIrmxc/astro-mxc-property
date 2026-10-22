@@ -13,6 +13,7 @@ province: تهران
 region:
   discriminant: تهران
   value: ارجمند
+district: 1
 floor: 2
 totalFloors: 3
 rooms: 0

@@ -12,7 +12,7 @@ pinned: true
 region:
   discriminant: اصفهان
   value: اصفهان
-district: منطقه
+district: 1
 coordinates: 32.632486 , 51.697940 مثال
 
 floor: 1

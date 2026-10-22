@@ -13,7 +13,7 @@ pinned: true
 region:
   discriminant: تهران
   value: ارجمند
-district: منطقه / محله
+district: 1
 
 coordinates: ' 32.632486,51.697940 مثال'
 floor: 3

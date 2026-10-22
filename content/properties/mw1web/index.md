@@ -13,6 +13,7 @@ pinned: false
 region:
   discriminant: تهران
   value: جوادآباد
+district: 4
 hasParking: false
 hasElevator: false
 hasStorage: false
@@ -22,5 +23,6 @@ images:
   - '@/assets/image/properties/mw1web/images/0.jpeg'
   - '@/assets/image/properties/mw1web/images/1.png'
   - null
+indexInSearch: true
 ---
 ![](@/assets/image/properties/mw1web/test.jpeg)

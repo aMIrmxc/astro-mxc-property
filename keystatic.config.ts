@@ -264,7 +264,7 @@ export default config({
           )
         ),
 
-        district: fields.text({ label: 'منطقه / محله' }),
+        district: fields.number({ label: 'منطقه' , validation: { isRequired: true } }),
         coordinates: fields.text({ label: "ورود مختصات به صورت یکجا (آزمایشی)", description: "مثال: 32.632486,51.697940", validation: { isRequired: false } }),
         
         floor: fields.number({ label: 'طبقه' }),

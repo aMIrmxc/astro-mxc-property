@@ -13,7 +13,7 @@ pinned: true
 region:
   discriminant: تهران
   value: اسلامشهر
-district: منطقه / محله
+district: 3
 coordinates: ' 32.632486,51.697940 مثال'
 floor: 3
 totalFloors: 3

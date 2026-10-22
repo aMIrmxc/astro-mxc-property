@@ -6,6 +6,7 @@ import BaseLayout from "./Base.astro";
 import Slider from "@/components/Slider.astro";
 import SplitForm from "@/components/ui/SplitForm.astro";
 import { siteUrl } from "@/data/settings";
+import infoData from "../../data/info.json";
 
 interface Props {
 	property: CollectionEntry<"properties">;
@@ -95,10 +96,12 @@ const hasImages = data.images && data.images.length > 0;
 
 // ! استخراج امن آدرس تصویر (چه به صورت آبجکت Astro باشد چه رشته مستقیم)
 const firstImgSrc = data.images?.[0]?.src;
-const socialImage = hasImages 
-    ? (typeof firstImgSrc === "string" ? firstImgSrc : firstImgSrc?.src) 
-    : undefined;
-	
+const socialImage = hasImages
+	? typeof firstImgSrc === "string"
+		? firstImgSrc
+		: firstImgSrc?.src
+	: undefined;
+
 const fullUrl = `${siteUrl.replace(/\/$/, "")}${Astro.url.pathname}`;
 
 // ۵. ساخت خودکار متن اشتراک‌گذاری (shareText)
@@ -122,6 +125,52 @@ const shareLines = [
 ].filter(Boolean);
 
 const shareText = shareLines.join("\n");
+
+
+
+// ساخت خودکار متن پیام آماده (استارتر) حاوی مشخصات ملک
+const priceText = data.deal.discriminant === "sale"
+	? (data.deal.value.price ? `قیمت: ${formatPrice(data.deal.value.price)} تومان` : "قیمت: توافقی")
+	: `رهن: ${formatPrice(data.deal.value.deposit)} تومان | اجاره: ${formatPrice(data.deal.value.monthlyRent)} تومان`;
+
+const starterMessage = `سلام، در رابطه با این ملک پیام می‌دهم:
+کد آگهی: ${property.id}
+عنوان: ${data.title}
+${priceText}
+لینک آگهی: ${fullUrl}`;
+
+// تابع استاندارد اتصال پارامتر متن به لینک‌های پیام‌رسان
+const buildChatUrl = (baseUrl?: string | null) => {
+	if (!baseUrl) return null;
+	const cleanBase = baseUrl.split("?")[0];
+	return `${cleanBase}?text=${encodeURIComponent(starterMessage)}`;
+};
+
+const telegramChatUrl = buildChatUrl(infoData?.social?.telegram?.pv);
+const baleChatUrl = buildChatUrl(infoData?.social?.bale?.pv);
+const whatsappChatUrl = buildChatUrl(infoData?.social?.whatsapp?.pv);
+
+const directChatButtons = [
+	telegramChatUrl && {
+		name: "تلگرام",
+		href: telegramChatUrl,
+		icon: "mdi:send",
+		bgClass: "bg-[#1a7fad] hover:bg-[#1d89bd] dark:bg-[#229ED9] dark:hover:bg-[#156e96]",
+	},
+	baleChatUrl && {
+		name: "بله",
+		href: baleChatUrl,
+		icon: "bale",
+		bgClass: "bg-[#0a9e77] hover:bg-[#0aa37a] dark:bg-[#0CBC8D] dark:hover:bg-[#088665]",
+	},
+	whatsappChatUrl && {
+		name: "واتساپ",
+		href: whatsappChatUrl,
+		icon: "mdi:whatsapp",
+		bgClass: "bg-[#1fa750] hover:bg-[#20ba59] dark:bg-[#25D366] dark:hover:bg-[#1a8e44]",
+	},
+].filter(Boolean) as { name: string; href: string; icon: string; bgClass: string }[];
+
 ---
 
 <BaseLayout meta={{ title, description, ogImage: socialImage, noindex: noindex }}>
@@ -144,8 +193,6 @@ const shareText = shareLines.join("\n");
 		{data.hasElevator && <span data-pagefind-filter="امکانات">آسانسور</span>}
 		{data.hasStorage && <span data-pagefind-filter="امکانات">انباری</span>}
 		{data.hasBalcony && <span data-pagefind-filter="امکانات">بالکن</span>} -->
-
-		
 	</div>
 
 	<div dir="rtl" class="min-h-screen bg-gray-50 px-4 pt-24 pb-20 sm:px-6 lg:px-8 dark:bg-slate-900">
@@ -585,16 +632,38 @@ const shareText = shareLines.join("\n");
 						</div>
 
 						<div x-data="{ open: false }">
-							<button
-								x-show="!open"
-								@click="open = true"
-								x-transition
-								class="bg-accent hover:bg-accent/90 flex w-full items-center justify-center gap-2 rounded-xl py-3 font-bold text-white shadow-md transition-all duration-200 hover:shadow-lg"
-							>
-								<Icon name="mdi:phone-in-talk" class="h-5 w-5" />
-								درخواست بازدید و تماس
-							</button>
+							<!-- بخش دکمه‌ها (با باز شدن فرم درخواست بازدید، کل این بخش مخفی می‌شود) -->
+							<div x-show="!open" x-transition class="space-y-3">
+								<button
+									@click="open = true"
+									class="bg-accent hover:bg-accent/90 flex w-full items-center justify-center gap-2 rounded-xl py-3 font-bold text-white shadow-md transition-all duration-200 hover:shadow-lg"
+								>
+									<Icon name="mdi:phone-in-talk" class="h-5 w-5" />
+									درخواست بازدید و تماس
+								</button>
 
+								<!-- ردیف دکمه‌های پیام مستقیم با متن آماده -->
+								{
+									directChatButtons.length > 0 && (
+										<div class="grid auto-cols-fr grid-flow-col gap-2">
+											{directChatButtons.map((btn) => (
+												<a
+													href={btn.href}
+													target="_blank"
+													rel="noopener noreferrer"
+													class={`flex items-center justify-center gap-1.5 rounded-xl px-2 py-2.5 text-sm font-bold text-white shadow-md transition-all duration-200 hover:scale-[1.02] hover:shadow-lg ${btn.bgClass}`}
+													title={`ارسال پیام در ${btn.name}`}
+												>
+													<Icon name={btn.icon} class="h-4 w-4 shrink-0" />
+													<span>{btn.name}</span>
+												</a>
+											))}
+										</div>
+									)
+								}
+							</div>
+
+							<!-- فرم درخواست بازدید -->
 							<div x-show="open" x-collapse x-cloak class="mt-2">
 								<SplitForm accessKey="YOUR_SPLITFORM_ACCESS_KEY" class="space-y-4">
 									<input type="hidden" name="کد_آگهی" value={property.id} />

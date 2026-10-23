@@ -125,9 +125,16 @@ const shareLines = [
 const shareText = shareLines.join("\n");
 
 
+
+
+
 // ! نام نمایشی مشاور (در صورت ثبت در آگهی نام مشاور، وگرنه عنوان پیش‌فرض سایت)
 const agentData = data.agent || {};
 const displayName = agentData.name?.trim() || infoData?.siteMeta?.title;
+
+// ! دریافت و تمیزسازی شماره تماس مشاور
+const agentPhone = agentData.phone?.trim() || null;
+const cleanAgentPhone = agentPhone ? agentPhone.replace(/\s+/g, "") : null;
 
 // ساخت خودکار متن پیام آماده حاوی مشخصات ملک
 const priceText =
@@ -717,28 +724,44 @@ const directChatButtons = [
 								)
 							}
 
-							<!-- ردیف دکمه‌های پیام مستقیم و تماس -->
+							<!-- ! ردیف دکمه‌های پیام مستقیم و تماس مشاور -->
 							{
-								directChatButtons.length > 0 && (
-									<div class="space-y-2">
-										<h3 class="flex items-center gap-2 font-bold text-gray-900 dark:text-white pb-2">
+								(directChatButtons.length > 0 || cleanAgentPhone) && (
+									<div class="space-y-3">
+										<h3 class="flex items-center gap-2 font-bold text-gray-900 dark:text-white pb-1">
 											<Icon name="mdi:phone-in-talk" class="text-accent h-5 w-5 " />
 											درخواست بازدید و ارتباط :
 										</h3>
-										<div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-											{directChatButtons.map((btn) => (
-												<a
-													href={btn.href}
-													target="_blank"
-													rel="noopener noreferrer"
-													class={`flex items-center justify-center gap-1.5 rounded-xl px-2 py-2.5 text-xs font-bold text-white shadow-md transition-all duration-200 hover:scale-[1.02] hover:shadow-lg ${btn.bgClass}`}
-													title={`ارسال پیام در ${btn.name}`}
-												>
-													<Icon name={btn.icon} class="h-4 w-4 shrink-0" />
-													<span>{btn.name}</span>
-												</a>
-											))}
-										</div>
+
+										{/* دکمه‌های پی‌وی پیام‌رسان‌ها */}
+										{directChatButtons.length > 0 && (
+											<div class="grid auto-cols-fr grid-flow-col gap-2">
+												{directChatButtons.map((btn) => (
+													<a
+														href={btn.href}
+														target="_blank"
+														rel="noopener noreferrer"
+														class={`flex items-center justify-center gap-1.5 rounded-xl px-2 py-3 text-sm font-bold text-white shadow-md transition-all duration-200 hover:scale-[1.02] hover:shadow-lg ${btn.bgClass}`}
+														title={`ارسال پیام در ${btn.name}`}
+													>
+														<Icon name={btn.icon} class="h-5 w-5 shrink-0" />
+														<span>{btn.name}</span>
+													</a>
+												))}
+											</div>
+										)}
+
+										{/* ! دکمه تماس مستقیم مشاور (تنها در صورتی نمایش داده می‌شود که مشاور شماره را وارد کرده باشد) */}
+										{cleanAgentPhone && (
+											<a
+												href={`tel:${cleanAgentPhone}`}
+												class="flex w-full items-center justify-center gap-2 rounded-xl bg-accent hover:bg-accent/90 px-4 py-3 text-sm font-bold text-white shadow-md transition-all duration-200 hover:scale-[1.02] hover:shadow-lg"
+												title="تماس تلفنی با مشاور این ملک"
+											>
+												<Icon name="mdi:phone" class="h-5 w-5 shrink-0" />
+												<span>تماس مستقیم با مشاور :  {agentPhone}</span>
+											</a>
+										)}
 									</div>
 								)
 							}

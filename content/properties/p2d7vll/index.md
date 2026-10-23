@@ -43,9 +43,7 @@ agent:
   phone: "09121234567"
   whatsapp: "09121234567"
   telegram: "rezaei_realestate"
-  eitaa: "alireza_rezaei"
   bale: "alireza_rezaei"
-  rubika: "rezaei_melk"
 indexInSearch: true
 adminNote: "کلید نزد نگهبانی است - هماهنگی یک ساعت قبل از بازدید الزامی است."
 images:

@@ -52,7 +52,7 @@ const properties = defineCollection({
         city: data.value
       })),
 
-      district: z.number().nullable(),
+      district: z.number().optional().nullable(),
 
       latitude: z.number().min(-90).max(90).nullable().optional(),
       longitude: z.number().min(-180).max(180).nullable().optional(),

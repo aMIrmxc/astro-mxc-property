@@ -306,15 +306,14 @@ const directChatButtons = [
 										{data.status}
 									</span>
 								</div>
-								<h1 class="text-2xl font-extrabold text-gray-900 md:text-3xl dark:text-white">
+								<h1 class="text-2xl font-extrabold text-gray-900 md:text-3xl dark:text-white pt-3 pb-1">
 									{data.title}
 								</h1>
-								<p>{autoDescription}</p>
-								<div class="mt-2 flex items-center gap-2 text-gray-500 dark:text-gray-400">
-									<Icon name="mdi:map-marker-outline" class="text-accent h-5 w-5" />
+								<div class="mt-2 flex items-center gap-2 text-gray-500 dark:text-gray-400 pb-3">
+									<Icon name="mdi:map-marker-outline" class="text-accent h-5 w-5 " />
 									<span>
 										{data.region.province}، {data.region.city}
-										{data.district && `، ${data.district}`}
+										{data.district && `، منطقه${data.district}`}
 									</span>
 								</div>
 							</div>
@@ -639,7 +638,7 @@ const directChatButtons = [
 									class="bg-accent hover:bg-accent/90 flex w-full items-center justify-center gap-2 rounded-xl py-3 font-bold text-white shadow-md transition-all duration-200 hover:shadow-lg"
 								>
 									<Icon name="mdi:phone-in-talk" class="h-5 w-5" />
-									درخواست بازدید و تماس
+									درخواست بازدید و تماس در :
 								</button>
 
 								<!-- ردیف دکمه‌های پیام مستقیم با متن آماده -->

@@ -127,12 +127,22 @@ const shareText = shareLines.join("\n");
 
 
 
-
-// ! نام نمایشی مشاور (در صورت ثبت در آگهی نام مشاور، وگرنه عنوان پیش‌فرض سایت)
+// ! بررسی اینکه آیا برای این ملک مشاور اختصاصی ثبت شده است یا خیر
 const agentData = data.agent || {};
-const displayName = agentData.name?.trim() || infoData?.siteMeta?.title;
+const hasCustomAgent = Boolean(
+	agentData.name?.trim() ||
+	agentData.phone?.trim() ||
+	agentData.telegram?.trim() ||
+	agentData.bale?.trim() ||
+	agentData.whatsapp?.trim()
+);
 
-// ! دریافت و تمیزسازی شماره تماس مشاور
+// ! نام نمایشی (نام مشاور اختصاصی یا عنوان پیش‌فرض سایت)
+const displayName = hasCustomAgent
+	? agentData.name?.trim() || infoData?.siteMeta?.title
+	: infoData?.siteMeta?.title;
+
+// ! دریافت شماره تماس مستقیم مشاور (فقط در صورت وجود)
 const agentPhone = agentData.phone?.trim() || null;
 const cleanAgentPhone = agentPhone ? agentPhone.replace(/\s+/g, "") : null;
 
@@ -150,57 +160,40 @@ const starterMessage = `سلام، در رابطه با این ملک پیام �
 ${priceText}
 لینک آگهی: ${fullUrl}`;
 
-// ! نرمال‌سازی و تبدیل آیدی یا شماره به آدرس پایه معتبر
-const resolveMessengerBaseUrl = (
+// ! نرمال‌سازی آدرس پیام‌رسان
+const formatMessengerUrl = (
 	platform: "telegram" | "bale" | "whatsapp",
-	customVal?: string | null,
-	defaultUrl?: string | null
+	rawVal?: string | null
 ): string | null => {
-	const raw = customVal?.trim() || defaultUrl?.trim();
-	if (!raw) return null;
+	if (!rawVal || !rawVal.trim()) return null;
+	const clean = rawVal.trim();
 
-	if (raw.startsWith("http://") || raw.startsWith("https://")) {
-		return raw;
-	}
-
-	const cleanId = raw.replace(/^@/, "");
-
-	switch (platform) {
-		case "telegram":
-			return `https://t.me/${cleanId}`;
-		case "bale":
-			return `https://ble.ir/${cleanId}`;
-		case "whatsapp": {
+	let baseUrl = clean;
+	if (!clean.startsWith("http://") && !clean.startsWith("https://")) {
+		const cleanId = clean.replace(/^@/, "");
+		if (platform === "telegram") baseUrl = `https://t.me/${cleanId}`;
+		if (platform === "bale") baseUrl = `https://ble.ir/${cleanId}`;
+		if (platform === "whatsapp") {
 			const num = cleanId.replace(/[^0-9]/g, "");
 			const formattedNum = num.startsWith("0") ? `98${num.slice(1)}` : num;
-			return `https://wa.me/${formattedNum}`;
+			baseUrl = `https://wa.me/${formattedNum}`;
 		}
-		default:
-			return raw;
 	}
-};
 
-// تابع اتصال پارامتر متن به لینک‌های پیام‌رسان
-const buildChatUrl = (baseUrl?: string | null) => {
-	if (!baseUrl) return null;
 	const cleanBase = baseUrl.split("?")[0];
 	return `${cleanBase}?text=${encodeURIComponent(starterMessage)}`;
 };
 
-// ساخت لینک‌ها با اولویت مشاور آگهی -> پیش‌فرض وب‌سایت
-const telegramChatUrl = buildChatUrl(
-	resolveMessengerBaseUrl("telegram", agentData.telegram, infoData?.social?.telegram?.pv)
-);
+// ! تفکیک منابع: اگر مشاور اختصاصی دارد، فقط از داده‌های خودش بخواند و در صورت خالی بودن دکمه ساخته نشود
+const rawTelegram = hasCustomAgent ? agentData.telegram : infoData?.social?.telegram?.pv;
+const rawBale = hasCustomAgent ? agentData.bale : infoData?.social?.bale?.pv;
+const rawWhatsapp = hasCustomAgent ? agentData.whatsapp : infoData?.social?.whatsapp?.pv;
 
-const baleChatUrl = buildChatUrl(
-	resolveMessengerBaseUrl("bale", agentData.bale, infoData?.social?.bale?.pv)
-);
+const telegramChatUrl = formatMessengerUrl("telegram", rawTelegram);
+const baleChatUrl = formatMessengerUrl("bale", rawBale);
+const whatsappChatUrl = formatMessengerUrl("whatsapp", rawWhatsapp);
 
-const whatsappChatUrl = buildChatUrl(
-	resolveMessengerBaseUrl("whatsapp", agentData.whatsapp, infoData?.social?.whatsapp?.pv)
-);
-
-// لیست دکمه‌ها (فقط دکمه‌هایی که دارای آدرس هستند رندر می‌شوند)
+// ! لیست دکمه‌ها (دکمه‌های خالی کاملاً حذف می‌شوند)
 const directChatButtons = [
 	telegramChatUrl && {
 		name: "تلگرام",

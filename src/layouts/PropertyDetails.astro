@@ -201,21 +201,17 @@ const directChatButtons = [
 					</li>
 					<li class="flex items-center">
 						<Icon name="mdi:chevron-left" class="mx-1 h-4 w-4" />
-						<a
-							class={"text-gray-700 dark:text-gray-200"}>{data.region.province}</a
-						>
+						<a class={"text-gray-700 dark:text-gray-200"}>{data.region.province}</a>
 					</li>
 					<li class="flex items-center">
 						<Icon name="mdi:chevron-left" class="mx-1 h-4 w-4" />
-						<span
-							class={"text-gray-700 dark:text-gray-200"}>{data.region.city}</span
-						>
+						<span class={"text-gray-700 dark:text-gray-200"}>{data.region.city}</span>
 					</li>
 					{
 						data.district && (
 							<li class="flex items-center">
 								<Icon name="mdi:chevron-left" class="mx-1 h-4 w-4" />
-								<span class="text-gray-700 dark:text-gray-200">منطقه {data.district}</span>
+								<span class="text-gray-700 dark:text-gray-200">منطقه {toFa(data.district)}</span>
 							</li>
 						)
 					}
@@ -337,7 +333,7 @@ const directChatButtons = [
 									<Icon name="mdi:map-marker-outline" class="text-accent h-5 w-5" />
 									<span>
 										{data.region.province}، {data.region.city}
-										{data.district && `، منطقه ${data.district}`}
+										{data.district && `، منطقه ${toFa(data.district)}`}
 									</span>
 								</div>
 							</div>
@@ -639,31 +635,27 @@ const directChatButtons = [
 								<Icon name="mdi:account-tie" class="text-accent h-6 w-6" />
 							</div>
 							<div>
-								<div class="font-bold text-gray-900 dark:text-white">مشاور املاک</div>
+								<div class="font-bold text-gray-900 dark:text-white">{infoData.siteMeta.title}</div>
 								<div class="text-sm text-gray-500 dark:text-gray-400">پاسخگوی درخواست‌های شما</div>
 							</div>
 						</div>
 
 						<!-- بخش درخواست بازدید و ارتباط -->
 						<div class="space-y-5 border-t border-gray-100 pt-5 dark:border-slate-700">
-							<h3 class="flex items-center gap-2 font-bold text-gray-900 dark:text-white">
-								<Icon name="mdi:phone-in-talk" class="text-accent h-5 w-5" />
-								درخواست بازدید و ارتباط
-							</h3>
-
 							<!-- لینک معرفی ویدیوای این ملک در اینستاگرام -->
 							{/* @ts-ignore - بخاطر خطای تایپ اسکریپت فیلد تازه اضافه شده */}
 							{
 								data.instagramVideoLink && (
 									<div class="space-y-2">
-										<span class="text-xs font-medium text-gray-500 dark:text-gray-400">
-											معرفی ویدیویی:
-										</span>
+										<h3 class="flex items-center gap-2 font-bold text-gray-900 dark:text-white pb-2">
+											<Icon name="mdi:video" class="text-accent h-5 w-5 " />
+											معرفی ویدیویی :
+										</h3>
 										<a
 											href={data.instagramVideoLink}
 											target="_blank"
 											rel="noopener noreferrer"
-											class="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#833ab4] via-[#fd1d1d] to-[#fcb045] px-4 py-3 font-bold text-white shadow-md transition-all duration-200 hover:scale-[1.02] hover:shadow-lg"
+											class="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#833ab4] to-[#fd1d1d] px-4 py-2.5 font-bold text-white shadow-md transition-all duration-200 hover:scale-[1.02] hover:shadow-lg"
 										>
 											<Icon name="mdi:instagram" class="h-6 w-6" />
 											مشاهده ویدیو در اینستاگرام
@@ -676,9 +668,10 @@ const directChatButtons = [
 							{
 								directChatButtons.length > 0 && (
 									<div class="space-y-2">
-										<span class="text-xs font-medium text-gray-500 dark:text-gray-400">
-											ارسال پیام مستقیم:
-										</span>
+										<h3 class="flex items-center gap-2 font-bold text-gray-900 dark:text-white pb-2">
+											<Icon name="mdi:phone-in-talk" class="text-accent h-5 w-5 " />
+											درخواست بازدید و ارتباط :
+										</h3>
 										<div class="grid auto-cols-fr grid-flow-col gap-2">
 											{directChatButtons.map((btn) => (
 												<a

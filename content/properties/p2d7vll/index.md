@@ -15,6 +15,7 @@ region:
   value: ارجمند
 district: 2
 coordinates: ' 32.632486,51.697940 مثال'
+instagramVideoLink: "https://dewdewd.cs"
 floor: 3
 totalFloors: 3
 rooms: 1
@@ -32,6 +33,11 @@ additionalFeatures:
   amenities: |
     مشاعات و سایر امکانات
 images:
+  - '@/assets/image/properties/p2d7vll/images/0.jpeg'
+  - '@/assets/image/properties/p2d7vll/images/0.jpeg'
+  - '@/assets/image/properties/p2d7vll/images/0.jpeg'
+  - '@/assets/image/properties/p2d7vll/images/0.jpeg'
+  - '@/assets/image/properties/p2d7vll/images/0.jpeg'
   - '@/assets/image/properties/p2d7vll/images/0.jpeg'
   - '@/assets/image/properties/p2d7vll/images/1.png'
   - null

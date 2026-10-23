@@ -4,7 +4,6 @@ import { Icon } from "astro-icon/components";
 import type { CollectionEntry } from "astro:content";
 import BaseLayout from "./Base.astro";
 import Slider from "@/components/Slider.astro";
-import SplitForm from "@/components/ui/SplitForm.astro";
 import { siteUrl } from "@/data/settings";
 import infoData from "../../data/info.json";
 
@@ -31,7 +30,6 @@ const formatPrice = (price?: number | null) => (price ? price.toLocaleString("fa
 // تابع تبدیل ارقام انگلیسی به فارسی
 const toFa = (val: number | string | null | undefined): string => {
 	if (val == null) return "";
-
 	return String(val).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)] ?? d);
 };
 
@@ -71,8 +69,8 @@ const autoDescription = [
 const title = data.title;
 const description =
 	autoDescription.length > 160 ? `${autoDescription.slice(0, 157)}...` : autoDescription;
-// بررسی فیلد indexInSearch: اگر false بود، noindex برابر true می‌شود
-// اگر در فایل md تعریف نشده بود، به دلیل default(true) در content.config.ts، مقدارش true است و noindex می‌شود false
+//! بررسی فیلد indexInSearch: اگر false بود، noindex برابر true می‌شود
+//! اگر در فایل md تعریف نشده بود، به دلیل default(true) در content.config.ts، مقدارش true است و noindex می‌شود false
 const noindex = data.indexInSearch === false;
 
 // ۳. مختصات و تصاویر
@@ -94,7 +92,7 @@ if (
 const hasValidCoordinates = lat !== null && lng !== null;
 const hasImages = data.images && data.images.length > 0;
 
-// ! استخراج امن آدرس تصویر (چه به صورت آبجکت Astro باشد چه رشته مستقیم)
+// ! استخراج امن آدرس تصویر
 const firstImgSrc = data.images?.[0]?.src;
 const socialImage = hasImages
 	? typeof firstImgSrc === "string"
@@ -126,12 +124,13 @@ const shareLines = [
 
 const shareText = shareLines.join("\n");
 
-
-
-// ساخت خودکار متن پیام آماده (استارتر) حاوی مشخصات ملک
-const priceText = data.deal.discriminant === "sale"
-	? (data.deal.value.price ? `قیمت: ${formatPrice(data.deal.value.price)} تومان` : "قیمت: توافقی")
-	: `رهن: ${formatPrice(data.deal.value.deposit)} تومان | اجاره: ${formatPrice(data.deal.value.monthlyRent)} تومان`;
+// ساخت خودکار متن پیام آماده حاوی مشخصات ملک
+const priceText =
+	data.deal.discriminant === "sale"
+		? data.deal.value.price
+			? `قیمت: ${formatPrice(data.deal.value.price)} تومان`
+			: "قیمت: توافقی"
+		: `رهن: ${formatPrice(data.deal.value.deposit)} تومان | اجاره: ${formatPrice(data.deal.value.monthlyRent)} تومان`;
 
 const starterMessage = `سلام، در رابطه با این ملک پیام می‌دهم:
 کد آگهی: ${property.id}
@@ -139,7 +138,7 @@ const starterMessage = `سلام، در رابطه با این ملک پیام �
 ${priceText}
 لینک آگهی: ${fullUrl}`;
 
-// تابع استاندارد اتصال پارامتر متن به لینک‌های پیام‌رسان
+// تابع اتصال پارامتر متن به لینک‌های پیام‌رسان
 const buildChatUrl = (baseUrl?: string | null) => {
 	if (!baseUrl) return null;
 	const cleanBase = baseUrl.split("?")[0];
@@ -170,14 +169,9 @@ const directChatButtons = [
 		bgClass: "bg-[#1fa750] hover:bg-[#20ba59] dark:bg-[#25D366] dark:hover:bg-[#1a8e44]",
 	},
 ].filter(Boolean) as { name: string; href: string; icon: string; bgClass: string }[];
-
 ---
 
 <BaseLayout meta={{ title, description, ogImage: socialImage, noindex: noindex }}>
-	{/* ======================================================== */}
-	{/* بخش اختصاصی ایندکس Pagefind                             */}
-	{/* فقط عنوان، توضیحات خودکار و کد آگهی ایندکس می‌شوند      */}
-	{/* ======================================================== */}
 	<div data-pagefind-body class="sr-only">
 		<h1 data-pagefind-meta="title">{data.title}</h1>
 		<p>{autoDescription}</p>
@@ -207,12 +201,24 @@ const directChatButtons = [
 					</li>
 					<li class="flex items-center">
 						<Icon name="mdi:chevron-left" class="mx-1 h-4 w-4" />
-						<a class="text-gray-700 dark:text-gray-200">{data.region.province}</a>
+						<a
+							class={"text-gray-700 dark:text-gray-200"}>{data.region.province}</a
+						>
 					</li>
 					<li class="flex items-center">
 						<Icon name="mdi:chevron-left" class="mx-1 h-4 w-4" />
-						<span class="text-gray-700 dark:text-gray-200">{data.region.city}</span>
+						<span
+							class={"text-gray-700 dark:text-gray-200"}>{data.region.city}</span
+						>
 					</li>
+					{
+						data.district && (
+							<li class="flex items-center">
+								<Icon name="mdi:chevron-left" class="mx-1 h-4 w-4" />
+								<span class="text-gray-700 dark:text-gray-200">منطقه {data.district}</span>
+							</li>
+						)
+					}
 				</ol>
 			</nav>
 
@@ -229,14 +235,14 @@ const directChatButtons = [
 									</span>
 								)}
 
-								<div class="grid grid-cols-1 gap-2 p-2 md:grid-cols-4">
+								<div class="grid grid-cols-1 gap-2 p-2 md:h-[450px] md:grid-cols-4">
 									<div class="relative aspect-video overflow-hidden rounded-xl md:col-span-3 md:aspect-auto md:h-full">
 										<Slider navigation={true} pagination={true} effect="fade">
 											{data.images.map((img, index) => (
-												<div class="swiper-slide">
+												<div class="swiper-slide h-full">
 													<a
 														href={img.src.src}
-														class="glightbox block h-full"
+														class="glightbox block h-full w-full"
 														data-gallery="property-gallery"
 													>
 														<Image
@@ -249,34 +255,50 @@ const directChatButtons = [
 											))}
 										</Slider>
 									</div>
-									<div class="hidden grid-cols-1 gap-2 md:grid">
+
+									<div class="hidden h-full w-full flex-col gap-2 md:flex">
 										{data.images.slice(1, 4).map((img, index) => (
 											<a
 												href={img.src.src}
-												class="glightbox relative aspect-square overflow-hidden rounded-lg"
+												class="glightbox group relative w-full flex-1 overflow-hidden rounded-lg"
 												data-gallery="property-gallery"
 											>
 												<Image
 													src={img.src}
 													alt={img.alt || `تصویر ${index + 2}`}
-													class="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
+													class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
 												/>
 											</a>
 										))}
 										{data.images.length > 4 && data.images[4] && (
 											<a
 												href={data.images[4].src.src}
-												class="glightbox relative flex aspect-square cursor-pointer items-center justify-center overflow-hidden rounded-lg bg-gray-900/50 text-lg font-bold text-white"
+												class="glightbox group relative w-full flex-1 cursor-pointer overflow-hidden rounded-lg"
 												data-gallery="property-gallery"
 											>
 												<Image
 													src={data.images[4].src}
 													alt="تصویر بیشتر"
-													class="absolute inset-0 h-full w-full object-cover opacity-50"
+													class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
 												/>
-												<span class="relative z-10">+{data.images.length - 4} عکس</span>
+												<div class="absolute inset-0 flex items-center justify-center bg-gray-900/60 transition-colors group-hover:bg-gray-900/70">
+													<span class="z-10 text-lg font-bold text-white">
+														+{data.images.length - 4} عکس
+													</span>
+												</div>
 											</a>
 										)}
+										{/* رندر لینک‌های مخفی برای لایت‌باکس (تا همه عکس‌ها قابل ورق زدن باشند) */}
+										{data.images.length > 5 &&
+											data.images
+												.slice(5)
+												.map((img) => (
+													<a
+														href={img.src.src}
+														class="glightbox hidden"
+														data-gallery="property-gallery"
+													/>
+												))}
 									</div>
 								</div>
 							</div>
@@ -306,20 +328,21 @@ const directChatButtons = [
 										{data.status}
 									</span>
 								</div>
-								<h1 class="text-2xl font-extrabold text-gray-900 md:text-3xl dark:text-white pt-3 pb-1">
+								<h1
+									class="pt-3 pb-1 text-2xl font-extrabold text-gray-900 md:text-3xl dark:text-white"
+								>
 									{data.title}
 								</h1>
-								<div class="mt-2 flex items-center gap-2 text-gray-500 dark:text-gray-400 pb-3">
-									<Icon name="mdi:map-marker-outline" class="text-accent h-5 w-5 " />
+								<div class="mt-2 flex items-center gap-2 pb-3 text-gray-500 dark:text-gray-400">
+									<Icon name="mdi:map-marker-outline" class="text-accent h-5 w-5" />
 									<span>
 										{data.region.province}، {data.region.city}
-										{data.district && `، منطقه${data.district}`}
+										{data.district && `، منطقه ${data.district}`}
 									</span>
 								</div>
 							</div>
 
 							<div class="flex gap-2">
-								<!-- دکمه کپی در کلیپ‌بورد -->
 								<button
 									id="copy-btn"
 									type="button"
@@ -329,8 +352,6 @@ const directChatButtons = [
 								>
 									<Icon name="mdi:content-copy" class="h-6 w-6" />
 								</button>
-
-								<!-- دکمه اشتراک‌گذاری سیستم‌عامل -->
 								<button
 									id="native-share-btn"
 									type="button"
@@ -345,7 +366,6 @@ const directChatButtons = [
 						<div
 							class="grid grid-cols-2 gap-4 border-t border-gray-100 pt-6 md:grid-cols-4 dark:border-slate-700"
 						>
-							<!-- متراژ -->
 							<div class="text-center">
 								<Icon name="mdi:expand-all" class="text-accent mx-auto mb-1 h-8 w-8" />
 								<div class="text-sm text-gray-500 dark:text-gray-400">متراژ</div>
@@ -353,8 +373,6 @@ const directChatButtons = [
 									{toFa(data.area)} متر
 								</div>
 							</div>
-
-							<!-- تعداد اتاق خواب -->
 							{
 								data.rooms !== null && (
 									<div class="text-center">
@@ -364,8 +382,6 @@ const directChatButtons = [
 									</div>
 								)
 							}
-
-							<!-- طبقه و تعداد کل طبقات -->
 							{
 								data.floor !== null && (
 									<div class="text-center">
@@ -377,8 +393,6 @@ const directChatButtons = [
 									</div>
 								)
 							}
-
-							<!-- سال ساخت -->
 							{
 								data.yearBuilt !== null && (
 									<div class="text-center">
@@ -506,7 +520,7 @@ const directChatButtons = [
 						}
 					</div>
 
-					{/* توضیحات مارک‌داون (توسط Pagefind نادیده گرفته می‌شود) */}
+					{/* توضیحات مارک‌داون */}
 					<div
 						class="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-800"
 					>
@@ -630,98 +644,58 @@ const directChatButtons = [
 							</div>
 						</div>
 
-						<div x-data="{ open: false }">
-							<!-- بخش دکمه‌ها (با باز شدن فرم درخواست بازدید، کل این بخش مخفی می‌شود) -->
-							<div x-show="!open" x-transition class="space-y-3">
-								<button
-									@click="open = true"
-									class="bg-accent hover:bg-accent/90 flex w-full items-center justify-center gap-2 rounded-xl py-3 font-bold text-white shadow-md transition-all duration-200 hover:shadow-lg"
-								>
-									<Icon name="mdi:phone-in-talk" class="h-5 w-5" />
-									درخواست بازدید و تماس در :
-								</button>
+						<!-- بخش درخواست بازدید و ارتباط -->
+						<div class="space-y-5 border-t border-gray-100 pt-5 dark:border-slate-700">
+							<h3 class="flex items-center gap-2 font-bold text-gray-900 dark:text-white">
+								<Icon name="mdi:phone-in-talk" class="text-accent h-5 w-5" />
+								درخواست بازدید و ارتباط
+							</h3>
 
-								<!-- ردیف دکمه‌های پیام مستقیم با متن آماده -->
-								{
-									directChatButtons.length > 0 && (
+							<!-- لینک معرفی ویدیوای این ملک در اینستاگرام -->
+							{/* @ts-ignore - بخاطر خطای تایپ اسکریپت فیلد تازه اضافه شده */}
+							{
+								data.instagramVideoLink && (
+									<div class="space-y-2">
+										<span class="text-xs font-medium text-gray-500 dark:text-gray-400">
+											معرفی ویدیویی:
+										</span>
+										<a
+											href={data.instagramVideoLink}
+											target="_blank"
+											rel="noopener noreferrer"
+											class="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#833ab4] via-[#fd1d1d] to-[#fcb045] px-4 py-3 font-bold text-white shadow-md transition-all duration-200 hover:scale-[1.02] hover:shadow-lg"
+										>
+											<Icon name="mdi:instagram" class="h-6 w-6" />
+											مشاهده ویدیو در اینستاگرام
+										</a>
+									</div>
+								)
+							}
+
+							<!-- ردیف دکمه‌های پیام مستقیم -->
+							{
+								directChatButtons.length > 0 && (
+									<div class="space-y-2">
+										<span class="text-xs font-medium text-gray-500 dark:text-gray-400">
+											ارسال پیام مستقیم:
+										</span>
 										<div class="grid auto-cols-fr grid-flow-col gap-2">
 											{directChatButtons.map((btn) => (
 												<a
 													href={btn.href}
 													target="_blank"
 													rel="noopener noreferrer"
-													class={`flex items-center justify-center gap-1.5 rounded-xl px-2 py-2.5 text-sm font-bold text-white shadow-md transition-all duration-200 hover:scale-[1.02] hover:shadow-lg ${btn.bgClass}`}
+													class={`flex items-center justify-center gap-1.5 rounded-xl px-2 py-3 text-sm font-bold text-white shadow-md transition-all duration-200 hover:scale-[1.02] hover:shadow-lg ${btn.bgClass}`}
 													title={`ارسال پیام در ${btn.name}`}
 												>
-													<Icon name={btn.icon} class="h-4 w-4 shrink-0" />
+													<Icon name={btn.icon} class="h-5 w-5 shrink-0" />
 													<span>{btn.name}</span>
 												</a>
 											))}
 										</div>
-									)
-								}
-							</div>
-
-							<!-- فرم درخواست بازدید -->
-							<div x-show="open" x-collapse x-cloak class="mt-2">
-								<SplitForm accessKey="YOUR_SPLITFORM_ACCESS_KEY" class="space-y-4">
-									<input type="hidden" name="کد_آگهی" value={property.id} />
-									<input type="hidden" name="لینک_آگهی" value={fullUrl} />
-
-									<div>
-										<label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300"
-											>نام و نام خانوادگی</label
-										>
-										<input
-											type="text"
-											name="نام"
-											required
-											class="focus:ring-accent w-full rounded-lg border border-gray-200 px-4 py-2.5 transition-all outline-none focus:border-transparent focus:ring-2 dark:border-slate-600 dark:bg-slate-900"
-										/>
 									</div>
-
-									<div>
-										<label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300"
-											>شماره تماس</label
-										>
-										<input
-											type="tel"
-											name="شماره_تماس"
-											required
-											class="focus:ring-accent w-full rounded-lg border border-gray-200 px-4 py-2.5 transition-all outline-none focus:border-transparent focus:ring-2 dark:border-slate-600 dark:bg-slate-900"
-										/>
-									</div>
-
-									<div>
-										<label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300"
-											>توضیحات</label
-										>
-										<textarea
-											name="توضیحات"
-											rows="3"
-											placeholder="مثلا: امکان بازدید در روزهای تعطیل هست؟"
-											class="focus:ring-accent w-full resize-none rounded-lg border border-gray-200 px-4 py-2.5 transition-all outline-none focus:border-transparent focus:ring-2 dark:border-slate-600 dark:bg-slate-900"
-										></textarea>
-									</div>
-
-									<div class="flex gap-2">
-										<button
-											type="submit"
-											class="flex flex-1 items-center justify-center gap-2 rounded-lg bg-green-600 py-3 font-bold text-white transition-colors hover:bg-green-700"
-										>
-											<Icon name="mdi:send" class="h-5 w-5" />
-											ارسال
-										</button>
-										<button
-											type="button"
-											@click="open = false"
-											class="rounded-lg bg-gray-200 px-4 py-3 font-bold text-gray-700 transition-colors hover:bg-gray-300 dark:bg-slate-700 dark:text-gray-200 dark:hover:bg-slate-600"
-										>
-											انصراف
-										</button>
-									</div>
-								</SplitForm>
-							</div>
+								)
+							}
 						</div>
 
 						<div
@@ -807,7 +781,6 @@ const directChatButtons = [
 					copyBtn.innerHTML =
 						'<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" class="h-6 w-6 text-green-500"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>';
 
-					// برگرداندن آیکون اصلی بعد از 2 ثانیه
 					setTimeout(() => {
 						copyBtn.innerHTML = originalHTML;
 					}, 2000);
@@ -817,11 +790,10 @@ const directChatButtons = [
 			});
 		}
 
-		// --- منطق دکمه اشتراک‌گذاری سیستم‌عامل (Web Share API) ---
+		// --- منطق دکمه اشتراک‌گذاری سیستم‌عامل ---
 		const nativeShareBtn = document.getElementById("native-share-btn");
 		if (nativeShareBtn) {
 			nativeShareBtn.addEventListener("click", async () => {
-				// اگر مرورگر از Web Share API پشتیبانی کند
 				if (navigator.share) {
 					try {
 						await navigator.share({
@@ -829,16 +801,10 @@ const directChatButtons = [
 							text: "به این ملک نگاهی بیندازید:",
 							url: window.location.href,
 						});
-					} catch (err) {
-						// اگر کاربر منوی شیر را ببندد بدون انتخاب اپلیکیشن، ارور لاگ می‌خورد که نیازی نیست نگران آن باشیم
-						// console.error('Share canceled or failed:', err);
-					}
+					} catch (err) {}
 				} else {
-					//Fallback برای دسکتاپ‌هایی که Web Share API ندارند (لینک را کپی می‌کند)
 					try {
 						await navigator.clipboard.writeText(window.location.href);
-						// از آنجایی که SweetAlert در پروژه شما موجود است می‌توانید اینجوری استفاده کنید:
-						// Swal.fire({ title: 'لینک کپی شد!', icon: 'success', timer: 1500, showConfirmButton: false });
 						alert("مرورگر شما از اشتراک‌گذاری مستقیم پشتیبانی نمی‌کند، لینک کپی شد.");
 					} catch (err) {
 						console.error("خطا در کپی لینک:", err);

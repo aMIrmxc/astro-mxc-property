@@ -315,6 +315,15 @@ export default config({
           }
         ),
 
+
+
+
+        instagramVideoLink: fields.url({
+    label: 'لینک معرفی ویدیویی اینستاگرام',
+    description: 'لینک پست یا ریلز اینستاگرام این ملک را وارد کنید',
+}),
+
+
         indexInSearch: fields.checkbox({
           label: "نمایش در نتایج گوگل (Index)",
           description: "اگر تیک بخورد، آگهی در گوگل ایندکس می‌شود. اگر تیک نخورد , آگهی مخفی می‌ماند.",

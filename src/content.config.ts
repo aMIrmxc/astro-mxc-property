@@ -122,6 +122,8 @@ const properties = defineCollection({
 
         adminNote: z.string().optional().nullable(),
 
+        instagramVideoLink: z.string().optional().nullable(),
+
 
       images: z
         .preprocess(

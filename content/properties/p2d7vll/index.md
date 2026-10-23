@@ -1,49 +1,73 @@
 ---
-title: جدید
+title: "اجاره واحد اداری و تجاری ۳۰۰ متری در سعادت‌آباد"
 propertyType: commercial
 area: 300
 deal:
   discriminant: rent
   value:
-    deposit: 550000000
-    monthlyRent: 55000000
-publishDate: 2026-10-10
+    deposit: 5500000000
+    monthlyRent: 85000000
+    price: null
+publishDate: 2025-02-25
 status: موجود
 pinned: true
 region:
   discriminant: تهران
-  value: ارجمند
+  value: تهران
 district: 2
-coordinates: ' 32.632486,51.697940 مثال'
-instagramVideoLink: "https://dewdewd.cs"
+coordinates: '35.782542, 51.373921'
+instagramVideoLink: "https://www.instagram.com/reel/C3xYz8..."
 floor: 3
-totalFloors: 3
-rooms: 1
-yearBuilt: 1400
+totalFloors: 6
+rooms: 4
+yearBuilt: 1401
 hasParking: true
 hasElevator: true
 hasStorage: true
 hasBalcony: true
 additionalFeatures:
-  coolingHeating: نوع سرمایش و گرمایش
-  floorMaterial: جنس کف
-  restroom: نوع سرویس بهداشتی
-  waterHeater: نحوه تامین آب گرم
-  documentStatus: وضعیت سند
+  coolingHeating: "داکت اسپلیت اینورتر مجزا برای هر بخش"
+  floorMaterial: "سنگ دهبید سوپر سورت ۱۲۰×۱۲۰"
+  restroom: "ایرانی و فرنگی مجزا برای مراجعین و پرسنل"
+  waterHeater: "موتورخانه مرکزی مدرن"
+  documentStatus: "سند اداری تک‌برگ آماده انتقال"
   amenities: |
-    مشاعات و سایر امکانات
+    لابی مجلل همراه با لابی‌من ۲۴ ساعته
+    فیبر نوری پرسرعت متصل به ساختمان
+    دوربین‌های مداربسته و سیستم اعلام و اطفای حریق
+    ۲ لاین آسانسور ۱۰ نفره برند KONE
+    ژنراتور برق اضطراری برای کل ساختمان
+# ! اطلاعات مشاور اختصاصی این آگهی (در صورت حذف هر مورد یا کل آبجکت، مقادیر پیش‌فرض سایت استفاده خواهد شد)
+agent:
+  name: "مهندس علیرضا رضایی"
+  phone: "09121234567"
+  whatsapp: "09121234567"
+  telegram: "rezaei_realestate"
+  eitaa: "alireza_rezaei"
+  bale: "alireza_rezaei"
+  rubika: "rezaei_melk"
+indexInSearch: true
+adminNote: "کلید نزد نگهبانی است - هماهنگی یک ساعت قبل از بازدید الزامی است."
 images:
   - '@/assets/image/properties/p2d7vll/images/0.jpeg'
-  - '@/assets/image/properties/p2d7vll/images/0.jpeg'
-  - '@/assets/image/properties/p2d7vll/images/0.jpeg'
-  - '@/assets/image/properties/p2d7vll/images/0.jpeg'
-  - '@/assets/image/properties/p2d7vll/images/0.jpeg'
-  - '@/assets/image/properties/p2d7vll/images/0.jpeg'
   - '@/assets/image/properties/p2d7vll/images/1.png'
-  - null
 ---
-اینجا توضیحات اضافه :
 
-![](@/assets/image/properties/p2d7vll/test.jpeg)
+## مشخصات و ویژگی‌های برجسته ملک
 
-خ.به؟
+این واحد ۳۰۰ متری اداری-تجاری در یکی از برترین موقعیت‌های اداری سعادت‌آباد واقع شده است. پلان این ملک به صورت **فلت با پارتیشن‌بندی مدرن شیشه‌ای** طراحی شده و مناسب شرکت‌های دانش‌بنیان، هلدینگ‌ها، دفاتر بازرگانی و مراکز پزشکی و درمانی معتبر می‌باشد.
+
+### مزایای کلیدی:
+* **دسترسی عالی:** فاصله ۲ دقیقه‌ای تا اتوبان یادگار امام و دسترسی سریع به بزرگراه نیایش و میدان کاج.
+* **نورگیری و ویو:** سه جهت نور مستقیم شمال، جنوب و غرب با پنجره‌های قدی دوجداره عایق صوت و حرارت.
+* **پارکینگ:** دارای ۳ پارکینگ سندی در طبقه منفی ۱ به همراه امکان اجاره پارکینگ اضافه برای پرسنل.
+* **شبکه و IT:** زیرساخت کامل شبکه (شبکه‌بندی Cat6)، اتاق سرور استاندارد (Server Room) با سیستم تهویه مجزا.
+
+---
+
+### شرایط قرارداد:
+- قرارداد به صورت ۱۲ الی ۲۴ ماهه قابل تنظیم است.
+- امکان تبدیل مبلغ رهن و اجاره تا حد معقول وجود دارد.
+- ملک تخلیه و آماده تحویل فوری می‌باشد.
+
+> برای هماهنگی بازدید حضوری و بررسی دقیق‌تر پلان با مشاور این ملک تماس حاصل فرمایید.

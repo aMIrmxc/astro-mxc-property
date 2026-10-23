@@ -316,6 +316,36 @@ export default config({
         ),
 
 
+        agent: fields.object({
+        name: fields.text({
+          label: 'نام مشاور این آگهی (اختیاری)',
+          description: 'در صورت خالی بودن، عنوان سایت بجای نمایش اسم نمایش داده می‌شود.',
+
+        }),
+        phone: fields.text({
+          label: 'شماره تماس مستقیم (اختیاری)',
+          description: 'مثال: 09123456789',
+        }),
+        whatsapp: fields.text({
+          label: 'واتساپ (اختیاری)',
+          description: 'شماره یا لینک واتساپ مشاور',
+        }),
+        telegram: fields.text({
+          label: 'تلگرام (اختیاری)',
+          description: 'آیدی (بدون @ یا با @) یا لینک تلگرام',
+        }),
+        bale: fields.text({
+          label: 'بله (اختیاری)',
+          description: 'آیدی یا لینک بله',
+        }),
+        
+      }, {
+        label: 'اطلاعات مشاور اختصاصی آگهی',
+        description: 'در صورت تکمیل، اطلاعات این مشاور و راه‌های ارتباطی او جایگزین اطلاعات پیش‌فرض سایت در این آگهی می‌شود.',
+      }),
+
+
+
 
 
         instagramVideoLink: fields.url({

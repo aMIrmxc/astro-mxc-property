@@ -121,11 +121,24 @@ const properties = defineCollection({
         indexInSearch: z.boolean().default(true),
 
         adminNote: z.string().optional().nullable(),
-
+        
         instagramVideoLink: z.string().optional().nullable(),
 
 
-      images: z
+        // ! فیلد اطلاعات اختصاصی مشاور آگهی (در صورت خالی بودن از مقادیر پیش‌فرض سایت استفاده می‌شود)
+      agent: z
+        .object({
+          name: z.string().optional().nullable(),
+          phone: z.string().optional().nullable(),
+          whatsapp: z.string().optional().nullable(),
+          telegram: z.string().optional().nullable(),
+          bale: z.string().optional().nullable(),
+        })
+        .optional()
+        .nullable(),
+        
+        
+        images: z
         .preprocess(
           (val: any) => {
             if (!Array.isArray(val)) return [];
@@ -140,7 +153,7 @@ const properties = defineCollection({
             alt: "تصویر ملک",
           }))
         ),
-    }),
-});
-
-export const collections = { properties };
+      }),
+    });
+    
+    export const collections = { properties };

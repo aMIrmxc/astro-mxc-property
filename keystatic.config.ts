@@ -177,7 +177,7 @@ export default config({
     }),
   },
 
-  collections: {
+collections: {
     properties: collection({
       label: 'آگهی‌های املاک',
       slugField: 'title',
@@ -193,7 +193,12 @@ export default config({
           },
           slug: {
             label: 'کد آگهی (سیستمی - تغییر ندهید)',
-            generate: () => 'p' + Date.now().toString(36).slice(-6),
+            // ! ساخت شناسه یکتا شامل زمان دقیق (بر حسب ثانیه) + ۲ کاراکتر رندوم برای جلوگیری از تداخل
+            generate: () => {
+              const timePart = Math.floor(Date.now() / 1000).toString(36); // ۶ رقم زمان دقیق
+              const randomPart = Math.random().toString(36).substring(2, 4); // ۲ رقم رندوم
+              return timePart + randomPart;
+            },
           },
         }),
 

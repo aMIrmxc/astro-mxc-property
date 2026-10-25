@@ -295,7 +295,7 @@ export default config({
 
         images: fields.array(
           fields.image({
-            label: 'فایل تصویر',
+            label: "⚠️ عکس ها را به صورت فشرده شده ارسال کنید.",
             directory: 'src/assets/image/properties',
             publicPath: '@/assets/image/properties',
           }),

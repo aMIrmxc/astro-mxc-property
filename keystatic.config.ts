@@ -197,7 +197,7 @@ collections: {
             generate: () => {
               const timePart = Math.floor(Date.now() / 1000).toString(36); // ۶ رقم زمان دقیق
               const randomPart = Math.random().toString(36).substring(2, 4); // ۲ رقم رندوم
-              return timePart + randomPart;
+              return randomPart + timePart ;
             },
           },
         }),

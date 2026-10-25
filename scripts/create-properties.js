@@ -9,7 +9,7 @@ const DEFAULT_COUNT = 1;
 function generatePropertyId() {
 	const timePart = Math.floor(Date.now() / 1000).toString(36);
 	const randomPart = Math.random().toString(36).substring(2, 4);
-	return "p" + timePart + randomPart;
+	return randomPart + timePart;
 }
 
 function findProjectRoot(startDir) {
@@ -42,10 +42,30 @@ async function main() {
 		process.exit(1);
 	}
 
+	// فرمت‌های مجاز تصویر
+	const VALID_IMAGE_EXTS = new Set([".jpg", ".jpeg", ".png", ".webp", ".avif"]);
+
+	// بررسی وجود تصاویر در پوشه جاری اسکریپت و مرتب‌سازی بر اساس حروف و اعداد کوچک‌تر به بزرگ‌تر
+	const foundImages = fs
+		.readdirSync(currentFileDir, { withFileTypes: true })
+		.filter((item) => item.isFile() && VALID_IMAGE_EXTS.has(path.extname(item.name).toLowerCase()))
+		.map((item) => item.name)
+		.sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" }));
+
+	const hasImages = foundImages.length > 0;
+
+	// در صورتی که عکس وجود داشته باشد مقدار DEFAULT_COUNT نادیده گرفته شده و فقط ۱ ملک ساخته می‌شود
 	const cliCount = Number.parseInt(process.argv[2], 10);
-	const count = !Number.isNaN(cliCount) && cliCount > 0 ? cliCount : DEFAULT_COUNT;
+	const count = hasImages
+		? 1
+		: !Number.isNaN(cliCount) && cliCount > 0
+			? cliCount
+			: DEFAULT_COUNT;
 
 	console.log(`📁 ریشه پروژه: ${projectRoot}`);
+	if (hasImages) {
+		console.log(`📸 تعداد ${foundImages.length} تصویر یافت شد. تعداد ساخت ملک روی 1 تنظیم شد.`);
+	}
 	console.log(`🚀 در حال ساخت ${count} ملک...\n`);
 
 	for (let i = 0; i < count; i++) {
@@ -67,16 +87,40 @@ async function main() {
 			"images"
 		);
 
-		// ۱. ساخت پوشه ملک و ایجاد فایل خالی index.md
+		// ۱. ساخت پوشه ملک و پوشه مقصد تصاویر در assets
 		fs.mkdirSync(contentPropDir, { recursive: true });
-		fs.writeFileSync(path.join(contentPropDir, "index.md"), "");
-
-		// ۲. ساخت پوشه متناظر در assets
 		fs.mkdirSync(assetImagesDir, { recursive: true });
+
+		let indexContent = "";
+
+		// ۲. انتقال تصاویر و تغییر نام به ترتیب 0، 1، 2 و... و تولید ساختار فرانت‌متر
+		if (hasImages) {
+			const yamlImages = [];
+
+			foundImages.forEach((imgName, index) => {
+				const ext = path.extname(imgName).toLowerCase();
+				const newFileName = `${index}${ext}`;
+				const srcPath = path.join(currentFileDir, imgName);
+				const destPath = path.join(assetImagesDir, newFileName);
+
+				// انتقال و تغییر نام فایل
+				fs.renameSync(srcPath, destPath);
+
+				yamlImages.push(`  - '@/assets/image/properties/${folderName}/images/${newFileName}'`);
+			});
+
+			indexContent = `---\nimages:\n${yamlImages.join("\n")}\n---\n`;
+		}
+
+		// ۳. ذخیره فایل index.md
+		fs.writeFileSync(path.join(contentPropDir, "index.md"), indexContent);
 
 		console.log(`✔️ [${i + 1}/${count}] ساخته شد: ${folderName}`);
 		console.log(`   ├─ ${path.relative(projectRoot, contentPropDir)}/index.md`);
 		console.log(`   └─ ${path.relative(projectRoot, assetImagesDir)}`);
+		if (hasImages) {
+			console.log(`   └─ 📦 تعداد ${foundImages.length} عکس منتقل و شماره‌گذاری شد.`);
+		}
 	}
 
 	console.log("\n✨ تمام شد!");

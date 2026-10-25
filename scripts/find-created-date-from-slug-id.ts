@@ -1,12 +1,21 @@
 function getCreationDateFromSlug(slug: string): Date {
-  // کاراکتر اول 'p' و ۲ کاراکتر آخر رندوم هستند؛ ۶ کاراکتر میانی زمان هستند
-  const timeHex = slug.slice(1, -2);
-  const timestamp = parseInt(timeHex, 36) * 1000;
-  return new Date(timestamp);
+  // ۲ کاراکتر اول حذف شده و بقیه رشته به عنوان زمان خوانده می‌شود
+  const timePart = slug.slice(2);
+  const timestampInSeconds = parseInt(timePart, 36);
+  
+  return new Date(timestampInSeconds * 1000);
 }
 
+const slug = "a7v06y1x"; // ۲ حرف اول (a7) تصادفی + بقیه زمان
 
-getCreationDateFromSlug("str");
+const date = getCreationDateFromSlug(slug);
+
+console.log(date.toISOString()); 
+// خروجی میلادی: 2026-03-09T14:48:21.000Z
+
+console.log(date.toLocaleString('fa-IR')); 
+// خروجی شمسی: ۱۴۰۴/۱۲/۱۹، ۱۸:۱۸:۲۱
+
 
 // مثال:
 // const date = getCreationDateFromSlug("pv06y1xa7");

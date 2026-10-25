@@ -41,7 +41,7 @@ const isRent = discriminant === "rent";
 
 // بهینه‌سازی تصاویر در زمان Build و کاهش حجم JSON
 const alpineDataPromises = properties.map(async (p) => {
-	let optimizedImage: string | null = null; // تغییر این بخش: اگر عکسی نبود null برمی‌گرداند
+	let optimizedImage: string | null = null;
 
 	if (p.data.images[0]?.src) {
 		try {
@@ -64,10 +64,11 @@ const alpineDataPromises = properties.map(async (p) => {
 		r: isRent ? p.data.deal.value.monthlyRent || 0 : 0,
 		a: p.data.area,
 		b: p.data.rooms ?? null,
+		d: p.data.district ?? null,
 		y: p.data.yearBuilt ?? null,
 		f: p.data.floor ?? null,
 		tf: p.data.totalFloors ?? null,
-		i: optimizedImage, // اگر عکس نباشد این فیلد null می‌شود
+		i: optimizedImage,
 		u: `/properties/${p.id}`,
 		pi: p.data.pinned,
 	};
@@ -147,16 +148,16 @@ const titleMap: Record<string, string> = {
 							</select>
 						</div>
 
-						<!-- فیلتر سال ساخت (در یک خط جدا و بدون کاما) -->
+						<!-- فیلتر منطقه شهرداری به جای سال ساخت -->
 						<div>
-							<label class="text-muted mb-2 block text-sm">حداقل سال ساخت</label>
+							<label class="text-muted mb-2 block text-sm">منطقه شهرداری</label>
 							<input
 								type="text"
-								x-model="tempFilters.minYearBuilt"
-								@input="tempFilters.minYearBuilt = toEnNum($event.target.value).replace(/[^\d]/g, '')"
+								x-model="tempFilters.district"
+								@input="tempFilters.district = toEnNum($event.target.value).replace(/[^\d]/g, '')"
 								inputmode="numeric"
 								class="bg-background border-accent/30 focus:border-accent w-full rounded border px-3 py-2 text-sm transition-colors outline-none"
-								placeholder="مثلا: 1390"
+								placeholder="مثلا: 1"
 							/>
 						</div>
 
@@ -331,6 +332,13 @@ const titleMap: Record<string, string> = {
 											</span>
 										</template>
 
+										<template x-if="prop.d !== null">
+											<span class="flex items-center gap-1">
+												<Icon name="mdi:map-marker-outline" class="h-4 w-4" />
+												<span x-text="'منطقه ' + prop.d"></span>
+											</span>
+										</template>
+
 										<template x-if="prop.y !== null">
 											<span class="flex items-center gap-1">
 												<Icon name="mdi:calendar" class="h-4 w-4" />
@@ -380,7 +388,7 @@ const titleMap: Record<string, string> = {
 	</div>
 </PageLayout>
 
-<!-- لاجیک Alpine.umberای فیلتر و Infinite Scroll -->
+<!-- لاجیک Alpine برای فیلتر و Infinite Scroll -->
 <script is:inline>
 	const toEnNum = (str) => {
 		if (!str) return str;
@@ -406,22 +414,35 @@ const titleMap: Record<string, string> = {
 				maxPrice: "",
 				maxMonthlyRent: "",
 				rooms: "",
-				minYearBuilt: "",
+				district: "",
 				minFloor: "",
-				maxFloor: "", // اضافه شدن حداکثر طبقه
+				maxFloor: "",
 			},
 			activeFilters: {
 				minArea: "",
 				maxPrice: "",
 				maxMonthlyRent: "",
 				rooms: "",
-				minYearBuilt: "",
+				district: "",
 				minFloor: "",
 				maxFloor: "",
 			},
 
 			init() {
 				this.displayedProperties = this.filteredProperties.slice(0, this.itemsPerPage);
+			},
+
+			get isFilterActive() {
+				const f = this.activeFilters;
+				return Boolean(
+					f.minArea ||
+					f.maxPrice ||
+					(this.dealType === "rent" && f.maxMonthlyRent) ||
+					f.rooms ||
+					f.district ||
+					f.minFloor ||
+					f.maxFloor
+				);
 			},
 
 			get filteredProperties() {
@@ -450,10 +471,10 @@ const titleMap: Record<string, string> = {
 					}
 				}
 
-				// فیلتر حداقل سال ساخت
-				if (f.minYearBuilt !== "") {
-					const minY = parseNum(f.minYearBuilt);
-					result = result.filter((p) => p.y !== null && p.y >= minY);
+				// فیلتر منطقه شهرداری
+				if (f.district !== "") {
+					const dist = parseNum(f.district);
+					result = result.filter((p) => p.d !== null && p.d === dist);
 				}
 
 				// فیلتر حداقل طبقه
@@ -466,6 +487,11 @@ const titleMap: Record<string, string> = {
 				if (f.maxFloor !== "") {
 					const maxF = parseNum(f.maxFloor);
 					result = result.filter((p) => p.f !== null && p.f <= maxF);
+				}
+
+				// در حالت معمولی (عدم اعمال فیلتر)، آگهی‌های ویژه پین‌شده در بالا قرار می‌گیرند
+				if (!this.isFilterActive) {
+					result = [...result].sort((a, b) => (b.pi ? 1 : 0) - (a.pi ? 1 : 0));
 				}
 
 				return result;
@@ -494,7 +520,6 @@ const titleMap: Record<string, string> = {
 				let rawVal = toEnNum(this.tempFilters[field] || "0").replace(/[^\d]/g, "");
 				let currentVal = Number(rawVal) || 0;
 
-				// گام‌های افزایش: ۵۰۰ میلیون برای قیمت/ودیعه، ۱ میلیون برای اجاره
 				const stepAmount = field === "maxMonthlyRent" ? 1000000 : 500000000;
 
 				if (direction === "up") {
@@ -517,7 +542,7 @@ const titleMap: Record<string, string> = {
 					maxPrice: "",
 					maxMonthlyRent: "",
 					rooms: "",
-					minYearBuilt: "",
+					district: "",
 					minFloor: "",
 					maxFloor: "",
 				};
@@ -526,7 +551,7 @@ const titleMap: Record<string, string> = {
 					maxPrice: "",
 					maxMonthlyRent: "",
 					rooms: "",
-					minYearBuilt: "",
+					district: "",
 					minFloor: "",
 					maxFloor: "",
 				};

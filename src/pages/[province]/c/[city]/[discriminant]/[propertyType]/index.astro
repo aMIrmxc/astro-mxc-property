@@ -65,7 +65,6 @@ const alpineDataPromises = properties.map(async (p) => {
 		a: p.data.area,
 		b: p.data.rooms ?? null,
 		d: p.data.district ?? null,
-		y: p.data.yearBuilt ?? null,
 		f: p.data.floor ?? null,
 		tf: p.data.totalFloors ?? null,
 		i: optimizedImage,
@@ -101,7 +100,7 @@ const titleMap: Record<string, string> = {
 	>
 		<section class="mx-auto max-w-7xl">
 			<!-- هدر صفحه -->
-			<div class="border-accent/20 mb-12 border-b pb-6">
+			<div class="border-accent/20 mb-10 border-b pb-5">
 				<h1 class="text-accent-2 flex items-center gap-2 text-2xl font-bold md:text-3xl">
 					<Icon name="mdi:home-search" class="text-accent h-8 w-8" />
 					آگهی‌های {titleMap[discriminant] || discriminant}
@@ -113,33 +112,33 @@ const titleMap: Record<string, string> = {
 			</div>
 
 			<div class="grid gap-8 sm:grid-cols-[1fr_3fr] sm:gap-x-8 sm:gap-y-16">
-				<!-- سایدبار فیلترها -->
+				<!-- سایدبار فیلترها (بدون sticky تا با اسکرول حرکت کند و با فواصل فشرده‌تر) -->
 				<aside
-					class="bg-surface border-accent/10 order-1 h-fit rounded-xl border p-6 sm:sticky sm:top-24 sm:col-start-1 sm:row-start-1"
+					class="bg-surface border-accent/10 order-1 h-fit rounded-xl border p-4 sm:p-5 sm:col-start-1 sm:row-start-1"
 				>
-					<h2 class="text-accent-2 mb-6 flex items-center gap-2 text-xl font-bold">
-						<Icon name="mdi:filter-variant" class="text-muted h-6 w-6" />
+					<h2 class="text-accent-2 mb-4 flex items-center gap-2 text-lg font-bold">
+						<Icon name="mdi:filter-variant" class="text-muted h-5 w-5" />
 						فیلتر پیشرفته
 					</h2>
 
-					<div class="space-y-6">
+					<div class="space-y-4">
 						<div>
-							<label class="text-muted mb-2 block text-sm">حداقل متراژ (متر)</label>
+							<label class="text-muted mb-1.5 block text-s  font-medium">حداقل متراژ (متر)</label>
 							<input
 								type="text"
 								x-model="tempFilters.minArea"
 								@input="formatNumberInput('minArea', $event)"
 								inputmode="numeric"
-								class="bg-background border-accent/30 focus:border-accent w-full rounded border px-3 py-2 text-sm transition-colors outline-none"
+								class="bg-background border-accent/30 focus:border-accent w-full rounded border px-3 py-1.5 text-sm transition-colors outline-none"
 								placeholder="مثلا: 80"
 							/>
 						</div>
 
 						<div>
-							<label class="text-muted mb-2 block text-sm">تعداد اتاق</label>
+							<label class="text-muted mb-1.5 block text-s  font-medium">تعداد اتاق</label>
 							<select
 								x-model="tempFilters.rooms"
-								class="bg-background border-accent/30 focus:border-accent w-full rounded border px-3 py-2 text-sm outline-none"
+								class="bg-background border-accent/30 focus:border-accent w-full rounded border px-3 py-1.5 text-sm outline-none"
 							>
 								<option value="">همه</option>
 								<option value="1">1 خوابه</option>
@@ -148,54 +147,54 @@ const titleMap: Record<string, string> = {
 							</select>
 						</div>
 
-						<!-- فیلتر منطقه شهرداری به جای سال ساخت -->
+						<!-- فیلتر منطقه شهرداری -->
 						<div>
-							<label class="text-muted mb-2 block text-sm">منطقه شهرداری</label>
+							<label class="text-muted mb-1.5 block text-s  font-medium">منطقه شهرداری</label>
 							<input
 								type="text"
 								x-model="tempFilters.district"
 								@input="tempFilters.district = toEnNum($event.target.value).replace(/[^\d]/g, '')"
 								inputmode="numeric"
-								class="bg-background border-accent/30 focus:border-accent w-full rounded border px-3 py-2 text-sm transition-colors outline-none"
+								class="bg-background border-accent/30 focus:border-accent w-full rounded border px-3 py-1.5 text-sm transition-colors outline-none"
 								placeholder="مثلا: 1"
 							/>
 						</div>
 
 						<!-- فیلتر طبقه (حداقل و حداکثر در یک خط) -->
-						<div class="grid grid-cols-2 gap-4">
+						<div class="grid grid-cols-2 gap-3">
 							<div>
-								<label class="text-muted mb-2 block text-sm">حداقل طبقه</label>
+								<label class="text-muted mb-1.5 block text-s  font-medium">حداقل طبقه</label>
 								<input
 									type="text"
 									x-model="tempFilters.minFloor"
 									@input="tempFilters.minFloor = toEnNum($event.target.value).replace(/[^\d]/g, '')"
 									inputmode="numeric"
-									class="bg-background border-accent/30 focus:border-accent w-full rounded border px-3 py-2 text-sm transition-colors outline-none"
+									class="bg-background border-accent/30 focus:border-accent w-full rounded border px-3 py-1.5 text-sm transition-colors outline-none"
 									placeholder="مثلا: 2"
 								/>
 							</div>
 							<div>
-								<label class="text-muted mb-2 block text-sm">حداکثر طبقه</label>
+								<label class="text-muted mb-1.5 block text-s  font-medium">حداکثر طبقه</label>
 								<input
 									type="text"
 									x-model="tempFilters.maxFloor"
 									@input="tempFilters.maxFloor = toEnNum($event.target.value).replace(/[^\d]/g, '')"
 									inputmode="numeric"
-									class="bg-background border-accent/30 focus:border-accent w-full rounded border px-3 py-2 text-sm transition-colors outline-none"
+									class="bg-background border-accent/30 focus:border-accent w-full rounded border px-3 py-1.5 text-sm transition-colors outline-none"
 									placeholder="مثلا: 2"
 								/>
 							</div>
 						</div>
 
 						<div>
-							<label class="text-muted mb-2 block text-sm">
+							<label class="text-muted mb-1.5 block text-s  font-medium">
 								{isRent ? "حداکثر ودیعه" : "حداکثر قیمت"} (تومان)
 							</label>
 							<div class="flex items-center gap-2">
 								<button
 									type="button"
 									@click="stepValue('maxPrice', 'down')"
-									class="border-accent/30 text-accent hover:bg-muted/20 flex h-[38px] w-10 items-center justify-center rounded border text-lg font-bold transition-colors"
+									class="border-accent/30 text-accent hover:bg-muted/20 flex h-[34px] w-9 items-center justify-center rounded border text-base font-bold transition-colors"
 								>
 									-
 								</button>
@@ -204,13 +203,13 @@ const titleMap: Record<string, string> = {
 									x-model="tempFilters.maxPrice"
 									@input="formatNumberInput('maxPrice', $event)"
 									inputmode="numeric"
-									class="bg-background border-accent/30 focus:border-accent w-full rounded border px-3 py-2 text-center text-sm transition-colors outline-none"
+									class="bg-background border-accent/30 focus:border-accent w-full rounded border px-2 py-1.5 text-center text-sm transition-colors outline-none"
 									placeholder="مبلغ به تومان"
 								/>
 								<button
 									type="button"
 									@click="stepValue('maxPrice', 'up')"
-									class="border-accent/30 text-accent hover:bg-muted/20 flex h-[38px] w-10 items-center justify-center rounded border text-lg font-bold transition-colors"
+									class="border-accent/30 text-accent hover:bg-muted/20 flex h-[34px] w-9 items-center justify-center rounded border text-base font-bold transition-colors"
 								>
 									+
 								</button>
@@ -220,12 +219,14 @@ const titleMap: Record<string, string> = {
 						{
 							isRent && (
 								<div>
-									<label class="text-muted mb-2 block text-sm">حداکثر اجاره ماهیانه (تومان)</label>
+									<label class="text-muted mb-1.5 block text-s  font-medium">
+										حداکثر اجاره ماهیانه (تومان)
+									</label>
 									<div class="flex items-center gap-2">
 										<button
 											type="button"
 											@click="stepValue('maxMonthlyRent', 'down')"
-											class="border-accent/30 text-accent hover:bg-muted/20 flex h-[38px] w-10 items-center justify-center rounded border text-lg font-bold transition-colors"
+											class="border-accent/30 text-accent hover:bg-muted/20 flex h-[34px] w-9 items-center justify-center rounded border text-base font-bold transition-colors"
 										>
 											-
 										</button>
@@ -234,13 +235,13 @@ const titleMap: Record<string, string> = {
 											x-model="tempFilters.maxMonthlyRent"
 											@input="formatNumberInput('maxMonthlyRent', $event)"
 											inputmode="numeric"
-											class="bg-background border-accent/30 focus:border-accent w-full rounded border px-3 py-2 text-center text-sm transition-colors outline-none"
+											class="bg-background border-accent/30 focus:border-accent w-full rounded border px-2 py-1.5 text-center text-sm transition-colors outline-none"
 											placeholder="مبلغ به تومان"
 										/>
 										<button
 											type="button"
 											@click="stepValue('maxMonthlyRent', 'up')"
-											class="border-accent/30 text-accent hover:bg-muted/20 flex h-[38px] w-10 items-center justify-center rounded border text-lg font-bold transition-colors"
+											class="border-accent/30 text-accent hover:bg-muted/20 flex h-[34px] w-9 items-center justify-center rounded border text-base font-bold transition-colors"
 										>
 											+
 										</button>
@@ -249,6 +250,7 @@ const titleMap: Record<string, string> = {
 							)
 						}
 
+						
 						<button
 							@click="applyFilters()"
 							class="bg-accent text-background hover:bg-accent-2 mt-2 w-full rounded py-2 text-sm font-bold transition-colors"
@@ -336,13 +338,6 @@ const titleMap: Record<string, string> = {
 											<span class="flex items-center gap-1">
 												<Icon name="mdi:map-marker-outline" class="h-4 w-4" />
 												<span x-text="'منطقه ' + prop.d"></span>
-											</span>
-										</template>
-
-										<template x-if="prop.y !== null">
-											<span class="flex items-center gap-1">
-												<Icon name="mdi:calendar" class="h-4 w-4" />
-												<span x-text="prop.y"></span>
 											</span>
 										</template>
 

@@ -14,9 +14,9 @@
 	/* Brand / Interactive */
 	/* خواندن رنگ از JSON (اگر نبود از #0284c7 استفاده میکند) */
 	--color-brand-primary: var(--theme-primary-light, #0284c7);
-	--color-brand-secondary: var(--theme-secondary-light, #111827);
+	--color-brand-secondary: var(--theme-secondary-light, #336f8e);
 
-	--color-complementary: var(--theme-secondary-light, #111827);
+	--color-complementary: var(--theme-secondary-light, #006090);
 
 	--color-accent: var(--color-brand-primary);
 	--color-accent-2: var(--color-brand-secondary);
@@ -42,9 +42,9 @@ html[data-theme="dark"] {
 
     /* خواندن رنگ دارک از JSON */
 	--color-brand-primary: var(--theme-primary-dark, #38bdf8);
-	--color-brand-secondary: var(--theme-secondary-dark, #f9fafb);
+	--color-brand-secondary: var(--theme-secondary-dark, #5da5c9);
 
-	--color-complementary: var(--theme-secondary-dark, #f9fafb);
+	--color-complementary: var(--theme-secondary-dark, #006090);
 
 	--color-accent: var(--color-brand-primary);
 	--color-accent-2: var(--color-brand-secondary);

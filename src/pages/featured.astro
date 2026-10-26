@@ -1,0 +1,17 @@
+---
+import FeaturedProperties from "@/components/FeaturedProperties.astro";
+import PageLayout from "@/layouts/Base.astro";
+
+const meta = {
+	title: "آگهی‌های ویژه املاک",
+	description: "مشاهده گلچین آگهی‌های ویژه و برگزیده املاک",
+};
+---
+
+<PageLayout meta={meta}>
+	<div class="mx-auto flex w-full max-w-7xl flex-col items-center justify-center text-center">
+		<section class="w-full">
+			<FeaturedProperties title="فایل‌های ویژه مشاورین" maxItems ={18} showViewAll = {true}/>
+		</section>
+	</div>
+</PageLayout>

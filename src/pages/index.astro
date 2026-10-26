@@ -9,6 +9,7 @@ import Button from "@/components/ui/Button.astro"; // مسیر ایمپورت ر
 import { Image } from "astro:assets";
 
 import { activeLogo, heroImage } from "@/utils/siteAssets";
+import FeaturedProperties from "@/components/FeaturedProperties.astro";
 
 
 
@@ -100,10 +101,17 @@ const meta = {
 
 	<!-- Wrapper اصلی محتوای استاندارد صفحه -->
 	<div class="mt-28 mb-20 px-4 sm:px-8" id="latest">
-		<!-- سکشن اکسپلور (کاوش در مناطق یا دسته‌بندی‌ها) -->
+
+
 		<section class="mx-auto mt-20 max-w-7xl">
 			<Explore />
 		</section>
+
+		<section class="mx-auto mt-20 max-w-7xl">
+		<FeaturedProperties maxItems ={12} showViewAll = {false}/>
+		</section>
+		<!-- سکشن اکسپلور (کاوش در مناطق یا دسته‌بندی‌ها) -->
+		
 
 		<!-- سکشن آخرین املاک -->
 		<section class="mx-auto max-w-7xl">

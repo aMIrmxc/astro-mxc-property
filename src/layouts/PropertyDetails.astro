@@ -479,7 +479,7 @@ const directChatButtons = [
 								data.hasParking && (
 									<div class="flex items-center gap-2 rounded-lg bg-gray-50 p-3 dark:bg-slate-700/50">
 										<Icon name="mdi:car-outline" class="h-5 w-5 text-green-500" />
-										<span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+										<span class="text-m font-medium text-gray-700 dark:text-gray-300">
 											پارکینگ
 										</span>
 									</div>
@@ -489,7 +489,7 @@ const directChatButtons = [
 								data.hasElevator && (
 									<div class="flex items-center gap-2 rounded-lg bg-gray-50 p-3 dark:bg-slate-700/50">
 										<Icon name="mdi:elevator-passenger" class="h-5 w-5 text-blue-500" />
-										<span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+										<span class="text-m font-medium text-gray-700 dark:text-gray-300">
 											آسانسور
 										</span>
 									</div>
@@ -499,7 +499,7 @@ const directChatButtons = [
 								data.hasStorage && (
 									<div class="flex items-center gap-2 rounded-lg bg-gray-50 p-3 dark:bg-slate-700/50">
 										<Icon name="mdi:archive-outline" class="h-5 w-5 text-orange-500" />
-										<span class="text-sm font-medium text-gray-700 dark:text-gray-300">انباری</span>
+										<span class="text-m font-medium text-gray-700 dark:text-gray-300">انباری</span>
 									</div>
 								)
 							}
@@ -507,7 +507,7 @@ const directChatButtons = [
 								data.hasBalcony && (
 									<div class="flex items-center gap-2 rounded-lg bg-gray-50 p-3 dark:bg-slate-700/50">
 										<Icon name="mdi:balcony" class="h-5 w-5 text-purple-500" />
-										<span class="text-sm font-medium text-gray-700 dark:text-gray-300">بالکن</span>
+										<span class="text-m font-medium text-gray-700 dark:text-gray-300">بالکن</span>
 									</div>
 								)
 							}
@@ -515,7 +515,7 @@ const directChatButtons = [
 								data.additionalFeatures?.coolingHeating && (
 									<div class="flex items-center gap-2 rounded-lg bg-gray-50 p-3 dark:bg-slate-700/50">
 										<Icon name="mdi:thermometer-lines" class="h-5 w-5 text-red-500" />
-										<span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+										<span class="text-m font-medium text-gray-700 dark:text-gray-300">
 											سرمایش/گرمایش: {data.additionalFeatures.coolingHeating}
 										</span>
 									</div>
@@ -525,7 +525,7 @@ const directChatButtons = [
 								data.additionalFeatures?.floorMaterial && (
 									<div class="flex items-center gap-2 rounded-lg bg-gray-50 p-3 dark:bg-slate-700/50">
 										<Icon name="mdi:format-underline" class="h-5 w-5 text-yellow-600" />
-										<span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+										<span class="text-m font-medium text-gray-700 dark:text-gray-300">
 											کف: {data.additionalFeatures.floorMaterial}
 										</span>
 									</div>
@@ -535,7 +535,7 @@ const directChatButtons = [
 								data.additionalFeatures?.waterHeater && (
 									<div class="flex items-center gap-2 rounded-lg bg-gray-50 p-3 dark:bg-slate-700/50">
 										<Icon name="mdi:water-boiler" class="h-5 w-5 text-teal-500" />
-										<span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+										<span class="text-m font-medium text-gray-700 dark:text-gray-300">
 											آبگرمکن: {data.additionalFeatures.waterHeater}
 										</span>
 									</div>
@@ -545,7 +545,7 @@ const directChatButtons = [
 								data.additionalFeatures?.restroom && (
 									<div class="flex items-center gap-2 rounded-lg bg-gray-50 p-3 dark:bg-slate-700/50">
 										<Icon name="mdi:toilet" class="h-5 w-5 text-gray-500" />
-										<span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+										<span class="text-m font-medium text-gray-700 dark:text-gray-300">
 											سرویس: {data.additionalFeatures.restroom}
 										</span>
 									</div>
@@ -555,7 +555,7 @@ const directChatButtons = [
 								data.additionalFeatures?.documentStatus && (
 									<div class="flex items-center gap-2 rounded-lg bg-gray-50 p-3 dark:bg-slate-700/50">
 										<Icon name="mdi:file-document-outline" class="h-5 w-5 text-indigo-500" />
-										<span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+										<span class="text-m font-medium text-gray-700 dark:text-gray-300">
 											سند: {data.additionalFeatures.documentStatus}
 										</span>
 									</div>
@@ -569,7 +569,7 @@ const directChatButtons = [
 										<Icon name="mdi:sparkles" class="h-5 w-5" />
 										سایر امکانات رفاهی
 									</h3>
-									<p class="text-sm leading-relaxed text-blue-700 dark:text-blue-400">
+									<p class="text-m leading-relaxed text-blue-700 dark:text-blue-400">
 										{data.additionalFeatures.amenities}
 									</p>
 								</div>

@@ -109,7 +109,7 @@ async function main() {
 				yamlImages.push(`  - '@/assets/image/properties/${folderName}/images/${newFileName}'`);
 			});
 
-			indexContent = `---\nimages:\n${yamlImages.join("\n")}\n---\n`;
+			indexContent = `images:\n${yamlImages.join("\n")}\n`;
 		}
 
 		// ۳. ذخیره فایل index.md

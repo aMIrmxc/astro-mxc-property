@@ -32,12 +32,7 @@ additionalFeatures:
     سه اتاق برای استفاده خانوادگی
     بالکن و کمد دیواری
     پارکینگ اختصاصی و آسانسور
-agent:
-  name: آرزو حبیبی
-  phone: '09130000437'
-  whatsapp: '09130000437'
-  telegram: isfahan_home_demo_437
-  bale: isfahan_home_demo_437
+agent: isfahan_home_demo_437
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
 ---

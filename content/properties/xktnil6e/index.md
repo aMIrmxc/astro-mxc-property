@@ -35,11 +35,7 @@ additionalFeatures:
     خانه هوشمند (Smart Home) فول آپشن
 indexInSearch: true
 adminNote: بازدید فقط با ارائه پرینت حساب یا تاییدیه مالی.
-agent:
-  name: خانم کاوه
-  whatsapp: '09053198122'
-  telegram: kaveh_luxury
-  bale: kaveh_luxury
+agent: kaveh_luxury
 images:
   - '@/assets/image/properties/xktnil6e/images/0.jpg'
   - '@/assets/image/properties/xktnil6e/images/1.jpg'

@@ -32,12 +32,7 @@ additionalFeatures:
     پذیرایی کشیده با امکان تعریف میز غذاخوری
     سه اتاق خواب
     تراس و انباری اختصاصی
-agent:
-  name: مهدی کاظمی
-  phone: '09130000419'
-  whatsapp: '09130000419'
-  telegram: isfahan_home_demo_419
-  bale: isfahan_home_demo_419
+agent: isfahan_home_demo_419
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
 ---

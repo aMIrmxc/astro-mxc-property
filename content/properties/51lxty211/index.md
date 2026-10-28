@@ -32,12 +32,7 @@ additionalFeatures:
     طبقه اول بدون نیاز به استفاده از آسانسور
     مناسب سکونت کم‌هزینه
     انباری برای وسایل فصلی
-agent:
-  name: کیان مرادی
-  phone: '09130000413'
-  whatsapp: '09130000413'
-  telegram: isfahan_home_demo_413
-  bale: isfahan_home_demo_413
+agent: isfahan_home_demo_413
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
 ---

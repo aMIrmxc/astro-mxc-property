@@ -32,12 +32,7 @@ additionalFeatures:
     سه اتاق با ابعاد کاربردی
     پارکینگ و انباری مجزا
     بالکن با دسترسی از فضای نشیمن
-agent:
-  name: آراد حیدری
-  phone: '09130000407'
-  whatsapp: '09130000407'
-  telegram: isfahan_home_demo_407
-  bale: isfahan_home_demo_407
+agent: isfahan_home_demo_407
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
 ---

@@ -2,19 +2,14 @@ import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 
-// تابعی برای جلوگیری از خطای NaN در فیلدهای عددی اختیاری
 const safeNumber = z.preprocess((val) => {
   if (val === null || val === undefined || val === "") return null;
-  // مدیریت حالتی که YAML آن را به صورت NaN عددی می‌خواند
   if (typeof val === "number" && isNaN(val)) return null;
-  // مدیریت حالتی که YAML آن را به صورت رشته ".nan" یا "NaN" می‌خواند
   if (typeof val === "string" && val.toLowerCase().includes("nan")) return null;
-  // تبدیل رشته‌های عددی به عدد واقعی
   if (typeof val === "string" && val.trim() !== "" && !isNaN(Number(val))) return Number(val);
   return val;
 }, z.number().nullable().optional());
 
-// تابعی برای محدودسازی سال ساخت
 const safeYear = z.preprocess((val) => {
   if (val === null || val === undefined || val === "") return null;
   if (typeof val === "number" && isNaN(val)) return null;
@@ -29,10 +24,12 @@ const properties = defineCollection({
     z.object({
       title: z.string(),
 
+      // ! شناسه مشاور اختصاصی (در صورت خالی بودن یا default، از اطلاعات سایت استفاده می‌شود)
+      agent: z.string().optional().nullable().default("default"),
+
       deal: z.object({
         discriminant: z.enum(["sale", "rent"]),
         value: z.object({
-          // استفاده از safeNumber برای جلوگیری از خطای NaN در قیمت‌ها
           price: safeNumber,
           deposit: safeNumber,
           monthlyRent: safeNumber,
@@ -67,7 +64,7 @@ const properties = defineCollection({
 
         if (matches && matches.length >= 2) {
           const lat = parseFloat(matches[0]);
-//@ts-ignore
+          //@ts-ignore
           const lng = parseFloat(matches[1]);
 
           if (isNaN(lat) || lat < -90 || lat > 90) {
@@ -96,8 +93,7 @@ const properties = defineCollection({
         return z.NEVER;
       }).optional(),
 
-      // استفاده از توابع ایمن‌سازی عدد
-      area: safeNumber, // area را هم safeNumber میکنیم تا اگر خالی شد خطا ندهد (با توجه به keystatic)
+      area: safeNumber,
       rooms: safeNumber,
       floor: safeNumber,
       totalFloors: safeNumber,
@@ -117,28 +113,11 @@ const properties = defineCollection({
         amenities: z.string().optional().nullable(),
       }).optional(),
 
-      // فیلد جدید برای کنترل ایندکس شدن در گوگل
-        indexInSearch: z.boolean().default(true),
+      indexInSearch: z.boolean().default(true),
+      adminNote: z.string().optional().nullable(),
+      instagramVideoLink: z.string().optional().nullable(),
 
-        adminNote: z.string().optional().nullable(),
-        
-        instagramVideoLink: z.string().optional().nullable(),
-
-
-        // ! فیلد اطلاعات اختصاصی مشاور آگهی (در صورت خالی بودن از مقادیر پیش‌فرض سایت استفاده می‌شود)
-      agent: z
-        .object({
-          name: z.string().optional().nullable(),
-          phone: z.string().optional().nullable(),
-          whatsapp: z.string().optional().nullable(),
-          telegram: z.string().optional().nullable(),
-          bale: z.string().optional().nullable(),
-        })
-        .optional()
-        .nullable(),
-        
-        
-        images: z
+      images: z
         .preprocess(
           (val: any) => {
             if (!Array.isArray(val)) return [];
@@ -153,7 +132,7 @@ const properties = defineCollection({
             alt: "تصویر ملک",
           }))
         ),
-      }),
-    });
-    
-    export const collections = { properties };
+    }),
+});
+
+export const collections = { properties };

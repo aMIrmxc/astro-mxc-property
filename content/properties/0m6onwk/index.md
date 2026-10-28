@@ -33,12 +33,7 @@ additionalFeatures:
         پارکینگ و انباری اختصاصی
         درب ضدسرقت و آیفون تصویری
         فضای کابینت مناسب در آشپزخانه
-agent:
-  name: مریم حیدری
-  phone: '09130000239'
-  whatsapp: '09130000239'
-  telegram: maryam_heydari_demo
-  bale: maryam_heydari_demo
+agent: maryam_heydari_demo
 indexInSearch: true
 adminNote: اطلاعات این آگهی نمونه و ساختگی است؛ پیش از انتشار با اطلاعات واقعی جایگزین شود.
 ---

@@ -33,12 +33,7 @@ additionalFeatures:
     سه اتاق خواب با کمد دیواری
     بالکن قابل استفاده
     ساختمان کم‌واحد با فضای مشاع مرتب
-agent:
-  name: هستی نادری
-  phone: '09130000412'
-  whatsapp: '09130000412'
-  telegram: isfahan_home_demo_412
-  bale: isfahan_home_demo_412
+agent: isfahan_home_demo_412
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
 ---

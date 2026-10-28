@@ -33,12 +33,7 @@ additionalFeatures:
         آشپزخانه با فضای مناسب برای میز کار
         پنجره دوجداره در اتاق‌ها
         ساختمان مجهز به آسانسور
-agent:
-  name: مهدی شاکری
-  phone: '09130000238'
-  whatsapp: '09130000238'
-  telegram: mehdi_shakeri_demo
-  bale: mehdi_shakeri_demo
+agent: mehdi_shakeri_demo
 indexInSearch: true
 adminNote: اطلاعات این آگهی نمونه و ساختگی است؛ پیش از انتشار با اطلاعات واقعی جایگزین شود.
 ---

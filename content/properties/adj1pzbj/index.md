@@ -32,12 +32,7 @@ additionalFeatures:
     طبقه میانی با دسترسی آسانسور
     نورگیری مناسب در بخش نشیمن
     بالکن قابل استفاده
-agent:
-  name: اشکان زمانی
-  phone: '09130000427'
-  whatsapp: '09130000427'
-  telegram: isfahan_home_demo_427
-  bale: isfahan_home_demo_427
+agent: isfahan_home_demo_427
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
 ---

@@ -33,12 +33,7 @@ additionalFeatures:
         انباری اختصاصی
         کابینت و کمد دیواری
         دسترسی به خدمات محلی
-agent:
-  name: کاوه مرادی
-  phone: '09130000129'
-  whatsapp: '09130000129'
-  telegram: kaveh_moradi_demo
-  bale: kaveh_moradi_demo
+agent: kaveh_moradi_demo
 indexInSearch: true
 ---
 

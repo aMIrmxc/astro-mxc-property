@@ -34,12 +34,7 @@ additionalFeatures:
         پارکینگ و انباری مجزا
         آسانسور و ورودی کنترل‌شده
         کمد دیواری در اتاق‌ها
-agent:
-  name: لیلا کاظمی
-  phone: '09130000247'
-  whatsapp: '09130000247'
-  telegram: leila_kazemi_demo
-  bale: leila_kazemi_demo
+agent: leila_kazemi_demo
 indexInSearch: true
 adminNote: اطلاعات این آگهی نمونه و ساختگی است؛ پیش از انتشار با اطلاعات واقعی جایگزین شود.
 ---

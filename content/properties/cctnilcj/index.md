@@ -35,12 +35,7 @@ additionalFeatures:
     تراس وسیع رو به دریا
 indexInSearch: true
 adminNote: فایل لوکس ساحلی. بازدید با قایق اختصاصی از دریا نیز امکان‌پذیر است.
-agent:
-  name: آقای پویا عطشانی
-  phone: '09101112700'
-  whatsapp: '09106011700'
-  telegram: pouya_gilan
-  bale: pouya_gilan
+agent: pouya_gilan
 images:
   - '@/assets/image/properties/cctnilcj/images/0.jpg'
   - '@/assets/image/properties/cctnilcj/images/1.jpg'

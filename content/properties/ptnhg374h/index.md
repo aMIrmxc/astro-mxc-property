@@ -36,12 +36,7 @@ additionalFeatures:
     عایق‌بندی صوتی دیوارها با پشم سنگ
 images:
   - '@/assets/image/properties/ptnhg374h/images/0.webp'
-agent:
-  name: دکتر پیمان رستمی
-  phone: '09121122334'
-  whatsapp: '09121122334'
-  telegram: peiman_med_estate
-  bale: peiman_r
+agent: peiman_med_estate
 instagramVideoLink: https://www.instagram.com/reel/example_yousefabad_clinic
 indexInSearch: true
 adminNote: ملک در حال حاضر تخلیه و آماده تحویل است. بازدید روزهای فرد عصرها.

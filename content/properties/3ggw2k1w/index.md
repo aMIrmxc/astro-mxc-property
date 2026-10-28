@@ -32,12 +32,7 @@ additionalFeatures:
     پلان دوخوابه با تفکیک مناسب
     پارکینگ و انباری
     دسترسی به فروشگاه‌ها و مسیرهای اصلی
-agent:
-  name: یگانه شمس
-  phone: '09130000435'
-  whatsapp: '09130000435'
-  telegram: isfahan_home_demo_435
-  bale: isfahan_home_demo_435
+agent: isfahan_home_demo_435
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
 ---

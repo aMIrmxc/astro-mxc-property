@@ -34,12 +34,7 @@ additionalFeatures:
         پارکینگ اختصاصی
         نورگیری مناسب
         خیابان آرام و دسترسی به فضای سبز
-agent:
-  name: رها اکبری
-  phone: '09130000130'
-  whatsapp: '09130000130'
-  telegram: raha_akbari_demo
-  bale: raha_akbari_demo
+agent: raha_akbari_demo
 indexInSearch: true
 ---
 

@@ -33,12 +33,7 @@ additionalFeatures:
     مناسب یک نفر یا زوج
     فضای نشیمن قابل تفکیک از اتاق خواب
     دسترسی محلی به نانوایی و سوپرمارکت
-agent:
-  name: نگار توکلی
-  phone: '09130000408'
-  whatsapp: '09130000408'
-  telegram: isfahan_home_demo_408
-  bale: isfahan_home_demo_408
+agent: isfahan_home_demo_408
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
 ---

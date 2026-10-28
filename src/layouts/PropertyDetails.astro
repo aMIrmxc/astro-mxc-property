@@ -6,6 +6,7 @@ import BaseLayout from "./Base.astro";
 import Slider from "@/components/Slider.astro";
 import { siteUrl } from "@/data/settings";
 import infoData from "../../data/info.json";
+import agentsData from "../../data/agents.json";
 
 interface Props {
 	property: CollectionEntry<"properties">;
@@ -124,8 +125,14 @@ const shareLines = [
 
 const shareText = shareLines.join("\n");
 
+// پیدا کردن اطلاعات مشاور از میان داده‌های Singleton مشاورین
+const selectedAgent =
+	data.agent && data.agent !== "default"
+		? agentsData?.agents?.find((a: any) => a.id === data.agent)
+		: null;
+
 // ! بررسی اینکه آیا برای این ملک مشاور اختصاصی ثبت شده است یا خیر
-const agentData = data.agent || {};
+const agentData : any = selectedAgent || {};
 const hasCustomAgent = Boolean(
 	agentData.name?.trim() ||
 	agentData.phone?.trim() ||
@@ -220,15 +227,17 @@ const directChatButtons = [
 		<span>{property.id}</span>
 		{socialImage && <img src={socialImage} alt={data.title} data-pagefind-meta="image[src]" />}
 
-		<!-- {/* فیلترهای اختصاصی Pagefind برای سرچ هوشمند */}
-		<span data-pagefind-filter="نوع معامله">{dealTypes[data.deal.discriminant]}</span>
-		<span data-pagefind-filter="نوع ملک">{propertyTypes[data.propertyType]}</span>
-		<span data-pagefind-filter="شهر">{data.region.city}</span>
-		{data.rooms !== null && <span data-pagefind-filter="تعداد اتاق">{data.rooms} خواب</span>}
-		{data.hasParking && <span data-pagefind-filter="امکانات">پارکینگ</span>}
-		{data.hasElevator && <span data-pagefind-filter="امکانات">آسانسور</span>}
-		{data.hasStorage && <span data-pagefind-filter="امکانات">انباری</span>}
-		{data.hasBalcony && <span data-pagefind-filter="امکانات">بالکن</span>} -->
+		{/* ایندکس مشخصات مشاور اختصاصی در موتور جستجوی Pagefind */}
+		{
+			hasCustomAgent && agentData.name?.trim() && (
+				<>
+					<span data-pagefind-filter="مشاور">{agentData.name.trim()}</span>
+					<span data-pagefind-meta="agent">{agentData.name.trim()}</span>
+					<span>مشاور: {agentData.name.trim()}</span>
+					{agentData.phone?.trim() && <span>تلفن مشاور: {agentData.phone.trim()}</span>}
+				</>
+			)
+		}
 	</div>
 
 	<div dir="rtl" class="min-h-screen bg-gray-50 px-4 pt-24 pb-20 sm:px-6 lg:px-8 dark:bg-slate-900">
@@ -345,7 +354,6 @@ const directChatButtons = [
 													</div>
 												</a>
 											)}
-											{/* رندر لینک‌های مخفی برای لایت‌باکس (تا همه عکس‌ها قابل ورق زدن باشند) */}
 											{data.images.length > 5 &&
 												data.images
 													.slice(5)
@@ -362,6 +370,7 @@ const directChatButtons = [
 							</div>
 						)
 					}
+
 					{/* هدر و عنوان ملک */}
 					<div
 						class="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-800"
@@ -423,15 +432,19 @@ const directChatButtons = [
 						<div
 							class="grid grid-cols-2 gap-4 border-t border-gray-100 pt-6 md:grid-cols-4 dark:border-slate-700"
 						>
-							<div class="text-center">
-								<Icon name="mdi:expand-all" class="text-accent mx-auto mb-1 h-8 w-8" />
-								<div class="text-sm text-gray-500 dark:text-gray-400">متراژ</div>
-								<div class="font-bold text-gray-900 dark:text-white">
-									{toFa(data.area)} متر
-								</div>
-							</div>
 							{
-								data.rooms !== null && (
+								data.area !== null && data.area !== undefined && (
+									<div class="text-center">
+										<Icon name="mdi:expand-all" class="text-accent mx-auto mb-1 h-8 w-8" />
+										<div class="text-sm text-gray-500 dark:text-gray-400">متراژ</div>
+										<div class="font-bold text-gray-900 dark:text-white">
+											{toFa(data.area)} متر
+										</div>
+									</div>
+								)
+							}
+							{
+								data.rooms !== null && data.rooms !== undefined && (
 									<div class="text-center">
 										<Icon name="mdi:bed-king-outline" class="text-accent mx-auto mb-1 h-8 w-8" />
 										<div class="text-sm text-gray-500 dark:text-gray-400">اتاق خواب</div>
@@ -440,7 +453,7 @@ const directChatButtons = [
 								)
 							}
 							{
-								data.floor !== null && (
+								data.floor !== null && data.floor !== undefined && (
 									<div class="text-center">
 										<Icon name="mdi:home-floor-1" class="text-accent mx-auto mb-1 h-8 w-8" />
 										<div class="text-sm text-gray-500 dark:text-gray-400">طبقه</div>
@@ -451,7 +464,7 @@ const directChatButtons = [
 								)
 							}
 							{
-								data.yearBuilt !== null && (
+								data.yearBuilt !== null && data.yearBuilt !== undefined && (
 									<div class="text-center">
 										<Icon name="mdi:calendar-clock" class="text-accent mx-auto mb-1 h-8 w-8" />
 										<div class="text-sm text-gray-500 dark:text-gray-400">سال ساخت</div>
@@ -465,119 +478,104 @@ const directChatButtons = [
 					</div>
 
 					{/* امکانات و ویژگی‌ها */}
-					<div
-						class="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-800"
-					>
-						<h2
-							class="mb-4 flex items-center gap-2 text-xl font-bold text-gray-900 dark:text-white"
-						>
-							<Icon name="mdi:star-outline" class="text-accent h-6 w-6" />
-							امکانات و ویژگی‌ها
-						</h2>
-						<div class="grid grid-cols-2 gap-4 md:grid-cols-3">
-							{
-								data.hasParking && (
-									<div class="flex items-center gap-2 rounded-lg bg-gray-50 p-3 dark:bg-slate-700/50">
-										<Icon name="mdi:car-outline" class="h-5 w-5 text-green-500" />
-										<span class="text-m font-medium text-gray-700 dark:text-gray-300">
-											پارکینگ
-										</span>
-									</div>
-								)
-							}
-							{
-								data.hasElevator && (
-									<div class="flex items-center gap-2 rounded-lg bg-gray-50 p-3 dark:bg-slate-700/50">
-										<Icon name="mdi:elevator-passenger" class="h-5 w-5 text-blue-500" />
-										<span class="text-m font-medium text-gray-700 dark:text-gray-300">
-											آسانسور
-										</span>
-									</div>
-								)
-							}
-							{
-								data.hasStorage && (
-									<div class="flex items-center gap-2 rounded-lg bg-gray-50 p-3 dark:bg-slate-700/50">
-										<Icon name="mdi:archive-outline" class="h-5 w-5 text-orange-500" />
-										<span class="text-m font-medium text-gray-700 dark:text-gray-300">انباری</span>
-									</div>
-								)
-							}
-							{
-								data.hasBalcony && (
-									<div class="flex items-center gap-2 rounded-lg bg-gray-50 p-3 dark:bg-slate-700/50">
-										<Icon name="mdi:balcony" class="h-5 w-5 text-purple-500" />
-										<span class="text-m font-medium text-gray-700 dark:text-gray-300">بالکن</span>
-									</div>
-								)
-							}
-							{
-								data.additionalFeatures?.coolingHeating && (
-									<div class="flex items-center gap-2 rounded-lg bg-gray-50 p-3 dark:bg-slate-700/50">
-										<Icon name="mdi:thermometer-lines" class="h-5 w-5 text-red-500" />
-										<span class="text-m font-medium text-gray-700 dark:text-gray-300">
-											سرمایش/گرمایش: {data.additionalFeatures.coolingHeating}
-										</span>
-									</div>
-								)
-							}
-							{
-								data.additionalFeatures?.floorMaterial && (
-									<div class="flex items-center gap-2 rounded-lg bg-gray-50 p-3 dark:bg-slate-700/50">
-										<Icon name="mdi:format-underline" class="h-5 w-5 text-yellow-600" />
-										<span class="text-m font-medium text-gray-700 dark:text-gray-300">
-											کف: {data.additionalFeatures.floorMaterial}
-										</span>
-									</div>
-								)
-							}
-							{
-								data.additionalFeatures?.waterHeater && (
-									<div class="flex items-center gap-2 rounded-lg bg-gray-50 p-3 dark:bg-slate-700/50">
-										<Icon name="mdi:water-boiler" class="h-5 w-5 text-teal-500" />
-										<span class="text-m font-medium text-gray-700 dark:text-gray-300">
-											آبگرمکن: {data.additionalFeatures.waterHeater}
-										</span>
-									</div>
-								)
-							}
-							{
-								data.additionalFeatures?.restroom && (
-									<div class="flex items-center gap-2 rounded-lg bg-gray-50 p-3 dark:bg-slate-700/50">
-										<Icon name="mdi:toilet" class="h-5 w-5 text-gray-500" />
-										<span class="text-m font-medium text-gray-700 dark:text-gray-300">
-											سرویس: {data.additionalFeatures.restroom}
-										</span>
-									</div>
-								)
-							}
-							{
-								data.additionalFeatures?.documentStatus && (
-									<div class="flex items-center gap-2 rounded-lg bg-gray-50 p-3 dark:bg-slate-700/50">
-										<Icon name="mdi:file-document-outline" class="h-5 w-5 text-indigo-500" />
-										<span class="text-m font-medium text-gray-700 dark:text-gray-300">
-											سند: {data.additionalFeatures.documentStatus}
-										</span>
-									</div>
-								)
-							}
-						</div>
-						{
-							data.additionalFeatures?.amenities && (
-								<div class="mt-4 rounded-lg border border-blue-100 bg-blue-50 p-4 dark:border-blue-800 dark:bg-blue-900/20">
-									<h3 class="mb-2 flex items-center gap-2 font-bold text-blue-800 dark:text-blue-300">
-										<Icon name="mdi:sparkles" class="h-5 w-5" />
-										سایر امکانات رفاهی
-									</h3>
-									<p class="text-m leading-relaxed text-blue-700 dark:text-blue-400">
-										{data.additionalFeatures.amenities}
-									</p>
+					{
+						(data.hasParking ||
+							data.hasElevator ||
+							data.hasStorage ||
+							data.hasBalcony ||
+							data.additionalFeatures?.coolingHeating ||
+							data.additionalFeatures?.floorMaterial ||
+							data.additionalFeatures?.waterHeater ||
+							data.additionalFeatures?.restroom ||
+							data.additionalFeatures?.documentStatus ||
+							data.additionalFeatures?.amenities) && (
+							<div class="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-800">
+								<h2 class="mb-4 flex items-center gap-2 text-xl font-bold text-gray-900 dark:text-white">
+									<Icon name="mdi:star-outline" class="text-accent h-6 w-6" />
+									امکانات و ویژگی‌ها
+								</h2>
+								<div class="grid grid-cols-2 gap-4 md:grid-cols-3">
+									{data.hasParking && (
+										<div class="flex items-center gap-2 rounded-lg bg-gray-50 p-3 dark:bg-slate-700/50">
+											<Icon name="mdi:car-outline" class="h-5 w-5 text-green-500" />
+											<span class="text-m font-medium text-gray-700 dark:text-gray-300">پارکینگ</span>
+										</div>
+									)}
+									{data.hasElevator && (
+										<div class="flex items-center gap-2 rounded-lg bg-gray-50 p-3 dark:bg-slate-700/50">
+											<Icon name="mdi:elevator-passenger" class="h-5 w-5 text-blue-500" />
+											<span class="text-m font-medium text-gray-700 dark:text-gray-300">آسانسور</span>
+										</div>
+									)}
+									{data.hasStorage && (
+										<div class="flex items-center gap-2 rounded-lg bg-gray-50 p-3 dark:bg-slate-700/50">
+											<Icon name="mdi:archive-outline" class="h-5 w-5 text-orange-500" />
+											<span class="text-m font-medium text-gray-700 dark:text-gray-300">انباری</span>
+										</div>
+									)}
+									{data.hasBalcony && (
+										<div class="flex items-center gap-2 rounded-lg bg-gray-50 p-3 dark:bg-slate-700/50">
+											<Icon name="mdi:balcony" class="h-5 w-5 text-purple-500" />
+											<span class="text-m font-medium text-gray-700 dark:text-gray-300">بالکن</span>
+										</div>
+									)}
+									{data.additionalFeatures?.coolingHeating && (
+										<div class="flex items-center gap-2 rounded-lg bg-gray-50 p-3 dark:bg-slate-700/50">
+											<Icon name="mdi:thermometer-lines" class="h-5 w-5 text-red-500" />
+											<span class="text-m font-medium text-gray-700 dark:text-gray-300">
+												سرمایش/گرمایش: {data.additionalFeatures.coolingHeating}
+											</span>
+										</div>
+									)}
+									{data.additionalFeatures?.floorMaterial && (
+										<div class="flex items-center gap-2 rounded-lg bg-gray-50 p-3 dark:bg-slate-700/50">
+											<Icon name="mdi:format-underline" class="h-5 w-5 text-yellow-600" />
+											<span class="text-m font-medium text-gray-700 dark:text-gray-300">
+												کف: {data.additionalFeatures.floorMaterial}
+											</span>
+										</div>
+									)}
+									{data.additionalFeatures?.waterHeater && (
+										<div class="flex items-center gap-2 rounded-lg bg-gray-50 p-3 dark:bg-slate-700/50">
+											<Icon name="mdi:water-boiler" class="h-5 w-5 text-teal-500" />
+											<span class="text-m font-medium text-gray-700 dark:text-gray-300">
+												آبگرمکن: {data.additionalFeatures.waterHeater}
+											</span>
+										</div>
+									)}
+									{data.additionalFeatures?.restroom && (
+										<div class="flex items-center gap-2 rounded-lg bg-gray-50 p-3 dark:bg-slate-700/50">
+											<Icon name="mdi:toilet" class="h-5 w-5 text-gray-500" />
+											<span class="text-m font-medium text-gray-700 dark:text-gray-300">
+												سرویس: {data.additionalFeatures.restroom}
+											</span>
+										</div>
+									)}
+									{data.additionalFeatures?.documentStatus && (
+										<div class="flex items-center gap-2 rounded-lg bg-gray-50 p-3 dark:bg-slate-700/50">
+											<Icon name="mdi:file-document-outline" class="h-5 w-5 text-indigo-500" />
+											<span class="text-m font-medium text-gray-700 dark:text-gray-300">
+												سند: {data.additionalFeatures.documentStatus}
+											</span>
+										</div>
+									)}
 								</div>
-							)
-						}
-					</div>
+								{data.additionalFeatures?.amenities && (
+									<div class="mt-4 rounded-lg border border-blue-100 bg-blue-50 p-4 dark:border-blue-800 dark:bg-blue-900/20">
+										<h3 class="mb-2 flex items-center gap-2 font-bold text-blue-800 dark:text-blue-300">
+											<Icon name="mdi:sparkles" class="h-5 w-5" />
+											سایر امکانات رفاهی
+										</h3>
+										<p class="text-m leading-relaxed text-blue-700 dark:text-blue-400">
+											{data.additionalFeatures.amenities}
+										</p>
+									</div>
+								)}
+							</div>
+						)
+					}
 
-					{/* توضیحات مارک‌داون */}
+					{/* توضیحات آگهی */}
 					<div
 						class="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-800"
 					>
@@ -706,7 +704,7 @@ const directChatButtons = [
 							<div>
 								<div class="font-bold text-gray-900 dark:text-white">{displayName}</div>
 								<div class="text-sm text-gray-500 dark:text-gray-400">
-									{agentData.name?.trim() ? "مشاور این ملک" : "پاسخگوی درخواست‌های شما"}
+									{hasCustomAgent ? "مشاور این ملک" : "پاسخگوی درخواست‌های شما"}
 								</div>
 							</div>
 						</div>
@@ -714,7 +712,6 @@ const directChatButtons = [
 						<!-- بخش درخواست بازدید و ارتباط -->
 						<div class="space-y-5 border-t border-gray-100 pt-5 dark:border-slate-700">
 							<!-- لینک معرفی ویدیوای این ملک در اینستاگرام -->
-							{/* @ts-ignore - بخاطر خطای تایپ اسکریپت فیلد تازه اضافه شده */}
 							{
 								data.instagramVideoLink && (
 									<div class="space-y-2">

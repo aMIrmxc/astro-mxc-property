@@ -33,12 +33,7 @@ additionalFeatures:
     سه اتاق خواب با پنجره مستقل
     پارکینگ و انباری
     مناسب خانواده‌ای با نیاز به فضای بیشتر
-agent:
-  name: ستاره نیک‌روش
-  phone: '09130000422'
-  whatsapp: '09130000422'
-  telegram: isfahan_home_demo_422
-  bale: isfahan_home_demo_422
+agent: isfahan_home_demo_422
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
 ---

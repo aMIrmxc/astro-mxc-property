@@ -35,10 +35,7 @@ additionalFeatures:
     انشعابات کامل نصب شده
 indexInSearch: true
 adminNote: قابلیت معاوضه با خودروی وارداتی. بازدید با هماهنگی قبلی.
-agent:
-  name: مهندس امیرحسین رادمهر
-  telegram: amir_villa_shomal
-  bale: amir_villa_shomal
+agent: amir_villa_shomal
 images:
   - '@/assets/image/properties/zztniklq/images/0.jpg'
   - '@/assets/image/properties/zztniklq/images/1.jpg'

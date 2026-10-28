@@ -32,12 +32,7 @@ additionalFeatures:
     نورگیری مناسب از پنجره‌های جنوبی
     آشپزخانه با کابینت ام‌دی‌اف
     پارکینگ اختصاصی و انباری مجزا
-agent:
-  name: نیما فرهمند
-  phone: '09130000401'
-  whatsapp: '09130000401'
-  telegram: isfahan_home_demo_401
-  bale: isfahan_home_demo_401
+agent: isfahan_home_demo_401
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
 ---

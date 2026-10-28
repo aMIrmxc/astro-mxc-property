@@ -33,12 +33,7 @@ additionalFeatures:
     واحد نوساز با متریال به‌روز
     تراس بزرگ‌تر از حد معمول
     لابی و آسانسور مناسب ساختمان
-agent:
-  name: الناز زمانی
-  phone: '09130000414'
-  whatsapp: '09130000414'
-  telegram: isfahan_home_demo_414
-  bale: isfahan_home_demo_414
+agent: isfahan_home_demo_414
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
 ---

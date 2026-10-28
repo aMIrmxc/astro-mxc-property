@@ -33,12 +33,7 @@ additionalFeatures:
     واحد نسبتاً نوساز با کابینت‌های جادار
     پارکینگ و انباری
     دو اتاق خواب و نشیمن خوش‌نقشه
-agent:
-  name: سپهر رفیعی
-  phone: '09130000438'
-  whatsapp: '09130000438'
-  telegram: isfahan_home_demo_438
-  bale: isfahan_home_demo_438
+agent: isfahan_home_demo_438
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
 ---

@@ -33,12 +33,7 @@ additionalFeatures:
         کابینت ام‌دی‌اف و صفحه کابینت مقاوم
         پارکینگ و انباری اختصاصی
         ساختمان کم‌واحد با راه‌پله مرتب
-agent:
-  name: آرمان شریفی
-  phone: '09130000231'
-  whatsapp: '09130000231'
-  telegram: arman_sharifi_demo
-  bale: arman_sharifi_demo
+agent: arman_sharifi_demo
 indexInSearch: true
 adminNote: اطلاعات این آگهی نمونه و ساختگی است؛ پیش از انتشار با اطلاعات واقعی جایگزین شود.
 ---

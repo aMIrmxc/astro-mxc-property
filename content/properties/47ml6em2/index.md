@@ -33,12 +33,7 @@ additionalFeatures:
     فضای نشیمن پرنور
     بالکن با دسترسی از پذیرایی
     پارکینگ در ساختمان
-agent:
-  name: آوا میرزایی
-  phone: '09130000430'
-  whatsapp: '09130000430'
-  telegram: isfahan_home_demo_430
-  bale: isfahan_home_demo_430
+agent: isfahan_home_demo_430
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
 ---

@@ -33,12 +33,7 @@ additionalFeatures:
     واحد یک‌خوابه با فضای نگهداری مناسب
     دسترسی شهری برای کارهای روزمره
     مناسب سکونت یک یا دو نفر
-agent:
-  name: شایان نوری
-  phone: '09130000432'
-  whatsapp: '09130000432'
-  telegram: isfahan_home_demo_432
-  bale: isfahan_home_demo_432
+agent: isfahan_home_demo_432
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
 ---

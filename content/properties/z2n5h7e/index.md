@@ -33,12 +33,7 @@ additionalFeatures:
         پارکینگ و انباری اختصاصی
         پنجره‌های دوجداره
         لابی و آسانسور
-agent:
-  name: آرمان حیدری
-  phone: '09130000125'
-  whatsapp: '09130000125'
-  telegram: arman_heydari_demo
-  bale: arman_heydari_demo
+agent: arman_heydari_demo
 indexInSearch: true
 ---
 

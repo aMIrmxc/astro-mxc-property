@@ -32,12 +32,7 @@ additionalFeatures:
     ساختمان نسبتاً نوساز
     پنجره‌های دوجداره
     بالکن و فضای نگهداری وسایل
-agent:
-  name: پویان محمودی
-  phone: '09130000421'
-  whatsapp: '09130000421'
-  telegram: isfahan_home_demo_421
-  bale: isfahan_home_demo_421
+agent: isfahan_home_demo_421
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
 ---

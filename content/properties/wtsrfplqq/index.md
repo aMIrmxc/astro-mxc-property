@@ -33,12 +33,7 @@ additionalFeatures:
         درب ورودی ضدسرقت و آیفون تصویری
         پارکینگ و انباری اختصاصی
         پنجره‌های دوجداره و نورگیری مناسب
-agent:
-  name: نگار زمانی
-  phone: '09130000234'
-  whatsapp: '09130000234'
-  telegram: negar_zamani_demo
-  bale: negar_zamani_demo
+agent: negar_zamani_demo
 indexInSearch: true
 adminNote: اطلاعات این آگهی نمونه و ساختگی است؛ پیش از انتشار با اطلاعات واقعی جایگزین شود.
 ---

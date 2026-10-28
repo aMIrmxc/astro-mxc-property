@@ -33,12 +33,7 @@ additionalFeatures:
         انباری مستقل در طبقه منفی یک
         لابی مرتب و ورودی کنترل‌شده
         پنجره‌های دوجداره و نورگیری جنوبی
-agent:
-  name: نیما صادقی
-  phone: '09130000121'
-  whatsapp: '09130000121'
-  telegram: nima_sadeghi_demo
-  bale: nima_sadeghi_demo
+agent: nima_sadeghi_demo
 indexInSearch: true
 ---
 

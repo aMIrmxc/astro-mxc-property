@@ -34,12 +34,7 @@ additionalFeatures:
         انباری مجزا
         آشپزخانه با کابینت ام‌دی‌اف
         طبقه اول با دسترسی پله‌ای کوتاه
-agent:
-  name: وحید ناصری
-  phone: '09130000244'
-  whatsapp: '09130000244'
-  telegram: vahid_naseri_demo
-  bale: vahid_naseri_demo
+agent: vahid_naseri_demo
 indexInSearch: true
 adminNote: اطلاعات این آگهی نمونه و ساختگی است؛ پیش از انتشار با اطلاعات واقعی جایگزین شود.
 ---

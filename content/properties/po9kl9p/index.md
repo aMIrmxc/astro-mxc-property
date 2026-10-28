@@ -51,12 +51,7 @@ images:
   - '@/assets/image/properties/po9kl9p/images/0.webp'
   - '@/assets/image/properties/po9kl9p/images/1.webp'
   - '@/assets/image/properties/po9kl9p/images/2.webp'
-agent:
-  name: مهندس سهیل کریمی
-  phone: '09123456789'
-  whatsapp: '09123456789'
-  telegram: soheil_karimi_realty
-  bale: soheil_karimi_official
+agent: kamran_estate
 instagramVideoLink: https://www.instagram.com/reel/D8xQm2Kz...
 indexInSearch: true
 adminNote: >-

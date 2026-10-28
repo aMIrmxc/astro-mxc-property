@@ -32,12 +32,7 @@ additionalFeatures:
     نشیمن روشن با دید بازتر از ساختمان‌های روبه‌رو
     آشپزخانه مستقل با کابینت ام‌دی‌اف
     پارکینگ در طبقه همکف
-agent:
-  name: سینا احمدی
-  phone: '09130000409'
-  whatsapp: '09130000409'
-  telegram: isfahan_home_demo_409
-  bale: isfahan_home_demo_409
+agent: isfahan_home_demo_409
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
 ---

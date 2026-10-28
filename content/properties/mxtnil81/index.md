@@ -35,12 +35,7 @@ additionalFeatures:
     واقع در گران‌ترین خیابان لاهیجان
 indexInSearch: true
 adminNote: فایل سنگین. مناسب سرمایه‌گذاران کلان و برند.
-agent:
-  name: آقای رادمهر
-  phone: '09301168895'
-  whatsapp: '09305661195'
-  telegram: radmehr_gilan
-  bale: radmehr_gilan
+agent: radmehr_gilan
 images:
   - '@/assets/image/properties/mxtnil81/images/0.jpg'
   - '@/assets/image/properties/mxtnil81/images/1.jpg'

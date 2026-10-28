@@ -39,12 +39,7 @@ images:
   - '@/assets/image/properties/ptnhg375y/images/0.webp'
   - '@/assets/image/properties/ptnhg375y/images/1.webp'
   - '@/assets/image/properties/ptnhg375y/images/2.webp'
-agent:
-  name: نگار شریفی
-  phone: '09354455667'
-  whatsapp: '09354455667'
-  telegram: negar_mirdamad
-  bale: negar_sharifi
+agent: negar_mirdamad
 instagramVideoLink: https://www.instagram.com/reel/example_mirdamad_furnished
 indexInSearch: true
 adminNote: مناسب برای استارتاپ‌ها و تیم‌های ۴ تا ۶ نفره. هزینه شارژ شامل اینترنت و نظافت می‌باشد.

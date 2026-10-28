@@ -32,12 +32,7 @@ additionalFeatures:
     متراژ مناسب برای خانواده پرجمعیت
     اتاق خواب اصلی با کمد دیواری
     تراس، پارکینگ و انباری
-agent:
-  name: پویا سادات
-  phone: '09130000431'
-  whatsapp: '09130000431'
-  telegram: isfahan_home_demo_431
-  bale: isfahan_home_demo_431
+agent: isfahan_home_demo_431
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
 ---

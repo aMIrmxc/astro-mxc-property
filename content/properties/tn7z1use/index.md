@@ -33,12 +33,7 @@ additionalFeatures:
     ساختمان نسبتاً نوساز با ورودی منظم
     اتاق‌ها دارای کمد دیواری
     تراس قابل استفاده و نورگیری چندجهته
-agent:
-  name: نازنین کریمی
-  phone: '09130000404'
-  whatsapp: '09130000404'
-  telegram: isfahan_home_demo_404
-  bale: isfahan_home_demo_404
+agent: isfahan_home_demo_404
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
 ---

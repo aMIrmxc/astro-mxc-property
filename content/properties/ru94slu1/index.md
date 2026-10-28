@@ -33,12 +33,7 @@ additionalFeatures:
         آشپزخانه با کابینت ام‌دی‌اف
         اتاق‌ها با پنجره رو به حیاط
         واحد کم‌متراژ با هزینه نگهداری مناسب
-agent:
-  name: حامد ابراهیمی
-  phone: '09130000240'
-  whatsapp: '09130000240'
-  telegram: hamed_ebrahimi_demo
-  bale: hamed_ebrahimi_demo
+agent: hamed_ebrahimi_demo
 indexInSearch: true
 adminNote: اطلاعات این آگهی نمونه و ساختگی است؛ پیش از انتشار با اطلاعات واقعی جایگزین شود.
 ---

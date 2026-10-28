@@ -33,12 +33,7 @@ additionalFeatures:
     نشیمن دلباز با نور عصرگاهی
     کمد دیواری در اتاق‌ها
     بالکن و پارکینگ اختصاصی
-agent:
-  name: مهسا براتی
-  phone: '09130000424'
-  whatsapp: '09130000424'
-  telegram: isfahan_home_demo_424
-  bale: isfahan_home_demo_424
+agent: isfahan_home_demo_424
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
 ---

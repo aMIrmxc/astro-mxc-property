@@ -33,12 +33,7 @@ additionalFeatures:
     واحد ساده و کم‌هزینه
     طبقه اول
     انباری برای وسایل اضافه
-agent:
-  name: رامین جواهری
-  phone: '09130000436'
-  whatsapp: '09130000436'
-  telegram: isfahan_home_demo_436
-  bale: isfahan_home_demo_436
+agent: isfahan_home_demo_436
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
 ---

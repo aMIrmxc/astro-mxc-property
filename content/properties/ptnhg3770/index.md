@@ -36,12 +36,7 @@ additionalFeatures:
     نما و لابی بازسازی شده در سال ۱۴۰۲
 images:
   - '@/assets/image/properties/ptnhg3770/images/0.webp'
-agent:
-  name: اشکان ملکی
-  phone: '09125566778'
-  whatsapp: '09125566778'
-  telegram: ashkan_valiasr
-  bale: ashkan_m
+agent: ashkan_valiasr
 instagramVideoLink: https://www.instagram.com/reel/example_valiasr_terrace
 indexInSearch: true
 adminNote: روی قیمت تا حد معقول پای معامله کارشناسی می‌شود. کلید در دفتر املاک است.

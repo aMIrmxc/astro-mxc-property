@@ -33,12 +33,7 @@ additionalFeatures:
     دسترسی مناسب به مسیرهای حمل‌ونقل شهری
     بالکن کوچک برای استفاده روزمره
     هزینه‌های شارژ با توافق مستأجر و مالک
-agent:
-  name: مریم کاویانی
-  phone: '09130000406'
-  whatsapp: '09130000406'
-  telegram: isfahan_home_demo_406
-  bale: isfahan_home_demo_406
+agent: isfahan_home_demo_406
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
 ---

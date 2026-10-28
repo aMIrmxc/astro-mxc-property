@@ -33,12 +33,7 @@ additionalFeatures:
     فضای پذیرایی مناسب دورهمی خانوادگی
     سه اتاق با کمد دیواری
     دسترسی مناسب به مسیرهای غرب شهر
-agent:
-  name: هلیا میرزایی
-  phone: '09130000426'
-  whatsapp: '09130000426'
-  telegram: isfahan_home_demo_426
-  bale: isfahan_home_demo_426
+agent: isfahan_home_demo_426
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
 ---

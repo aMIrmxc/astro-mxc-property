@@ -35,12 +35,7 @@ additionalFeatures:
     فاصله کم تا ساحل و مراکز تفریحی
 indexInSearch: true
 adminNote: کلید تحویل. بازدید در هر ساعتی مقدور است.
-agent:
-  name: خانم رادمهر
-  phone: '09305661195'
-  whatsapp: '09305118895'
-  telegram: melkeshomali
-  bale: melkeshomali
+agent: melkeshomali
 images:
   - '@/assets/image/properties/ritnilau/images/0.jpg'
   - '@/assets/image/properties/ritnilau/images/1.jpg'

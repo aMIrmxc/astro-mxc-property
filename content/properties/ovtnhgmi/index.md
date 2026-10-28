@@ -39,12 +39,7 @@ images:
   - '@/assets/image/properties/ovtnhgmi/images/1.webp'
   - '@/assets/image/properties/ovtnhgmi/images/2.webp'
   - '@/assets/image/properties/ovtnhgmi/images/3.webp'
-agent:
-  name: کامران بهرامی
-  phone: '09123456789'
-  whatsapp: '09123456789'
-  telegram: kamran_estate
-  bale: kamran_property
+agent: kamran_estate
 instagramVideoLink: https://www.instagram.com/reel/example_vanak_tower
 indexInSearch: true
 adminNote: بازدید فقط روزهای زوج از ساعت ۱۰ تا ۱۶ امکان‌پذیر است. هماهنگی از طریق واتساپ انجام شود.

@@ -1,8 +1,24 @@
 import { config, fields, collection, singleton } from '@keystatic/core';
 import citiesData from './src/data/cities.json';
 
+import agentsData from "./data/agents.json";
+
+// استخراج داینامیک لیست مشاورین جهت نمایش در فرم ثبت ملک
+const agentOptions = [
+  { label: "پیش‌فرض سایت (بدون مشاور اختصاصی)", value: "default" },
+  ...(Array.isArray(agentsData?.agents)
+    ? agentsData.agents.map((agent: any) => ({
+        label: `${agent.name} (${agent.id})`,
+        value: agent.id,
+      }))
+    : []),
+];
+
+
 // استخراج لیست استان‌ها از فایل JSON
 const provinces = citiesData.map(p => ({ label: p.name, value: p.name }));
+
+
 
 export default config({
   storage: {
@@ -175,6 +191,38 @@ export default config({
         ),
       },
     }),
+
+
+    agents: singleton({
+      label: "مشاورین املاک",
+      path: "data/agents",
+      format: { data: "json" },
+      schema: {
+        agents: fields.array(
+          fields.object({
+            id: fields.text({
+              label: "شناسه یکتا مشاور (انگلیسی و بدون فاصله، مثلاً: rezaei یا agent1)",
+              validation: { isRequired: true },
+            }),
+            name: fields.text({
+              label: "نام و نام خانوادگی",
+              validation: { isRequired: true },
+            }),
+            phone: fields.text({ label: "شماره تماس همراه" }),
+            telegram: fields.text({ label: "آیدی یا لینک تلگرام" }),
+            bale: fields.text({ label: "آیدی یا لینک بله" }),
+            whatsapp: fields.text({ label: "شماره یا لینک واتساپ" }),
+          }),
+          {
+            itemLabel: (props) =>
+              props.fields.name.value
+                ? `${props.fields.name.value} (${props.fields.id.value || "بدون شناسه"})`
+                : "مشاور جدید",
+            label: "فهرست مشاورین مجموعه",
+          }
+        ),
+      },
+    }),
   },
 
 collections: {
@@ -298,6 +346,14 @@ collections: {
           description: 'جزئیات دقیق‌تر ملک',
         }),
 
+                // ! فیلد انتخاب مشاور اختصاصی از میان مشاورین تعریف‌شده
+        agent: fields.select({
+          label: "مشاور مسئول ملک",
+          description: "در صورت انتخاب نکردن، اطلاعات اصلی سایت نمایش داده خواهد شد.",
+          options: agentOptions,
+          defaultValue: "default",
+        }),
+
         images: fields.array(
           fields.image({
             label: "⚠️ عکس ها را به صورت فشرده شده ارسال کنید.",
@@ -321,33 +377,7 @@ collections: {
         ),
 
 
-        agent: fields.object({
-        name: fields.text({
-          label: 'نام مشاور این آگهی (اختیاری)',
-          description: 'در صورت خالی بودن، عنوان سایت بجای نمایش اسم نمایش داده می‌شود.',
-
-        }),
-        phone: fields.text({
-          label: 'شماره تماس مستقیم (اختیاری)',
-          description: 'مثال: 09123456789',
-        }),
-        whatsapp: fields.text({
-          label: 'واتساپ (اختیاری)',
-          description: 'شماره یا لینک واتساپ مشاور',
-        }),
-        telegram: fields.text({
-          label: 'تلگرام (اختیاری)',
-          description: 'آیدی (بدون @ یا با @) یا لینک تلگرام',
-        }),
-        bale: fields.text({
-          label: 'بله (اختیاری)',
-          description: 'آیدی یا لینک بله',
-        }),
-        
-      }, {
-        label: 'اطلاعات مشاور اختصاصی آگهی',
-        description: 'در صورت تکمیل، اطلاعات این مشاور و راه‌های ارتباطی او جایگزین اطلاعات پیش‌فرض سایت در این آگهی می‌شود.',
-      }),
+           
 
 
 

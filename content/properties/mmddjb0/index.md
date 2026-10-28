@@ -34,12 +34,7 @@ additionalFeatures:
         پارکینگ و انباری اختصاصی
         آسانسور و آیفون تصویری
         کابینت‌های جادار و صفحه قابل شست‌وشو
-agent:
-  name: شبنم قاسمی
-  phone: '09130000249'
-  whatsapp: '09130000249'
-  telegram: shabnam_ghasemi_demo
-  bale: shabnam_ghasemi_demo
+agent: shabnam_ghasemi_demo
 indexInSearch: true
 adminNote: اطلاعات این آگهی نمونه و ساختگی است؛ پیش از انتشار با اطلاعات واقعی جایگزین شود.
 ---

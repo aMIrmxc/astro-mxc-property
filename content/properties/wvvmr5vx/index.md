@@ -33,12 +33,7 @@ additionalFeatures:
     پلان خوش‌چیدمان با نشیمن دلباز
     دسترسی راحت به فروشگاه‌ها و خدمات محلی
     ساختمان دارای مدیریت و مشاعات مرتب
-agent:
-  name: الهام رستگار
-  phone: '09130000402'
-  whatsapp: '09130000402'
-  telegram: isfahan_home_demo_402
-  bale: isfahan_home_demo_402
+agent: isfahan_home_demo_402
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
 ---

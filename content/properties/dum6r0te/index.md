@@ -33,12 +33,7 @@ additionalFeatures:
         پارکینگ اختصاصی و انباری مجزا
         آسانسور با دسترسی هم‌سطح ورودی
         فضای مناسب برای کمد دیواری در اتاق‌ها
-agent:
-  name: سارا موسوی
-  phone: '09130000232'
-  whatsapp: '09130000232'
-  telegram: sara_mousavi_demo
-  bale: sara_mousavi_demo
+agent: sara_mousavi_demo
 indexInSearch: true
 adminNote: اطلاعات این آگهی نمونه و ساختگی است؛ پیش از انتشار با اطلاعات واقعی جایگزین شود.
 ---

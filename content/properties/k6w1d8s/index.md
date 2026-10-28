@@ -34,12 +34,7 @@ additionalFeatures:
         آسانسور و انباری
         بالکن رو به فضای باز
         ورودی ساختمان مرتب و روشن
-agent:
-  name: سارا موسوی
-  phone: '09130000124'
-  whatsapp: '09130000124'
-  telegram: sara_mousavi_demo
-  bale: sara_mousavi_demo
+agent: sara_mousavi_demo
 indexInSearch: true
 ---
 

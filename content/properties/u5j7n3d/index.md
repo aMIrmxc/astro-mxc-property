@@ -34,12 +34,7 @@ additionalFeatures:
         پارکینگ و انباری اختصاصی
         آسانسور
         پنجره دوجداره و کابینت‌های جادار
-agent:
-  name: آیدا زمانی
-  phone: '09130000128'
-  whatsapp: '09130000128'
-  telegram: aida_zamani_demo
-  bale: aida_zamani_demo
+agent: aida_zamani_demo
 indexInSearch: true
 ---
 

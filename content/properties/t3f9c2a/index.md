@@ -33,12 +33,7 @@ additionalFeatures:
         پارکینگ و انباری
         آسانسور
         کابینت‌های ام‌دی‌اف و کمد دیواری
-agent:
-  name: پرهام کریمی
-  phone: '09130000127'
-  whatsapp: '09130000127'
-  telegram: parham_karimi_demo
-  bale: parham_karimi_demo
+agent: parham_karimi_demo
 indexInSearch: true
 ---
 

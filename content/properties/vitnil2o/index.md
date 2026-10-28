@@ -35,11 +35,7 @@ additionalFeatures:
     باغ مرکبات و درختان کهنسال
 indexInSearch: true
 adminNote: فروشنده به دلیل مهاجرت فوری. تخفیف جزئی پای معامله.
-agent:
-  name: مهندس علیرضا رضایی
-  whatsapp: '09121234567'
-  telegram: rezaei_realestate
-  bale: alireza_rezaei
+agent: rezaei_realestate
 images:
   - '@/assets/image/properties/vitnil2o/images/0.jpg'
   - '@/assets/image/properties/vitnil2o/images/1.jpg'

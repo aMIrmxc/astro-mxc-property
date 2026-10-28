@@ -34,12 +34,7 @@ additionalFeatures:
         آشپزخانه مستقل با کابینت ام‌دی‌اف
         طبقه اول با تعداد پله کم
         مناسب برای زوج یا خانواده کوچک
-agent:
-  name: سعید رفیعی
-  phone: '09130000248'
-  whatsapp: '09130000248'
-  telegram: saeed_rafiei_demo
-  bale: saeed_rafiei_demo
+agent: saeed_rafiei_demo
 indexInSearch: true
 adminNote: اطلاعات این آگهی نمونه و ساختگی است؛ پیش از انتشار با اطلاعات واقعی جایگزین شود.
 ---

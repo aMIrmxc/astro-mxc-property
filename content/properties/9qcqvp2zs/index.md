@@ -34,12 +34,7 @@ additionalFeatures:
         پارکینگ و انباری اختصاصی
         آسانسور و آیفون تصویری
         آشپزخانه بزرگ با کابینت‌های متعدد
-agent:
-  name: سمیه نیک‌روش
-  phone: '09130000245'
-  whatsapp: '09130000245'
-  telegram: somayeh_nikrosh_demo
-  bale: somayeh_nikrosh_demo
+agent: somayeh_nikrosh_demo
 indexInSearch: true
 adminNote: اطلاعات این آگهی نمونه و ساختگی است؛ پیش از انتشار با اطلاعات واقعی جایگزین شود.
 ---

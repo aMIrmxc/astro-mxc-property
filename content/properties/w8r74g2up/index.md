@@ -33,12 +33,7 @@ additionalFeatures:
     طبقه اول با دسترسی مستقیم
     بالکن کوچک
     مناسب خانواده کم‌جمعیت
-agent:
-  name: سحر فتحی
-  phone: '09130000428'
-  whatsapp: '09130000428'
-  telegram: isfahan_home_demo_428
-  bale: isfahan_home_demo_428
+agent: isfahan_home_demo_428
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
 ---

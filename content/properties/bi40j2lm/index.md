@@ -32,12 +32,7 @@ additionalFeatures:
     بالکن با چشم‌انداز بازتر
     آشپزخانه مستقل و جادار
     پارکینگ، آسانسور و انباری
-agent:
-  name: آتنا موسوی
-  phone: '09130000433'
-  whatsapp: '09130000433'
-  telegram: isfahan_home_demo_433
-  bale: isfahan_home_demo_433
+agent: isfahan_home_demo_433
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
 ---

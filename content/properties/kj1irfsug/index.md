@@ -32,12 +32,7 @@ additionalFeatures:
     متراژ خانوادگی با سه اتاق خواب
     نورگیری خوب در نشیمن
     تراس و امکانات کامل ساختمان
-agent:
-  name: فاطمه صبوری
-  phone: '09130000439'
-  whatsapp: '09130000439'
-  telegram: isfahan_home_demo_439
-  bale: isfahan_home_demo_439
+agent: isfahan_home_demo_439
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
 ---

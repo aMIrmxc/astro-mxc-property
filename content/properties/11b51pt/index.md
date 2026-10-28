@@ -34,12 +34,7 @@ additionalFeatures:
         پارکینگ و انباری اختصاصی
         آسانسور و ورودی مرتب
         کمد دیواری در هر دو اتاق
-agent:
-  name: بهاره احمدی
-  phone: '09130000241'
-  whatsapp: '09130000241'
-  telegram: bahareh_ahmadi_demo
-  bale: bahareh_ahmadi_demo
+agent: bahareh_ahmadi_demo
 indexInSearch: true
 adminNote: اطلاعات این آگهی نمونه و ساختگی است؛ پیش از انتشار با اطلاعات واقعی جایگزین شود.
 ---

@@ -34,10 +34,7 @@ additionalFeatures:
     شهرک با نگهبانی ۲۴ ساعته
 indexInSearch: true
 adminNote: کلید نزد نگهبانی است. فروش به صورت فول فرنیش انجام می‌شود.
-agent:
-  name: خانم سارا امیدوار
-  telegram: sara_villa_noshahr
-  bale: sara_villa_noshahr
+agent: sara_villa_noshahr
 images:
   - '@/assets/image/properties/ritnikyt/images/0.jpg'
   - '@/assets/image/properties/ritnikyt/images/1.jpg'

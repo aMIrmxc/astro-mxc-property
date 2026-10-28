@@ -33,12 +33,7 @@ additionalFeatures:
     پذیرایی بزرگ مناسب مهمانی خانوادگی
     اتاق خواب اصلی دارای کمد دیواری
     آسانسور و پارکینگ اختصاصی
-agent:
-  name: ترانه محسنی
-  phone: '09130000410'
-  whatsapp: '09130000410'
-  telegram: isfahan_home_demo_410
-  bale: isfahan_home_demo_410
+agent: isfahan_home_demo_410
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
 ---

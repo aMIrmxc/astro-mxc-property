@@ -33,12 +33,7 @@ additionalFeatures:
         آسانسور و پارکینگ اختصاصی
         انباری در طبقه منفی یک
         آشپزخانه با کابینت ام‌دی‌اف
-agent:
-  name: رضا جعفری
-  phone: '09130000237'
-  whatsapp: '09130000237'
-  telegram: reza_jafari_demo
-  bale: reza_jafari_demo
+agent: reza_jafari_demo
 indexInSearch: true
 adminNote: اطلاعات این آگهی نمونه و ساختگی است؛ پیش از انتشار با اطلاعات واقعی جایگزین شود.
 ---

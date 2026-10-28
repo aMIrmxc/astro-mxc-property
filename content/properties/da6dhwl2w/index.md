@@ -32,12 +32,7 @@ additionalFeatures:
     نزدیک مسیرهای اصلی شهر و خدمات روزمره
     پنجره‌های دوجداره
     پارکینگ و انباری قابل استفاده
-agent:
-  name: بردیا صادقی
-  phone: '09130000411'
-  whatsapp: '09130000411'
-  telegram: isfahan_home_demo_411
-  bale: isfahan_home_demo_411
+agent: isfahan_home_demo_411
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
 ---

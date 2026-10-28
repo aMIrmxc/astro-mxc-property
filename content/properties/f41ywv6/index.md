@@ -33,12 +33,7 @@ additionalFeatures:
         پارکینگ در محوطه ساختمان
         کابینت‌های ام‌دی‌اف با فضای ذخیره‌سازی
         واحد در طبقه اول با دسترسی پله‌ای کوتاه
-agent:
-  name: امیرحسین رستمی
-  phone: '09130000235'
-  whatsapp: '09130000235'
-  telegram: amirhossein_rostami_demo
-  bale: amirhossein_rostami_demo
+agent: amirhossein_rostami_demo
 indexInSearch: true
 adminNote: اطلاعات این آگهی نمونه و ساختگی است؛ پیش از انتشار با اطلاعات واقعی جایگزین شود.
 ---

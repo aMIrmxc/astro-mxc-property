@@ -34,12 +34,7 @@ additionalFeatures:
         آشپزخانه با کابینت ام‌دی‌اف
         واحد با نورگیری مناسب
         دسترسی نزدیک به خرید روزانه
-agent:
-  name: مجتبی یوسفی
-  phone: '09130000246'
-  whatsapp: '09130000246'
-  telegram: mojtaba_yousefi_demo
-  bale: mojtaba_yousefi_demo
+agent: mojtaba_yousefi_demo
 indexInSearch: true
 adminNote: اطلاعات این آگهی نمونه و ساختگی است؛ پیش از انتشار با اطلاعات واقعی جایگزین شود.
 ---

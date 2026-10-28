@@ -34,12 +34,7 @@ additionalFeatures:
         آسانسور
         آشپزخانه جمع‌وجور و کابینت‌شده
         نزدیکی به فروشگاه‌ها و مسیرهای اصلی
-agent:
-  name: نگار فلاح
-  phone: '09130000126'
-  whatsapp: '09130000126'
-  telegram: negar_fallah_demo
-  bale: negar_fallah_demo
+agent: negar_fallah_demo
 indexInSearch: true
 ---
 

@@ -33,12 +33,7 @@ additionalFeatures:
     واحد جمع‌وجور با اتاق‌های مستقل
     انباری اختصاصی
     مناسب خانواده کم‌جمعیت
-agent:
-  name: روژان جعفری
-  phone: '09130000416'
-  whatsapp: '09130000416'
-  telegram: isfahan_home_demo_416
-  bale: isfahan_home_demo_416
+agent: isfahan_home_demo_416
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
 ---

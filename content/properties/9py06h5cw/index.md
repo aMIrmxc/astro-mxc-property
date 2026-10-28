@@ -33,12 +33,7 @@ additionalFeatures:
     سه اتاق خواب و فضای پذیرایی مستقل
     تراس و انباری اختصاصی
     ساختمان دارای آسانسور
-agent:
-  name: کیارش فلاح
-  phone: '09130000434'
-  whatsapp: '09130000434'
-  telegram: isfahan_home_demo_434
-  bale: isfahan_home_demo_434
+agent: isfahan_home_demo_434
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
 ---

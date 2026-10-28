@@ -32,12 +32,7 @@ additionalFeatures:
     نقشه دوخوابه با فضای نشیمن یکپارچه
     پارکینگ و انباری
     کابینت‌های سالم و فضای کار آشپزخانه
-agent:
-  name: محمدحسین حاتمی
-  phone: '09130000429'
-  whatsapp: '09130000429'
-  telegram: isfahan_home_demo_429
-  bale: isfahan_home_demo_429
+agent: isfahan_home_demo_429
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
 ---

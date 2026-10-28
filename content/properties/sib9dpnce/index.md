@@ -32,12 +32,7 @@ additionalFeatures:
     واحد اقتصادی با یک اتاق خواب
     مناسب زوج یا سرمایه‌گذاری
     انباری مجزا
-agent:
-  name: پارسا قاسمی
-  phone: '09130000423'
-  whatsapp: '09130000423'
-  telegram: isfahan_home_demo_423
-  bale: isfahan_home_demo_423
+agent: isfahan_home_demo_423
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
 ---

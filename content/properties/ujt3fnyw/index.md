@@ -32,12 +32,7 @@ additionalFeatures:
     آشپزخانه پرنور با سطح کابینت کافی
     پارکینگ اختصاصی
     فضای نشیمن مناسب چیدمان مبلمان ال
-agent:
-  name: آرین سلیمانی
-  phone: '09130000417'
-  whatsapp: '09130000417'
-  telegram: isfahan_home_demo_417
-  bale: isfahan_home_demo_417
+agent: isfahan_home_demo_417
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
 ---

@@ -33,12 +33,7 @@ additionalFeatures:
     نورگیری مناسب اتاق‌ها
     دسترسی آسان به خدمات محلی
     پارکینگ برای یک خودرو
-agent:
-  name: شادی اکبری
-  phone: '09130000418'
-  whatsapp: '09130000418'
-  telegram: isfahan_home_demo_418
-  bale: isfahan_home_demo_418
+agent: isfahan_home_demo_418
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
 ---

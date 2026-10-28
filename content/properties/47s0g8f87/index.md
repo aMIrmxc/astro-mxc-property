@@ -33,12 +33,7 @@ additionalFeatures:
     مناسب زوج یا خانواده کوچک
     نقشه ساده و کم‌پرت
     انباری برای لوازم خانه
-agent:
-  name: ریحانه رضایی
-  phone: '09130000420'
-  whatsapp: '09130000420'
-  telegram: isfahan_home_demo_420
-  bale: isfahan_home_demo_420
+agent: isfahan_home_demo_420
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
 ---

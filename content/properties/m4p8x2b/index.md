@@ -34,12 +34,7 @@ additionalFeatures:
         پارکینگ و انباری
         آشپزخانه کابینت‌شده
         پنجره دوجداره
-agent:
-  name: الهام کریمی
-  phone: '09130000122'
-  whatsapp: '09130000122'
-  telegram: elham_karimi_demo
-  bale: elham_karimi_demo
+agent: elham_karimi_demo
 indexInSearch: true
 ---
 

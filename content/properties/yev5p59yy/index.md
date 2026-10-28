@@ -32,12 +32,7 @@ additionalFeatures:
     سه اتاق خواب و پذیرایی بزرگ
     آشپزخانه دارای کابینت جادار
     پارکینگ و انباری مستقل
-agent:
-  name: طاها کریمی
-  phone: '09130000425'
-  whatsapp: '09130000425'
-  telegram: isfahan_home_demo_425
-  bale: isfahan_home_demo_425
+agent: isfahan_home_demo_425
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
 ---

@@ -32,12 +32,7 @@ additionalFeatures:
     نقشه دوخوابه با تفکیک مناسب فضای عمومی و خصوصی
     بالکن با دسترسی از آشپزخانه
     دسترسی روزمره به فروشگاه‌ها
-agent:
-  name: امیرحسین امینی
-  phone: '09130000415'
-  whatsapp: '09130000415'
-  telegram: isfahan_home_demo_415
-  bale: isfahan_home_demo_415
+agent: isfahan_home_demo_415
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
 ---

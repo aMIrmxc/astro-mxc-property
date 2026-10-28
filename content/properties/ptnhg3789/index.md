@@ -36,12 +36,7 @@ additionalFeatures:
     هلی‌پد روی پشت‌بام با مجوز رسمی (مناسب مدیران عامل)
 images:
   - '@/assets/image/properties/ptnhg3789/images/0.webp'
-agent:
-  name: مهندس بهراد صدر
-  phone: '09128899001'
-  whatsapp: '09128899001'
-  telegram: behrad_corporate
-  bale: behrad_sadr
+agent: behrad_corporate
 instagramVideoLink: https://www.instagram.com/reel/example_argentin_hq
 indexInSearch: true
 adminNote: مختص شرکت‌های بازرگانی، هلدینگ‌ها و سفارتخانه‌ها. نیاز به ارائه رزومه شرکت جهت تایید هیئت مدیره ساختمان دارد.

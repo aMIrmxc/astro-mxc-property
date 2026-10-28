@@ -32,12 +32,7 @@ additionalFeatures:
     پذیرایی یکپارچه و قابل چیدمان
     بالکن کاربردی رو به فضای باز
     مناسب زوج یا سرمایه‌گذاری اجاره‌ای
-agent:
-  name: سامان یوسفی
-  phone: '09130000403'
-  whatsapp: '09130000403'
-  telegram: isfahan_home_demo_403
-  bale: isfahan_home_demo_403
+agent: isfahan_home_demo_403
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
 ---

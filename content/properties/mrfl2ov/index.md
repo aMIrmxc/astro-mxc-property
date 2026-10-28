@@ -33,12 +33,7 @@ additionalFeatures:
     دو اتاق خواب با کمد دیواری
     بالکن برای استفاده روزانه
     پارکینگ و آسانسور
-agent:
-  name: امید ملک‌پور
-  phone: '09130000440'
-  whatsapp: '09130000440'
-  telegram: isfahan_home_demo_440
-  bale: isfahan_home_demo_440
+agent: isfahan_home_demo_440
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
 ---

@@ -32,12 +32,7 @@ additionalFeatures:
     طبقه اول با دسترسی آسان
     انباری اختصاصی در مشاعات
     آشپزخانه دارای فضای مناسب برای میز کار
-agent:
-  name: پرهام شریفی
-  phone: '09130000405'
-  whatsapp: '09130000405'
-  telegram: isfahan_home_demo_405
-  bale: isfahan_home_demo_405
+agent: isfahan_home_demo_405
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
 ---

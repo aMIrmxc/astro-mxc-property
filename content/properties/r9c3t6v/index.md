@@ -33,12 +33,7 @@ additionalFeatures:
         بالکن کاربردی
         نورگیری از سمت جنوبی
         فضای نشیمن قابل چیدمان
-agent:
-  name: مهدی نادری
-  phone: '09130000123'
-  whatsapp: '09130000123'
-  telegram: mehdi_naderi_demo
-  bale: mehdi_naderi_demo
+agent: mehdi_naderi_demo
 indexInSearch: true
 ---
 

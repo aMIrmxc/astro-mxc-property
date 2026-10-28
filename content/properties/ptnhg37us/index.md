@@ -39,12 +39,7 @@ images:
   - '@/assets/image/properties/ptnhg37us/images/0.webp'
   - '@/assets/image/properties/ptnhg37us/images/1.webp'
   - '@/assets/image/properties/ptnhg37us/images/2.webp'
-agent:
-  name: مهندس سارا محمدی
-  phone: '09129876543'
-  whatsapp: '09129876543'
-  telegram: sara_jordan_admin
-  bale: sara_mohammadi_real
+agent: sara_jordan_admin
 instagramVideoLink: https://www.instagram.com/reel/example_jordan_office
 indexInSearch: true
 adminNote: امکان تبدیل رهن به اجاره وجود دارد. کلید نزد مشاور است. بازدید در تمام روزهای هفته با هماهنگی قبلی.

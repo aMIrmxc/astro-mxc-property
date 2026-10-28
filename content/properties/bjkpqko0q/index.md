@@ -34,12 +34,7 @@ additionalFeatures:
         بالکن قابل استفاده
         پارکینگ، آسانسور و انباری
         آشپزخانه با فضای مناسب برای میز کار
-agent:
-  name: فرزانه مرادی
-  phone: '09130000243'
-  whatsapp: '09130000243'
-  telegram: farzaneh_moradi_demo
-  bale: farzaneh_moradi_demo
+agent: farzaneh_moradi_demo
 indexInSearch: true
 adminNote: اطلاعات این آگهی نمونه و ساختگی است؛ پیش از انتشار با اطلاعات واقعی جایگزین شود.
 ---

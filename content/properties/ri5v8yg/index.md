@@ -34,12 +34,7 @@ additionalFeatures:
         آشپزخانه با کابینت‌های جادار
         پنجره دوجداره
         مناسب برای زوج یا خانواده کم‌جمعیت
-agent:
-  name: محمدرضا صالحی
-  phone: '09130000242'
-  whatsapp: '09130000242'
-  telegram: mohammadreza_salehi_demo
-  bale: mohammadreza_salehi_demo
+agent: mohammadreza_salehi_demo
 indexInSearch: true
 adminNote: اطلاعات این آگهی نمونه و ساختگی است؛ پیش از انتشار با اطلاعات واقعی جایگزین شود.
 ---

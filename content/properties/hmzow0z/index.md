@@ -33,12 +33,7 @@ additionalFeatures:
         پارکینگ اختصاصی و انباری مجزا
         لابی ورودی تمیز و دوربین مداربسته
         آشپزخانه جادار با کابینت‌های متعدد
-agent:
-  name: الهام نادری
-  phone: '09130000236'
-  whatsapp: '09130000236'
-  telegram: elham_naderi_demo
-  bale: elham_naderi_demo
+agent: elham_naderi_demo
 indexInSearch: true
 adminNote: اطلاعات این آگهی نمونه و ساختگی است؛ پیش از انتشار با اطلاعات واقعی جایگزین شود.
 ---

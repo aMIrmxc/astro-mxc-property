@@ -34,12 +34,7 @@ additionalFeatures:
         آسانسور
         آشپزخانه با فضای کابینت مناسب
         پنجره‌های دوجداره در اتاق‌ها
-agent:
-  name: پویا زمانی
-  phone: '09130000250'
-  whatsapp: '09130000250'
-  telegram: pouya_zamani_demo
-  bale: pouya_zamani_demo
+agent: pouya_zamani_demo
 indexInSearch: true
 adminNote: اطلاعات این آگهی نمونه و ساختگی است؛ پیش از انتشار با اطلاعات واقعی جایگزین شود.
 ---

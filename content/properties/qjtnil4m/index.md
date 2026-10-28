@@ -34,10 +34,7 @@ additionalFeatures:
     تراس بزرگ با مبلمان فضای باز
 indexInSearch: true
 adminNote: فایل زیر قیمت منطقه! فروشنده پول‌لازم.
-agent:
-  name: خانم اعتمادی
-  telegram: etemadi_villa
-  bale: etemadi_villa
+agent: etemadi_villa
 images:
   - '@/assets/image/properties/qjtnil4m/images/0.jpg'
   - '@/assets/image/properties/qjtnil4m/images/1.jpg'

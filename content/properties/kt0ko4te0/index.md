@@ -33,12 +33,7 @@ additionalFeatures:
         انباری مستقل در همکف
         آشپزخانه با کابینت ام‌دی‌اف
         دسترسی سریع به نانوایی و خرید روزانه
-agent:
-  name: پیمان کریمی
-  phone: '09130000233'
-  whatsapp: '09130000233'
-  telegram: peyman_karimi_demo
-  bale: peyman_karimi_demo
+agent: peyman_karimi_demo
 indexInSearch: true
 adminNote: اطلاعات این آگهی نمونه و ساختگی است؛ پیش از انتشار با اطلاعات واقعی جایگزین شود.
 ---

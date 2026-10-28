@@ -159,6 +159,36 @@ export default config({
         ),
       },
     }),
+    agents: singleton({
+      label: "مشاورین املاک",
+      path: "data/agents",
+      format: { data: "json" },
+      schema: {
+        agents: fields.array(
+          fields.object({
+            id: fields.text({
+              label: "شناسه یکتا مشاور (انگلیسی و بدون فاصله، مثلاً: rezaei یا agent1)",
+              validation: { isRequired: true },
+            }),
+            name: fields.text({
+              label: "نام و نام خانوادگی",
+              validation: { isRequired: true },
+            }),
+            phone: fields.text({ label: "شماره تماس همراه" }),
+            telegram: fields.text({ label: "آیدی یا لینک تلگرام" }),
+            bale: fields.text({ label: "آیدی یا لینک بله" }),
+            whatsapp: fields.text({ label: "شماره یا لینک واتساپ" }),
+          }),
+          {
+            itemLabel: (props) =>
+              props.fields.name.value
+                ? `${props.fields.name.value} (${props.fields.id.value || "بدون شناسه"})`
+                : "مشاور جدید",
+            label: "فهرست مشاورین مجموعه",
+          }
+        ),
+      },
+    }),
     about: singleton({
       label: 'درباره ما (About)',
       path: 'data/pages/about',
@@ -193,36 +223,7 @@ export default config({
     }),
 
 
-    agents: singleton({
-      label: "مشاورین املاک",
-      path: "data/agents",
-      format: { data: "json" },
-      schema: {
-        agents: fields.array(
-          fields.object({
-            id: fields.text({
-              label: "شناسه یکتا مشاور (انگلیسی و بدون فاصله، مثلاً: rezaei یا agent1)",
-              validation: { isRequired: true },
-            }),
-            name: fields.text({
-              label: "نام و نام خانوادگی",
-              validation: { isRequired: true },
-            }),
-            phone: fields.text({ label: "شماره تماس همراه" }),
-            telegram: fields.text({ label: "آیدی یا لینک تلگرام" }),
-            bale: fields.text({ label: "آیدی یا لینک بله" }),
-            whatsapp: fields.text({ label: "شماره یا لینک واتساپ" }),
-          }),
-          {
-            itemLabel: (props) =>
-              props.fields.name.value
-                ? `${props.fields.name.value} (${props.fields.id.value || "بدون شناسه"})`
-                : "مشاور جدید",
-            label: "فهرست مشاورین مجموعه",
-          }
-        ),
-      },
-    }),
+    
   },
 
 collections: {

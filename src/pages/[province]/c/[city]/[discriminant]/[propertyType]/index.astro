@@ -69,7 +69,7 @@ const alpineDataPromises = properties.map(async (p) => {
 		tf: p.data.totalFloors ?? null,
 		i: optimizedImage,
 		u: `/properties/${p.id}`,
-		pi: p.data.pinned,
+		pi: Boolean(p.data.pinned),
 	};
 });
 
@@ -100,58 +100,58 @@ const titleMap: Record<string, string> = {
 	>
 		<section class="mx-auto max-w-7xl">
 			<!-- هدر صفحه -->
-			<div class="border-accent/20 mb-10 border-b pb-5">
+			<div class="border-accent/20 mb-8 border-b pb-5">
 				<h1 class="text-accent-2 flex items-center gap-2 text-2xl font-bold md:text-3xl">
-					<Icon name="mdi:home-search" class="text-accent h-8 w-8" />
+					<Icon name="mdi:home-search" class="text-accent h-8 w-8 shrink-0" />
 					آگهی‌های {titleMap[discriminant] || discriminant}
 					{titleMap[propertyType] || propertyType} در {city}
 				</h1>
-				<p class="text-muted mt-2">
-					<span x-text="filteredProperties.length"></span> ملک یافت شد
+				<p class="text-muted mt-2 text-sm">
+					<span class="font-bold text-accent" x-text="filteredPropertiesList.length"></span> ملک یافت شد
 				</p>
 			</div>
 
-			<div class="grid gap-8 sm:grid-cols-[1fr_3fr] sm:gap-x-8 sm:gap-y-16">
-				<!-- سایدبار فیلترها (بدون sticky تا با اسکرول حرکت کند و با فواصل فشرده‌تر) -->
+			<div class="grid items-start gap-8 lg:grid-cols-[280px_1fr] xl:grid-cols-[320px_1fr]">
+				<!-- سایدبار فیلترها (چسبان در هنگام اسکرول با قابلیت اسکرول داخلی هوشمند) -->
 				<aside
-					class="bg-surface border-accent/10 order-1 h-fit rounded-xl border p-4 sm:p-5 sm:col-start-1 sm:row-start-1"
+					class="bg-surface border-accent/15 sticky top-24 self-start order-1 w-full rounded-2xl border p-4 sm:p-5 shadow-sm backdrop-blur-md max-h-[calc(100vh-7rem)] overflow-y-auto"
 				>
-					<h2 class="text-accent-2 mb-4 flex items-center gap-2 text-lg font-bold">
-						<Icon name="mdi:filter-variant" class="text-muted h-5 w-5" />
+					<h2 class="text-accent-2 mb-4 flex items-center gap-2 text-base sm:text-lg font-bold">
+						<Icon name="mdi:filter-variant" class="text-accent h-5 w-5" />
 						فیلتر پیشرفته
 					</h2>
 
-					<div class="space-y-4">
+					<div class="space-y-4 text-xs sm:text-sm">
 						<div>
-							<label class="text-muted mb-1.5 block text-s  font-medium">حداقل متراژ (متر)</label>
+							<label class="text-muted mb-1.5 block font-medium">حداقل متراژ (متر)</label>
 							<input
 								type="text"
 								x-model="tempFilters.minArea"
 								@input="formatNumberInput('minArea', $event)"
 								inputmode="numeric"
-								class="bg-background border-accent/30 focus:border-accent w-full rounded border px-3 py-1.5 text-sm transition-colors outline-none"
+								class="bg-background border-accent/25 focus:border-accent text-accent-2 w-full rounded-lg border px-3 py-2 transition outline-none"
 								placeholder="مثلا: 80"
 							/>
 						</div>
 
 						<!-- فیلتر منطقه شهرداری -->
 						<div>
-							<label class="text-muted mb-1.5 block text-s  font-medium">منطقه شهرداری</label>
+							<label class="text-muted mb-1.5 block font-medium">منطقه شهرداری</label>
 							<input
 								type="text"
 								x-model="tempFilters.district"
 								@input="tempFilters.district = toEnNum($event.target.value).replace(/[^\d]/g, '')"
 								inputmode="numeric"
-								class="bg-background border-accent/30 focus:border-accent w-full rounded border px-3 py-1.5 text-sm transition-colors outline-none"
+								class="bg-background border-accent/25 focus:border-accent text-accent-2 w-full rounded-lg border px-3 py-2 transition outline-none"
 								placeholder="مثلا: 1"
 							/>
 						</div>
 
 						<div>
-							<label class="text-muted mb-1.5 block text-s  font-medium">تعداد اتاق</label>
+							<label class="text-muted mb-1.5 block font-medium">تعداد اتاق</label>
 							<select
 								x-model="tempFilters.rooms"
-								class="bg-background border-accent/30 focus:border-accent w-full rounded border px-3 py-1.5 text-sm outline-none"
+								class="bg-background border-accent/25 focus:border-accent text-accent-2 w-full rounded-lg border px-3 py-2 outline-none cursor-pointer"
 							>
 								<option value="">همه</option>
 								<option value="1">1 خوابه</option>
@@ -160,43 +160,42 @@ const titleMap: Record<string, string> = {
 							</select>
 						</div>
 
-						
-
-						<!-- فیلتر طبقه (حداقل و حداکثر در یک خط) -->
+						<!-- فیلتر طبقه -->
 						<div class="grid grid-cols-2 gap-3">
 							<div>
-								<label class="text-muted mb-1.5 block text-s  font-medium">حداقل طبقه</label>
+								<label class="text-muted mb-1.5 block font-medium">حداقل طبقه</label>
 								<input
 									type="text"
 									x-model="tempFilters.minFloor"
 									@input="tempFilters.minFloor = toEnNum($event.target.value).replace(/[^\d]/g, '')"
 									inputmode="numeric"
-									class="bg-background border-accent/30 focus:border-accent w-full rounded border px-3 py-1.5 text-sm transition-colors outline-none"
-									placeholder="مثلا: 2"
+									class="bg-background border-accent/25 focus:border-accent text-accent-2 w-full rounded-lg border px-3 py-2 transition outline-none"
+									placeholder="مثلا: 1"
 								/>
 							</div>
 							<div>
-								<label class="text-muted mb-1.5 block text-s  font-medium">حداکثر طبقه</label>
+								<label class="text-muted mb-1.5 block font-medium">حداکثر طبقه</label>
 								<input
 									type="text"
 									x-model="tempFilters.maxFloor"
 									@input="tempFilters.maxFloor = toEnNum($event.target.value).replace(/[^\d]/g, '')"
 									inputmode="numeric"
-									class="bg-background border-accent/30 focus:border-accent w-full rounded border px-3 py-1.5 text-sm transition-colors outline-none"
-									placeholder="مثلا: 2"
+									class="bg-background border-accent/25 focus:border-accent text-accent-2 w-full rounded-lg border px-3 py-2 transition outline-none"
+									placeholder="مثلا: 5"
 								/>
 							</div>
 						</div>
 
 						<div>
-							<label class="text-muted mb-1.5 block text-s  font-medium">
+							<label class="text-muted mb-1.5 block font-medium">
 								{isRent ? "حداکثر ودیعه" : "حداکثر قیمت"} (تومان)
 							</label>
-							<div class="flex items-center gap-2">
+							<div class="flex items-center gap-1.5">
 								<button
 									type="button"
 									@click="stepValue('maxPrice', 'down')"
-									class="border-accent/30 text-accent hover:bg-muted/20 flex h-[34px] w-9 items-center justify-center rounded border text-base font-bold transition-colors"
+									aria-label="کاهش قیمت"
+									class="border-accent/25 text-accent hover:bg-accent hover:text-white flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border font-bold transition-all active:scale-95 cursor-pointer"
 								>
 									-
 								</button>
@@ -205,13 +204,14 @@ const titleMap: Record<string, string> = {
 									x-model="tempFilters.maxPrice"
 									@input="formatNumberInput('maxPrice', $event)"
 									inputmode="numeric"
-									class="bg-background border-accent/30 focus:border-accent w-full rounded border px-2 py-1.5 text-center text-sm transition-colors outline-none"
+									class="bg-background border-accent/25 focus:border-accent text-accent-2 w-full rounded-lg border px-2 py-2 text-center transition outline-none"
 									placeholder="مبلغ به تومان"
 								/>
 								<button
 									type="button"
 									@click="stepValue('maxPrice', 'up')"
-									class="border-accent/30 text-accent hover:bg-muted/20 flex h-[34px] w-9 items-center justify-center rounded border text-base font-bold transition-colors"
+									aria-label="افزایش قیمت"
+									class="border-accent/25 text-accent hover:bg-accent hover:text-white flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border font-bold transition-all active:scale-95 cursor-pointer"
 								>
 									+
 								</button>
@@ -221,14 +221,15 @@ const titleMap: Record<string, string> = {
 						{
 							isRent && (
 								<div>
-									<label class="text-muted mb-1.5 block text-s  font-medium">
+									<label class="text-muted mb-1.5 block font-medium">
 										حداکثر اجاره ماهیانه (تومان)
 									</label>
-									<div class="flex items-center gap-2">
+									<div class="flex items-center gap-1.5">
 										<button
 											type="button"
 											@click="stepValue('maxMonthlyRent', 'down')"
-											class="border-accent/30 text-accent hover:bg-muted/20 flex h-[34px] w-9 items-center justify-center rounded border text-base font-bold transition-colors"
+											aria-label="کاهش اجاره"
+											class="border-accent/25 text-accent hover:bg-accent hover:text-white flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border font-bold transition-all active:scale-95 cursor-pointer"
 										>
 											-
 										</button>
@@ -237,13 +238,14 @@ const titleMap: Record<string, string> = {
 											x-model="tempFilters.maxMonthlyRent"
 											@input="formatNumberInput('maxMonthlyRent', $event)"
 											inputmode="numeric"
-											class="bg-background border-accent/30 focus:border-accent w-full rounded border px-2 py-1.5 text-center text-sm transition-colors outline-none"
+											class="bg-background border-accent/25 focus:border-accent text-accent-2 w-full rounded-lg border px-2 py-2 text-center transition outline-none"
 											placeholder="مبلغ به تومان"
 										/>
 										<button
 											type="button"
 											@click="stepValue('maxMonthlyRent', 'up')"
-											class="border-accent/30 text-accent hover:bg-muted/20 flex h-[34px] w-9 items-center justify-center rounded border text-base font-bold transition-colors"
+											aria-label="افزایش اجاره"
+											class="border-accent/25 text-accent hover:bg-accent hover:text-white flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border font-bold transition-all active:scale-95 cursor-pointer"
 										>
 											+
 										</button>
@@ -252,39 +254,40 @@ const titleMap: Record<string, string> = {
 							)
 						}
 
-						
-						<button
-							@click="applyFilters()"
-							class="bg-accent text-background hover:bg-accent-2 mt-2 w-full rounded py-2 text-sm font-bold transition-colors"
-						>
-							اعمال فیلترها
-						</button>
-						<button
-							@click="resetFilters()"
-							class="text-accent hover:text-accent-2 border-accent mt-2 w-full rounded border py-2 text-sm transition-colors"
-						>
-							حذف فیلترها
-						</button>
+						<div class="pt-2 space-y-2">
+							<button
+								@click="applyFilters()"
+								class="bg-accent text-white hover:brightness-110 active:scale-[0.98] w-full rounded-lg py-2.5 font-bold transition duration-200 cursor-pointer shadow-sm hover:shadow"
+							>
+								اعمال فیلترها
+							</button>
+							<button
+								@click="resetFilters()"
+								class="border-accent/30 text-accent hover:bg-accent hover:text-white active:scale-[0.98] w-full rounded-lg border py-2.5 font-medium transition duration-200 cursor-pointer"
+							>
+								حذف فیلترها
+							</button>
+						</div>
 					</div>
 				</aside>
 
 				<!-- لیست آگهی‌ها -->
-				<section id="property-list" class="order-2 sm:col-start-2 sm:row-start-1">
-					<div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-2">
+				<section id="property-list" class="order-2 w-full">
+					<div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-2">
 						<template x-for="prop in displayedProperties" :key="prop.id">
 							<a
 								:href="prop.u"
 								target="_blank"
 								rel="noopener noreferrer"
-								class="group bg-surface border-accent/10 hover:border-accent/50 flex flex-col overflow-hidden rounded-xl border transition-colors"
+								class="group bg-surface border-accent/15 hover:border-accent/50 hover:shadow-lg flex flex-col overflow-hidden rounded-2xl border transition-all duration-300"
 							>
-								<!-- بخش تصویر با شرایط کنترلی Alpine -->
+								<!-- بخش تصویر -->
 								<div class="bg-muted/20 relative aspect-video w-full overflow-hidden">
 									<template x-if="prop.i">
 										<img
 											:src="prop.i"
 											:alt="prop.t"
-											class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+											class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
 											loading="lazy"
 											decoding="async"
 											width="400"
@@ -292,7 +295,6 @@ const titleMap: Record<string, string> = {
 										/>
 									</template>
 
-									<!-- نمایش آیکون در صورت عدم وجود عکس -->
 									<template x-if="!prop.i">
 										<div class="flex h-full w-full items-center justify-center text-gray-400">
 											<Icon name="mdi:image-off-outline" class="h-12 w-12" />
@@ -301,51 +303,55 @@ const titleMap: Record<string, string> = {
 
 									<template x-if="prop.pi">
 										<span
-											class="bg-accent text-white absolute top-2 right-2 rounded px-2 py-1 text-xs"
-											>ویژه</span
+											class="bg-accent text-white font-medium shadow-md absolute top-3 right-3 rounded-md px-2.5 py-1 text-xs tracking-wider"
 										>
+											ویژه
+										</span>
 									</template>
 								</div>
 
-								<div class="flex flex-grow flex-col p-4">
-									<h3 class="text-accent-2 mb-2 line-clamp-1 text-lg font-bold" x-text="prop.t">
+								<div class="flex flex-grow flex-col p-4 sm:p-5">
+									<h3 class="text-accent-2 mb-2 line-clamp-1 text-base sm:text-lg font-bold group-hover:text-accent transition-colors" x-text="prop.t">
 									</h3>
-									<div class="text-accent mb-4 font-bold">
+
+									<div class="text-accent mb-4 font-bold text-sm sm:text-base">
 										<span
 											x-text="(dealType === 'sale' ? 'قیمت: ' : 'ودیعه: ') + formatPrice(prop.p) + ' تومان'"
 										></span>
 										<template x-if="prop.r > 0">
 											<span
-												class="text-muted mr-2 block"
+												class="text-muted block text-xs sm:text-sm mt-1"
 												x-text="'اجاره: ' + formatPrice(prop.r) + ' تومان'"></span>
 										</template>
 									</div>
 
 									<div
-										class="text-muted border-accent/10 mt-auto flex flex-wrap items-center gap-4 border-t pt-4 text-sm"
+										class="text-muted border-accent/10 mt-auto flex flex-wrap items-center gap-3 sm:gap-4 border-t pt-4 text-xs sm:text-sm"
 									>
-										<span class="flex items-center gap-1">
-											<Icon name="mdi:texture-box" class="h-4 w-4" />
-											<span x-text="prop.a + ' متر'"></span>
-										</span>
+										<template x-if="prop.a">
+											<span class="flex items-center gap-1">
+												<Icon name="mdi:texture-box" class="h-4 w-4 shrink-0 text-accent" />
+												<span x-text="prop.a + ' متر'"></span>
+											</span>
+										</template>
 
 										<template x-if="prop.b !== null && prop.b > 0">
 											<span class="flex items-center gap-1">
-												<Icon name="mdi:bed" class="h-4 w-4" />
-												<span x-text="prop.b + ' اتاق'"></span>
+												<Icon name="mdi:bed" class="h-4 w-4 shrink-0 text-accent" />
+												<span x-text="prop.b + ' خواب'"></span>
 											</span>
 										</template>
 
 										<template x-if="prop.d !== null">
 											<span class="flex items-center gap-1">
-												<Icon name="mdi:map-marker-outline" class="h-4 w-4" />
+												<Icon name="mdi:map-marker-outline" class="h-4 w-4 shrink-0 text-accent" />
 												<span x-text="'منطقه ' + prop.d"></span>
 											</span>
 										</template>
 
 										<template x-if="prop.f !== null">
 											<span class="flex items-center gap-1">
-												<Icon name="mdi:stairs-up" class="h-4 w-4" />
+												<Icon name="mdi:stairs-up" class="h-4 w-4 shrink-0 text-accent" />
 												<span
 													x-text="'طبقه ' + (prop.f === 0 ? 'همکف' : prop.f) + (prop.tf ? ' از ' + prop.tf : '')"
 												></span>
@@ -358,26 +364,26 @@ const titleMap: Record<string, string> = {
 					</div>
 
 					<div
-						x-show="filteredProperties.length === 0"
-						class="text-muted py-12 text-center"
+						x-show="filteredPropertiesList.length === 0"
+						class="text-muted py-16 text-center text-sm sm:text-base"
 						x-cloak
 					>
-						هیچ ملکی با این مشخصات یافت نشد.
+						هیچ ملکی با مشخصات انتخابی شما یافت نشد.
 					</div>
 
 					<div x-show="hasMore" x-intersect="loadMore()" class="flex justify-center py-10">
-						<span class="text-muted flex items-center gap-2">
-							<Icon name="mdi:loading" class="h-5 w-5 animate-spin" />
+						<span class="text-muted flex items-center gap-2 text-sm">
+							<Icon name="mdi:loading" class="h-5 w-5 animate-spin text-accent" />
 							در حال بارگذاری آگهی‌های بیشتر...
 						</span>
 					</div>
 
 					<div
-						x-show="!hasMore && filteredProperties.length > 0"
-						class="text-muted py-10 text-center"
+						x-show="!hasMore && filteredPropertiesList.length > 0"
+						class="text-muted py-10 text-center text-xs sm:text-sm"
 						x-cloak
 					>
-						همه آگهی‌ها نمایش داده شد.
+						تمامی آگهی‌ها نمایش داده شدند.
 					</div>
 				</section>
 			</div>
@@ -404,6 +410,7 @@ const titleMap: Record<string, string> = {
 			itemsPerPage: 12,
 			currentPage: 1,
 
+			filteredPropertiesList: [],
 			displayedProperties: [],
 
 			tempFilters: {
@@ -426,23 +433,10 @@ const titleMap: Record<string, string> = {
 			},
 
 			init() {
-				this.displayedProperties = this.filteredProperties.slice(0, this.itemsPerPage);
+				this.recomputeFiltered();
 			},
 
-			get isFilterActive() {
-				const f = this.activeFilters;
-				return Boolean(
-					f.minArea ||
-					f.maxPrice ||
-					(this.dealType === "rent" && f.maxMonthlyRent) ||
-					f.rooms ||
-					f.district ||
-					f.minFloor ||
-					f.maxFloor
-				);
-			},
-
-			get filteredProperties() {
+			recomputeFiltered() {
 				let result = this.allProperties;
 				const f = this.activeFilters;
 
@@ -450,7 +444,7 @@ const titleMap: Record<string, string> = {
 
 				if (f.minArea) {
 					const min = parseNum(f.minArea);
-					if (min > 0) result = result.filter((p) => p.a >= min);
+					if (min > 0) result = result.filter((p) => (p.a || 0) >= min);
 				}
 				if (f.maxPrice) {
 					const max = parseNum(f.maxPrice);
@@ -468,41 +462,35 @@ const titleMap: Record<string, string> = {
 					}
 				}
 
-				// فیلتر منطقه شهرداری
 				if (f.district !== "") {
 					const dist = parseNum(f.district);
 					result = result.filter((p) => p.d !== null && p.d === dist);
 				}
 
-				// فیلتر حداقل طبقه
 				if (f.minFloor !== "") {
 					const minF = parseNum(f.minFloor);
 					result = result.filter((p) => p.f !== null && p.f >= minF);
 				}
 
-				// فیلتر حداکثر طبقه
 				if (f.maxFloor !== "") {
 					const maxF = parseNum(f.maxFloor);
 					result = result.filter((p) => p.f !== null && p.f <= maxF);
 				}
 
-				// در حالت معمولی (عدم اعمال فیلتر)، آگهی‌های ویژه پین‌شده در بالا قرار می‌گیرند
-				if (!this.isFilterActive) {
-					result = [...result].sort((a, b) => (b.pi ? 1 : 0) - (a.pi ? 1 : 0));
-				}
-
-				return result;
+				// مرتب‌سازی پایدار: آگهی‌های ویژه در هر بازه و با هر فیلتری همواره در صدر قرار می‌گیرند
+				this.filteredPropertiesList = [...result].sort((a, b) => (b.pi ? 1 : 0) - (a.pi ? 1 : 0));
+				this.displayedProperties = this.filteredPropertiesList.slice(0, this.currentPage * this.itemsPerPage);
 			},
 
 			get hasMore() {
-				return this.displayedProperties.length < this.filteredProperties.length;
+				return this.displayedProperties.length < this.filteredPropertiesList.length;
 			},
 
 			loadMore() {
 				if (this.hasMore) {
 					this.currentPage++;
 					const end = this.currentPage * this.itemsPerPage;
-					this.displayedProperties = this.filteredProperties.slice(0, end);
+					this.displayedProperties = this.filteredPropertiesList.slice(0, end);
 				}
 			},
 
@@ -530,7 +518,7 @@ const titleMap: Record<string, string> = {
 			applyFilters() {
 				this.activeFilters = JSON.parse(JSON.stringify(this.tempFilters));
 				this.currentPage = 1;
-				this.displayedProperties = this.filteredProperties.slice(0, this.itemsPerPage);
+				this.recomputeFiltered();
 			},
 
 			resetFilters() {
@@ -553,7 +541,7 @@ const titleMap: Record<string, string> = {
 					maxFloor: "",
 				};
 				this.currentPage = 1;
-				this.displayedProperties = this.filteredProperties.slice(0, this.itemsPerPage);
+				this.recomputeFiltered();
 			},
 
 			formatPrice(num) {

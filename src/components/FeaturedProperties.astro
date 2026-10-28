@@ -10,7 +10,7 @@ interface Props {
 	showViewAll?: boolean;
 }
 
-const { title = "آگهی‌های ویژه املاک", maxItems = 12, showViewAll = false } = Astro.props;
+const { title = "آگهی‌های ویژه املاک", maxItems = 12, showViewAll = true } = Astro.props;
 
 // محدودیت رندر در DOM برای سبک ماندن صفحه
 const TOTAL_RENDER_LIMIT = 24;
@@ -46,10 +46,10 @@ const dealTypes = { sale: "فروش", rent: "رهن و اجاره" };
 		{
 			showViewAll && (
 				<a
-					href="/properties"
+					href="/featured"
 					class="text-accent hover:text-accent/80 hidden items-center gap-1 text-sm font-semibold transition-colors sm:flex"
 				>
-					مشاهده همه آگهی‌ها
+					مشاهده همه آگهی‌های ویژه
 					<Icon name="mdi:arrow-left" class="h-4 w-4" />
 				</a>
 			)
@@ -192,12 +192,12 @@ const dealTypes = { sale: "فروش", rent: "رهن و اجاره" };
 		{showViewAll && (
 			<div class="js-mobile-view-all sm:hidden" style="display: none;">
 				<Button 
-					href="/properties" 
+					href="/featured" 
 					variant="primary" 
 					icon="mdi:arrow-left" 
 					class="mt-10"
 				>
-					ورود به صفحه تمام آگهی‌ها
+					ورود به صفحه تمام آگهی‌های ویژه
 				</Button>
 			</div>
 		)}

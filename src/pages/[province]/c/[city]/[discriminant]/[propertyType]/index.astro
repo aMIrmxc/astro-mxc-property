@@ -6,6 +6,7 @@ import { getImage } from "astro:assets";
 import PageLayout from "@/layouts/Base.astro";
 
 import { getAllProperties, getUniquePropertyPaths, sortPropertiesByDate } from "@/data/property";
+import { toPersianDigits } from "@/utils/numbers";
 
 export const getStaticPaths = (async () => {
 	const allProperties = await getAllProperties();
@@ -107,12 +108,12 @@ const titleMap: Record<string, string> = {
 					{titleMap[propertyType] || propertyType} در {city}
 				</h1>
 				<p class="text-muted mt-2 text-sm">
-					<span class="font-bold text-accent" x-text="filteredPropertiesList.length"></span> ملک یافت شد
+					<span class="font-bold text-accent" x-text="toFa(filteredPropertiesList.length)"></span> ملک یافت شد
 				</p>
 			</div>
 
 			<div class="grid items-start gap-8 lg:grid-cols-[280px_1fr] xl:grid-cols-[320px_1fr]">
-				<!-- سایدبار فیلترها (در موبایل استاتیک و بدون حرکت، فقط در دسکتاپ با فاصله استاندارد sticky می‌شود) -->
+				<!-- سایدبار فیلترها -->
 				<aside
 					class="bg-surface border-accent/15 relative order-1 w-full rounded-2xl border p-4 sm:p-5 shadow-sm lg:sticky lg:top-6 lg:self-start lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto"
 				>
@@ -130,7 +131,7 @@ const titleMap: Record<string, string> = {
 								@input="formatNumberInput('minArea', $event)"
 								inputmode="numeric"
 								class="bg-background border-accent/25 focus:border-accent text-accent-2 w-full rounded-lg border px-3 py-2 transition outline-none"
-								placeholder="مثلا: 80"
+								placeholder="مثلا: ۸۰"
 							/>
 						</div>
 
@@ -140,10 +141,10 @@ const titleMap: Record<string, string> = {
 							<input
 								type="text"
 								x-model="tempFilters.district"
-								@input="tempFilters.district = toEnNum($event.target.value).replace(/[^\d]/g, '')"
+								@input="formatDistrictInput($event)"
 								inputmode="numeric"
 								class="bg-background border-accent/25 focus:border-accent text-accent-2 w-full rounded-lg border px-3 py-2 transition outline-none"
-								placeholder="مثلا: 1"
+								placeholder="مثلا: ۱"
 							/>
 						</div>
 
@@ -154,9 +155,9 @@ const titleMap: Record<string, string> = {
 								class="bg-background border-accent/25 focus:border-accent text-accent-2 w-full rounded-lg border px-3 py-2 outline-none cursor-pointer"
 							>
 								<option value="">همه</option>
-								<option value="1">1 خوابه</option>
-								<option value="2">2 خوابه</option>
-								<option value="3">3 خوابه به بالا</option>
+								<option value="1">۱ خوابه</option>
+								<option value="2">۲ خوابه</option>
+								<option value="3">۳ خوابه به بالا</option>
 							</select>
 						</div>
 
@@ -167,10 +168,10 @@ const titleMap: Record<string, string> = {
 								<input
 									type="text"
 									x-model="tempFilters.minFloor"
-									@input="tempFilters.minFloor = toEnNum($event.target.value).replace(/[^\d]/g, '')"
+									@input="tempFilters.minFloor = toFa(toEnNum($event.target.value).replace(/[^\d]/g, ''))"
 									inputmode="numeric"
 									class="bg-background border-accent/25 focus:border-accent text-accent-2 w-full rounded-lg border px-3 py-2 transition outline-none"
-									placeholder="مثلا: 1"
+									placeholder="مثلا: ۱"
 								/>
 							</div>
 							<div>
@@ -178,10 +179,10 @@ const titleMap: Record<string, string> = {
 								<input
 									type="text"
 									x-model="tempFilters.maxFloor"
-									@input="tempFilters.maxFloor = toEnNum($event.target.value).replace(/[^\d]/g, '')"
+									@input="tempFilters.maxFloor = toFa(toEnNum($event.target.value).replace(/[^\d]/g, ''))"
 									inputmode="numeric"
 									class="bg-background border-accent/25 focus:border-accent text-accent-2 w-full rounded-lg border px-3 py-2 transition outline-none"
-									placeholder="مثلا: 5"
+									placeholder="مثلا: ۵"
 								/>
 							</div>
 						</div>
@@ -327,25 +328,25 @@ const titleMap: Record<string, string> = {
 												<template x-if="prop.a">
 													<span class="flex items-center gap-1">
 														<Icon name="mdi:texture-box" class="h-4 w-4 shrink-0 text-accent" />
-														<span x-text="prop.a + ' متر'"></span>
+														<span x-text="toFa(prop.a) + ' متر'"></span>
 													</span>
 												</template>
 												<template x-if="prop.b !== null && prop.b > 0">
 													<span class="flex items-center gap-1">
 														<Icon name="mdi:bed" class="h-4 w-4 shrink-0 text-accent" />
-														<span x-text="prop.b + ' خواب'"></span>
+														<span x-text="toFa(prop.b) + ' خواب'"></span>
 													</span>
 												</template>
-												<template x-if="prop.d !== null">
+												<template x-if="prop.d !== null && prop.d !== ''">
 													<span class="flex items-center gap-1">
 														<Icon name="mdi:map-marker-outline" class="h-4 w-4 shrink-0 text-accent" />
-														<span x-text="'منطقه ' + prop.d"></span>
+														<span x-text="'منطقه ' + toFa(prop.d)"></span>
 													</span>
 												</template>
-												<template x-if="prop.f !== null">
+												<template x-if="prop.f !== null && prop.f !== ''">
 													<span class="flex items-center gap-1">
 														<Icon name="mdi:stairs-up" class="h-4 w-4 shrink-0 text-accent" />
-														<span x-text="'طبقه ' + (prop.f === 0 ? 'همکف' : prop.f) + (prop.tf ? ' از ' + prop.tf : '')"></span>
+														<span x-text="'طبقه ' + (prop.f === 0 ? 'همکف' : toFa(prop.f)) + (prop.tf ? ' از ' + toFa(prop.tf) : '')"></span>
 													</span>
 												</template>
 											</div>
@@ -356,7 +357,7 @@ const titleMap: Record<string, string> = {
 						</div>
 					</template>
 
-					<!-- بخش سایر آگهی‌ها (در خط جداگانه پس از آگهی‌های ویژه) -->
+					<!-- بخش سایر آگهی‌ها -->
 					<template x-if="regularProperties.length > 0">
 						<div>
 							<template x-if="pinnedProperties.length > 0">
@@ -406,25 +407,25 @@ const titleMap: Record<string, string> = {
 												<template x-if="prop.a">
 													<span class="flex items-center gap-1">
 														<Icon name="mdi:texture-box" class="h-4 w-4 shrink-0 text-accent" />
-														<span x-text="prop.a + ' متر'"></span>
+														<span x-text="toFa(prop.a) + ' متر'"></span>
 													</span>
 												</template>
 												<template x-if="prop.b !== null && prop.b > 0">
 													<span class="flex items-center gap-1">
 														<Icon name="mdi:bed" class="h-4 w-4 shrink-0 text-accent" />
-														<span x-text="prop.b + ' خواب'"></span>
+														<span x-text="toFa(prop.b) + ' خواب'"></span>
 													</span>
 												</template>
-												<template x-if="prop.d !== null">
+												<template x-if="prop.d !== null && prop.d !== ''">
 													<span class="flex items-center gap-1">
 														<Icon name="mdi:map-marker-outline" class="h-4 w-4 shrink-0 text-accent" />
-														<span x-text="'منطقه ' + prop.d"></span>
+														<span x-text="'منطقه ' + toFa(prop.d)"></span>
 													</span>
 												</template>
-												<template x-if="prop.f !== null">
+												<template x-if="prop.f !== null && prop.f !== ''">
 													<span class="flex items-center gap-1">
 														<Icon name="mdi:stairs-up" class="h-4 w-4 shrink-0 text-accent" />
-														<span x-text="'طبقه ' + (prop.f === 0 ? 'همکف' : prop.f) + (prop.tf ? ' از ' + prop.tf : '')"></span>
+														<span x-text="'طبقه ' + (prop.f === 0 ? 'همکف' : toFa(prop.f)) + (prop.tf ? ' از ' + toFa(prop.tf) : '')"></span>
 													</span>
 												</template>
 											</div>
@@ -465,16 +466,32 @@ const titleMap: Record<string, string> = {
 	</div>
 </PageLayout>
 
-<!-- لاجیک Alpine برای فیلتر و Infinite Scroll -->
+<!-- لاجیک Alpine برای فیلتر و Infinite Scroll با پشتیبانی کامل ارقام فارسی -->
 <script is:inline>
-	const toEnNum = (str) => {
-		if (!str) return str;
-		return str.toString().replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d));
+	const PERSIAN_DIGITS = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
+	const ARABIC_DIGITS = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+
+	const toFaNum = (val) => {
+		if (val === null || val === undefined || val === "") return "";
+		return val
+			.toString()
+			.replace(/[0-9]/g, (char) => PERSIAN_DIGITS[Number(char)] ?? char)
+			.replace(/[٠-٩]/g, (char) => PERSIAN_DIGITS[ARABIC_DIGITS.indexOf(char)] ?? char);
 	};
 
-	const formatWithCommas = (num) => {
+	const toEnNum = (str) => {
+		if (!str) return "";
+		return str
+			.toString()
+			.replace(/[۰-۹]/g, (d) => PERSIAN_DIGITS.indexOf(d).toString())
+			.replace(/[٠-٩]/g, (d) => ARABIC_DIGITS.indexOf(d).toString());
+	};
+
+	const formatWithCommasFa = (num) => {
 		if (!num && num !== 0) return "";
-		return new Intl.NumberFormat("en-US").format(Number(num));
+		const clean = Number(toEnNum(num).replace(/[^\d.-]/g, ""));
+		if (isNaN(clean)) return "";
+		return new Intl.NumberFormat("fa-IR").format(clean);
 	};
 
 	document.addEventListener("alpine:init", () => {
@@ -510,6 +527,10 @@ const titleMap: Record<string, string> = {
 
 			init() {
 				this.recomputeFiltered();
+			},
+
+			toFa(val) {
+				return toFaNum(val);
 			},
 
 			recomputeFiltered() {
@@ -560,7 +581,6 @@ const titleMap: Record<string, string> = {
 
 			updateDisplayed() {
 				this.displayedProperties = this.filteredPropertiesList.slice(0, this.currentPage * this.itemsPerPage);
-				// تفکیک آگهی‌های ویژه و آگهی‌های عادی
 				this.pinnedProperties = this.displayedProperties.filter((p) => p.pi);
 				this.regularProperties = this.displayedProperties.filter((p) => !p.pi);
 			},
@@ -578,9 +598,13 @@ const titleMap: Record<string, string> = {
 
 			formatNumberInput(field, event) {
 				let val = event.target.value;
-				val = toEnNum(val);
-				val = val.replace(/[^\d]/g, "");
-				this.tempFilters[field] = val ? formatWithCommas(val) : "";
+				val = toEnNum(val).replace(/[^\d]/g, "");
+				this.tempFilters[field] = val ? formatWithCommasFa(val) : "";
+			},
+
+			formatDistrictInput(event) {
+				let val = toEnNum(event.target.value).replace(/[^\d]/g, "");
+				this.tempFilters.district = val ? toFaNum(val) : "";
 			},
 
 			stepValue(field, direction) {
@@ -594,7 +618,7 @@ const titleMap: Record<string, string> = {
 				} else {
 					currentVal = Math.max(0, currentVal - stepAmount);
 				}
-				this.tempFilters[field] = formatWithCommas(currentVal);
+				this.tempFilters[field] = currentVal ? formatWithCommasFa(currentVal) : "";
 			},
 
 			applyFilters() {
@@ -602,7 +626,6 @@ const titleMap: Record<string, string> = {
 				this.currentPage = 1;
 				this.recomputeFiltered();
 
-				// اسکرول نرم و خودکار به بالای بخش لیست آگهی‌ها
 				const target = document.getElementById("results-top");
 				if (target) {
 					target.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -638,7 +661,7 @@ const titleMap: Record<string, string> = {
 			},
 
 			formatPrice(num) {
-				if (!num) return "توافقی";
+				if (!num || num === 0) return "توافقی";
 				return new Intl.NumberFormat("fa-IR").format(num);
 			},
 		}));

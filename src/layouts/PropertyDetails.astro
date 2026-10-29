@@ -7,6 +7,7 @@ import Slider from "@/components/Slider.astro";
 import { siteUrl } from "@/data/settings";
 import infoData from "../../data/info.json";
 import agentsData from "../../data/agents.json";
+import { toPersianDigits, formatPersianPrice } from "@/utils/numbers";
 
 interface Props {
 	property: CollectionEntry<"properties">;
@@ -17,22 +18,16 @@ const { data } = property;
 
 // ۱. توابع و دیکشنری‌ها
 const toPersianDate = (date: Date) => {
-	return new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+	const formatted = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
 		year: "numeric",
 		month: "long",
 		day: "numeric",
 	}).format(date);
+	return toPersianDigits(formatted);
 };
 
 const propertyTypes = { apartment: " آپارتمان", villa: " ویلایی", commercial: " تجاری/اداری" };
 const dealTypes = { sale: " فروش", rent: " رهن و اجاره" };
-
-const formatPrice = (price?: number | null) => (price ? price.toLocaleString("fa-IR") : "توافقی");
-// تابع تبدیل ارقام انگلیسی به فارسی
-const toFa = (val: number | string | null | undefined): string => {
-	if (val == null) return "";
-	return String(val).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)] ?? d);
-};
 
 // ۲. ساخت خودکار SEO Description
 const features: string[] = [];
@@ -42,22 +37,28 @@ if (data.hasStorage) features.push("انباری");
 if (data.hasBalcony) features.push("بالکن");
 const featuresText = features.length > 0 ? `دارای ${features.join("، ")}` : "";
 
-const locationText = [data.region.province, data.region.city, data.district]
+const locationText = [
+	data.region.province,
+	data.region.city,
+	data.district ? `منطقه ${toPersianDigits(data.district)}` : null,
+]
 	.filter(Boolean)
 	.join("، ");
+
 const floorText =
 	data.floor !== null && data.floor !== undefined
-		? `طبقه ${data.floor === 0 ? "همکف" : data.floor}${data.totalFloors ? ` از ${data.totalFloors}` : ""}`
+		? `طبقه ${data.floor === 0 ? "همکف" : toPersianDigits(data.floor)}${data.totalFloors ? ` از ${toPersianDigits(data.totalFloors)}` : ""}`
 		: "";
-const yearText = data.yearBuilt ? `ساخت ${data.yearBuilt}` : "";
+
+const yearText = data.yearBuilt ? `ساخت ${toPersianDigits(data.yearBuilt)}` : "";
 
 const priceDetail =
 	data.deal.discriminant === "sale"
-		? `قیمت: ${data.deal.value.price} تومان`
-		: `ودیعه: ${data.deal.value.deposit} تومان | اجاره: ${data.deal.value.monthlyRent} تومان`;
+		? `قیمت: ${data.deal.value.price ? `${formatPersianPrice(data.deal.value.price)} تومان` : "توافقی"}`
+		: `ودیعه: ${formatPersianPrice(data.deal.value.deposit)} تومان | اجاره: ${formatPersianPrice(data.deal.value.monthlyRent)} تومان`;
 
 const autoDescription = [
-	`${dealTypes[data.deal.discriminant]} ${propertyTypes[data.propertyType]} ${data.area} متری${data.rooms ? `، ${data.rooms} خواب` : ""}`,
+	`${dealTypes[data.deal.discriminant]} ${propertyTypes[data.propertyType]} ${data.area ? `${toPersianDigits(data.area)} متری` : ""}${data.rooms ? `، ${toPersianDigits(data.rooms)} خواب` : ""}`.trim(),
 	`در ${locationText}`,
 	floorText || null,
 	yearText || null,
@@ -70,6 +71,7 @@ const autoDescription = [
 const title = data.title;
 const description =
 	autoDescription.length > 160 ? `${autoDescription.slice(0, 157)}...` : autoDescription;
+
 //! بررسی فیلد indexInSearch: اگر false بود، noindex برابر true می‌شود
 //! اگر در فایل md تعریف نشده بود، به دلیل default(true) در content.config.ts، مقدارش true است و noindex می‌شود false
 const noindex = data.indexInSearch === false;
@@ -111,7 +113,7 @@ if (yearText) shareSpecs.push(`سال ${yearText}`);
 const shareLines = [
 	`🏡 ${dealTypes[data.deal.discriminant]} ${propertyTypes[data.propertyType]}: ${data.title}`,
 	`📍 موقعیت: ${locationText}`,
-	`📐 متراژ: ${data.area} متر${data.rooms ? ` | ${data.rooms} خواب` : ""}`,
+	data.area ? `📐 متراژ: ${toPersianDigits(data.area)} متر${data.rooms ? ` | ${toPersianDigits(data.rooms)} خواب` : ""}` : null,
 	shareSpecs.length > 0 ? `🏢 مشخصات: ${shareSpecs.join(" | ")}` : null,
 	features.length > 0 ? `✨ امکانات: ${features.join("، ")}` : null,
 	data.additionalFeatures?.documentStatus
@@ -132,7 +134,7 @@ const selectedAgent =
 		: null;
 
 // ! بررسی اینکه آیا برای این ملک مشاور اختصاصی ثبت شده است یا خیر
-const agentData : any = selectedAgent || {};
+const agentData: any = selectedAgent || {};
 const hasCustomAgent = Boolean(
 	agentData.name?.trim() ||
 	agentData.phone?.trim() ||
@@ -154,9 +156,9 @@ const cleanAgentPhone = agentPhone ? agentPhone.replace(/\s+/g, "") : null;
 const priceText =
 	data.deal.discriminant === "sale"
 		? data.deal.value.price
-			? `قیمت: ${formatPrice(data.deal.value.price)} تومان`
+			? `قیمت: ${formatPersianPrice(data.deal.value.price)} تومان`
 			: "قیمت: توافقی"
-		: `رهن: ${formatPrice(data.deal.value.deposit)} تومان | اجاره: ${formatPrice(data.deal.value.monthlyRent)} تومان`;
+		: `رهن: ${formatPersianPrice(data.deal.value.deposit)} تومان | اجاره: ${formatPersianPrice(data.deal.value.monthlyRent)} تومان`;
 
 const starterMessage = `سلام، در رابطه با این ملک پیام می‌دهم:
 کد آگهی: ${property.id}
@@ -262,7 +264,7 @@ const directChatButtons = [
 						data.district && (
 							<li class="flex items-center">
 								<Icon name="mdi:chevron-left" class="mx-1 h-4 w-4" />
-								<span class="text-gray-700 dark:text-gray-200">منطقه {toFa(data.district)}</span>
+								<span class="text-gray-700 dark:text-gray-200">منطقه {toPersianDigits(data.district)}</span>
 							</li>
 						)
 					}
@@ -313,7 +315,7 @@ const directChatButtons = [
 														>
 															<Image
 																src={img.src}
-																alt={img.alt || `تصویر ${index + 1}`}
+																alt={img.alt || `تصویر ${toPersianDigits(index + 1)}`}
 																class="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
 															/>
 														</a>
@@ -331,7 +333,7 @@ const directChatButtons = [
 												>
 													<Image
 														src={img.src}
-														alt={img.alt || `تصویر ${index + 2}`}
+														alt={img.alt || `تصویر ${toPersianDigits(index + 2)}`}
 														class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
 													/>
 												</a>
@@ -349,7 +351,7 @@ const directChatButtons = [
 													/>
 													<div class="absolute inset-0 flex items-center justify-center bg-gray-900/60 transition-colors group-hover:bg-gray-900/70">
 														<span class="z-10 text-lg font-bold text-white">
-															+{data.images.length - 4} عکس
+															+{toPersianDigits(data.images.length - 4)} عکس
 														</span>
 													</div>
 												</a>
@@ -403,7 +405,7 @@ const directChatButtons = [
 									<Icon name="mdi:map-marker-outline" class="text-accent h-5 w-5" />
 									<span>
 										{data.region.province}، {data.region.city}
-										{data.district && `، منطقه ${toFa(data.district)}`}
+										{data.district && `، منطقه ${toPersianDigits(data.district)}`}
 									</span>
 								</div>
 							</div>
@@ -438,7 +440,7 @@ const directChatButtons = [
 										<Icon name="mdi:expand-all" class="text-accent mx-auto mb-1 h-8 w-8" />
 										<div class="text-sm text-gray-500 dark:text-gray-400">متراژ</div>
 										<div class="font-bold text-gray-900 dark:text-white">
-											{toFa(data.area)} متر
+											{toPersianDigits(data.area)} متر
 										</div>
 									</div>
 								)
@@ -448,7 +450,7 @@ const directChatButtons = [
 									<div class="text-center">
 										<Icon name="mdi:bed-king-outline" class="text-accent mx-auto mb-1 h-8 w-8" />
 										<div class="text-sm text-gray-500 dark:text-gray-400">اتاق خواب</div>
-										<div class="font-bold text-gray-900 dark:text-white">{toFa(data.rooms)}</div>
+										<div class="font-bold text-gray-900 dark:text-white">{toPersianDigits(data.rooms)}</div>
 									</div>
 								)
 							}
@@ -458,7 +460,7 @@ const directChatButtons = [
 										<Icon name="mdi:home-floor-1" class="text-accent mx-auto mb-1 h-8 w-8" />
 										<div class="text-sm text-gray-500 dark:text-gray-400">طبقه</div>
 										<div class="font-bold text-gray-900 dark:text-white">
-											{toFa(data.floor)} {data.totalFloors ? `از ${toFa(data.totalFloors)}` : ""}
+											{data.floor === 0 ? "همکف" : toPersianDigits(data.floor)} {data.totalFloors ? `از ${toPersianDigits(data.totalFloors)}` : ""}
 										</div>
 									</div>
 								)
@@ -469,7 +471,7 @@ const directChatButtons = [
 										<Icon name="mdi:calendar-clock" class="text-accent mx-auto mb-1 h-8 w-8" />
 										<div class="text-sm text-gray-500 dark:text-gray-400">سال ساخت</div>
 										<div class="font-bold text-gray-900 dark:text-white">
-											{toFa(data.yearBuilt)}
+											{toPersianDigits(data.yearBuilt)}
 										</div>
 									</div>
 								)
@@ -667,7 +669,7 @@ const directChatButtons = [
 								data.deal.discriminant === "sale" ? (
 									<div class="text-accent text-2xl font-extrabold">
 										{data.deal.value.price
-											? `${formatPrice(data.deal.value.price)} تومان`
+											? `${formatPersianPrice(data.deal.value.price)} تومان`
 											: "توافقی"}
 									</div>
 								) : (
@@ -677,7 +679,7 @@ const directChatButtons = [
 												<span class="text-sm font-normal text-gray-500 dark:text-gray-400">
 													رهن:
 												</span>{" "}
-												{formatPrice(data.deal.value.deposit)} تومان
+												{formatPersianPrice(data.deal.value.deposit)} تومان
 											</div>
 										)}
 										{data.deal.value.monthlyRent !== null &&
@@ -686,7 +688,7 @@ const directChatButtons = [
 													<span class="text-sm font-normal text-gray-500 dark:text-gray-400">
 														اجاره:
 													</span>{" "}
-													{formatPrice(data.deal.value.monthlyRent)} تومان
+													{formatPersianPrice(data.deal.value.monthlyRent)} تومان
 												</div>
 											)}
 									</div>
@@ -767,7 +769,7 @@ const directChatButtons = [
 												title="تماس تلفنی با مشاور این ملک"
 											>
 												<Icon name="mdi:phone" class="h-5 w-5 shrink-0" />
-												<span>تماس مستقیم با مشاور : {agentPhone}</span>
+												<span>تماس مستقیم با مشاور : {toPersianDigits(agentPhone)}</span>
 											</a>
 										)}
 									</div>

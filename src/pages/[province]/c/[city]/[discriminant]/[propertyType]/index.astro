@@ -611,7 +611,7 @@ const titleMap: Record<string, string> = {
 				let rawVal = toEnNum(this.tempFilters[field] || "0").replace(/[^\d]/g, "");
 				let currentVal = Number(rawVal) || 0;
 
-				const stepAmount = field === "maxMonthlyRent" ? 1000000 : 500000000;
+				const stepAmount = field === "maxMonthlyRent" ? 1000000 : 100000000;
 
 				if (direction === "up") {
 					currentVal += stepAmount;

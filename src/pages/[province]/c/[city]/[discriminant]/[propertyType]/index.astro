@@ -100,7 +100,7 @@ const titleMap: Record<string, string> = {
 	>
 		<section class="mx-auto max-w-7xl">
 			<!-- هدر صفحه -->
-			<div class="border-accent/20 mb-8 border-b pb-5">
+			<div id="results-top" class="border-accent/20 mb-8 border-b pb-5 scroll-mt-28">
 				<h1 class="text-accent-2 flex items-center gap-2 text-2xl font-bold md:text-3xl">
 					<Icon name="mdi:home-search" class="text-accent h-8 w-8 shrink-0" />
 					آگهی‌های {titleMap[discriminant] || discriminant}
@@ -112,9 +112,9 @@ const titleMap: Record<string, string> = {
 			</div>
 
 			<div class="grid items-start gap-8 lg:grid-cols-[280px_1fr] xl:grid-cols-[320px_1fr]">
-				<!-- سایدبار فیلترها (چسبان در هنگام اسکرول با قابلیت اسکرول داخلی هوشمند) -->
+				<!-- سایدبار فیلترها (در موبایل استاتیک و بدون حرکت، فقط در دسکتاپ با فاصله استاندارد sticky می‌شود) -->
 				<aside
-					class="bg-surface border-accent/15 sticky top-24 self-start order-1 w-full rounded-2xl border p-4 sm:p-5 shadow-sm backdrop-blur-md max-h-[calc(100vh-7rem)] overflow-y-auto"
+					class="bg-surface border-accent/15 relative order-1 w-full rounded-2xl border p-4 sm:p-5 shadow-sm lg:sticky lg:top-6 lg:self-start lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto"
 				>
 					<h2 class="text-accent-2 mb-4 flex items-center gap-2 text-base sm:text-lg font-bold">
 						<Icon name="mdi:filter-variant" class="text-accent h-5 w-5" />
@@ -195,7 +195,7 @@ const titleMap: Record<string, string> = {
 									type="button"
 									@click="stepValue('maxPrice', 'down')"
 									aria-label="کاهش قیمت"
-									class="border-accent/25 text-accent hover:bg-accent hover:text-white flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border font-bold transition-all active:scale-95 cursor-pointer"
+									class="border-accent/30 text-accent hover:bg-accent hover:text-white flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border font-bold transition-all active:scale-95 cursor-pointer"
 								>
 									-
 								</button>
@@ -211,7 +211,7 @@ const titleMap: Record<string, string> = {
 									type="button"
 									@click="stepValue('maxPrice', 'up')"
 									aria-label="افزایش قیمت"
-									class="border-accent/25 text-accent hover:bg-accent hover:text-white flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border font-bold transition-all active:scale-95 cursor-pointer"
+									class="border-accent/30 text-accent hover:bg-accent hover:text-white flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border font-bold transition-all active:scale-95 cursor-pointer"
 								>
 									+
 								</button>
@@ -229,7 +229,7 @@ const titleMap: Record<string, string> = {
 											type="button"
 											@click="stepValue('maxMonthlyRent', 'down')"
 											aria-label="کاهش اجاره"
-											class="border-accent/25 text-accent hover:bg-accent hover:text-white flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border font-bold transition-all active:scale-95 cursor-pointer"
+											class="border-accent/30 text-accent hover:bg-accent hover:text-white flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border font-bold transition-all active:scale-95 cursor-pointer"
 										>
 											-
 										</button>
@@ -245,7 +245,7 @@ const titleMap: Record<string, string> = {
 											type="button"
 											@click="stepValue('maxMonthlyRent', 'up')"
 											aria-label="افزایش اجاره"
-											class="border-accent/25 text-accent hover:bg-accent hover:text-white flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border font-bold transition-all active:scale-95 cursor-pointer"
+											class="border-accent/30 text-accent hover:bg-accent hover:text-white flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border font-bold transition-all active:scale-95 cursor-pointer"
 										>
 											+
 										</button>
@@ -273,96 +273,169 @@ const titleMap: Record<string, string> = {
 
 				<!-- لیست آگهی‌ها -->
 				<section id="property-list" class="order-2 w-full">
-					<div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-2">
-						<template x-for="prop in displayedProperties" :key="prop.id">
-							<a
-								:href="prop.u"
-								target="_blank"
-								rel="noopener noreferrer"
-								class="group bg-surface border-accent/15 hover:border-accent/50 hover:shadow-lg flex flex-col overflow-hidden rounded-2xl border transition-all duration-300"
-							>
-								<!-- بخش تصویر -->
-								<div class="bg-muted/20 relative aspect-video w-full overflow-hidden">
-									<template x-if="prop.i">
-										<img
-											:src="prop.i"
-											:alt="prop.t"
-											class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-											loading="lazy"
-											decoding="async"
-											width="400"
-											height="225"
-										/>
-									</template>
+					<!-- بخش آگهی‌های ویژه (در صورت وجود) -->
+					<template x-if="pinnedProperties.length > 0">
+						<div class="mb-10">
+							<div class="mb-4 flex items-center gap-2">
+								<span class="bg-accent/10 text-accent border border-accent/20 flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold">
+									<Icon name="mdi:star" class="h-4 w-4 text-accent" />
+									آگهی‌های ویژه
+								</span>
+								<div class="bg-accent/20 h-[1px] flex-grow"></div>
+							</div>
 
-									<template x-if="!prop.i">
-										<div class="flex h-full w-full items-center justify-center text-gray-400">
-											<Icon name="mdi:image-off-outline" class="h-12 w-12" />
-										</div>
-									</template>
-
-									<template x-if="prop.pi">
-										<span
-											class="bg-accent text-white font-medium shadow-md absolute top-3 right-3 rounded-md px-2.5 py-1 text-xs tracking-wider"
-										>
-											ویژه
-										</span>
-									</template>
-								</div>
-
-								<div class="flex flex-grow flex-col p-4 sm:p-5">
-									<h3 class="text-accent-2 mb-2 line-clamp-1 text-base sm:text-lg font-bold group-hover:text-accent transition-colors" x-text="prop.t">
-									</h3>
-
-									<div class="text-accent mb-4 font-bold text-sm sm:text-base">
-										<span
-											x-text="(dealType === 'sale' ? 'قیمت: ' : 'ودیعه: ') + formatPrice(prop.p) + ' تومان'"
-										></span>
-										<template x-if="prop.r > 0">
-											<span
-												class="text-muted block text-xs sm:text-sm mt-1"
-												x-text="'اجاره: ' + formatPrice(prop.r) + ' تومان'"></span>
-										</template>
-									</div>
-
-									<div
-										class="text-muted border-accent/10 mt-auto flex flex-wrap items-center gap-3 sm:gap-4 border-t pt-4 text-xs sm:text-sm"
+							<div class="grid gap-6 sm:grid-cols-2">
+								<template x-for="prop in pinnedProperties" :key="prop.id">
+									<a
+										:href="prop.u"
+										target="_blank"
+										rel="noopener noreferrer"
+										class="group bg-surface border-accent/20 hover:border-accent hover:shadow-lg flex flex-col overflow-hidden rounded-2xl border transition-all duration-300"
 									>
-										<template x-if="prop.a">
-											<span class="flex items-center gap-1">
-												<Icon name="mdi:texture-box" class="h-4 w-4 shrink-0 text-accent" />
-												<span x-text="prop.a + ' متر'"></span>
+										<div class="bg-muted/20 relative aspect-video w-full overflow-hidden">
+											<template x-if="prop.i">
+												<img
+													:src="prop.i"
+													:alt="prop.t"
+													class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+													loading="lazy"
+													decoding="async"
+													width="400"
+													height="225"
+												/>
+											</template>
+											<template x-if="!prop.i">
+												<div class="flex h-full w-full items-center justify-center text-gray-400">
+													<Icon name="mdi:image-off-outline" class="h-12 w-12" />
+												</div>
+											</template>
+											<span class="bg-accent text-white font-medium shadow-md absolute top-3 right-3 rounded-md px-2.5 py-1 text-xs tracking-wider">
+												ویژه
 											</span>
-										</template>
+										</div>
 
-										<template x-if="prop.b !== null && prop.b > 0">
-											<span class="flex items-center gap-1">
-												<Icon name="mdi:bed" class="h-4 w-4 shrink-0 text-accent" />
-												<span x-text="prop.b + ' خواب'"></span>
-											</span>
-										</template>
+										<div class="flex flex-grow flex-col p-4 sm:p-5">
+											<h3 class="text-accent-2 mb-2 line-clamp-1 text-base sm:text-lg font-bold group-hover:text-accent transition-colors" x-text="prop.t"></h3>
+											<div class="text-accent mb-4 font-bold text-sm sm:text-base">
+												<span x-text="(dealType === 'sale' ? 'قیمت: ' : 'ودیعه: ') + formatPrice(prop.p) + ' تومان'"></span>
+												<template x-if="prop.r > 0">
+													<span class="text-muted block text-xs sm:text-sm mt-1" x-text="'اجاره: ' + formatPrice(prop.r) + ' تومان'"></span>
+												</template>
+											</div>
 
-										<template x-if="prop.d !== null">
-											<span class="flex items-center gap-1">
-												<Icon name="mdi:map-marker-outline" class="h-4 w-4 shrink-0 text-accent" />
-												<span x-text="'منطقه ' + prop.d"></span>
-											</span>
-										</template>
+											<div class="text-muted border-accent/10 mt-auto flex flex-wrap items-center gap-3 sm:gap-4 border-t pt-4 text-xs sm:text-sm">
+												<template x-if="prop.a">
+													<span class="flex items-center gap-1">
+														<Icon name="mdi:texture-box" class="h-4 w-4 shrink-0 text-accent" />
+														<span x-text="prop.a + ' متر'"></span>
+													</span>
+												</template>
+												<template x-if="prop.b !== null && prop.b > 0">
+													<span class="flex items-center gap-1">
+														<Icon name="mdi:bed" class="h-4 w-4 shrink-0 text-accent" />
+														<span x-text="prop.b + ' خواب'"></span>
+													</span>
+												</template>
+												<template x-if="prop.d !== null">
+													<span class="flex items-center gap-1">
+														<Icon name="mdi:map-marker-outline" class="h-4 w-4 shrink-0 text-accent" />
+														<span x-text="'منطقه ' + prop.d"></span>
+													</span>
+												</template>
+												<template x-if="prop.f !== null">
+													<span class="flex items-center gap-1">
+														<Icon name="mdi:stairs-up" class="h-4 w-4 shrink-0 text-accent" />
+														<span x-text="'طبقه ' + (prop.f === 0 ? 'همکف' : prop.f) + (prop.tf ? ' از ' + prop.tf : '')"></span>
+													</span>
+												</template>
+											</div>
+										</div>
+									</a>
+								</template>
+							</div>
+						</div>
+					</template>
 
-										<template x-if="prop.f !== null">
-											<span class="flex items-center gap-1">
-												<Icon name="mdi:stairs-up" class="h-4 w-4 shrink-0 text-accent" />
-												<span
-													x-text="'طبقه ' + (prop.f === 0 ? 'همکف' : prop.f) + (prop.tf ? ' از ' + prop.tf : '')"
-												></span>
-											</span>
-										</template>
-									</div>
+					<!-- بخش سایر آگهی‌ها (در خط جداگانه پس از آگهی‌های ویژه) -->
+					<template x-if="regularProperties.length > 0">
+						<div>
+							<template x-if="pinnedProperties.length > 0">
+								<div class="mb-5 flex items-center gap-2">
+									<span class="text-muted font-bold text-xs sm:text-sm">سایر آگهی‌ها</span>
+									<div class="bg-accent/15 h-[1px] flex-grow"></div>
 								</div>
-							</a>
-						</template>
-					</div>
+							</template>
 
+							<div class="grid gap-6 sm:grid-cols-2">
+								<template x-for="prop in regularProperties" :key="prop.id">
+									<a
+										:href="prop.u"
+										target="_blank"
+										rel="noopener noreferrer"
+										class="group bg-surface border-accent/15 hover:border-accent/50 hover:shadow-lg flex flex-col overflow-hidden rounded-2xl border transition-all duration-300"
+									>
+										<div class="bg-muted/20 relative aspect-video w-full overflow-hidden">
+											<template x-if="prop.i">
+												<img
+													:src="prop.i"
+													:alt="prop.t"
+													class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+													loading="lazy"
+													decoding="async"
+													width="400"
+													height="225"
+												/>
+											</template>
+											<template x-if="!prop.i">
+												<div class="flex h-full w-full items-center justify-center text-gray-400">
+													<Icon name="mdi:image-off-outline" class="h-12 w-12" />
+												</div>
+											</template>
+										</div>
+
+										<div class="flex flex-grow flex-col p-4 sm:p-5">
+											<h3 class="text-accent-2 mb-2 line-clamp-1 text-base sm:text-lg font-bold group-hover:text-accent transition-colors" x-text="prop.t"></h3>
+											<div class="text-accent mb-4 font-bold text-sm sm:text-base">
+												<span x-text="(dealType === 'sale' ? 'قیمت: ' : 'ودیعه: ') + formatPrice(prop.p) + ' تومان'"></span>
+												<template x-if="prop.r > 0">
+													<span class="text-muted block text-xs sm:text-sm mt-1" x-text="'اجاره: ' + formatPrice(prop.r) + ' تومان'"></span>
+												</template>
+											</div>
+
+											<div class="text-muted border-accent/10 mt-auto flex flex-wrap items-center gap-3 sm:gap-4 border-t pt-4 text-xs sm:text-sm">
+												<template x-if="prop.a">
+													<span class="flex items-center gap-1">
+														<Icon name="mdi:texture-box" class="h-4 w-4 shrink-0 text-accent" />
+														<span x-text="prop.a + ' متر'"></span>
+													</span>
+												</template>
+												<template x-if="prop.b !== null && prop.b > 0">
+													<span class="flex items-center gap-1">
+														<Icon name="mdi:bed" class="h-4 w-4 shrink-0 text-accent" />
+														<span x-text="prop.b + ' خواب'"></span>
+													</span>
+												</template>
+												<template x-if="prop.d !== null">
+													<span class="flex items-center gap-1">
+														<Icon name="mdi:map-marker-outline" class="h-4 w-4 shrink-0 text-accent" />
+														<span x-text="'منطقه ' + prop.d"></span>
+													</span>
+												</template>
+												<template x-if="prop.f !== null">
+													<span class="flex items-center gap-1">
+														<Icon name="mdi:stairs-up" class="h-4 w-4 shrink-0 text-accent" />
+														<span x-text="'طبقه ' + (prop.f === 0 ? 'همکف' : prop.f) + (prop.tf ? ' از ' + prop.tf : '')"></span>
+													</span>
+												</template>
+											</div>
+										</div>
+									</a>
+								</template>
+							</div>
+						</div>
+					</template>
+
+					<!-- وضعیت خالی بودن نتایج -->
 					<div
 						x-show="filteredPropertiesList.length === 0"
 						class="text-muted py-16 text-center text-sm sm:text-base"
@@ -371,6 +444,7 @@ const titleMap: Record<string, string> = {
 						هیچ ملکی با مشخصات انتخابی شما یافت نشد.
 					</div>
 
+					<!-- بارگذاری بیشتر -->
 					<div x-show="hasMore" x-intersect="loadMore()" class="flex justify-center py-10">
 						<span class="text-muted flex items-center gap-2 text-sm">
 							<Icon name="mdi:loading" class="h-5 w-5 animate-spin text-accent" />
@@ -412,6 +486,8 @@ const titleMap: Record<string, string> = {
 
 			filteredPropertiesList: [],
 			displayedProperties: [],
+			pinnedProperties: [],
+			regularProperties: [],
 
 			tempFilters: {
 				minArea: "",
@@ -477,9 +553,16 @@ const titleMap: Record<string, string> = {
 					result = result.filter((p) => p.f !== null && p.f <= maxF);
 				}
 
-				// مرتب‌سازی پایدار: آگهی‌های ویژه در هر بازه و با هر فیلتری همواره در صدر قرار می‌گیرند
+				// مرتب‌سازی: آگهی‌های ویژه همواره در ابتدای نتایج فیلترشده قرار می‌گیرند
 				this.filteredPropertiesList = [...result].sort((a, b) => (b.pi ? 1 : 0) - (a.pi ? 1 : 0));
+				this.updateDisplayed();
+			},
+
+			updateDisplayed() {
 				this.displayedProperties = this.filteredPropertiesList.slice(0, this.currentPage * this.itemsPerPage);
+				// تفکیک آگهی‌های ویژه و آگهی‌های عادی
+				this.pinnedProperties = this.displayedProperties.filter((p) => p.pi);
+				this.regularProperties = this.displayedProperties.filter((p) => !p.pi);
 			},
 
 			get hasMore() {
@@ -489,8 +572,7 @@ const titleMap: Record<string, string> = {
 			loadMore() {
 				if (this.hasMore) {
 					this.currentPage++;
-					const end = this.currentPage * this.itemsPerPage;
-					this.displayedProperties = this.filteredPropertiesList.slice(0, end);
+					this.updateDisplayed();
 				}
 			},
 
@@ -519,6 +601,12 @@ const titleMap: Record<string, string> = {
 				this.activeFilters = JSON.parse(JSON.stringify(this.tempFilters));
 				this.currentPage = 1;
 				this.recomputeFiltered();
+
+				// اسکرول نرم و خودکار به بالای بخش لیست آگهی‌ها
+				const target = document.getElementById("results-top");
+				if (target) {
+					target.scrollIntoView({ behavior: "smooth", block: "start" });
+				}
 			},
 
 			resetFilters() {
@@ -542,6 +630,11 @@ const titleMap: Record<string, string> = {
 				};
 				this.currentPage = 1;
 				this.recomputeFiltered();
+
+				const target = document.getElementById("results-top");
+				if (target) {
+					target.scrollIntoView({ behavior: "smooth", block: "start" });
+				}
 			},
 
 			formatPrice(num) {

@@ -1,0 +1,154 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { Icon } from "astro-icon/components";
+import Button from "@/components/ui/Button.astro";
+import PropertyCard from "@/components/PropertyCard.astro";
+
+interface Props {
+	title?: string;
+	titleIcon?: string;
+	viewAllHref?: string;
+	viewAllText?: string;
+	emptyText?: string;
+	emptyIcon?: string;
+	properties: CollectionEntry<"properties">[];
+	maxItems?: number;
+	showViewAll?: boolean;
+	enableLoadMore?: boolean;
+	totalRenderLimit?: number;
+}
+
+const {
+	title = "آگهی‌های املاک",
+	titleIcon = "mdi:home-city-outline",
+	viewAllHref = "/properties",
+	viewAllText = "مشاهده همه",
+	emptyText = "در حال حاضر آگهی ثبت نشده است.",
+	emptyIcon = "mdi:home-search-outline",
+	properties = [],
+	maxItems = 12,
+	showViewAll = true,
+	enableLoadMore = true,
+    totalRenderLimit = 200
+} = Astro.props;
+
+
+const displayProperties = properties.slice(0, totalRenderLimit)
+
+
+const hasLoadMore = enableLoadMore && displayProperties.length > maxItems;
+---
+
+<section dir="rtl" class="mt-16 mb-12 w-full js-properties-section">
+	<div class="mb-8 flex items-center justify-between">
+		<h2 class="flex items-center gap-3 text-2xl font-extrabold text-gray-900 md:text-3xl dark:text-white">
+			<Icon name={titleIcon} class="text-accent h-8 w-8" />
+			{title}
+		</h2>
+		{
+			showViewAll && (
+				<a
+					href={viewAllHref}
+					class="text-accent hover:text-accent/80 hidden items-center gap-1 text-sm font-semibold transition-colors sm:flex"
+				>
+					{viewAllText}
+					<Icon name="mdi:arrow-left" class="h-4 w-4" />
+				</a>
+			)
+		}
+	</div>
+
+	{
+		displayProperties.length > 0 ? (
+			<ul class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3" role="list">
+				{displayProperties.map((property, index) => {
+					const isHidden = enableLoadMore && index >= maxItems;
+					return <PropertyCard property={property} isHidden={isHidden} />;
+				})}
+			</ul>
+		) : (
+			<div class="rounded-2xl border border-dashed border-gray-200 bg-gray-50 py-12 text-center dark:border-slate-700 dark:bg-slate-800/50">
+				<Icon name={emptyIcon} class="mx-auto mb-4 h-16 w-16 text-gray-300 dark:text-slate-600" />
+				<p class="font-medium text-gray-500 dark:text-gray-400">{emptyText}</p>
+			</div>
+		)
+	}
+
+	<div class="mt-10 flex flex-col items-center justify-center gap-4">
+		{
+			hasLoadMore && (
+				<button
+					type="button"
+					class="js-load-more-btn text-accent hover:text-accent/80 flex items-center gap-1 text-sm font-semibold transition-colors"
+					data-step={maxItems}
+				>
+					نمایش آگهی‌های بیشتر
+					<Icon name="mdi:chevron-down" class="h-5 w-5 transition-transform group-hover:translate-y-1" />
+				</button>
+			)
+		}
+
+		{
+			showViewAll && (
+				<div class:list={["js-mobile-view-all sm:hidden", hasLoadMore && "hidden"]} style={hasLoadMore ? "display: none;" : ""}>
+					<Button 
+						href={viewAllHref} 
+						variant="primary" 
+						icon="mdi:arrow-left" 
+						class="mt-10"
+					>
+						{viewAllText}
+					</Button>
+				</div>
+			)
+		}
+	</div>
+</section>
+
+{
+	enableLoadMore && (
+		<script>
+			/*! تابع بارگذاری تدریجی آگهی‌ها */
+			function initLoadMore() {
+				const sections = document.querySelectorAll(".js-properties-section");
+
+				sections.forEach((section) => {
+					const btn = section.querySelector(".js-load-more-btn") as HTMLButtonElement;
+					if (!btn) return;
+
+					const cards = section.querySelectorAll(".js-property-card");
+					const step = parseInt(btn.getAttribute("data-step") || "6", 10);
+					const mobileViewAll = section.querySelector(".js-mobile-view-all") as HTMLElement;
+
+					let visibleCount = step;
+
+					btn.addEventListener("click", () => {
+						const nextLimit = visibleCount + step;
+
+						for (let i = visibleCount; i < nextLimit && i < cards.length; i++) {
+							const card = cards[i] as HTMLElement;
+							card.style.display = "";
+
+							setTimeout(() => {
+								card.classList.remove("opacity-0", "translate-y-8");
+								card.classList.add("opacity-100", "translate-y-0");
+							}, 10);
+						}
+
+						visibleCount = nextLimit;
+
+						if (visibleCount >= cards.length) {
+							btn.style.display = "none";
+							if (mobileViewAll) {
+								mobileViewAll.style.display = "block";
+							}
+						}
+					});
+				});
+			}
+
+			document.addEventListener("DOMContentLoaded", initLoadMore);
+			document.addEventListener("astro:page-load", initLoadMore);
+		</script>
+	)
+}

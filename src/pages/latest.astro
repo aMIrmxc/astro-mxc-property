@@ -2,7 +2,6 @@
 import LatestProperties from "@/components/LatestProperties.astro";
 import PageLayout from "@/layouts/Base.astro";
 
-
 const meta = {
 	title: "جدیدترین آگهی‌های املاک",
 	description: "نمایش جدیدترین آگهی‌های املاک",
@@ -10,9 +9,13 @@ const meta = {
 ---
 
 <PageLayout meta={meta}>
-	<div class="flex w-full flex-col items-center justify-center text-center max-w-7xl mx-auto">
-		<section >
-			<LatestProperties title="جدیدترین فایل‌های مشاورین" showViewAll = {true} />
+	<div class="mx-auto flex w-full max-w-7xl flex-col items-center justify-center text-center">
+		<section>
+			<LatestProperties
+				title="جدیدترین فایل‌های مشاورین"
+				showViewAll={true}
+				enableLoadMore={false}
+			/>
 		</section>
 	</div></PageLayout
 >

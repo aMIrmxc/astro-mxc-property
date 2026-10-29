@@ -1,0 +1,167 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { Image } from "astro:assets";
+import { Icon } from "astro-icon/components";
+import { toPersianDigits, formatPersianNumber } from "@/utils/numbers";
+
+interface Props {
+	property: CollectionEntry<"properties">;
+	isHidden?: boolean;
+}
+
+const { property, isHidden = false } = Astro.props;
+const { data, id } = property;
+
+const mainImage = data.images?.[0];
+const deal = data.deal.discriminant;
+
+const propertyTypes: Record<string, string> = {
+	apartment: "آپارتمان",
+	villa: "ویلایی",
+	commercial: "تجاری",
+};
+
+const dealTypes: Record<string, string> = {
+	sale: "فروش",
+	rent: "رهن و اجاره",
+};
+
+const toPersianDate = (date: Date) => {
+	return new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+		year: "numeric",
+		month: "short",
+		day: "numeric",
+	}).format(date);
+};
+
+const formatPriceDisplay = (price?: number | null) => {
+	if (!price) return "توافقی";
+	return `${formatPersianNumber(price)} تومان`;
+};
+
+// بررسی وجود حداقل یکی از مشخصات ملک برای رندر شرطی باکس مشخصات
+const hasArea = data.area != null && data.area > 0;
+const hasRooms = data.rooms != null && data.rooms > 0;
+const hasYearBuilt = data.yearBuilt != null;
+const hasSpecs = hasArea || hasRooms || hasYearBuilt;
+
+const locationText = [data.region?.province, data.region?.city].filter(Boolean).join("، ");
+---
+
+<li
+	dir="rtl"
+	class:list={[
+		"js-property-card group flex flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition-all duration-500 hover:shadow-xl dark:border-slate-700 dark:bg-slate-800",
+		isHidden ? "opacity-0 translate-y-8" : "opacity-100 translate-y-0",
+	]}
+	style={isHidden ? "display: none;" : ""}
+>
+	<a href={`/properties/${id}`} target="_blank" rel="noopener noreferrer" class="flex h-full flex-col">
+		<div class="relative aspect-[16/10] overflow-hidden bg-gray-100 dark:bg-slate-700">
+			{
+				mainImage ? (
+					<Image
+						src={mainImage.src}
+						alt={mainImage.alt || data.title}
+						width={600}
+						height={400}
+						class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+					/>
+				) : (
+					<div class="flex h-full w-full items-center justify-center text-gray-400">
+						<Icon name="mdi:image-off-outline" class="h-12 w-12" />
+					</div>
+				)
+			}
+
+			<div class="absolute top-3 right-3 flex flex-col gap-2">
+				{
+					data.pinned && (
+						<span class="flex items-center gap-1 rounded-full bg-accent px-2.5 py-1 text-xs font-bold text-white shadow-sm backdrop-blur-sm">
+							<Icon name="mdi:star" class="h-3.5 w-3.5" />
+							ویژه
+						</span>
+					)
+				}
+				{
+					deal && (
+						<span
+							class={`rounded-full px-2.5 py-1 text-xs font-bold shadow-sm backdrop-blur-sm ${deal === "sale" ? "bg-blue-500/90 text-white" : "bg-orange-500/90 text-white"}`}
+						>
+							{dealTypes[deal] ?? deal} {propertyTypes[data.propertyType] ?? data.propertyType}
+						</span>
+					)
+				}
+				{
+					data.status && data.status !== "موجود" && (
+						<span class="rounded-full bg-red-500/90 px-2.5 py-1 text-xs font-bold text-white shadow-sm backdrop-blur-sm">
+							{data.status}
+						</span>
+					)
+				}
+			</div>
+		</div>
+
+		<div class="flex flex-grow flex-col p-5">
+			{
+				locationText && (
+					<div class="mb-2 flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
+						<Icon name="mdi:map-marker-outline" class="h-4 w-4" />
+						<span class="truncate">{locationText}</span>
+					</div>
+				)
+			}
+
+			<h3 class="group-hover:text-accent mb-3 line-clamp-1 text-lg font-bold text-gray-900 transition-colors dark:text-white">
+				{data.title}
+			</h3>
+
+			{
+				hasSpecs && (
+					<div class="mb-4 flex items-center gap-4 border-b border-gray-100 pb-4 text-sm text-gray-600 dark:border-slate-700 dark:text-gray-300">
+						{hasArea && (
+							<div class="flex items-center gap-1.5">
+								<Icon name="mdi:expand-all" class="text-accent h-4 w-4" />
+								<span>{toPersianDigits(data.area)} متر</span>
+							</div>
+						)}
+						{hasRooms && (
+							<div class="flex items-center gap-1.5">
+								<Icon name="mdi:bed-king-outline" class="text-accent h-4 w-4" />
+								<span>{toPersianDigits(data.rooms)} خواب</span>
+							</div>
+						)}
+						{hasYearBuilt && (
+							<div class="flex items-center gap-1.5">
+								<Icon name="mdi:calendar-clock" class="text-accent h-4 w-4" />
+								<span>{toPersianDigits(data.yearBuilt)}</span>
+							</div>
+						)}
+					</div>
+				)
+			}
+
+			<div class="mt-auto flex items-center justify-between">
+				<div class="text-accent text-lg font-extrabold">
+					{
+						deal === "sale" ? (
+							formatPriceDisplay(data.deal.value.price)
+						) : data.deal.value.deposit != null || data.deal.value.monthlyRent != null ? (
+							`${formatPriceDisplay(data.deal.value.deposit)} / ${formatPriceDisplay(data.deal.value.monthlyRent)}`
+						) : (
+							"توافقی"
+						)
+					}
+				</div>
+				{
+					data.publishDate && (
+						<div class="flex items-center gap-1 text-xs text-gray-400 dark:text-gray-500">
+							<Icon name="mdi:calendar-outline" class="h-3.5 w-3.5" />
+							{toPersianDate(data.publishDate)}
+						</div>
+					)
+				}
+			</div>
+		</div>
+	</a>
+</li>

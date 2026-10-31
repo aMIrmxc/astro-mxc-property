@@ -1,17 +1,12 @@
-# ! پیکربندی کامل پنل ادمین Sveltia CMS برای وب‌سایت املاک
-backend:
-   name: git-gateway # در حالت لوکال نیازی به آدرس گیت‌هاب نیست
-  # name: github
-  # repo: amirmxc/astro-mxc-property # آدرس ریپازیتوری گیت‌هاب خود را اینجا قرار دهید
-  # branch: main
-
-# فعال‌سازی ذخیره‌سازی محلی برای تست در حالت لوکال
+# ! فعال‌سازی حالت محلی (لوکال)
 local_backend: true
 
+backend:
+  name: github
+  repo: amirmxc/astro-mxc-property
+  branch: main
 
-display_url: http://localhost:4321
-
-# display_url: https://kara-code.ir
+display_url: http://localhost:4322
 locale: fa
 
 media_folder: 'src/assets/image/properties'
@@ -27,17 +22,17 @@ collections:
     folder: 'content/properties'
     create: true
     path: '{{slug}}/index'
-    # ! ساخت شناسه یکتا شامل زمان و اسلاگ برای جلوگیری از تداخل
+    # ! ساخت شناسه یکتا شامل زمان برای اسلاگ پوشه
     slug: '{{year}}{{month}}{{day}}-{{hour}}{{minute}}{{second}}'
     format: 'frontmatter'
     fields:
       - { label: 'عنوان آگهی', name: 'title', widget: 'string', required: true }
       
-      # ! شناسه مشاور اختصاصی (در صورت خالی بودن یا default، از اطلاعات سایت استفاده می‌شود)
+      # ! شناسه مشاور اختصاصی (اصلاح شده: ارجاع به فایل agents داخل کالکشن settings)
       - label: 'مشاور مسئول ملک'
         name: 'agent'
         widget: 'relation'
-        collection: 'agents'
+        collection: 'settings'
         file: 'agents'
         search_fields: ['agents.*.name', 'agents.*.id']
         value_field: 'agents.*.id'
@@ -120,7 +115,6 @@ collections:
           - { label: 'وضعیت سند', name: 'documentStatus', widget: 'string', required: false }
           - { label: 'مشاعات و سایر امکانات', name: 'amenities', widget: 'text', required: false }
 
-      # ⚠️ نکته: اگر عکس‌ها به آبجکت‌استوریج منتقل شوند، این ویجت می‌تواند لیست آدرس‌های تصویر باشد
       - label: 'گالری تصاویر'
         name: 'images'
         widget: 'list'
@@ -132,12 +126,12 @@ collections:
       - { label: 'توضیحات تکمیلی آگهی', name: 'body', widget: 'markdown', required: false }
 
   # ==============================================================
-  # تنظیمات و صفحات ثابت (Singletons)
+  # تنظیمات و فایل‌های تک‌صفحه‌ای (Settings)
   # ==============================================================
   - name: 'settings'
     label: 'تنظیمات و اطلاعات پایه'
     files:
-      # سینگلتون اطلاعات پایه (data/info.json)
+      # اطلاعات اصلی سایت (data/info.json)
       - name: 'info'
         label: 'اطلاعات و تنظیمات سایت (Info)'
         file: 'data/info.json'
@@ -197,7 +191,7 @@ collections:
                 fields:
                   - { label: 'لینک صفحه اینستاگرام', name: 'url', widget: 'string', required: false }
 
-      # سینگلتون مشاورین املاک (data/agents.json)
+      # فهرست مشاورین املاک (data/agents.json)
       - name: 'agents'
         label: 'مشاورین املاک'
         file: 'data/agents.json'

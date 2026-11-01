@@ -6,7 +6,7 @@ backend:
   repo: amirmxc/astro-mxc-property
   branch: main
 
-display_url: http://localhost:4322
+display_url: https://kara-code.ir
 locale: fa
 
 media_folder: 'src/assets/image/properties'

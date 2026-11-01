@@ -14,9 +14,8 @@ status: موجود
 pinned: true
 region:
   discriminant: اصفهان
-  value: اصفهان
+  value:  اصفهان 
 district: 1
-coordinates: ''
 floor: 1
 totalFloors: null
 rooms: null
@@ -25,9 +24,6 @@ hasParking: false
 hasElevator: false
 hasStorage: false
 hasBalcony: true
-additionalFeatures: null
-images:
-  - test.jpeg
 instagramVideoLink: ''
 indexInSearch: true
 adminNote: ''
@@ -35,6 +31,5 @@ adminNote: ''
 
 توضیحات 
 
-![](test.jpeg)
 
 همین

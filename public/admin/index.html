@@ -7,8 +7,71 @@
 		<title>پنل مدیریت املاک</title>
 		<link href="/admin/config.yml" type="text/yaml" rel="cms-config-url" />
 	</head>
-	<body>
+  <body>
 		<div>test</div>
-		<script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js"></script>
-	</body>
+    <!-- لود اس‌ولتیا سی‌ام‌اس -->
+    <script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js"></script>
+
+    <script>
+      // تابع بازگشتی برای حذف null، undefined، رشته‌های خالی و آبجکت‌های پوچ
+      function cleanEmptyData(obj) {
+        if (Array.isArray(obj)) {
+          const cleanedArr = obj
+            .map(cleanEmptyData)
+            .filter(v => v !== null && v !== undefined && v !== '');
+          return cleanedArr.length > 0 ? cleanedArr : undefined;
+        }
+
+        if (obj !== null && typeof obj === 'object') {
+          const cleanedObj = {};
+          let hasKeys = false;
+
+          for (const [key, val] of Object.entries(obj)) {
+            // مقادیر بولین (حتی false) و عدد صفر معتبر هستند و نباید پاک شوند
+            if (typeof val === 'boolean' || val === 0) {
+              cleanedObj[key] = val;
+              hasKeys = true;
+              continue;
+            }
+
+            const cleanedVal = cleanEmptyData(val);
+            if (
+              cleanedVal !== null &&
+              cleanedVal !== undefined &&
+              cleanedVal !== '' &&
+              !(typeof cleanedVal === 'object' && Object.keys(cleanedVal).length === 0)
+            ) {
+              cleanedObj[key] = cleanedVal;
+              hasKeys = true;
+            }
+          }
+
+          return hasKeys ? cleanedObj : undefined;
+        }
+
+        if (obj === null || obj === undefined || obj === '') {
+          return undefined;
+        }
+
+        return obj;
+      }
+
+      // هوک قبل از ذخیره‌سازی داده‌ها در گیت
+      window.addEventListener('DOMContentLoaded', () => {
+        if (window.CMS) {
+          window.CMS.registerEventListener({
+            name: 'preSave',
+            handler: ({ entry }) => {
+              const rawData = entry.get ? entry.get('data').toJS() : entry.data;
+              const sanitizedData = cleanEmptyData(rawData);
+
+              return entry.get
+                ? entry.set('data', Immutable.fromJS(sanitizedData))
+                : { ...entry, data: sanitizedData };
+            },
+          });
+        }
+      });
+    </script>
+  </body>
 </html>

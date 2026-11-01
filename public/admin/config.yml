@@ -1,6 +1,3 @@
-# ! فعال‌سازی حالت محلی (لوکال)
-local_backend: true
-
 backend:
   name: github
   repo: amirmxc/astro-mxc-property
@@ -22,13 +19,11 @@ collections:
     folder: 'content/properties'
     create: true
     path: '{{slug}}/index'
-    # ! ساخت شناسه یکتا شامل زمان برای اسلاگ پوشه
     slug: '{{year}}{{month}}{{day}}-{{hour}}{{minute}}{{second}}'
     format: 'frontmatter'
     fields:
       - { label: 'عنوان آگهی', name: 'title', widget: 'string', required: true }
-      
-      # ! شناسه مشاور اختصاصی (اصلاح شده: ارجاع به فایل agents داخل کالکشن settings)
+
       - label: 'مشاور مسئول ملک'
         name: 'agent'
         widget: 'relation'
@@ -51,9 +46,10 @@ collections:
 
       - { label: 'متراژ (متر مربع)', name: 'area', widget: 'number', value_type: 'int', min: 0, required: true }
 
-      - label: 'معامله'
+      - label: 'نوع و مشخصات معامله'
         name: 'deal'
         widget: 'object'
+        required: true
         fields:
           - label: 'نوع معامله'
             name: 'discriminant'
@@ -62,7 +58,7 @@ collections:
             options:
               - { label: 'فروش', value: 'sale' }
               - { label: 'اجاره', value: 'rent' }
-          - label: 'مقادیر مالی'
+          - label: 'مقادیر مالی (بر حسب نوع معامله فقط فیلد مربوطه را پر کنید)'
             name: 'value'
             widget: 'object'
             fields:
@@ -70,7 +66,7 @@ collections:
               - { label: 'ودیعه - اجاره (تومان)', name: 'deposit', widget: 'number', value_type: 'int', step: 1000000, required: false }
               - { label: 'اجاره ماهانه (تومان)', name: 'monthlyRent', widget: 'number', value_type: 'int', step: 1000000, required: false }
 
-      - { label: 'تاریخ انتشار', name: 'publishDate', widget: 'datetime', date_format: 'YYYY-MM-DD', time_format: false }
+      - { label: 'تاریخ انتشار', name: 'publishDate', widget: 'datetime', date_format: 'YYYY-MM-DD', time_format: false, required: false }
 
       - label: 'وضعیت آگهی'
         name: 'status'
@@ -87,11 +83,27 @@ collections:
         name: 'region'
         widget: 'object'
         fields:
-          - { label: 'استان', name: 'discriminant', widget: 'string', default: 'اصفهان' }
-          - { label: 'شهر', name: 'value', widget: 'string', default: 'اصفهان' }
+          - label: 'استان'
+            name: 'discriminant'
+            widget: 'select'
+            default: 'تهران'
+            options:
+              - 'تهران'
+              - 'اصفهان'
+              - 'فارس'
+              - 'خراسان رضوی'
+              - 'البرز'
+              - 'مازندران'
+              - 'گیلان'
+              - 'آذربایجان شرقی'
+              - 'خوزستان'
+              - 'قم'
+              - 'یزد'
+              - 'کرمان'
+          - { label: 'شهر', name: 'value', widget: 'string', default: 'تهران', required: true }
 
       - { label: 'منطقه / محله (عدد)', name: 'district', widget: 'number', value_type: 'int', required: true }
-      - { label: 'مختصات جغرافیایی (مثال: 32.632486,51.697940)', name: 'coordinates', widget: 'string', required: false }
+      - { label: 'ورود مختصات به صورت یکجا (اختیاری)', name: 'coordinates', widget: 'string', required: false }
 
       - { label: 'طبقه', name: 'floor', widget: 'number', value_type: 'int', required: false }
       - { label: 'تعداد کل طبقات', name: 'totalFloors', widget: 'number', value_type: 'int', required: false }
@@ -118,15 +130,16 @@ collections:
       - label: 'گالری تصاویر'
         name: 'images'
         widget: 'list'
+        required: false
         field: { label: 'تصویر', name: 'image', widget: 'image' }
 
-      - { label: 'لینک ویدیوی اینستاگرام', name: 'instagramVideoLink', widget: 'string', required: false }
-      - { label: 'نمایش در نتایج گوگل (Index)', name: 'indexInSearch', widget: 'boolean', default: true }
+      - { label: 'لینک معرفی ویدیویی اینستاگرام', name: 'instagramVideoLink', widget: 'string', required: false }
+      - { label: 'نمایش در نتایج گوگل (Index)', name: 'indexInSearch', widget: 'boolean', default: true, required: false }
       - { label: 'یادداشت شخصی (فقط ادمین)', name: 'adminNote', widget: 'text', required: false }
       - { label: 'توضیحات تکمیلی آگهی', name: 'body', widget: 'markdown', required: false }
 
   # ==============================================================
-  # تنظیمات و فایل‌های تک‌صفحه‌ای (Settings)
+  # تنظیمات و سینگلتون‌ها (Settings)
   # ==============================================================
   - name: 'settings'
     label: 'تنظیمات و اطلاعات پایه'
@@ -136,6 +149,8 @@ collections:
         label: 'اطلاعات و تنظیمات سایت (Info)'
         file: 'data/info.json'
         format: 'json'
+        media_folder: 'src/assets'
+        public_folder: '@/assets'
         fields:
           - label: 'اطلاعات عمومی (Site Meta)'
             name: 'siteMeta'
@@ -145,17 +160,17 @@ collections:
               - { label: 'توضیحات سئو سایت', name: 'description', widget: 'text' }
               - { label: 'شماره تماس اصلی', name: 'phone', widget: 'string' }
               - { label: 'ایمیل', name: 'email', widget: 'string', required: false }
-              - { label: 'لوگو', name: 'logo', widget: 'image' }
+              - { label: 'فایل لوگو', name: 'logo', widget: 'image' }
               - { label: 'تصویر هیرو', name: 'heroImage', widget: 'image' }
 
           - label: 'اطلاعات تکمیلی و موقعیت مکانی'
             name: 'moreInfo'
             widget: 'object'
             fields:
-              - { label: 'ساعات کاری دفتر', name: 'workingHours', widget: 'string' }
-              - { label: 'توضیح کوتاه درباره مجموعه', name: 'shortAbout', widget: 'text' }
-              - { label: 'آدرس فیزیکی دفتر', name: 'address', widget: 'text' }
-              - { label: 'مختصات جغرافیایی دفتر', name: 'mapCoordinates', widget: 'string' }
+              - { label: 'ساعات کاری دفتر', name: 'workingHours', widget: 'string', required: false }
+              - { label: 'توضیح کوتاه درباره مجموعه', name: 'shortAbout', widget: 'text', required: false }
+              - { label: 'آدرس فیزیکی دفتر', name: 'address', widget: 'text', required: false }
+              - { label: 'مختصات جغرافیایی دفتر', name: 'mapCoordinates', widget: 'string', required: false }
 
           - label: 'شبکه‌های اجتماعی و پیام‌رسان‌ها'
             name: 'social'
@@ -191,6 +206,35 @@ collections:
                 fields:
                   - { label: 'لینک صفحه اینستاگرام', name: 'url', widget: 'string', required: false }
 
+          # ! بازگرداندن بخش UI که جا افتاده بود
+          - label: 'تنظیمات ظاهری (UI)'
+            name: 'ui'
+            widget: 'object'
+            fields:
+              - label: 'تم پیش‌فرض'
+                name: 'defaultTheme'
+                widget: 'select'
+                default: 'light'
+                options:
+                  - { label: 'روشن (Light)', value: 'light' }
+                  - { label: 'تاریک (Dark)', value: 'dark' }
+              - label: 'رنگ‌بندی رابط کاربری'
+                name: 'colors'
+                widget: 'object'
+                fields:
+                  - label: 'رنگ‌های تم روشن'
+                    name: 'light'
+                    widget: 'object'
+                    fields:
+                      - { label: 'رنگ اصلی (HEX)', name: 'brandPrimary', widget: 'string', default: '#0284c7' }
+                      - { label: 'رنگ ثانویه (HEX)', name: 'brandSecondary', widget: 'string', default: '#111827' }
+                  - label: 'رنگ‌های تم تاریک'
+                    name: 'dark'
+                    widget: 'object'
+                    fields:
+                      - { label: 'رنگ اصلی (HEX)', name: 'brandPrimary', widget: 'string', default: '#38bdf8' }
+                      - { label: 'رنگ ثانویه (HEX)', name: 'brandSecondary', widget: 'string', default: '#f9fafb' }
+
       # فهرست مشاورین املاک (data/agents.json)
       - name: 'agents'
         label: 'مشاورین املاک'
@@ -201,8 +245,8 @@ collections:
             name: 'agents'
             widget: 'list'
             fields:
-              - { label: 'شناسه یکتا (مثال: rezaei)', name: 'id', widget: 'string' }
-              - { label: 'نام و نام خانوادگی', name: 'name', widget: 'string' }
+              - { label: 'شناسه یکتا (مثال: rezaei)', name: 'id', widget: 'string', required: true }
+              - { label: 'نام و نام خانوادگی', name: 'name', widget: 'string', required: true }
               - { label: 'شماره تماس همراه', name: 'phone', widget: 'string', required: false }
               - { label: 'آیدی یا لینک تلگرام', name: 'telegram', widget: 'string', required: false }
               - { label: 'آیدی یا لینک بله', name: 'bale', widget: 'string', required: false }
@@ -214,18 +258,20 @@ collections:
         file: 'data/pages/faq.json'
         format: 'json'
         fields:
-          - { label: 'عنوان صفحه', name: 'title', widget: 'string' }
+          - { label: 'عنوان صفحه', name: 'title', widget: 'string', required: true }
           - label: 'لیست سوالات'
             name: 'questions'
             widget: 'list'
             fields:
-              - { label: 'سوال', name: 'question', widget: 'string' }
-              - { label: 'جواب', name: 'answer', widget: 'text' }
+              - { label: 'سوال', name: 'question', widget: 'string', required: true }
+              - { label: 'جواب', name: 'answer', widget: 'text', required: true }
 
       # درباره ما (data/pages/about.mdx)
       - name: 'about'
         label: 'درباره ما'
         file: 'data/pages/about.mdx'
         format: 'frontmatter'
+        media_folder: 'src/assets/image'
+        public_folder: '@/assets/image'
         fields:
-          - { label: 'محتوای صفحه', name: 'body', widget: 'markdown' }
+          - { label: 'محتوای صفحه', name: 'body', widget: 'markdown', required: true }

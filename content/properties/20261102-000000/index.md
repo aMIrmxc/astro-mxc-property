@@ -14,7 +14,7 @@ status: موجود
 pinned: true
 region:
   discriminant: اصفهان
-  value: اصفهان
+  value: اصفهان2
 district: 1
 coordinates: 32.6531, 51.6812
 floor: 1

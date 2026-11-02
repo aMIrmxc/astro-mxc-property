@@ -56,22 +56,6 @@
         return obj;
       }
 
-      // هوک قبل از ذخیره‌سازی داده‌ها در گیت
-      window.addEventListener('DOMContentLoaded', () => {
-        if (window.CMS) {
-          window.CMS.registerEventListener({
-            name: 'preSave',
-            handler: ({ entry }) => {
-              const rawData = entry.get ? entry.get('data').toJS() : entry.data;
-              const sanitizedData = cleanEmptyData(rawData);
-
-              return entry.get
-                ? entry.set('data', Immutable.fromJS(sanitizedData))
-                : { ...entry, data: sanitizedData };
-            },
-          });
-        }
-      });
     </script>
   </body>
 </html>

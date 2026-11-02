@@ -1,11 +1,14 @@
 ---
 title: فروش ویلا زیرقیمت ۱۷۰ متری در شهرک جنگلی بهدشت نور
+agent: etemadi_villa
 propertyType: villa
 area: 170
 deal:
   discriminant: sale
   value:
     price: 12000000000
+    deposit: null
+    monthlyRent: null
 publishDate: 2026-10-24
 status: موجود
 pinned: false
@@ -28,15 +31,11 @@ additionalFeatures:
   restroom: ایرانی و فرنگی
   waterHeater: پکیج دیواری
   documentStatus: سند تک‌برگ شهرکی
-  amenities: |
+  amenities: |-
     واقع در لوکیشن دنج و خلوت شهرک
     ویوی دست‌نخورده جنگل از تمام اتاق‌ها
     تراس بزرگ با مبلمان فضای باز
-indexInSearch: true
-adminNote: فایل زیر قیمت منطقه! فروشنده پول‌لازم.
-agent: etemadi_villa
 images:
-  - '@/assets/image/properties/qjtnil4m/images/0.jpg'
   - '@/assets/image/properties/qjtnil4m/images/1.jpg'
   - '@/assets/image/properties/qjtnil4m/images/2.jpg'
   - '@/assets/image/properties/qjtnil4m/images/3.jpg'
@@ -44,8 +43,11 @@ images:
   - '@/assets/image/properties/qjtnil4m/images/5.jpg'
   - '@/assets/image/properties/qjtnil4m/images/6.jpg'
   - '@/assets/image/properties/qjtnil4m/images/7.jpg'
-
+instagramVideoLink: ''
+indexInSearch: true
+adminNote: فایل زیر قیمت منطقه! فروشنده پول‌لازم.
 ---
+
 ## شکار لحظه‌ها در بهدشت نور
 
 اگر به دنبال خرید ویلایی با قیمت منطقی و زیر ارزش واقعی منطقه هستید، این فایل را از دست ندهید. معماری دوبلکس با تفکیک فضای خصوصی و عمومی، این ویلا را برای استفاده شخصی و تفریحی بی‌نقص کرده است.

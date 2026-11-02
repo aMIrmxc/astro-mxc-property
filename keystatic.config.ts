@@ -1,6 +1,5 @@
 import { config, fields, collection, singleton } from '@keystatic/core';
 import citiesData from './src/data/cities.json';
-
 import agentsData from "./data/agents.json";
 
 // استخراج داینامیک لیست مشاورین جهت نمایش در فرم ثبت ملک
@@ -14,11 +13,8 @@ const agentOptions = [
     : []),
 ];
 
-
 // استخراج لیست استان‌ها از فایل JSON
 const provinces = citiesData.map(p => ({ label: p.name, value: p.name }));
-
-
 
 export default config({
   storage: {
@@ -159,6 +155,7 @@ export default config({
         ),
       },
     }),
+
     agents: singleton({
       label: "مشاورین املاک",
       path: "data/agents",
@@ -189,6 +186,7 @@ export default config({
         ),
       },
     }),
+
     about: singleton({
       label: 'درباره ما (About)',
       path: 'data/pages/about',
@@ -206,6 +204,7 @@ export default config({
         }),
       },
     }),
+
     faq: singleton({
       label: 'سوالات متداول (FAQ)',
       path: 'data/pages/faq',
@@ -221,12 +220,9 @@ export default config({
         ),
       },
     }),
-
-
-    
   },
 
-collections: {
+  collections: {
     properties: collection({
       label: 'آگهی‌های املاک',
       slugField: 'title',
@@ -242,11 +238,10 @@ collections: {
           },
           slug: {
             label: 'کد آگهی (سیستمی - تغییر ندهید)',
-            // ! ساخت شناسه یکتا شامل زمان دقیق (بر حسب ثانیه) + ۲ کاراکتر رندوم برای جلوگیری از تداخل
             generate: () => {
-              const timePart = Math.floor(Date.now() / 1000).toString(36); // ۶ رقم زمان دقیق
-              const randomPart = Math.random().toString(36).substring(2, 4); // ۲ رقم رندوم
-              return randomPart + timePart ;
+              const timePart = Math.floor(Date.now() / 1000).toString(36);
+              const randomPart = Math.random().toString(36).substring(2, 4);
+              return randomPart + timePart;
             },
           },
         }),
@@ -318,7 +313,7 @@ collections: {
           )
         ),
 
-        district: fields.number({ label: 'منطقه' , validation: { isRequired: true } }),
+        district: fields.number({ label: 'منطقه', validation: { isRequired: true } }),
         coordinates: fields.text({ label: "ورود مختصات به صورت یکجا (آزمایشی)", description: "مثال: 32.632486,51.697940", validation: { isRequired: false } }),
         
         floor: fields.number({ label: 'طبقه' }),
@@ -347,7 +342,6 @@ collections: {
           description: 'جزئیات دقیق‌تر ملک',
         }),
 
-                // ! فیلد انتخاب مشاور اختصاصی از میان مشاورین تعریف‌شده
         agent: fields.select({
           label: "مشاور مسئول ملک",
           description: "در صورت انتخاب نکردن، اطلاعات اصلی سایت نمایش داده خواهد شد.",
@@ -355,40 +349,31 @@ collections: {
           defaultValue: "default",
         }),
 
+        // ! تصاویر گالری: ذخیره در پوشه اختصاصی هر ملک کنار index.md
         images: fields.array(
           fields.image({
             label: "⚠️ عکس ها را به صورت فشرده شده ارسال کنید.",
-            directory: 'src/assets/image/properties',
-            publicPath: '@/assets/image/properties',
+            // بدون directory و publicPath، تصاویر مستقیماً کنار index.md همان ملک ذخیره می‌شوند
           }),
           {
             label: 'گالری تصاویر',
             itemLabel: (props) => {
-              const val = props.value;
+              const val = props.value as any;
               if (typeof val === 'string') {
-//@ts-ignore
                 return val.split('/').pop() || 'تصویر ذخیره شده';
               }
               if (val && typeof val === 'object' && 'filename' in val) {
-                return val.filename;
+                return (val as any).filename;
               }
               return 'بدون تصویر (فایلی انتخاب نشده)';
             },
           }
         ),
 
-
-           
-
-
-
-
-
         instagramVideoLink: fields.url({
-    label: 'لینک معرفی ویدیویی اینستاگرام',
-    description: 'لینک پست یا ریلز اینستاگرام این ملک را وارد کنید',
-}),
-
+          label: 'لینک معرفی ویدیویی اینستاگرام',
+          description: 'لینک پست یا ریلز اینستاگرام این ملک را وارد کنید',
+        }),
 
         indexInSearch: fields.checkbox({
           label: "نمایش در نتایج گوگل (Index)",
@@ -396,14 +381,12 @@ collections: {
           defaultValue: true,
         }),
 
+        // ! تصاویر داخل متن توضیحات نیز در پوشه اختصاصی هر ملک ذخیره می‌شوند
         content: fields.mdx({
           label: 'توضیحات تکمیلی',
           extension: 'md',
           options: {
-            image: {
-              directory: 'src/assets/image/properties',
-              publicPath: '@/assets/image/properties',
-            },
+            image: true,
           },
         }),
 

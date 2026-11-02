@@ -160,7 +160,7 @@ const properties = defineCollection({
       hasStorage: z.boolean().default(false),
       hasBalcony: z.boolean().default(false),
 
-      // مشخصات تکمیلی: اگر نال یا فاقد مقدار باشد، کلاً حذف می‌شود
+      // 🔴 بخش اصلاح شده: اضافه شدن .optional() به z.object داخلی
       additionalFeatures: z
         .preprocess((val) => {
           if (!val || typeof val !== "object") return undefined;
@@ -172,10 +172,10 @@ const properties = defineCollection({
           waterHeater: cleanString,
           documentStatus: cleanString,
           amenities: cleanString,
-        }))
-        .optional()
+        }).optional()) // <--- این بخش اضافه شد تا Zod از آبجکت خالی یا undefined ایراد نگیرد
         .transform((obj) => {
           if (!obj) return undefined;
+          
           // اگر تمام گزینه‌های داخلی خالی باشند، کل آبجکت حذف می‌شود
           const hasAny = Object.values(obj).some((v) => v !== undefined);
           if (!hasAny) return undefined;
@@ -186,7 +186,7 @@ const properties = defineCollection({
             if (v !== undefined) cleaned[k] = v;
           }
           return cleaned;
-        }),
+        }).optional(),
 
       indexInSearch: z.boolean().default(true),
       adminNote: cleanString,

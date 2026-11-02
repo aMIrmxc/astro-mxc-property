@@ -6,12 +6,15 @@ backend:
 display_url: https://kara-code.ir
 locale: fa
 
-media_folder: 'src/assets/image/properties'
-public_folder: '@/assets/image/properties'
+# ==============================================================
+# مسیر عمومی مدیا برای رفع ارور اسکیما و فایل‌های عمومی مثل لوگو
+# ==============================================================
+media_folder: 'src/assets'
+public_folder: '@/assets'
 
 collections:
   # ==============================================================
-  # کالکشن املاک (Properties)
+  # کالکشن املاک (Properties) - ذخیره فایل‌ها در کنار خود آگهی
   # ==============================================================
   - name: 'properties'
     label: 'آگهی‌های املاک'
@@ -21,6 +24,11 @@ collections:
     path: '{{slug}}/index'
     slug: '{{year}}{{month}}{{day}}-{{hour}}{{minute}}{{second}}'
     format: 'frontmatter'
+
+    # ! کلیدهای حالت ۱: عکس‌ها دقیقاً داخل پوشه خود ملک کنار index.md ذخیره می‌شوند
+    media_folder: ''
+    public_folder: ''
+
     fields:
       - { label: 'عنوان آگهی', name: 'title', widget: 'string', required: true }
 
@@ -127,11 +135,10 @@ collections:
           - { label: 'وضعیت سند', name: 'documentStatus', widget: 'string', required: false }
           - { label: 'مشاعات و سایر امکانات', name: 'amenities', widget: 'text', required: false }
 
-
       - { label: 'لینک معرفی ویدیویی اینستاگرام', name: 'instagramVideoLink', widget: 'string', required: false }
       - { label: 'نمایش در نتایج گوگل (Index)', name: 'indexInSearch', widget: 'boolean', default: true, required: false }
 
-
+      # لیست ساده از عکس‌ها (مسیرها به صورت ./image.jpg در همان پوشه ذخیره می‌شوند)
       - label: 'گالری تصاویر'
         name: 'images'
         widget: 'list'
@@ -153,8 +160,6 @@ collections:
         label: 'اطلاعات و تنظیمات سایت (Info)'
         file: 'data/info.json'
         format: 'json'
-        media_folder: 'src/assets'
-        public_folder: '@/assets'
         fields:
           - label: 'اطلاعات عمومی (Site Meta)'
             name: 'siteMeta'
@@ -210,7 +215,6 @@ collections:
                 fields:
                   - { label: 'لینک صفحه اینستاگرام', name: 'url', widget: 'string', required: false }
 
-          # ! بازگرداندن بخش UI که جا افتاده بود
           - label: 'تنظیمات ظاهری (UI)'
             name: 'ui'
             widget: 'object'
@@ -275,7 +279,5 @@ collections:
         label: 'درباره ما'
         file: 'data/pages/about.mdx'
         format: 'frontmatter'
-        media_folder: 'src/assets/image'
-        public_folder: '@/assets/image'
         fields:
           - { label: 'محتوای صفحه', name: 'body', widget: 'markdown', required: true }

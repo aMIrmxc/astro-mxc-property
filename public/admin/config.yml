@@ -127,15 +127,19 @@ collections:
           - { label: 'وضعیت سند', name: 'documentStatus', widget: 'string', required: false }
           - { label: 'مشاعات و سایر امکانات', name: 'amenities', widget: 'text', required: false }
 
+
+      - { label: 'لینک معرفی ویدیویی اینستاگرام', name: 'instagramVideoLink', widget: 'string', required: false }
+      - { label: 'نمایش در نتایج گوگل (Index)', name: 'indexInSearch', widget: 'boolean', default: true, required: false }
+
+
       - label: 'گالری تصاویر'
         name: 'images'
         widget: 'list'
         required: false
         field: { label: 'تصویر', name: 'image', widget: 'image' }
 
-      - { label: 'لینک معرفی ویدیویی اینستاگرام', name: 'instagramVideoLink', widget: 'string', required: false }
-      - { label: 'نمایش در نتایج گوگل (Index)', name: 'indexInSearch', widget: 'boolean', default: true, required: false }
       - { label: 'یادداشت شخصی (فقط ادمین)', name: 'adminNote', widget: 'text', required: false }
+
       - { label: 'توضیحات تکمیلی آگهی', name: 'body', widget: 'markdown', required: false }
 
   # ==============================================================

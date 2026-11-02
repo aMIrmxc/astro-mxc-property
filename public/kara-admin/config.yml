@@ -19,7 +19,7 @@ collections:
     folder: 'content/properties'
     create: true
     path: '{{slug}}/index'
-    slug: '{{year}}{{month}}{{day}}{{hour}}{{minute}}{{second}}'
+    slug: '{{year}}{{month}}{{day}}-{{hour}}{{minute}}{{second}}'
     format: 'frontmatter'
     fields:
       - { label: 'عنوان آگهی', name: 'title', widget: 'string', required: true }

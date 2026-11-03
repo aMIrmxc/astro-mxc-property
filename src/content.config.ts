@@ -50,6 +50,8 @@ const properties = defineCollection({
   loader: glob({ base: "./content/properties", pattern: "**/index.{md,mdx}" }),
   schema: ({ image }) =>
     z.object({
+      
+      slugId: z.string().optional().nullable(),
       title: z.string(),
 
       // اگر خالی یا نال بود مقدار default قرار می‌گیرد

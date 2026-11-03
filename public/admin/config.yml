@@ -7,7 +7,7 @@ display_url: https://kara-code.ir
 locale: fa
 
 # ==============================================================
-# مسیر عمومی مدیا برای رفع ارور اسکیما و فایل‌های عمومی مثل لوگو
+# مسیر عمومی مدیا برای رفع ارور اسکیما و فایل‌های عمومی
 # ==============================================================
 media_folder: 'src/assets'
 public_folder: '@/assets'
@@ -169,8 +169,16 @@ collections:
               - { label: 'توضیحات سئو سایت', name: 'description', widget: 'text' }
               - { label: 'شماره تماس اصلی', name: 'phone', widget: 'string' }
               - { label: 'ایمیل', name: 'email', widget: 'string', required: false }
-              - { label: 'فایل لوگو', name: 'logo', widget: 'image' }
-              - { label: 'تصویر هیرو', name: 'heroImage', widget: 'image' }
+              - label: 'فایل لوگو'
+                name: 'logo'
+                widget: 'image'
+                media_folder: '/data/images/logo'
+                public_folder: '/data/images/logo'
+              - label: 'تصویر هیرو'
+                name: 'heroImage'
+                widget: 'image'
+                media_folder: '/data/images/hero'
+                public_folder: '/data/images/hero'
 
           - label: 'اطلاعات تکمیلی و موقعیت مکانی'
             name: 'moreInfo'

@@ -16,7 +16,7 @@ collections:
     folder: 'content/properties'
     create: true
     path: '{{slug}}/index'
-    slug: '{{fields.shortId}}' # ! استفاده از شناسه کوتاه رندوم مشابه کی‌استاتیک
+    slug: '{{fields.slugId}}' # ! استفاده از شناسه کوتاه رندوم مشابه کی‌استاتیک
     format: 'frontmatter'
 
     # ! کلیدهای حالت ۱: عکس‌ها دقیقاً داخل پوشه خود ملک کنار index.md ذخیره می‌شوند
@@ -24,7 +24,7 @@ collections:
     public_folder: ''
 
     fields:
-      - { label: 'کد آگهی (سیستمی)', name: 'shortId', widget: 'string', required: true }
+      - { label: 'کد آگهی (سیستمی)', name: 'slugId', widget: 'string', required: false }
       - { label: 'عنوان آگهی', name: 'title', widget: 'string', required: true }
 
       - label: 'مشاور مسئول ملک'

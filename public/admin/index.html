@@ -4,58 +4,78 @@
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<meta name="robots" content="noindex" />
-		<title> kara-code.ir پنل مدیریت املاک</title>
+		<title>kara-code.ir پنل مدیریت املاک</title>
 		<link href="/admin/config.yml" type="text/yaml" rel="cms-config-url" />
 	</head>
-  <body>
+	<body>
 		<div>test</div>
-    <!-- لود اس‌ولتیا سی‌ام‌اس -->
-    <script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js"></script>
+		<!-- لود اس‌ولتیا سی‌ام‌اس -->
+		<script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js"></script>
 
-    <script>
-      // تابع بازگشتی برای حذف null، undefined، رشته‌های خالی و آبجکت‌های پوچ
-      function cleanEmptyData(obj) {
-        if (Array.isArray(obj)) {
-          const cleanedArr = obj
-            .map(cleanEmptyData)
-            .filter(v => v !== null && v !== undefined && v !== '');
-          return cleanedArr.length > 0 ? cleanedArr : undefined;
-        }
+		<script>
+			// تابع تولید کد یکتا مشابه کی‌استاتیک
+			function generatePropertyId() {
+				const timePart = Math.floor(Date.now() / 1000).toString(36);
+				const randomPart = Math.random().toString(36).substring(2, 4);
+				return (randomPart + timePart).toLowerCase();
+			}
 
-        if (obj !== null && typeof obj === 'object') {
-          const cleanedObj = {};
-          let hasKeys = false;
+			// گوش دادن به تغییرات DOM و پر کردن خودکار فیلد shortId هنگام ثبت ملک جدید
+			const observer = new MutationObserver(() => {
+				const shortIdInput = document.querySelector('input[name="shortId"]');
+				if (shortIdInput && !shortIdInput.value) {
+					const newId = generatePropertyId();
+					shortIdInput.value = newId;
+					// فعال‌سازی رویداد input برای ثبت مقدار در استیت Sveltia
+					shortIdInput.dispatchEvent(new Event("input", { bubbles: true }));
+					shortIdInput.readOnly = true; // جلوگیری از دستکاری تصادفی
+				}
+			});
 
-          for (const [key, val] of Object.entries(obj)) {
-            // مقادیر بولین (حتی false) و عدد صفر معتبر هستند و نباید پاک شوند
-            if (typeof val === 'boolean' || val === 0) {
-              cleanedObj[key] = val;
-              hasKeys = true;
-              continue;
-            }
+			observer.observe(document.body, { childList: true, subtree: true });
 
-            const cleanedVal = cleanEmptyData(val);
-            if (
-              cleanedVal !== null &&
-              cleanedVal !== undefined &&
-              cleanedVal !== '' &&
-              !(typeof cleanedVal === 'object' && Object.keys(cleanedVal).length === 0)
-            ) {
-              cleanedObj[key] = cleanedVal;
-              hasKeys = true;
-            }
-          }
+			// تابع بازگشتی برای حذف null، undefined، رشته‌های خالی و آبجکت‌های پوچ
+			function cleanEmptyData(obj) {
+				if (Array.isArray(obj)) {
+					const cleanedArr = obj
+						.map(cleanEmptyData)
+						.filter((v) => v !== null && v !== undefined && v !== "");
+					return cleanedArr.length > 0 ? cleanedArr : undefined;
+				}
 
-          return hasKeys ? cleanedObj : undefined;
-        }
+				if (obj !== null && typeof obj === "object") {
+					const cleanedObj = {};
+					let hasKeys = false;
 
-        if (obj === null || obj === undefined || obj === '') {
-          return undefined;
-        }
+					for (const [key, val] of Object.entries(obj)) {
+						// مقادیر بولین (حتی false) و عدد صفر معتبر هستند و نباید پاک شوند
+						if (typeof val === "boolean" || val === 0) {
+							cleanedObj[key] = val;
+							hasKeys = true;
+							continue;
+						}
 
-        return obj;
-      }
+						const cleanedVal = cleanEmptyData(val);
+						if (
+							cleanedVal !== null &&
+							cleanedVal !== undefined &&
+							cleanedVal !== "" &&
+							!(typeof cleanedVal === "object" && Object.keys(cleanedVal).length === 0)
+						) {
+							cleanedObj[key] = cleanedVal;
+							hasKeys = true;
+						}
+					}
 
-    </script>
-  </body>
+					return hasKeys ? cleanedObj : undefined;
+				}
+
+				if (obj === null || obj === undefined || obj === "") {
+					return undefined;
+				}
+
+				return obj;
+			}
+		</script>
+	</body>
 </html>

@@ -1,17 +1,17 @@
 {
   "siteMeta": {
-    "title": "املاک پارسی",
+    "title": "املاک",
     "description": "خرید، فروش و اجاره املاک مسکونی و تجاری با خیال راحت",
     "phone": "09130350774",
     "email": "amlak@gmail.com",
-    "logo": "@/assets/siteMeta/logo.jpg",
-    "heroImage": "@/assets/siteMeta/heroImage.jpg"
+    "logo": "@/assets/image/test.jpeg",
+    "heroImage": "@/assets/image/test.jpeg"
   },
   "moreInfo": {
-    "workingHours": "شنبه تا پنجشنبه، ۹:۰۰ صبح تا ۸:۰۰ شب",
-    "shortAbout": "املاک پارسی با سال‌ها تجربه تخصصی در بازار املاک، آماده ارائه بهترین مشاوره‌ها برای سرمایه‌گذاری و سکونت شما عزیزان است. صداقت و سرعت عمل، استراتژی ماست.",
-    "address": "اصفهان، میدان آزادی، مجتمع تجاری آرمان، طبقه ۳، واحد ۳۰۵",
-    "mapCoordinates": "32.6539, 51.6660"
+    "workingHours": "شنبه تا",
+    "shortAbout": "املاک پارسی با سال‌ها ت",
+    "address": "اصفهان، میدان آزاد",
+    "mapCoordinates": "32.6"
   },
   "social": {
     "telegram": {

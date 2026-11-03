@@ -1,81 +1,106 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<meta name="robots" content="noindex" />
-		<title>kara-code.ir پنل مدیریت املاک</title>
-		<link href="/admin/config.yml" type="text/yaml" rel="cms-config-url" />
-	</head>
-	<body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>پنل مدیریت املاک</title>
+  </head>
+  <body>
 		<div>test</div>
-		<!-- لود اس‌ولتیا سی‌ام‌اس -->
-		<script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js"></script>
 
-		<script>
-			// تابع تولید کد یکتا مشابه کی‌استاتیک
-			function generatePropertyId() {
-				const timePart = Math.floor(Date.now() / 1000).toString(36);
-				const randomPart = Math.random().toString(36).substring(2, 4);
-				return (randomPart + timePart).toLowerCase();
-			}
+    <!-- لود اس‌ولتیا سی‌ام‌اس -->
+    <script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js"></script>
 
-			// گوش دادن به تغییرات DOM و پر کردن خودکار فیلد shortId هنگام ثبت ملک جدید
-			const observer = new MutationObserver(() => {
-				const shortIdInput = document.querySelector('input[name="shortId"]');
-				if (shortIdInput && !shortIdInput.value) {
-					const newId = generatePropertyId();
-					shortIdInput.value = newId;
-					// فعال‌سازی رویداد input برای ثبت مقدار در استیت Sveltia
-					shortIdInput.dispatchEvent(new Event("input", { bubbles: true }));
-					shortIdInput.readOnly = true; // جلوگیری از دستکاری تصادفی
-				}
-			});
+    <script>
+      // ==============================================================
+      // ۱. تابع تولید شناسه کوتاه یکتا (دقیقاً مشابه کی‌استاتیک)
+      // ==============================================================
+      function generatePropertyId() {
+        const timePart = Math.floor(Date.now() / 1000).toString(36);
+        const randomPart = Math.random().toString(36).substring(2, 4);
+        return (randomPart + timePart).toLowerCase();
+      }
 
-			observer.observe(document.body, { childList: true, subtree: true });
+      // نظارت بر فرم و پر کردن خودکار فیلد shortId هنگام ایجاد ملک جدید
+      const observer = new MutationObserver(() => {
+        const shortIdInput = document.querySelector('input[name="shortId"]');
+        if (shortIdInput && !shortIdInput.value) {
+          shortIdInput.value = generatePropertyId();
+          shortIdInput.dispatchEvent(new Event('input', { bubbles: true }));
+          shortIdInput.readOnly = true;
+        }
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
 
-			// تابع بازگشتی برای حذف null، undefined، رشته‌های خالی و آبجکت‌های پوچ
-			function cleanEmptyData(obj) {
-				if (Array.isArray(obj)) {
-					const cleanedArr = obj
-						.map(cleanEmptyData)
-						.filter((v) => v !== null && v !== undefined && v !== "");
-					return cleanedArr.length > 0 ? cleanedArr : undefined;
-				}
+      // ==============================================================
+      // ۲. تابع بازگشتی برای حذف null، undefined، رشته‌های خالی و آبجکت‌های پوچ
+      // ==============================================================
+      function cleanEmptyData(obj) {
+        if (Array.isArray(obj)) {
+          const cleanedArr = obj
+            .map(cleanEmptyData)
+            .filter((v) => v !== null && v !== undefined && v !== '');
+          return cleanedArr.length > 0 ? cleanedArr : undefined;
+        }
 
-				if (obj !== null && typeof obj === "object") {
-					const cleanedObj = {};
-					let hasKeys = false;
+        if (obj !== null && typeof obj === 'object') {
+          const cleanedObj = {};
+          let hasKeys = false;
 
-					for (const [key, val] of Object.entries(obj)) {
-						// مقادیر بولین (حتی false) و عدد صفر معتبر هستند و نباید پاک شوند
-						if (typeof val === "boolean" || val === 0) {
-							cleanedObj[key] = val;
-							hasKeys = true;
-							continue;
-						}
+          for (const [key, val] of Object.entries(obj)) {
+            // مقادیر بولین (حتی false) و عدد صفر معتبر هستند و نباید پاک شوند
+            if (typeof val === 'boolean' || val === 0) {
+              cleanedObj[key] = val;
+              hasKeys = true;
+              continue;
+            }
 
-						const cleanedVal = cleanEmptyData(val);
-						if (
-							cleanedVal !== null &&
-							cleanedVal !== undefined &&
-							cleanedVal !== "" &&
-							!(typeof cleanedVal === "object" && Object.keys(cleanedVal).length === 0)
-						) {
-							cleanedObj[key] = cleanedVal;
-							hasKeys = true;
-						}
-					}
+            const cleanedVal = cleanEmptyData(val);
+            if (
+              cleanedVal !== null &&
+              cleanedVal !== undefined &&
+              cleanedVal !== '' &&
+              !(typeof cleanedVal === 'object' && Object.keys(cleanedVal).length === 0)
+            ) {
+              cleanedObj[key] = cleanedVal;
+              hasKeys = true;
+            }
+          }
 
-					return hasKeys ? cleanedObj : undefined;
-				}
+          return hasKeys ? cleanedObj : undefined;
+        }
 
-				if (obj === null || obj === undefined || obj === "") {
-					return undefined;
-				}
+        if (obj === null || obj === undefined || obj === '') {
+          return undefined;
+        }
 
-				return obj;
-			}
-		</script>
-	</body>
+        return obj;
+      }
+
+      // ==============================================================
+      // ! ۳. اتصال تابع پاک‌سازی به رویداد preSave در Sveltia CMS
+      // ==============================================================
+      window.CMS?.registerEventListener({
+        name: 'preSave',
+        handler: ({ entry }) => {
+          // استخراج دیتای ورودی بر اساس ساختار آبجکت یا Immutable
+          let rawData = entry.data;
+          if (!rawData && typeof entry.get === 'function') {
+            rawData = entry.get('data')?.toJS();
+          }
+
+          if (rawData) {
+            const cleaned = cleanEmptyData(rawData);
+
+            // اعمال دیتای تمیز شده در آبجکت ارسالی به گیت‌هاب
+            if (entry.data) {
+              entry.data = cleaned;
+            }
+            return cleaned;
+          }
+        },
+      });
+    </script>
+  </body>
 </html>

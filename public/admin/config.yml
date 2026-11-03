@@ -6,23 +6,17 @@ backend:
 display_url: https://kara-code.ir
 locale: fa
 
-# ==============================================================
-# مسیر عمومی مدیا برای رفع ارور اسکیما و فایل‌های عمومی
-# ==============================================================
-media_folder: 'src/assets'
-public_folder: '@/assets'
+media_folder: 'data/assets'
+public_folder: '/data/assets'
 
 collections:
-  # ==============================================================
-  # کالکشن املاک (Properties) - ذخیره فایل‌ها در کنار خود آگهی
-  # ==============================================================
   - name: 'properties'
     label: 'آگهی‌های املاک'
     label_singular: 'آگهی ملک'
     folder: 'content/properties'
     create: true
     path: '{{slug}}/index'
-    slug: '{{year}}{{month}}{{day}}-{{hour}}{{minute}}{{second}}'
+    slug: '{{fields.shortId}}' # ! استفاده از شناسه کوتاه رندوم مشابه کی‌استاتیک
     format: 'frontmatter'
 
     # ! کلیدهای حالت ۱: عکس‌ها دقیقاً داخل پوشه خود ملک کنار index.md ذخیره می‌شوند
@@ -30,6 +24,7 @@ collections:
     public_folder: ''
 
     fields:
+      - { label: 'کد آگهی (سیستمی)', name: 'shortId', widget: 'string', required: true }
       - { label: 'عنوان آگهی', name: 'title', widget: 'string', required: true }
 
       - label: 'مشاور مسئول ملک'
@@ -110,7 +105,7 @@ collections:
               - 'کرمان'
           - { label: 'شهر', name: 'value', widget: 'string', default: 'تهران', required: true }
 
-      - { label: 'منطقه / محله (عدد)', name: 'district', widget: 'number', value_type: 'int', required: true }
+      - { label: 'شماره منطقه', name: 'district', widget: 'number', value_type: 'int', required: true }
       - { label: 'ورود مختصات به صورت یکجا (اختیاری)', name: 'coordinates', widget: 'string', required: false }
 
       - { label: 'طبقه', name: 'floor', widget: 'number', value_type: 'int', required: false }
@@ -138,7 +133,6 @@ collections:
       - { label: 'لینک معرفی ویدیویی اینستاگرام', name: 'instagramVideoLink', widget: 'string', required: false }
       - { label: 'نمایش در نتایج گوگل (Index)', name: 'indexInSearch', widget: 'boolean', default: true, required: false }
 
-      # لیست ساده از عکس‌ها (مسیرها به صورت ./image.jpg در همان پوشه ذخیره می‌شوند)
       - label: 'گالری تصاویر'
         name: 'images'
         widget: 'list'
@@ -146,8 +140,9 @@ collections:
         field: { label: 'تصویر', name: 'image', widget: 'image' }
 
       - { label: 'یادداشت شخصی (فقط ادمین)', name: 'adminNote', widget: 'text', required: false }
-
       - { label: 'توضیحات تکمیلی آگهی', name: 'body', widget: 'markdown', required: false }
+
+
 
   # ==============================================================
   # تنظیمات و سینگلتون‌ها (Settings)
@@ -172,12 +167,12 @@ collections:
               - label: 'فایل لوگو'
                 name: 'logo'
                 widget: 'image'
-                media_folder: '/data/images/logo'
+                media_folder: 'data/images/logo'
                 public_folder: '/data/images/logo'
               - label: 'تصویر هیرو'
                 name: 'heroImage'
                 widget: 'image'
-                media_folder: '/data/images/hero'
+                media_folder: 'data/images/hero'
                 public_folder: '/data/images/hero'
 
           - label: 'اطلاعات تکمیلی و موقعیت مکانی'

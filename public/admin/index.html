@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex" />
     <title>پنل مدیریت املاک</title>
-    <script>
+        <script>
       try {
         const key = 'sveltia-cms.prefs';
         const currentPrefs = JSON.parse(localStorage.getItem(key) || '{}');
@@ -29,6 +29,8 @@
         console.error('Error setting default preferences:', e);
       }
     </script>
+
+
   </head>
   <body>
     <!-- لود اس‌ولتیا سی‌ام‌اس -->
@@ -36,42 +38,38 @@
 
     <script>
       // ==============================================================
-      // ۱. تابع تولید شناسه ۶ کاراکتری تصادفی و صرفاً متنی (بدون عدد)
+      // ۱. تابع تولید شناسه کوتاه یکتا (دقیقاً مشابه کی‌استاتیک)
       // ==============================================================
-      function generatePropertyId() {
+      function generatePropertyId() 
+      {
         const letters = 'abcdefghijklmnopqrstuvwxyz';
         let result = '';
-        for (let i = 0; i < 6; i++) {
+        for (let i = 0; i < 8; i++) {
           const randomIndex = Math.floor(Math.random() * letters.length);
           result += letters[randomIndex];
         }
         return result;
       }
 
-      // نظارت بر فرم و مقداردهی خودکار فیلد شناسه هنگام ایجاد ملک جدید
-      const observer = new MutationObserver(() => {
-        const slugInput =
-          document.querySelector('input[name="slugId"]') ||
-          document.querySelector('input[name="shortId"]') ||
-          document.querySelector('#slugId') ||
-          document.querySelector('#field-slugId');
 
-        if (slugInput && !slugInput.value) {
-          slugInput.value = generatePropertyId();
-          slugInput.dispatchEvent(new Event('input', { bubbles: true }));
-          slugInput.dispatchEvent(new Event('change', { bubbles: true }));
-          slugInput.readOnly = true;
-        }
-      });
-      observer.observe(document.body, { childList: true, subtree: true });
+
+
+
 
       // ==============================================================
       // ! ۳. اتصال تابع پاک‌سازی به رویداد preSave در Sveltia CMS
       // ==============================================================
-      // مدیریت فیلدهای خالی مستقیماً توسط اسکیماهای Zod در Astro انجام می‌گیرد.
       window.CMS?.registerEventListener({
         name: 'preSave',
-        handler: ({ entry }) => entry,
+        handler: ({ entry }) => {
+          // استخراج دیتای ورودی بر اساس ساختار آبجکت یا Immutable
+          let rawData = entry.data;
+          if (!rawData && typeof entry.get === 'function') {
+            rawData = entry.get('data')?.toJS();
+          }
+
+
+        },
       });
     </script>
   </body>

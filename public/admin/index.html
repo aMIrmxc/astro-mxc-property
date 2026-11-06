@@ -5,10 +5,34 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex" />
     <title>پنل مدیریت املاک</title>
+        <script>
+      try {
+        const key = 'sveltia-cms.prefs';
+        const currentPrefs = JSON.parse(localStorage.getItem(key) || '{}');
+
+        // تمام تنظیمات دلخواه شما به صورت پیش‌فرض
+        const defaultPrefs = {
+          locale: "fa",
+          devModeEnabled: false,
+          useDraftBackup: true,
+          closeOnSave: true,
+          closeWithEscape: true,
+          underlineLinks: true,
+          localGitCommits: false,
+          defaultTranslationService: "google"
+        };
+
+        // ادغام مقادیر: اگر تنظیمی وجود نداشت، مقدار پیش‌فرض بالا قرار می‌گیرد
+        const mergedPrefs = { ...defaultPrefs, ...currentPrefs };
+        localStorage.setItem(key, JSON.stringify(mergedPrefs));
+      } catch (e) {
+        console.error('Error setting default preferences:', e);
+      }
+    </script>
+
+
   </head>
   <body>
-		<div>test</div>
-
     <!-- لود اس‌ولتیا سی‌ام‌اس -->
     <script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js"></script>
 

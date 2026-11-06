@@ -44,7 +44,7 @@ export function formatPersianNumber(value: number | string | null | undefined): 
  */
 export function formatPersianPrice(
 	value: number | string | null | undefined,
-	fallback = "توافقی",
+	fallback = "تماس‌بگیرید",
 ): string {
 	if (value === null || value === undefined || value === 0 || value === "0") return fallback;
 	return formatPersianNumber(value);

@@ -54,7 +54,7 @@ const yearText = data.yearBuilt ? `ساخت ${toPersianDigits(data.yearBuilt)}` 
 
 const priceDetail =
 	data.deal.discriminant === "sale"
-		? `قیمت: ${data.deal.value.price ? `${formatPersianPrice(data.deal.value.price)} تومان` : "توافقی"}`
+		? `قیمت: ${data.deal.value.price ? `${formatPersianPrice(data.deal.value.price)} تومان` : "تماس‌بگیرید"}`
 		: `ودیعه: ${formatPersianPrice(data.deal.value.deposit)} تومان | اجاره: ${formatPersianPrice(data.deal.value.monthlyRent)} تومان`;
 
 const autoDescription = [
@@ -113,7 +113,9 @@ if (yearText) shareSpecs.push(`سال ${yearText}`);
 const shareLines = [
 	`🏡 ${dealTypes[data.deal.discriminant]} ${propertyTypes[data.propertyType]}: ${data.title}`,
 	`📍 موقعیت: ${locationText}`,
-	data.area ? `📐 متراژ: ${toPersianDigits(data.area)} متر${data.rooms ? ` | ${toPersianDigits(data.rooms)} خواب` : ""}` : null,
+	data.area
+		? `📐 متراژ: ${toPersianDigits(data.area)} متر${data.rooms ? ` | ${toPersianDigits(data.rooms)} خواب` : ""}`
+		: null,
 	shareSpecs.length > 0 ? `🏢 مشخصات: ${shareSpecs.join(" | ")}` : null,
 	features.length > 0 ? `✨ امکانات: ${features.join("، ")}` : null,
 	data.additionalFeatures?.documentStatus
@@ -157,7 +159,7 @@ const priceText =
 	data.deal.discriminant === "sale"
 		? data.deal.value.price
 			? `قیمت: ${formatPersianPrice(data.deal.value.price)} تومان`
-			: "قیمت: توافقی"
+			: "قیمت: تماس‌بگیرید"
 		: `رهن: ${formatPersianPrice(data.deal.value.deposit)} تومان | اجاره: ${formatPersianPrice(data.deal.value.monthlyRent)} تومان`;
 
 const starterMessage = `سلام، در رابطه با این ملک پیام می‌دهم:
@@ -264,7 +266,9 @@ const directChatButtons = [
 						data.district && (
 							<li class="flex items-center">
 								<Icon name="mdi:chevron-left" class="mx-1 h-4 w-4" />
-								<span class="text-gray-700 dark:text-gray-200">منطقه {toPersianDigits(data.district)}</span>
+								<span class="text-gray-700 dark:text-gray-200">
+									منطقه {toPersianDigits(data.district)}
+								</span>
 							</li>
 						)
 					}
@@ -450,7 +454,9 @@ const directChatButtons = [
 									<div class="text-center">
 										<Icon name="mdi:bed-king-outline" class="text-accent mx-auto mb-1 h-8 w-8" />
 										<div class="text-sm text-gray-500 dark:text-gray-400">اتاق خواب</div>
-										<div class="font-bold text-gray-900 dark:text-white">{toPersianDigits(data.rooms)}</div>
+										<div class="font-bold text-gray-900 dark:text-white">
+											{toPersianDigits(data.rooms)}
+										</div>
 									</div>
 								)
 							}
@@ -460,7 +466,8 @@ const directChatButtons = [
 										<Icon name="mdi:home-floor-1" class="text-accent mx-auto mb-1 h-8 w-8" />
 										<div class="text-sm text-gray-500 dark:text-gray-400">طبقه</div>
 										<div class="font-bold text-gray-900 dark:text-white">
-											{data.floor === 0 ? "همکف" : toPersianDigits(data.floor)} {data.totalFloors ? `از ${toPersianDigits(data.totalFloors)}` : ""}
+											{data.floor === 0 ? "همکف" : toPersianDigits(data.floor)}{" "}
+											{data.totalFloors ? `از ${toPersianDigits(data.totalFloors)}` : ""}
 										</div>
 									</div>
 								)
@@ -500,19 +507,25 @@ const directChatButtons = [
 									{data.hasParking && (
 										<div class="flex items-center gap-2 rounded-lg bg-gray-50 p-3 dark:bg-slate-700/50">
 											<Icon name="mdi:car-outline" class="h-5 w-5 text-green-500" />
-											<span class="text-m font-medium text-gray-700 dark:text-gray-300">پارکینگ</span>
+											<span class="text-m font-medium text-gray-700 dark:text-gray-300">
+												پارکینگ
+											</span>
 										</div>
 									)}
 									{data.hasElevator && (
 										<div class="flex items-center gap-2 rounded-lg bg-gray-50 p-3 dark:bg-slate-700/50">
 											<Icon name="mdi:elevator-passenger" class="h-5 w-5 text-blue-500" />
-											<span class="text-m font-medium text-gray-700 dark:text-gray-300">آسانسور</span>
+											<span class="text-m font-medium text-gray-700 dark:text-gray-300">
+												آسانسور
+											</span>
 										</div>
 									)}
 									{data.hasStorage && (
 										<div class="flex items-center gap-2 rounded-lg bg-gray-50 p-3 dark:bg-slate-700/50">
 											<Icon name="mdi:archive-outline" class="h-5 w-5 text-orange-500" />
-											<span class="text-m font-medium text-gray-700 dark:text-gray-300">انباری</span>
+											<span class="text-m font-medium text-gray-700 dark:text-gray-300">
+												انباری
+											</span>
 										</div>
 									)}
 									{data.hasBalcony && (
@@ -670,7 +683,7 @@ const directChatButtons = [
 									<div class="text-accent text-2xl font-extrabold">
 										{data.deal.value.price
 											? `${formatPersianPrice(data.deal.value.price)} تومان`
-											: "توافقی"}
+											: "تماس‌بگیرید"}
 									</div>
 								) : (
 									<div class="space-y-1">

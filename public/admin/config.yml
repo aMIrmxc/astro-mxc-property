@@ -61,7 +61,7 @@ collections:
             options:
               - { label: 'فروش', value: 'sale' }
               - { label: 'اجاره', value: 'rent' }
-          - label: 'مقادیر مالی (بر حسب نوع معامله فقط فیلد مربوطه را پر کنید) (در صورت خالی گذاشتن قیمت توافقی نوشته خواهد شد)'
+          - label: 'مقادیر مالی (بر حسب نوع معامله فقط فیلد مربوطه را پر کنید) (در صورت خالی گذاشتن قیمت تماس‌بگیرید نوشته خواهد شد)'
             name: 'value'
             widget: 'object'
             fields:
@@ -124,7 +124,7 @@ collections:
               - 'یزد'
           - { label: 'شهر', name: 'value', widget: 'string', default: 'تهران', required: true }
 
-      - { label: 'شماره منطقه', name: 'district', widget: 'number', value_type: 'int', required: true }
+      - { label: 'شماره منطقه', name: 'district', widget: 'number', value_type: 'int', required: false }
       - { label: 'مختصات روی نقشه (مثال:  32.632486,51.697940)', name: 'coordinates', widget: 'string', required: false }
 
       - { label: 'طبقه', name: 'floor', widget: 'number', value_type: 'int', required: false }

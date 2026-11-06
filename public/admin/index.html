@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex" />
     <title>پنل مدیریت املاک</title>
-        <script>
+    <script>
       try {
         const key = 'sveltia-cms.prefs';
         const currentPrefs = JSON.parse(localStorage.getItem(key) || '{}');
@@ -29,8 +29,6 @@
         console.error('Error setting default preferences:', e);
       }
     </script>
-
-
   </head>
   <body>
     <!-- لود اس‌ولتیا سی‌ام‌اس -->
@@ -38,23 +36,105 @@
 
     <script>
       // ==============================================================
-      // ۱. تابع تولید شناسه کوتاه یکتا (دقیقاً مشابه کی‌استاتیک)
+      // ۱. تابع تولید شناسه ۶ کاراکتری تصادفی صرفاً از حروف کوچک (بدون عدد)
       // ==============================================================
-      function generatePropertyId() 
-      {
+      function generatePropertyId() {
         const letters = 'abcdefghijklmnopqrstuvwxyz';
         let result = '';
-        for (let i = 0; i < 8; i++) {
+        for (let i = 0; i < 6; i++) {
           const randomIndex = Math.floor(Math.random() * letters.length);
           result += letters[randomIndex];
         }
         return result;
       }
 
+      // ==============================================================
+      // ۲. استخراج اسلاگ فعلی آگهی از روی URL پنل مدیریت
+      // ==============================================================
+      function getExistingSlug() {
+        const hash = window.location.hash || '';
 
+        // در صورت ایجاد آگهی جدید، اسلاگ قبلی وجود ندارد
+        if (hash.includes('/new') || hash.endsWith('/new')) {
+          return null;
+        }
 
+        const match = hash.match(/#\/?collections\/[^/]+(?:\/entries)?\/([^/?#]+)/);
+        if (match && match[1] && match[1] !== 'new') {
+          let slug = decodeURIComponent(match[1]);
+          slug = slug.replace(/\/index$/, '').replace(/_index$/, '');
+          return slug;
+        }
 
+        return null;
+      }
 
+      // متغیر سراسری برای نگهداری وضعیت تغییر نام حین ذخیره
+      window._cmsPendingRename = null;
+
+      // پیدا کردن دقیق اینپوت شناسه در DOM
+      function findSlugInput() {
+        let input = document.querySelector(
+          'input[name="slugId"], #slugId, #field-slugId, input[name="shortId"], #shortId, #field-shortId'
+        );
+        if (input) return input;
+
+        input = document.querySelector(
+          '[data-field-name="slugId"] input, [data-key="slugId"] input, [data-name="slugId"] input'
+        );
+        if (input) return input;
+
+        const labels = document.querySelectorAll('label');
+        for (const label of labels) {
+          const text = label.textContent || '';
+          if (text.includes('slug') || text.includes('اسلاگ')) {
+            const forId = label.getAttribute('for');
+            if (forId) {
+              const el = document.getElementById(forId);
+              if (el && el.tagName === 'INPUT') return el;
+            }
+            const childInput = label.querySelector('input');
+            if (childInput) return childInput;
+            const siblingInput = label.nextElementSibling?.querySelector('input') || label.nextElementSibling;
+            if (siblingInput && siblingInput.tagName === 'INPUT') return siblingInput;
+          }
+        }
+        return null;
+      }
+
+      // مقداردهی با فعال‌سازی بایندینگ Svelte
+      function setInputValue(input, val) {
+        if (!input || !val) return;
+        const proto = Object.getPrototypeOf(input);
+        const desc = Object.getOwnPropertyDescriptor(proto, 'value') ||
+                     Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value');
+
+        if (desc && desc.set) {
+          desc.set.call(input, val);
+        } else {
+          input.value = val;
+        }
+
+        input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+        input.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
+      }
+
+      // ==============================================================
+      // ۳. رصد فرم و مقداردهی خودکار فیلد slugId
+      // ==============================================================
+      const observer = new MutationObserver(() => {
+        const slugInput = findSlugInput();
+        if (slugInput && !slugInput.value) {
+          const existingSlug = getExistingSlug();
+
+          if (existingSlug) {
+            setInputValue(slugInput, existingSlug);
+          } else {
+            setInputValue(slugInput, generatePropertyId());
+          }
+        }
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
 
       // ==============================================================
       // ! ۳. اتصال تابع پاک‌سازی به رویداد preSave در Sveltia CMS
@@ -62,15 +142,138 @@
       window.CMS?.registerEventListener({
         name: 'preSave',
         handler: ({ entry }) => {
-          // استخراج دیتای ورودی بر اساس ساختار آبجکت یا Immutable
-          let rawData = entry.data;
-          if (!rawData && typeof entry.get === 'function') {
-            rawData = entry.get('data')?.toJS();
+          if (!entry) return;
+
+          const data = entry.data || entry.content;
+          if (!data) return entry;
+
+          // اسلاگ مبدا (فعلی) قبل از تغییر
+          const oldSlug = getExistingSlug() || entry.slug;
+
+          let slugId = data.slugId;
+
+          // در صورت خالی بودن، پر کردن خودکار
+          if (!slugId || /^[0-9a-f]{12}$/i.test(slugId)) {
+            if (oldSlug && oldSlug !== 'new' && !/^[0-9a-f]{12}$/i.test(oldSlug)) {
+              slugId = oldSlug;
+            } else {
+              slugId = generatePropertyId();
+            }
           }
 
+          slugId = slugId.trim().toLowerCase();
+          data.slugId = slugId;
+          if (entry.data) entry.data.slugId = slugId;
+          if (entry.content) entry.content.slugId = slugId;
 
+          // همگام‌سازی مسیر فایل در entry
+          entry.slug = slugId;
+          entry.subPath = `${slugId}/index`;
+          if (entry.path) {
+            entry.path = `content/properties/${slugId}/index.md`;
+          }
+
+          // اگر اسلاگ ویرایش شده باشد، ثبت اطلاعات تغییر نام جهت پاکسازی مسیر قبلی در کامیت
+          if (oldSlug && oldSlug !== 'new' && oldSlug !== slugId) {
+            window._cmsPendingRename = {
+              oldSlug: oldSlug,
+              newSlug: slugId,
+            };
+          } else {
+            window._cmsPendingRename = null;
+          }
+
+          return entry;
         },
       });
+
+      // رویداد پس از ذخیره موفق: به‌روزرسانی URL پنل به اسلاگ جدید
+      window.CMS?.registerEventListener({
+        name: 'postSave',
+        handler: () => {
+          if (window._cmsPendingRename && window._cmsPendingRename.newSlug) {
+            const newSlug = window._cmsPendingRename.newSlug;
+            window._cmsPendingRename = null;
+            setTimeout(() => {
+              window.location.hash = `#/collections/properties/entries/${newSlug}`;
+            }, 150);
+          }
+        },
+      });
+
+      // ==============================================================
+      // ۴. رهگیری ذخیره نهایی (تغییر نام واقعی پوشه و حذف پوشه قبلی در گیت)
+      // ==============================================================
+      const originalFetch = window.fetch;
+      window.fetch = async function (input, init) {
+        if (init && init.body && typeof init.body === 'string') {
+          try {
+            // کامیت GraphQL گیت‌هاب
+            if (init.body.includes('fileChanges') || init.body.includes('createCommitOnBranch')) {
+              const parsed = JSON.parse(init.body);
+              const fileChanges = parsed?.variables?.input?.fileChanges;
+
+              if (fileChanges) {
+                if (!fileChanges.deletions) fileChanges.deletions = [];
+                const additions = fileChanges.additions || [];
+
+                // سناریوی ۱: تغییر نام اسلاگ رخ داده است
+                if (window._cmsPendingRename) {
+                  const { oldSlug, newSlug } = window._cmsPendingRename;
+
+                  // ۱. تغییر مسیر در تمام فایل‌های جدید به پوشه جدید
+                  for (const file of additions) {
+                    if (file.path && file.path.includes(`content/properties/${oldSlug}/`)) {
+                      file.path = file.path.replace(
+                        `content/properties/${oldSlug}/`,
+                        `content/properties/${newSlug}/`
+                      );
+                    }
+                  }
+
+                  // ۲. افزودن فایل قبلی به deletions تا فایل تکراری در مخزن باقی نماند
+                  const oldPath = `content/properties/${oldSlug}/index.md`;
+                  const alreadyDeleted = fileChanges.deletions.some((d) => d.path === oldPath);
+                  if (!alreadyDeleted) {
+                    fileChanges.deletions.push({ path: oldPath });
+                  }
+                } else {
+                  // سناریوی ۲: آگهی جدید یا بدون تغییر نام (اطمینان از تطابق پوشه با slugId)
+                  for (const file of additions) {
+                    if (file.path && file.path.startsWith('content/properties/')) {
+                      const decoded = decodeURIComponent(escape(atob(file.contents.replace(/\s/g, ''))));
+                      const match = decoded.match(/slugId:\s*['"]?([a-zA-Z0-9_-]+)['"]?/);
+                      if (match && match[1]) {
+                        const actualSlug = match[1].toLowerCase();
+                        file.path = file.path.replace(
+                          /content\/properties\/[^/]+\//,
+                          `content/properties/${actualSlug}/`
+                        );
+                      }
+                    }
+                  }
+                }
+
+                init.body = JSON.stringify(parsed);
+              }
+            }
+
+            // کامیت REST API گیت‌هاب
+            if (typeof input === 'string' && input.includes('/contents/content/properties/')) {
+              if (window._cmsPendingRename) {
+                const { oldSlug, newSlug } = window._cmsPendingRename;
+                input = input.replace(
+                  `/contents/content/properties/${oldSlug}/`,
+                  `/contents/content/properties/${newSlug}/`
+                );
+              }
+            }
+          } catch (e) {
+            // ادامه اجرای عادی در صورت بروز خطا
+          }
+        }
+        return originalFetch.apply(this, arguments);
+      };
     </script>
   </body>
 </html>

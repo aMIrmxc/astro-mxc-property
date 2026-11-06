@@ -35,10 +35,8 @@
     <script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js"></script>
 
     <script>
-      const GITHUB_REPO = 'amirmxc/astro-mxc-property';
-
       // ==============================================================
-      // ۱. تابع تولید شناسه ۶ کاراکتری تصادفی صرفاً از حروف کوچک (بدون عدد)
+      // ۱. تابع تولید شناسه ۶ کاراکتری تصادفی و صرفاً متنی (بدون عدد)
       // ==============================================================
       function generatePropertyId() {
         const letters = 'abcdefghijklmnopqrstuvwxyz';
@@ -50,368 +48,31 @@
         return result;
       }
 
-      // ==============================================================
-      // ۲. استخراج اسلاگ فعلی آگهی از روی URL پنل مدیریت
-      // ==============================================================
-      function getExistingSlug() {
-        const hash = window.location.hash || '';
-
-        // در صورت ایجاد آگهی جدید، اسلاگ قبلی وجود ندارد
-        if (hash.includes('/new') || hash.endsWith('/new')) {
-          return null;
-        }
-
-        const match = hash.match(/#\/?collections\/[^/]+(?:\/entries)?\/([^/?#]+)/);
-        if (match && match[1] && match[1] !== 'new') {
-          let slug = decodeURIComponent(match[1]);
-          slug = slug.replace(/\/index$/, '').replace(/_index$/, '');
-          return slug;
-        }
-
-        return null;
-      }
-
-      // متغیر سراسری برای نگهداری وضعیت تغییر نام حین ذخیره
-      window._cmsPendingRename = null;
-
-      // پیدا کردن دقیق اینپوت شناسه در DOM
-      function findSlugInput() {
-        let input = document.querySelector(
-          'input[name="slugId"], #slugId, #field-slugId, input[name="shortId"], #shortId, #field-shortId'
-        );
-        if (input) return input;
-
-        input = document.querySelector(
-          '[data-field-name="slugId"] input, [data-key="slugId"] input, [data-name="slugId"] input'
-        );
-        if (input) return input;
-
-        const labels = document.querySelectorAll('label');
-        for (const label of labels) {
-          const text = label.textContent || '';
-          if (text.includes('slug') || text.includes('اسلاگ')) {
-            const forId = label.getAttribute('for');
-            if (forId) {
-              const el = document.getElementById(forId);
-              if (el && el.tagName === 'INPUT') return el;
-            }
-            const childInput = label.querySelector('input');
-            if (childInput) return childInput;
-            const siblingInput = label.nextElementSibling?.querySelector('input') || label.nextElementSibling;
-            if (siblingInput && siblingInput.tagName === 'INPUT') return siblingInput;
-          }
-        }
-        return null;
-      }
-
-      // مقداردهی با فعال‌سازی بایندینگ Svelte
-      function setInputValue(input, val) {
-        if (!input || !val) return;
-        const proto = Object.getPrototypeOf(input);
-        const desc = Object.getOwnPropertyDescriptor(proto, 'value') ||
-                     Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value');
-
-        if (desc && desc.set) {
-          desc.set.call(input, val);
-        } else {
-          input.value = val;
-        }
-
-        input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
-        input.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
-      }
-
-      // ==============================================================
-      // ۳. رصد فرم و مقداردهی خودکار فیلد slugId (بدون قفل کردن ویرایش کاربر)
-      // ==============================================================
-      let lastKnownHash = window.location.hash;
+      // نظارت بر فرم و مقداردهی خودکار فیلد شناسه هنگام ایجاد ملک جدید
       const observer = new MutationObserver(() => {
-        if (window.location.hash !== lastKnownHash) {
-          lastKnownHash = window.location.hash;
-        }
+        const slugInput =
+          document.querySelector('input[name="slugId"]') ||
+          document.querySelector('input[name="shortId"]') ||
+          document.querySelector('#slugId') ||
+          document.querySelector('#field-slugId');
 
-        const slugInput = findSlugInput();
-        if (slugInput && !slugInput.dataset.initialized) {
-          slugInput.dataset.initialized = 'true';
-
-          if (!slugInput.value) {
-            const existingSlug = getExistingSlug();
-            if (existingSlug) {
-              setInputValue(slugInput, existingSlug);
-            } else {
-              setInputValue(slugInput, generatePropertyId());
-            }
-          }
+        if (slugInput && !slugInput.value) {
+          slugInput.value = generatePropertyId();
+          slugInput.dispatchEvent(new Event('input', { bubbles: true }));
+          slugInput.dispatchEvent(new Event('change', { bubbles: true }));
+          slugInput.readOnly = true;
         }
       });
       observer.observe(document.body, { childList: true, subtree: true });
 
-      // تابع پاک‌سازی عمیق دیتابیس IndexedDB و حافظه کش اس‌ولتیا
-      async function clearSveltiaCaches() {
-        return new Promise((resolve) => {
-          try {
-            const req = indexedDB.open('sveltia-cms');
-            req.onsuccess = (e) => {
-              const db = e.target.result;
-              const names = Array.from(db.objectStoreNames);
-              if (!names.length) {
-                db.close();
-                resolve();
-                return;
-              }
-              try {
-                const tx = db.transaction(names, 'readwrite');
-                for (const name of names) {
-                  try {
-                    tx.objectStore(name).clear();
-                  } catch (_) {}
-                }
-                tx.oncomplete = () => {
-                  db.close();
-                  resolve();
-                };
-                tx.onerror = () => {
-                  db.close();
-                  resolve();
-                };
-              } catch (_) {
-                db.close();
-                resolve();
-              }
-            };
-            req.onerror = () => resolve();
-          } catch (_) {
-            resolve();
-          }
-        });
-      }
-
-      // نمایش اعلان بصری انتقال فایل‌ها و شناسه
-      function showRenameNotice(newSlug) {
-        let overlay = document.getElementById('cms-rename-overlay');
-        if (!overlay) {
-          overlay = document.createElement('div');
-          overlay.id = 'cms-rename-overlay';
-          overlay.style.cssText = `
-            position: fixed;
-            inset: 0;
-            background: rgba(15, 23, 42, 0.8);
-            backdrop-filter: blur(6px);
-            z-index: 9999999;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            direction: rtl;
-            font-family: inherit;
-          `;
-          document.body.appendChild(overlay);
-        }
-
-        overlay.innerHTML = `
-          <div style="background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 28px 36px; max-width: 440px; text-align: center; color: white; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);">
-            <div style="font-size: 34px; margin-bottom: 12px; animation: spin 2s linear infinite;">🔄</div>
-            <h3 style="margin: 0 0 8px 0; font-size: 19px; font-weight: 700; color: #f8fafc;">انتقال تصاویر و تغییر شناسه</h3>
-            <p style="margin: 0; font-size: 14px; color: #94a3b8; line-height: 1.6;">
-              در حال انتقال تصاویر و محتوا به پوشه <span style="color: #38bdf8; font-weight: bold; direction: ltr; display: inline-block;">${newSlug}</span>...<br>
-              لطفاً چند لحظه صبر کنید.
-            </p>
-          </div>
-          <style>
-            @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-          </style>
-        `;
-      }
-
       // ==============================================================
       // ! ۳. اتصال تابع پاک‌سازی به رویداد preSave در Sveltia CMS
       // ==============================================================
+      // مدیریت فیلدهای خالی مستقیماً توسط اسکیماهای Zod در Astro انجام می‌گیرد.
       window.CMS?.registerEventListener({
         name: 'preSave',
-        handler: ({ entry }) => {
-          if (!entry) return;
-
-          const data = entry.data || entry.content;
-          if (!data) return entry;
-
-          // اسلاگ مبدا (فعلی) قبل از تغییر
-          const oldSlug = getExistingSlug() || entry.slug;
-
-          let slugId = data.slugId;
-
-          // در صورت خالی بودن، پر کردن خودکار
-          if (!slugId || /^[0-9a-f]{12}$/i.test(slugId)) {
-            if (oldSlug && oldSlug !== 'new' && !/^[0-9a-f]{12}$/i.test(oldSlug)) {
-              slugId = oldSlug;
-            } else {
-              slugId = generatePropertyId();
-            }
-          }
-
-          slugId = slugId.trim().toLowerCase();
-          data.slugId = slugId;
-          if (entry.data) entry.data.slugId = slugId;
-          if (entry.content) entry.content.slugId = slugId;
-
-          // همگام‌سازی مسیر فایل در entry
-          entry.slug = slugId;
-          entry.subPath = `${slugId}/index`;
-          if (entry.path) {
-            entry.path = `content/properties/${slugId}/index.md`;
-          }
-
-          // اگر اسلاگ ویرایش شده باشد، ثبت اطلاعات تغییر نام جهت انتقال تصاویر و پوشه
-          if (oldSlug && oldSlug !== 'new' && oldSlug !== slugId) {
-            window._cmsPendingRename = {
-              oldSlug: oldSlug,
-              newSlug: slugId,
-            };
-          } else {
-            window._cmsPendingRename = null;
-          }
-
-          return entry;
-        },
+        handler: ({ entry }) => entry,
       });
-
-      // رویداد پس از ذخیره موفق: پاک‌سازی کش Sveltia و بازنشانی صفحه به اسلاگ جدید
-      window.CMS?.registerEventListener({
-        name: 'postSave',
-        handler: async () => {
-          if (window._cmsPendingRename && window._cmsPendingRename.newSlug) {
-            const { newSlug } = window._cmsPendingRename;
-            window._cmsPendingRename = null;
-
-            showRenameNotice(newSlug);
-            await clearSveltiaCaches();
-
-            setTimeout(() => {
-              window.location.replace(`#/collections/properties/entries/${newSlug}`);
-              window.location.reload();
-            }, 600);
-          }
-        },
-      });
-
-      // ==============================================================
-      // ۴. رهگیری کامیت و انتقال کلیه عکس‌ها و محتوا به پوشه جدید
-      // ==============================================================
-      const originalFetch = window.fetch;
-      window.fetch = async function (input, init) {
-        if (init && init.body && typeof init.body === 'string') {
-          try {
-            // کامیت GraphQL گیت‌هاب
-            if (init.body.includes('fileChanges') || init.body.includes('createCommitOnBranch')) {
-              const parsed = JSON.parse(init.body);
-              const fileChanges = parsed?.variables?.input?.fileChanges;
-
-              if (fileChanges) {
-                if (!fileChanges.deletions) fileChanges.deletions = [];
-                if (!fileChanges.additions) fileChanges.additions = [];
-                const additions = fileChanges.additions;
-
-                // حالت تغییر نام اسلاگ: انتقال همه عکس‌های قبلی + فایل index
-                if (window._cmsPendingRename) {
-                  const { oldSlug, newSlug } = window._cmsPendingRename;
-                  showRenameNotice(newSlug);
-
-                  // استخراج هدر Authorization جهت ارتباط امن با GitHub API
-                  let authHeader = '';
-                  if (init.headers) {
-                    if (init.headers['Authorization']) authHeader = init.headers['Authorization'];
-                    else if (init.headers.get && init.headers.get('Authorization')) authHeader = init.headers.get('Authorization');
-                  }
-
-                  const reqHeaders = authHeader ? { Authorization: authHeader } : {};
-
-                  // ۱. دریافت لیست تمام فایل‌ها و تصاویر موجود در پوشه قدیمی از گیت‌هاب
-                  try {
-                    const listRes = await originalFetch(
-                      `https://api.github.com/repos/${GITHUB_REPO}/contents/content/properties/${oldSlug}`,
-                      { headers: reqHeaders }
-                    );
-
-                    if (listRes.ok) {
-                      const files = await listRes.json();
-
-                      if (Array.isArray(files)) {
-                        // دریافت موازی اطلاعات تمام عکس‌های پوشه قدیمی (غیر از index.md که خودش ساخته می‌شود)
-                        const imageMovePromises = files
-                          .filter((f) => f.type === 'file' && f.name !== 'index.md')
-                          .map(async (fileItem) => {
-                            try {
-                              // دریافت مستقیم محتوای Base64 از Git Blobs API گیت‌هاب
-                              const blobRes = await originalFetch(fileItem.git_url, { headers: reqHeaders });
-                              if (blobRes.ok) {
-                                const blobData = await blobRes.json();
-                                if (blobData.content) {
-                                  const base64Clean = blobData.content.replace(/\s/g, '');
-
-                                  // اضافه کردن عکس به پوشه جدید
-                                  additions.push({
-                                    path: `content/properties/${newSlug}/${fileItem.name}`,
-                                    contents: base64Clean,
-                                  });
-
-                                  // حذف عکس از پوشه قدیمی
-                                  const oldImgPath = `content/properties/${oldSlug}/${fileItem.name}`;
-                                  if (!fileChanges.deletions.some((d) => d.path === oldImgPath)) {
-                                    fileChanges.deletions.push({ path: oldImgPath });
-                                  }
-                                }
-                              }
-                            } catch (e) {
-                              console.error('Error migrating image:', fileItem.name, e);
-                            }
-                          });
-
-                        await Promise.all(imageMovePromises);
-                      }
-                    }
-                  } catch (e) {
-                    console.error('Error fetching old folder files:', e);
-                  }
-
-                  // ۲. تغییر مسیر هر فایل جدیدی که در این سشن آپلود شده به پوشه جدید
-                  for (const file of additions) {
-                    if (file.path && file.path.includes(`content/properties/${oldSlug}/`)) {
-                      file.path = file.path.replace(
-                        `content/properties/${oldSlug}/`,
-                        `content/properties/${newSlug}/`
-                      );
-                    }
-                  }
-
-                  // ۳. افزودن فایل index.md قدیمی به deletions
-                  const oldIndexPath = `content/properties/${oldSlug}/index.md`;
-                  if (!fileChanges.deletions.some((d) => d.path === oldIndexPath)) {
-                    fileChanges.deletions.push({ path: oldIndexPath });
-                  }
-                } else {
-                  // سناریوی بدون تغییر نام (اطمینان از تطابق پوشه با slugId)
-                  for (const file of additions) {
-                    if (file.path && file.path.startsWith('content/properties/')) {
-                      const decoded = decodeURIComponent(escape(atob(file.contents.replace(/\s/g, ''))));
-                      const match = decoded.match(/slugId:\s*['"]?([a-zA-Z0-9_-]+)['"]?/);
-                      if (match && match[1]) {
-                        const actualSlug = match[1].toLowerCase();
-                        file.path = file.path.replace(
-                          /content\/properties\/[^/]+\//,
-                          `content/properties/${actualSlug}/`
-                        );
-                      }
-                    }
-                  }
-                }
-
-                init.body = JSON.stringify(parsed);
-              }
-            }
-          } catch (e) {
-            // ادامه عادی در صورت بروز خطای پیش‌بینی‌نشده
-          }
-        }
-        return originalFetch.apply(this, arguments);
-      };
     </script>
   </body>
 </html>

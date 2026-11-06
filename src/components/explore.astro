@@ -1,25 +1,19 @@
 ---
 import { Icon } from "astro-icon/components";
 import { getAllProperties, getUniquePropertyPaths } from "@/data/property";
+import { PROPERTY_TYPES, DEAL_TYPES } from "@/utils/property";
 
-
-// دیکشنری برای ترجمه در سمت کلاینت
+// ۱. دیکشنری مشترک و استاندارد از فایل مرجع
 const dic: Record<string, string> = {
-	sale: "فروش",
-	rent: "اجاره",
-	apartment: "آپارتمان",
-	villa: "ویلا",
-	commercial: "تجاری",
+	...DEAL_TYPES,
+	...PROPERTY_TYPES,
 };
 
-// ۱. واکشی داده‌ها
+// ۲. واکشی داده‌ها
 const allProperties = await getAllProperties();
 const uniquePaths = getUniquePropertyPaths(allProperties);
 
-
-
-// ۲. ساختار درختی ۵ سطحی: استان -> شهر -> نوع معامله -> نوع ملک -> تعداد
-// مثال: tree['تهران']['تهران']['sale']['apartment'] = 12
+// ۳. ساختار درختی ۵ سطحی: استان -> شهر -> نوع معامله -> نوع ملک -> تعداد
 type PropertyTypeMap = Record<string, number>;
 type DiscriminantMap = Record<string, PropertyTypeMap>;
 type CityMap = Record<string, DiscriminantMap>;
@@ -30,12 +24,10 @@ const locationTree: ProvinceTree = {};
 uniquePaths.forEach((path) => {
 	const { province, city, discriminant, propertyType } = path;
 
-	// ساخت سطوح درخت در صورت عدم وجود
 	if (!locationTree[province]) locationTree[province] = {};
 	if (!locationTree[province][city]) locationTree[province][city] = {};
 	if (!locationTree[province][city][discriminant]) locationTree[province][city][discriminant] = {};
 
-	// محاسبه تعداد
 	const count = allProperties.filter(
 		(p) =>
 			p.data.region.province === province &&
@@ -44,275 +36,298 @@ uniquePaths.forEach((path) => {
 			p.data.propertyType === propertyType,
 	).length;
 
-	// ذخیره تعداد در آخرین گره درخت
 	locationTree[province][city][discriminant][propertyType] = count;
 });
 
-
+// شرط عدم نمایش در صورت نبود دیتا
+const hasData = Object.keys(locationTree).length > 0;
 ---
 
-	<!-- انتقال دیتای درختی و دیکشنری به Alpine.js -->
-	<div
-		dir="rtl"
-		class="mt-28 mb-20 px-4 sm:px-8"
-		x-data={`locationBrowser(${JSON.stringify(locationTree)}, ${JSON.stringify(dic)})`}
-	>
-<section class="mx-auto max-w-7xl">
-			<!-- هدر -->
-			<div class="mb-10 text-center sm:text-start">
-				<h1
-					class="text-accent-2 flex items-center justify-center gap-3 text-3xl font-bold sm:justify-start md:text-4xl"
-				>
-					<Icon name="mdi:map-search" class="text-accent h-10 w-10" />
-					یافتن ملک مورد نظر
-				</h1>
-				<p class="text-muted mt-3">مسیر جستجوی خود را مرحله به مرحله انتخاب کنید.</p>
-			</div>
-
-			<div class="bg-surface border-accent/10 rounded-2xl border p-6 shadow-sm sm:p-8">
-				<!-- مرحله ۱: استان -->
-				<div class="mb-6">
-					<h2 class="text-accent-2 mb-4 flex items-center gap-2 text-lg font-bold">
-						<span
-							class="bg-accent text-background flex h-6 w-6 items-center justify-center rounded-full text-sm font-normal"
-							>۱</span
-						>
-						استان
-					</h2>
-					<div class="flex flex-wrap gap-3">
-						<template x-for="province in provinces" :key="province">
-							<button
-								@click="selectProvince(province)"
-								:class="selectedProvince === province ? 'bg-accent text-background border-accent' : 'bg-background text-textColor hover:border-accent/50 border-accent/20'"
-								class="rounded-lg border px-5 py-2 text-sm font-medium transition-all"
-								x-text="province"></button>
-						</template>
-					</div>
+{
+	hasData && (
+		<div
+			dir="rtl"
+			class="mt-28 mb-20 px-4 sm:px-8"
+			x-data={`locationBrowser(${JSON.stringify(locationTree)}, ${JSON.stringify(dic)})`}
+		>
+			<section class="mx-auto max-w-7xl">
+				{/* هدر */}
+				<div class="mb-10 text-center sm:text-start">
+					<h1 class="text-accent-2 flex items-center justify-center gap-3 text-3xl font-bold sm:justify-start md:text-4xl">
+						<Icon name="mdi:map-search" class="text-accent h-10 w-10" />
+						یافتن ملک مورد نظر
+					</h1>
+					<p class="text-muted mt-3">مسیر جستجوی خود را مرحله به مرحله انتخاب کنید.</p>
 				</div>
 
-				<!-- مرحله ۲: شهر -->
-				<div x-show="selectedProvince" x-collapse x-cloak>
-					<div class="border-accent/10 mb-6 border-t pt-6">
+				<div class="bg-surface border-accent/10 rounded-2xl border p-6 shadow-sm sm:p-8">
+					{/* مرحله ۱: استان */}
+					<div class="mb-6">
 						<h2 class="text-accent-2 mb-4 flex items-center gap-2 text-lg font-bold">
-							<span
-								class="bg-accent text-background flex h-6 w-6 items-center justify-center rounded-full text-sm font-normal"
-								>۲</span
-							>
-							شهر
+							<span class="bg-accent text-background flex h-6 w-6 items-center justify-center rounded-full text-sm font-normal">
+								۱
+							</span>
+							استان
 						</h2>
 						<div class="flex flex-wrap gap-3">
-							<template x-for="city in cities" :key="city">
+							<template x-for="province in provinces" :key="province">
 								<button
-									@click="selectCity(city)"
-									:class="selectedCity === city ? 'bg-accent text-background border-accent' : 'bg-background text-textColor hover:border-accent/50 border-accent/20'"
-									class="rounded-lg border px-5 py-2 text-sm font-medium transition-all"
-									x-text="city"></button>
+									type="button"
+									@click="selectProvince(province)"
+									:class="selectedProvince === province ? 'bg-accent text-background border-accent' : 'bg-background text-textColor hover:border-accent/50 border-accent/20'"
+									class="cursor-pointer rounded-lg border px-5 py-2 text-sm font-medium transition-all"
+									x-text="province"
+								/>
 							</template>
 						</div>
 					</div>
-				</div>
 
-				<!-- مرحله ۳: نوع معامله (فروش/اجاره) -->
-				<div x-show="selectedCity" x-collapse x-cloak>
-					<div class="border-accent/10 mb-6 border-t pt-6">
-						<h2 class="text-accent-2 mb-4 flex items-center gap-2 text-lg font-bold">
-							<span
-								class="bg-accent text-background flex h-6 w-6 items-center justify-center rounded-full text-sm font-normal"
-								>۳</span
-							>
-							نوع معامله
-						</h2>
-						<div class="flex flex-wrap gap-4">
-							<template x-for="disc in discriminants" :key="disc">
-								<button
-									@click="selectDiscriminant(disc)"
-									:class="selectedDiscriminant === disc ? 'border-accent bg-accent/10 text-accent ring-1 ring-accent' : 'bg-background text-textColor hover:border-accent/50 border-accent/20'"
-									class="min-w-[120px] flex-1 rounded-xl border px-6 py-3 text-center text-base font-bold transition-all sm:flex-none"
-									x-text="dic[disc]"></button>
-							</template>
+					{/* مرحله ۲: شهر */}
+					<div x-show="selectedProvince" x-collapse x-cloak>
+						<div class="border-accent/10 mb-6 border-t pt-6">
+							<h2 class="text-accent-2 mb-4 flex items-center gap-2 text-lg font-bold">
+								<span class="bg-accent text-background flex h-6 w-6 items-center justify-center rounded-full text-sm font-normal">
+									۲
+								</span>
+								شهر
+							</h2>
+							<div class="flex flex-wrap gap-3">
+								<template x-for="city in cities" :key="city">
+									<button
+										type="button"
+										@click="selectCity(city)"
+										:class="selectedCity === city ? 'bg-accent text-background border-accent' : 'bg-background text-textColor hover:border-accent/50 border-accent/20'"
+										class="cursor-pointer rounded-lg border px-5 py-2 text-sm font-medium transition-all"
+										x-text="city"
+									/>
+								</template>
+							</div>
 						</div>
 					</div>
-				</div>
 
-				<!-- مرحله ۴: نوع ملک (آپارتمان/ویلا/تجاری) -->
-				<div x-show="selectedDiscriminant" x-collapse x-cloak>
-					<div class="border-accent/10 mb-6 border-t pt-6">
-						<h2 class="text-accent-2 mb-4 flex items-center gap-2 text-lg font-bold">
-							<span
-								class="bg-accent text-background flex h-6 w-6 items-center justify-center rounded-full text-sm font-normal"
-								>۴</span
+					{/* مرحله ۳: نوع معامله (فروش/اجاره) */}
+					<div x-show="selectedCity" x-collapse x-cloak>
+						<div class="border-accent/10 mb-6 border-t pt-6">
+							<h2 class="text-accent-2 mb-4 flex items-center gap-2 text-lg font-bold">
+								<span class="bg-accent text-background flex h-6 w-6 items-center justify-center rounded-full text-sm font-normal">
+									۳
+								</span>
+								نوع معامله
+							</h2>
+							<div class="flex flex-wrap gap-4">
+								<template x-for="disc in discriminants" :key="disc">
+									<button
+										type="button"
+										@click="selectDiscriminant(disc)"
+										:class="selectedDiscriminant === disc ? 'border-accent bg-accent/10 text-accent ring-1 ring-accent' : 'bg-background text-textColor hover:border-accent/50 border-accent/20'"
+										class="min-w-[120px] flex-1 cursor-pointer rounded-xl border px-6 py-3 text-center text-base font-bold transition-all sm:flex-none"
+										x-text="dic[disc]"
+									/>
+								</template>
+							</div>
+						</div>
+					</div>
+
+					{/* مرحله ۴: نوع ملک (آپارتمان/ویلا/تجاری) */}
+					<div x-show="selectedDiscriminant" x-collapse x-cloak>
+						<div class="border-accent/10 mb-6 border-t pt-6">
+							<h2 class="text-accent-2 mb-4 flex items-center gap-2 text-lg font-bold">
+								<span class="bg-accent text-background flex h-6 w-6 items-center justify-center rounded-full text-sm font-normal">
+									۴
+								</span>
+								نوع ملک
+							</h2>
+							<div class="grid grid-cols-2 gap-4 sm:grid-cols-3">
+								<template x-for="type in propertyTypes" :key="type">
+									<button
+										type="button"
+										@click="selectedPropertyType = type"
+										:class="selectedPropertyType === type ? 'border-accent bg-accent/10 text-accent ring-1 ring-accent' : 'bg-background text-textColor hover:border-accent/50 border-accent/20'"
+										class="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border p-4 transition-all"
+									>
+										{/* آیکون‌ها بر اساس نوع ملک */}
+										<div :class="selectedPropertyType === type ? 'text-accent' : 'text-muted'">
+											<template x-if="type === 'apartment'">
+												<svg
+													xmlns="http://www.w3.org/2000/svg"
+													width="28"
+													height="28"
+													viewBox="0 0 24 24"
+													fill="none"
+													stroke="currentColor"
+													stroke-width="2"
+													stroke-linecap="round"
+													stroke-linejoin="round"
+												>
+													<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+													<path d="M9 22v-4h6v4" />
+													<path d="M8 10h.01" />
+													<path d="M12 10h.01" />
+													<path d="M16 10h.01" />
+													<path d="M8 14h.01" />
+													<path d="M12 14h.01" />
+													<path d="M16 14h.01" />
+												</svg>
+											</template>
+											<template x-if="type === 'villa'">
+												<svg
+													xmlns="http://www.w3.org/2000/svg"
+													width="28"
+													height="28"
+													viewBox="0 0 24 24"
+													fill="none"
+													stroke="currentColor"
+													stroke-width="2"
+													stroke-linecap="round"
+													stroke-linejoin="round"
+												>
+													<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+													<polyline points="9 22 9 12 15 12 15 22" />
+												</svg>
+											</template>
+											<template x-if="type === 'commercial'">
+												<svg
+													xmlns="http://www.w3.org/2000/svg"
+													width="28"
+													height="28"
+													viewBox="0 0 24 24"
+													fill="none"
+													stroke="currentColor"
+													stroke-width="2"
+													stroke-linecap="round"
+													stroke-linejoin="round"
+												>
+													<path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7" />
+													<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+													<path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4" />
+													<path d="M2 7h20" />
+													<path d="M22 7v3a2 2 0 0 1-2 2v0a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12v0a2 2 0 0 1-2-2V7" />
+												</svg>
+											</template>
+										</div>
+										<span class="text-sm font-bold" x-text="dic[type]" />
+									</button>
+								</template>
+							</div>
+						</div>
+					</div>
+
+					{/* مرحله ۵: تایید نهایی و دکمه مشاهده نتایج */}
+					<div x-show="selectedPropertyType" x-collapse x-cloak>
+						<div class="border-accent/20 mt-8 border-t pt-8 text-center">
+							<p class="text-muted mb-4 text-base">
+    شما در حال جستجوی <strong class="text-textColor" x-text="`${dic[selectedDiscriminant] || ''} ${dic[selectedPropertyType] || ''}`"></strong> در شهر <strong class="text-textColor" x-text="selectedCity"></strong> هستید.
+</p>
+
+							<a
+								:href="finalUrl"
+								class="bg-accent text-background hover:shadow-accent/30 inline-flex w-full items-center justify-center gap-2 rounded-xl px-8 py-4 text-lg font-bold shadow-lg transition-all hover:-translate-y-1 hover:opacity-90 sm:w-auto"
 							>
-							نوع ملک
-						</h2>
-						<div class="grid grid-cols-2 gap-4 sm:grid-cols-3">
-							<template x-for="type in propertyTypes" :key="type">
-								<button
-									@click="selectedPropertyType = type"
-									:class="selectedPropertyType === type ? 'border-accent bg-accent/10 text-accent ring-1 ring-accent' : 'bg-background text-textColor hover:border-accent/50 border-accent/20'"
-									class="flex flex-col items-center justify-center gap-3 rounded-xl border p-4 transition-all"
+								مشاهده <span x-text="toFa(finalCount)" /> آگهی
+								<svg
+									xmlns="http://www.w3.org/2000/svg"
+									width="20"
+									height="20"
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									stroke-width="2"
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									class="rotate-180"
 								>
-									<!-- آیکون‌ها بر اساس نوع ملک -->
-									<div :class="selectedPropertyType === type ? 'text-accent' : 'text-muted'">
-										<template x-if="type === 'apartment'">
-											<svg
-												xmlns="http://www.w3.org/2000/svg"
-												width="28"
-												height="28"
-												viewBox="0 0 24 24"
-												fill="none"
-												stroke="currentColor"
-												stroke-width="2"
-												stroke-linecap="round"
-												stroke-linejoin="round"
-												><path
-													d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"
-												></path><path d="M9 22v-4h6v4"></path><path d="M8 10h.01"></path><path
-													d="M12 10h.01"></path><path d="M16 10h.01"></path><path d="M8 14h.01"
-												></path><path d="M12 14h.01"></path><path d="M16 14h.01"></path></svg
-											>
-										</template>
-										<template x-if="type === 'villa'">
-											<svg
-												xmlns="http://www.w3.org/2000/svg"
-												width="28"
-												height="28"
-												viewBox="0 0 24 24"
-												fill="none"
-												stroke="currentColor"
-												stroke-width="2"
-												stroke-linecap="round"
-												stroke-linejoin="round"
-												><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline
-													points="9 22 9 12 15 12 15 22"></polyline></svg
-											>
-										</template>
-										<template x-if="type === 'commercial'">
-											<svg
-												xmlns="http://www.w3.org/2000/svg"
-												width="28"
-												height="28"
-												viewBox="0 0 24 24"
-												fill="none"
-												stroke="currentColor"
-												stroke-width="2"
-												stroke-linecap="round"
-												stroke-linejoin="round"
-												><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"
-												></path><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><path
-													d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"></path><path d="M2 7h20"
-												></path><path
-													d="M22 7v3a2 2 0 0 1-2 2v0a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12v0a2 2 0 0 1-2-2V7"
-												></path></svg
-											>
-										</template>
-									</div>
-									<span class="text-sm font-bold" x-text="dic[type]"></span>
-								</button>
-							</template>
+									<path d="M5 12h14" />
+									<path d="m12 5 7 7-7 7" />
+								</svg>
+							</a>
 						</div>
 					</div>
 				</div>
-
-				<!-- مرحله ۵: تایید نهایی و لینک (فقط وقتی همه ۴ مورد انتخاب شوند) -->
-				<div x-show="selectedPropertyType" x-collapse x-cloak>
-					<div class="border-accent/20 mt-8 border-t pt-8 text-center">
-						<p class="text-muted mb-4 text-sm">
-							شما در حال جستجوی <strong class="text-textColor" x-text="dic[selectedDiscriminant]"
-							></strong>
-							<strong class="text-textColor" x-text="dic[selectedPropertyType]"></strong> در 
-							<strong class="text-textColor" x-text="selectedCity"></strong> هستید.
-						</p>
-
-						<a
-							:href="finalUrl"
-							class="bg-accent text-background hover:shadow-accent/30 inline-flex w-full items-center justify-center gap-2 rounded-xl px-8 py-4 text-lg font-bold shadow-lg transition-all hover:-translate-y-1 hover:opacity-90 sm:w-auto"
-						>
-							مشاهده <span x-text="finalCount"></span> آگهی
-							<svg
-								xmlns="http://www.w3.org/2000/svg"
-								width="20"
-								height="20"
-								viewBox="0 0 24 24"
-								fill="none"
-								stroke="currentColor"
-								stroke-width="2"
-								stroke-linecap="round"
-								stroke-linejoin="round"
-								class="rotate-180"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg
-							>
-						</a>
-					</div>
-				</div>
-			</div>
-		</section>
-	</div>
-
+			</section>
+		</div>
+	)
+}
 
 <!-- لاجیک Alpine.js -->
 <script is:inline>
-	document.addEventListener("alpine:init", () => {
-		Alpine.data("locationBrowser", (treeData, dictionary) => ({
-			tree: treeData,
-			dic: dictionary, // دریافت دیکشنری ترجمه از استرو
+	function initLocationBrowser() {
+		if (window.Alpine && !window.Alpine._locationBrowserRegistered) {
+			window.Alpine._locationBrowserRegistered = true;
 
-			// استیت‌ها
-			selectedProvince: null,
-			selectedCity: null,
-			selectedDiscriminant: null,
-			selectedPropertyType: null,
+			window.Alpine.data("locationBrowser", (treeData, dictionary) => ({
+				tree: treeData,
+				dic: dictionary,
 
-			// دریافت کلیدهای هر سطح بر اساس انتخاب قبلی
-			get provinces() {
-				return Object.keys(this.tree).sort();
-			},
-			get cities() {
-				if (!this.selectedProvince) return [];
-				return Object.keys(this.tree[this.selectedProvince]).sort();
-			},
-			get discriminants() {
-				if (!this.selectedCity) return [];
-				return Object.keys(this.tree[this.selectedProvince][this.selectedCity]);
-			},
-			get propertyTypes() {
-				if (!this.selectedDiscriminant) return [];
-				return Object.keys(
-					this.tree[this.selectedProvince][this.selectedCity][this.selectedDiscriminant],
-				);
-			},
+				selectedProvince: null,
+				selectedCity: null,
+				selectedDiscriminant: null,
+				selectedPropertyType: null,
 
-			// خروجی نهایی
-			get finalCount() {
-				if (!this.selectedPropertyType) return 0;
-				return this.tree[this.selectedProvince][this.selectedCity][this.selectedDiscriminant][
-					this.selectedPropertyType
-				];
-			},
-			get finalUrl() {
-				if (!this.selectedPropertyType) return "#";
-				return `/${this.selectedProvince}/c/${this.selectedCity}/${this.selectedDiscriminant}/${this.selectedPropertyType}/`;
-			},
+				// تابع تبدیل ارقام انگلیسی به فارسی
+				toFa(num) {
+					if (num === null || num === undefined) return "";
+					const persianDigits = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
+					return String(num).replace(/[0-9]/g, (char) => persianDigits[Number(char)] ?? char);
+				},
 
-			// توابع انتخاب (ریست کردن مراحل بعدی به صورت هوشمند)
-			selectProvince(province) {
-				if (this.selectedProvince === province) return;
-				this.selectedProvince = province;
-				this.selectedCity = null;
-				this.selectedDiscriminant = null;
-				this.selectedPropertyType = null;
-			},
-			selectCity(city) {
-				if (this.selectedCity === city) return;
-				this.selectedCity = city;
-				this.selectedDiscriminant = null;
-				this.selectedPropertyType = null;
-			},
-			selectDiscriminant(disc) {
-				if (this.selectedDiscriminant === disc) return;
-				this.selectedDiscriminant = disc;
-				this.selectedPropertyType = null;
-			},
-		}));
-	});
+				get provinces() {
+					return Object.keys(this.tree).sort();
+				},
+				get cities() {
+					if (!this.selectedProvince) return [];
+					return Object.keys(this.tree[this.selectedProvince] || {}).sort();
+				},
+				get discriminants() {
+					if (!this.selectedProvince || !this.selectedCity) return [];
+					return Object.keys(this.tree[this.selectedProvince]?.[this.selectedCity] || {});
+				},
+				get propertyTypes() {
+					if (!this.selectedProvince || !this.selectedCity || !this.selectedDiscriminant) return [];
+					return Object.keys(
+						this.tree[this.selectedProvince]?.[this.selectedCity]?.[this.selectedDiscriminant] || {},
+					);
+				},
+
+				get finalCount() {
+					if (!this.selectedPropertyType) return 0;
+					return (
+						this.tree[this.selectedProvince]?.[this.selectedCity]?.[this.selectedDiscriminant]?.[
+							this.selectedPropertyType
+						] ?? 0
+					);
+				},
+
+				get finalUrl() {
+					if (!this.selectedPropertyType) return "#";
+					return `/${this.selectedProvince}/c/${this.selectedCity}/${this.selectedDiscriminant}/${this.selectedPropertyType}/`;
+				},
+
+				selectProvince(province) {
+					if (this.selectedProvince === province) return;
+					this.selectedProvince = province;
+					this.selectedCity = null;
+					this.selectedDiscriminant = null;
+					this.selectedPropertyType = null;
+				},
+				selectCity(city) {
+					if (this.selectedCity === city) return;
+					this.selectedCity = city;
+					this.selectedDiscriminant = null;
+					this.selectedPropertyType = null;
+				},
+				selectDiscriminant(disc) {
+					if (this.selectedDiscriminant === disc) return;
+					this.selectedDiscriminant = disc;
+					this.selectedPropertyType = null;
+				},
+			}));
+		}
+	}
+
+	document.addEventListener("alpine:init", initLocationBrowser);
+	if (window.Alpine) {
+		initLocationBrowser();
+	}
 </script>
 
 <style>

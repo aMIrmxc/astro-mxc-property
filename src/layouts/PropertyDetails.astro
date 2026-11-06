@@ -1,5 +1,5 @@
 ---
-import { Image } from "astro:assets";
+import { Image, getImage } from "astro:assets";
 import { Icon } from "astro-icon/components";
 import type { CollectionEntry } from "astro:content";
 import BaseLayout from "./Base.astro";
@@ -8,6 +8,7 @@ import { siteUrl } from "@/data/settings";
 import infoData from "../../data/info.json";
 import agentsData from "../../data/agents.json";
 import { toPersianDigits, formatPersianPrice } from "@/utils/numbers";
+import { getPropertyTypeLabel, getDealTypeLabel } from "@/utils/property";
 
 interface Props {
 	property: CollectionEntry<"properties">;
@@ -16,7 +17,7 @@ interface Props {
 const { property } = Astro.props;
 const { data } = property;
 
-// ۱. توابع و دیکشنری‌ها
+// ۱. توابع تاریخ و عناوین
 const toPersianDate = (date: Date) => {
 	const formatted = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
 		year: "numeric",
@@ -26,10 +27,37 @@ const toPersianDate = (date: Date) => {
 	return toPersianDigits(formatted);
 };
 
-const propertyTypes = { apartment: " آپارتمان", villa: " ویلایی", commercial: " تجاری/اداری" };
-const dealTypes = { sale: " فروش", rent: " رهن و اجاره" };
+const propertyTypeLabel = getPropertyTypeLabel(data.propertyType);
+const dealTypeLabel = getDealTypeLabel(data.deal.discriminant);
 
-// ۲. ساخت خودکار SEO Description
+// ۲. پردازش تصاویر و تبدیل قطعی تمامی لینک‌های لایت‌باکس و نمایش به فرمت WebP
+const hasImages = Array.isArray(data.images) && data.images.length > 0;
+
+const processedImages = hasImages
+	? await Promise.all(
+			data.images.map(async (img, index) => {
+				// بهینه‌سازی اختصاصی برای نمایش فول‌سایز در GLightbox با فرمت WebP
+				const webpLightbox = await getImage({
+					src: img.src,
+					format: "webp",
+					quality: 85,
+				});
+
+				return {
+					rawSrc: img.src,
+					lightboxUrl: webpLightbox.src,
+					alt: img.alt || `تصویر شماره ${toPersianDigits(index + 1)} ${data.title}`,
+				};
+			}),
+		)
+	: [];
+
+// ! استخراج امن آدرس تصویر
+const socialImage = processedImages.length > 0
+	? new URL(processedImages[0].lightboxUrl, siteUrl).toString()
+	: undefined;
+
+// ۳. ساخت خودکار SEO Description
 const features: string[] = [];
 if (data.hasParking) features.push("پارکینگ");
 if (data.hasElevator) features.push("آسانسور");
@@ -54,11 +82,11 @@ const yearText = data.yearBuilt ? `ساخت ${toPersianDigits(data.yearBuilt)}` 
 
 const priceDetail =
 	data.deal.discriminant === "sale"
-		? `قیمت: ${data.deal.value.price ? `${formatPersianPrice(data.deal.value.price)} تومان` : "تماس‌بگیرید"}`
+		? `قیمت: ${data.deal.value.price ? `${formatPersianPrice(data.deal.value.price)} تومان` : "تماس بگیرید"}`
 		: `ودیعه: ${formatPersianPrice(data.deal.value.deposit)} تومان | اجاره: ${formatPersianPrice(data.deal.value.monthlyRent)} تومان`;
 
 const autoDescription = [
-	`${dealTypes[data.deal.discriminant]} ${propertyTypes[data.propertyType]} ${data.area ? `${toPersianDigits(data.area)} متری` : ""}${data.rooms ? `، ${toPersianDigits(data.rooms)} خواب` : ""}`.trim(),
+	`${dealTypeLabel} ${propertyTypeLabel} ${data.area ? `${toPersianDigits(data.area)} متری` : ""}${data.rooms ? `، ${toPersianDigits(data.rooms)} خواب` : ""}`.trim(),
 	`در ${locationText}`,
 	floorText || null,
 	yearText || null,
@@ -76,7 +104,7 @@ const description =
 //! اگر در فایل md تعریف نشده بود، به دلیل default(true) در content.config.ts، مقدارش true است و noindex می‌شود false
 const noindex = data.indexInSearch === false;
 
-// ۳. مختصات و تصاویر
+// ۴. مختصات نقشه
 let lat: number | null = null;
 let lng: number | null = null;
 
@@ -93,16 +121,6 @@ if (
 }
 
 const hasValidCoordinates = lat !== null && lng !== null;
-const hasImages = data.images && data.images.length > 0;
-
-// ! استخراج امن آدرس تصویر
-const firstImgSrc = data.images?.[0]?.src;
-const socialImage = hasImages
-	? typeof firstImgSrc === "string"
-		? firstImgSrc
-		: firstImgSrc?.src
-	: undefined;
-
 const fullUrl = `${siteUrl.replace(/\/$/, "")}${Astro.url.pathname}`;
 
 // ۵. ساخت خودکار متن اشتراک‌گذاری (shareText)
@@ -111,7 +129,7 @@ if (floorText) shareSpecs.push(floorText);
 if (yearText) shareSpecs.push(`سال ${yearText}`);
 
 const shareLines = [
-	`🏡 ${dealTypes[data.deal.discriminant]} ${propertyTypes[data.propertyType]}: ${data.title}`,
+	`🏡 ${dealTypeLabel} ${propertyTypeLabel}: ${data.title}`,
 	`📍 موقعیت: ${locationText}`,
 	data.area
 		? `📐 متراژ: ${toPersianDigits(data.area)} متر${data.rooms ? ` | ${toPersianDigits(data.rooms)} خواب` : ""}`
@@ -159,7 +177,7 @@ const priceText =
 	data.deal.discriminant === "sale"
 		? data.deal.value.price
 			? `قیمت: ${formatPersianPrice(data.deal.value.price)} تومان`
-			: "قیمت: تماس‌بگیرید"
+			: "قیمت: تماس بگیرید"
 		: `رهن: ${formatPersianPrice(data.deal.value.deposit)} تومان | اجاره: ${formatPersianPrice(data.deal.value.monthlyRent)} تومان`;
 
 const starterMessage = `سلام، در رابطه با این ملک پیام می‌دهم:
@@ -224,7 +242,7 @@ const directChatButtons = [
 ].filter(Boolean) as { name: string; href: string; icon: string; bgClass: string }[];
 ---
 
-<BaseLayout meta={{ title, description, ogImage: socialImage, noindex: noindex }}>
+<BaseLayout meta={{ title, description, ogImage: socialImage, noindex }}>
 	<div data-pagefind-body class="sr-only">
 		<h1 data-pagefind-meta="title">{data.title}</h1>
 		<p>{autoDescription}</p>
@@ -256,11 +274,11 @@ const directChatButtons = [
 					</li>
 					<li class="flex items-center">
 						<Icon name="mdi:chevron-left" class="mx-1 h-4 w-4" />
-						<a class={"text-gray-700 dark:text-gray-200"}>{data.region.province}</a>
+						<span class="text-gray-700 dark:text-gray-200">{data.region.province}</span>
 					</li>
 					<li class="flex items-center">
 						<Icon name="mdi:chevron-left" class="mx-1 h-4 w-4" />
-						<span class={"text-gray-700 dark:text-gray-200"}>{data.region.city}</span>
+						<span class="text-gray-700 dark:text-gray-200">{data.region.city}</span>
 					</li>
 					{
 						data.district && (
@@ -288,18 +306,20 @@ const directChatButtons = [
 									</span>
 								)}
 
-								{data.images.length === 1 ? (
+								{processedImages.length === 1 ? (
 									/* حالت تک‌تصویر (تمام‌عرض) */
 									<div class="p-2">
 										<div class="relative aspect-video w-full overflow-hidden rounded-xl md:aspect-auto md:h-[450px]">
 											<a
-												href={data.images[0].src.src}
+												href={processedImages[0].lightboxUrl}
 												class="glightbox block h-full w-full"
 												data-gallery="property-gallery"
 											>
 												<Image
-													src={data.images[0].src}
-													alt={data.images[0].alt || "تصویر ملک"}
+													src={processedImages[0].rawSrc}
+													alt={processedImages[0].alt}
+													format="webp"
+													loading="eager"
 													class="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
 												/>
 											</a>
@@ -310,16 +330,18 @@ const directChatButtons = [
 									<div class="grid grid-cols-1 gap-2 p-2 md:h-[450px] md:grid-cols-4">
 										<div class="relative aspect-video overflow-hidden rounded-xl md:col-span-3 md:aspect-auto md:h-full">
 											<Slider navigation={true} pagination={true} effect="fade">
-												{data.images.map((img, index) => (
+												{processedImages.map((img, index) => (
 													<div class="swiper-slide h-full">
 														<a
-															href={img.src.src}
+															href={img.lightboxUrl}
 															class="glightbox block h-full w-full"
 															data-gallery="property-gallery"
 														>
 															<Image
-																src={img.src}
-																alt={img.alt || `تصویر ${toPersianDigits(index + 1)}`}
+																src={img.rawSrc}
+																alt={img.alt}
+																format="webp"
+																loading={index === 0 ? "eager" : "lazy"}
 																class="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
 															/>
 														</a>
@@ -329,43 +351,47 @@ const directChatButtons = [
 										</div>
 
 										<div class="hidden h-full w-full flex-col gap-2 md:flex">
-											{data.images.slice(1, 4).map((img, index) => (
+											{processedImages.slice(1, 4).map((img) => (
 												<a
-													href={img.src.src}
+													href={img.lightboxUrl}
 													class="glightbox group relative w-full flex-1 overflow-hidden rounded-lg"
 													data-gallery="property-gallery"
 												>
 													<Image
-														src={img.src}
-														alt={img.alt || `تصویر ${toPersianDigits(index + 2)}`}
+														src={img.rawSrc}
+														alt={img.alt}
+														format="webp"
+														loading="lazy"
 														class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
 													/>
 												</a>
 											))}
-											{data.images.length > 4 && data.images[4] && (
+											{processedImages.length > 4 && processedImages[4] && (
 												<a
-													href={data.images[4].src.src}
+													href={processedImages[4].lightboxUrl}
 													class="glightbox group relative w-full flex-1 cursor-pointer overflow-hidden rounded-lg"
 													data-gallery="property-gallery"
 												>
 													<Image
-														src={data.images[4].src}
-														alt="تصویر بیشتر"
+														src={processedImages[4].rawSrc}
+														alt="تصاویر بیشتر ملک"
+														format="webp"
+														loading="lazy"
 														class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
 													/>
 													<div class="absolute inset-0 flex items-center justify-center bg-gray-900/60 transition-colors group-hover:bg-gray-900/70">
 														<span class="z-10 text-lg font-bold text-white">
-															+{toPersianDigits(data.images.length - 4)} عکس
+															+{toPersianDigits(processedImages.length - 4)} عکس
 														</span>
 													</div>
 												</a>
 											)}
-											{data.images.length > 5 &&
-												data.images
+											{processedImages.length > 5 &&
+												processedImages
 													.slice(5)
 													.map((img) => (
 														<a
-															href={img.src.src}
+															href={img.lightboxUrl}
 															class="glightbox hidden"
 															data-gallery="property-gallery"
 														/>
@@ -387,8 +413,7 @@ const directChatButtons = [
 									<span
 										class="bg-accent-2/10 text-accent-2 rounded-full px-3 py-1 text-xs font-bold"
 									>
-										{dealTypes[data.deal.discriminant]}
-										{propertyTypes[data.propertyType]}
+										{dealTypeLabel} • {propertyTypeLabel}
 									</span>
 									<span
 										class={`text-xs font-bold px-3 py-1 rounded-full ${
@@ -420,7 +445,7 @@ const directChatButtons = [
 									type="button"
 									data-copy-text={shareText}
 									class="flex cursor-pointer items-center justify-center rounded-full p-2 text-gray-500 transition-colors hover:bg-gray-100 dark:hover:bg-slate-700"
-									title="کپی در کلیپ‌بورد"
+									title="کپی مشخصات و متن آگهی"
 								>
 									<Icon name="mdi:content-copy" class="h-6 w-6" />
 								</button>
@@ -428,7 +453,7 @@ const directChatButtons = [
 									id="native-share-btn"
 									type="button"
 									class="flex cursor-pointer items-center justify-center rounded-full p-2 text-gray-500 transition-colors hover:bg-gray-100 dark:hover:bg-slate-700"
-									title="اشتراک‌گذاری لینک"
+									title="اشتراک‌گذاری آگهی"
 								>
 									<Icon name="mdi:share-variant-outline" class="h-6 w-6" />
 								</button>
@@ -619,7 +644,7 @@ const directChatButtons = [
 									<a
 										href={`https://www.google.com/maps?q=${lat},${lng}`}
 										target="_blank"
-										rel="noopener"
+										rel="noopener noreferrer"
 										class="flex items-center gap-1.5 rounded-lg bg-blue-50 px-4 py-2 text-sm font-medium text-blue-700 transition-colors hover:bg-blue-100"
 									>
 										<Icon name="mdi:google-maps" class="h-4 w-4" />
@@ -628,7 +653,7 @@ const directChatButtons = [
 									<a
 										href={`https://nshn.ir?lat=${lat}&lng=${lng}`}
 										target="_blank"
-										rel="noopener"
+										rel="noopener noreferrer"
 										class="flex items-center gap-1.5 rounded-lg bg-purple-50 px-4 py-2 text-sm font-medium text-purple-700 transition-colors hover:bg-purple-100"
 									>
 										<Icon name="mdi:map" class="h-4 w-4" />
@@ -637,7 +662,7 @@ const directChatButtons = [
 									<a
 										href={`https://balad.ir/location?latitude=${lat}&longitude=${lng}`}
 										target="_blank"
-										rel="noopener"
+										rel="noopener noreferrer"
 										class="flex items-center gap-1.5 rounded-lg bg-green-50 px-4 py-2 text-sm font-medium text-green-700 transition-colors hover:bg-green-100"
 									>
 										<Icon name="mdi:map-outline" class="h-4 w-4" />
@@ -683,7 +708,7 @@ const directChatButtons = [
 									<div class="text-accent text-2xl font-extrabold">
 										{data.deal.value.price
 											? `${formatPersianPrice(data.deal.value.price)} تومان`
-											: "تماس‌بگیرید"}
+											: "تماس بگیرید"}
 									</div>
 								) : (
 									<div class="space-y-1">
@@ -808,103 +833,98 @@ const directChatButtons = [
 </BaseLayout>
 
 <script>
+	import GLightbox from "glightbox";
+	import "glightbox/dist/css/glightbox.min.css";
 	import { Modal } from "@/utils/alert";
 
-	function setupShareButton() {
-		const shareBtn = document.getElementById("share-btn");
-		if (!shareBtn || shareBtn.dataset.initialized === "true") return;
+	let lightboxInstance: ReturnType<typeof GLightbox> | null = null;
 
-		shareBtn.dataset.initialized = "true";
+	function initPage() {
+		// ۱. راه‌اندازی گالری لایت‌باکس با تخریب نمونه قبلی
+		if (lightboxInstance) {
+			lightboxInstance.destroy();
+			lightboxInstance = null;
+		}
 
-		shareBtn.addEventListener("click", async () => {
-			const textToCopy = shareBtn.getAttribute("data-share-text");
-			if (!textToCopy) return;
+		const hasGalleryElements = document.querySelector(".glightbox");
+		if (hasGalleryElements) {
+			lightboxInstance = GLightbox({
+				selector: ".glightbox",
+				touchNavigation: true,
+				loop: true,
+				zoomable: true,
+			});
+		}
 
-			try {
-				if (navigator.clipboard && window.isSecureContext) {
-					await navigator.clipboard.writeText(textToCopy);
-				} else {
-					const textArea = document.createElement("textarea");
-					textArea.value = textToCopy;
-					textArea.style.position = "fixed";
-					textArea.style.left = "-999999px";
-					textArea.style.top = "-999999px";
-					document.body.appendChild(textArea);
-					textArea.focus();
-					textArea.select();
-					document.execCommand("copy");
-					textArea.remove();
-				}
-
-				await Modal.fire({
-					title: "کپی شد!",
-					text: "مشخصات و لینک آگهی در کلیپ‌بورد ذخیره شد.",
-					icon: "success",
-					timer: 2000,
-					showConfirmButton: false,
-				});
-			} catch (err) {
-				console.error("خطا در کپی کردن:", err);
-				Modal.fire({
-					title: "خطا",
-					text: "امکان کپی در کلیپ‌بورد وجود ندارد.",
-					icon: "error",
-					confirmButtonText: "متوجه شدم",
-				});
-			}
-		});
-	}
-
-	setupShareButton();
-	document.addEventListener("astro:page-load", setupShareButton);
-</script>
-
-<script is:inline>
-	document.addEventListener("DOMContentLoaded", () => {
-		// --- منطق دکمه کپی در کلیپ‌بورد ---
+		// ۲. دکمه کپی متن آگهی در کلیپ‌بورد
 		const copyBtn = document.getElementById("copy-btn");
-		if (copyBtn) {
+		if (copyBtn && copyBtn.dataset.bound !== "true") {
+			copyBtn.dataset.bound = "true";
 			copyBtn.addEventListener("click", async () => {
 				const textToCopy = copyBtn.getAttribute("data-copy-text") || window.location.href;
-
 				try {
-					await navigator.clipboard.writeText(textToCopy);
+					if (navigator.clipboard && window.isSecureContext) {
+						await navigator.clipboard.writeText(textToCopy);
+					} else {
+						const textArea = document.createElement("textarea");
+						textArea.value = textToCopy;
+						textArea.style.position = "fixed";
+						textArea.style.left = "-999999px";
+						textArea.style.top = "-999999px";
+						document.body.appendChild(textArea);
+						textArea.focus();
+						textArea.select();
+						document.execCommand("copy");
+						textArea.remove();
+					}
 
-					// تغییر موقت آیکون به تیک سبز برای بازخورد کاربر
-					const originalHTML = copyBtn.innerHTML;
-					copyBtn.innerHTML =
-						'<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" class="h-6 w-6 text-green-500"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>';
-
-					setTimeout(() => {
-						copyBtn.innerHTML = originalHTML;
-					}, 2000);
+					await Modal.fire({
+						title: "کپی شد!",
+						text: "مشخصات و لینک آگهی با موفقیت کپی شد.",
+						icon: "success",
+						timer: 2000,
+						showConfirmButton: false,
+					});
 				} catch (err) {
 					console.error("خطا در کپی کردن:", err);
 				}
 			});
 		}
 
-		// --- منطق دکمه اشتراک‌گذاری سیستم‌عامل ---
+		// ۳. دکمه اشتراک‌گذاری پیشرفته (Native Share یا کپی لینک به همراه Modal)
 		const nativeShareBtn = document.getElementById("native-share-btn");
-		if (nativeShareBtn) {
+		if (nativeShareBtn && nativeShareBtn.dataset.bound !== "true") {
+			nativeShareBtn.dataset.bound = "true";
 			nativeShareBtn.addEventListener("click", async () => {
 				if (navigator.share) {
 					try {
 						await navigator.share({
 							title: document.title,
-							text: "به این ملک نگاهی بیندازید:",
+							text: "مشاهده آگهی ملک:",
 							url: window.location.href,
 						});
-					} catch (err) {}
+					} catch (err) {
+						// کاربر کنسل کرد یا خطا داد
+					}
 				} else {
 					try {
 						await navigator.clipboard.writeText(window.location.href);
-						alert("مرورگر شما از اشتراک‌گذاری مستقیم پشتیبانی نمی‌کند، لینک کپی شد.");
+						await Modal.fire({
+							title: "لینک آگهی کپی شد",
+							text: "مرورگر شما از اشتراک مستقیم پشتیبانی نمی‌کند؛ لینک در حافظه موقت ذخیره شد.",
+							icon: "info",
+							timer: 2500,
+							showConfirmButton: false,
+						});
 					} catch (err) {
 						console.error("خطا در کپی لینک:", err);
 					}
 				}
 			});
 		}
-	});
+	}
+
+	// هماهنگ با SPA / View Transitions و لود اولیه DOM
+	document.addEventListener("DOMContentLoaded", initPage);
+	document.addEventListener("astro:page-load", initPage);
 </script>

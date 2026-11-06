@@ -141,7 +141,7 @@ const hasData = Object.keys(locationTree).length > 0;
 								<template x-for="type in propertyTypes" :key="type">
 									<button
 										type="button"
-										@click="selectedPropertyType = type"
+										@click="selectPropertyType(type)"
 										:class="selectedPropertyType === type ? 'border-accent bg-accent/10 text-accent ring-1 ring-accent' : 'bg-background text-textColor hover:border-accent/50 border-accent/20'"
 										class="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border p-4 transition-all"
 									>
@@ -216,8 +216,8 @@ const hasData = Object.keys(locationTree).length > 0;
 					<div x-show="selectedPropertyType" x-collapse x-cloak>
 						<div class="border-accent/20 mt-8 border-t pt-8 text-center">
 							<p class="text-muted mb-4 text-base">
-    شما در حال جستجوی <strong class="text-textColor" x-text="`${dic[selectedDiscriminant] || ''} ${dic[selectedPropertyType] || ''}`"></strong> در شهر <strong class="text-textColor" x-text="selectedCity"></strong> هستید.
-</p>
+								شما در حال جستجوی <strong class="text-textColor" x-text="`${dic[selectedDiscriminant] || ''} ${dic[selectedPropertyType] || ''}`"></strong> در شهر <strong class="text-textColor" x-text="selectedCity"></strong> هستید.
+							</p>
 
 							<a
 								:href="finalUrl"
@@ -262,6 +262,14 @@ const hasData = Object.keys(locationTree).length > 0;
 				selectedCity: null,
 				selectedDiscriminant: null,
 				selectedPropertyType: null,
+
+				init() {
+					// اگر کلاً یک استان در سیستم وجود داشت، خودکار انتخاب شود
+					const provs = this.provinces;
+					if (provs.length === 1) {
+						this.selectProvince(provs[0]);
+					}
+				},
 
 				// تابع تبدیل ارقام انگلیسی به فارسی
 				toFa(num) {
@@ -308,17 +316,41 @@ const hasData = Object.keys(locationTree).length > 0;
 					this.selectedCity = null;
 					this.selectedDiscriminant = null;
 					this.selectedPropertyType = null;
+
+					// اگر استان انتخاب شده فقط یک شهر داشت، خودکار انتخاب شود
+					const availableCities = this.cities;
+					if (availableCities.length === 1) {
+						this.selectCity(availableCities[0]);
+					}
 				},
+
 				selectCity(city) {
 					if (this.selectedCity === city) return;
 					this.selectedCity = city;
 					this.selectedDiscriminant = null;
 					this.selectedPropertyType = null;
+
+					// اگر شهر انتخاب شده فقط یک نوع معامله داشت، خودکار انتخاب شود
+					const availableDiscriminants = this.discriminants;
+					if (availableDiscriminants.length === 1) {
+						this.selectDiscriminant(availableDiscriminants[0]);
+					}
 				},
+
 				selectDiscriminant(disc) {
 					if (this.selectedDiscriminant === disc) return;
 					this.selectedDiscriminant = disc;
 					this.selectedPropertyType = null;
+
+					// اگر نوع معامله انتخاب شده فقط یک نوع ملک داشت، خودکار انتخاب شود
+					const availableTypes = this.propertyTypes;
+					if (availableTypes.length === 1) {
+						this.selectPropertyType(availableTypes[0]);
+					}
+				},
+
+				selectPropertyType(type) {
+					this.selectedPropertyType = type;
 				},
 			}));
 		}

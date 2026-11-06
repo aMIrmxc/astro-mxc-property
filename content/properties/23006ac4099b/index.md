@@ -1,5 +1,5 @@
 ---
-slugId: ''
+slugId: assss
 title: aaaa
 agent: default
 propertyType: apartment
@@ -22,13 +22,16 @@ floor: null
 totalFloors: null
 rooms: null
 yearBuilt: null
-hasParking: false
+hasParking: true
 hasElevator: false
 hasStorage: false
 hasBalcony: false
 additionalFeatures: null
 instagramVideoLink: ''
 indexInSearch: true
-images: []
+images:
+  - test.jpeg
 adminNote: ''
 ---
+
+![](Screenshot_20261018_204025.png)

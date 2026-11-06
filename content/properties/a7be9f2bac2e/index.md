@@ -1,5 +1,5 @@
 ---
-slugId: ''
+slugId: dew
 title: z
 agent: default
 propertyType: apartment

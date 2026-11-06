@@ -1,5 +1,5 @@
 ---
-slugId: ''
+slugId: sas
 title: aaaa
 agent: default
 propertyType: apartment
@@ -10,7 +10,7 @@ deal:
     price: null
     deposit: null
     monthlyRent: null
-publishDate: ''
+publishDate: 2026-11-07
 status: موجود
 pinned: false
 region:

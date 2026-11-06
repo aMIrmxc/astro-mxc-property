@@ -1,5 +1,4 @@
 ---
-slugId: assss
 title: aaaa
 agent: default
 propertyType: apartment
@@ -32,6 +31,7 @@ indexInSearch: true
 images:
   - test.jpeg
 adminNote: ''
+slugId: assssdsss
 ---
 
 ![](Screenshot_20261018_204025.png)

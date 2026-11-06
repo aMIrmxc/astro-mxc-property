@@ -1,6 +1,6 @@
 ---
 slugId: ''
-title: a
+title: aaaa
 agent: default
 propertyType: apartment
 area: 200

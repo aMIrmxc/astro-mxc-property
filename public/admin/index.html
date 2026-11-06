@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex" />
     <title>پنل مدیریت املاک</title>
-        <script>
+    <script>
       try {
         const key = 'sveltia-cms.prefs';
         const currentPrefs = JSON.parse(localStorage.getItem(key) || '{}');
@@ -29,8 +29,6 @@
         console.error('Error setting default preferences:', e);
       }
     </script>
-
-
   </head>
   <body>
     <!-- لود اس‌ولتیا سی‌ام‌اس -->
@@ -38,92 +36,42 @@
 
     <script>
       // ==============================================================
-      // ۱. تابع تولید شناسه کوتاه یکتا (دقیقاً مشابه کی‌استاتیک)
+      // ۱. تابع تولید شناسه ۶ کاراکتری تصادفی و صرفاً متنی (بدون عدد)
       // ==============================================================
       function generatePropertyId() {
-        const timePart = Math.floor(Date.now() / 1000).toString(36);
-        const randomPart = Math.random().toString(36).substring(2, 4);
-        return (randomPart + timePart).toLowerCase();
+        const letters = 'abcdefghijklmnopqrstuvwxyz';
+        let result = '';
+        for (let i = 0; i < 6; i++) {
+          const randomIndex = Math.floor(Math.random() * letters.length);
+          result += letters[randomIndex];
+        }
+        return result;
       }
 
-      // نظارت بر فرم و پر کردن خودکار فیلد shortId هنگام ایجاد ملک جدید
+      // نظارت بر فرم و مقداردهی خودکار فیلد شناسه هنگام ایجاد ملک جدید
       const observer = new MutationObserver(() => {
-        const shortIdInput = document.querySelector('input[name="shortId"]');
-        if (shortIdInput && !shortIdInput.value) {
-          shortIdInput.value = generatePropertyId();
-          shortIdInput.dispatchEvent(new Event('input', { bubbles: true }));
-          shortIdInput.readOnly = true;
+        const slugInput =
+          document.querySelector('input[name="slugId"]') ||
+          document.querySelector('input[name="shortId"]') ||
+          document.querySelector('#slugId') ||
+          document.querySelector('#field-slugId');
+
+        if (slugInput && !slugInput.value) {
+          slugInput.value = generatePropertyId();
+          slugInput.dispatchEvent(new Event('input', { bubbles: true }));
+          slugInput.dispatchEvent(new Event('change', { bubbles: true }));
+          slugInput.readOnly = true;
         }
       });
       observer.observe(document.body, { childList: true, subtree: true });
 
       // ==============================================================
-      // ۲. تابع بازگشتی برای حذف null، undefined، رشته‌های خالی و آبجکت‌های پوچ
-      // ==============================================================
-      function cleanEmptyData(obj) {
-        if (Array.isArray(obj)) {
-          const cleanedArr = obj
-            .map(cleanEmptyData)
-            .filter((v) => v !== null && v !== undefined && v !== '');
-          return cleanedArr.length > 0 ? cleanedArr : undefined;
-        }
-
-        if (obj !== null && typeof obj === 'object') {
-          const cleanedObj = {};
-          let hasKeys = false;
-
-          for (const [key, val] of Object.entries(obj)) {
-            // مقادیر بولین (حتی false) و عدد صفر معتبر هستند و نباید پاک شوند
-            if (typeof val === 'boolean' || val === 0) {
-              cleanedObj[key] = val;
-              hasKeys = true;
-              continue;
-            }
-
-            const cleanedVal = cleanEmptyData(val);
-            if (
-              cleanedVal !== null &&
-              cleanedVal !== undefined &&
-              cleanedVal !== '' &&
-              !(typeof cleanedVal === 'object' && Object.keys(cleanedVal).length === 0)
-            ) {
-              cleanedObj[key] = cleanedVal;
-              hasKeys = true;
-            }
-          }
-
-          return hasKeys ? cleanedObj : undefined;
-        }
-
-        if (obj === null || obj === undefined || obj === '') {
-          return undefined;
-        }
-
-        return obj;
-      }
-
-      // ==============================================================
       // ! ۳. اتصال تابع پاک‌سازی به رویداد preSave در Sveltia CMS
       // ==============================================================
+      // مدیریت فیلدهای خالی مستقیماً توسط اسکیماهای Zod در Astro انجام می‌گیرد.
       window.CMS?.registerEventListener({
         name: 'preSave',
-        handler: ({ entry }) => {
-          // استخراج دیتای ورودی بر اساس ساختار آبجکت یا Immutable
-          let rawData = entry.data;
-          if (!rawData && typeof entry.get === 'function') {
-            rawData = entry.get('data')?.toJS();
-          }
-
-          if (rawData) {
-            const cleaned = cleanEmptyData(rawData);
-
-            // اعمال دیتای تمیز شده در آبجکت ارسالی به گیت‌هاب
-            if (entry.data) {
-              entry.data = cleaned;
-            }
-            return cleaned;
-          }
-        },
+        handler: ({ entry }) => entry,
       });
     </script>
   </body>

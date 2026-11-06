@@ -1,5 +1,5 @@
 ---
-slugId: sasd
+slugId: ''
 title: aaaa
 agent: default
 propertyType: apartment

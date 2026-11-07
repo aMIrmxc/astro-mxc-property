@@ -124,28 +124,6 @@ const dir = lang === 'fa' || lang === 'ar' ? 'rtl' : 'ltr';
 			}
 		</script>
 
-		<!-- WOW.js -->
-		<script is:inline src="/lib/wow.min.js"></script>
 
-		<script is:inline>
-			// منطق راه‌اندازی مجدد انیمیشن‌ها برای سازگاری با Astro View Transitions
-			const init = () => {
-				if (typeof WOW !== "undefined") {
-					new WOW({
-						boxClass: "wow",
-						animateClass: "animate__animated",
-						offset: 80,
-						mobile: true,
-						live: true,
-					}).init();
-				}
-			};
-
-			// اتصال به رویداد تغییر صفحه در Astro
-			document.addEventListener("astro:page-load", init);
-
-			// اجرای اولیه در اولین لود صفحه
-			init();
-		</script>
 	</body>
 </html>

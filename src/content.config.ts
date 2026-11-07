@@ -42,6 +42,26 @@ const cleanString = z.preprocess((val) => {
   return val;
 }, z.string().optional());
 
+// تبدیل ایمن تاریخ (مدیریت مقادیر خالی ""، null، اشیاء نامعتبر و جایگزینی با تاریخ روز)
+const safeDate = z.preprocess((val) => {
+  if (val === null || val === undefined || val === "") return undefined;
+
+  // در صورتی که ورودی از قبل شیء تاریخ باشد
+  if (val instanceof Date) {
+    return isNaN(val.getTime()) ? undefined : val;
+  }
+
+  // در صورتی که ورودی رشته یا عدد تایم‌استمپ باشد
+  if (typeof val === "string" || typeof val === "number") {
+    if (typeof val === "string" && val.trim() === "") return undefined;
+    const parsedDate = new Date(val);
+    return isNaN(parsedDate.getTime()) ? undefined : parsedDate;
+  }
+
+  // اگر آبجکت خالی یا هر داده نامعتبر دیگری ارسال شده بود
+  return undefined;
+}, z.date().default(() => new Date()));
+
 // ==========================================
 // 📦 اسکیما کالکشن املاک (Properties)
 // ==========================================
@@ -50,7 +70,6 @@ const properties = defineCollection({
   loader: glob({ base: "./content/properties", pattern: "**/index.{md,mdx}" }),
   schema: ({ image }) =>
     z.object({
-      
       slugId: z.string().optional().nullable(),
       title: z.string(),
 
@@ -82,7 +101,7 @@ const properties = defineCollection({
       }),
 
       propertyType: z.enum(["apartment", "villa", "commercial"]),
-      publishDate: z.coerce.date().default(() => new Date()),
+      publishDate: safeDate,
       status: z.enum(["موجود", "فروخته‌شده", "اجاره‌رفته"]).default("موجود"),
       pinned: z.boolean().default(false),
 
@@ -162,7 +181,6 @@ const properties = defineCollection({
       hasStorage: z.boolean().default(false),
       hasBalcony: z.boolean().default(false),
 
-      // 🔴 بخش اصلاح شده: اضافه شدن .optional() به z.object داخلی
       additionalFeatures: z
         .preprocess((val) => {
           if (!val || typeof val !== "object") return undefined;
@@ -174,7 +192,7 @@ const properties = defineCollection({
           waterHeater: cleanString,
           documentStatus: cleanString,
           amenities: cleanString,
-        }).optional()) // <--- این بخش اضافه شد تا Zod از آبجکت خالی یا undefined ایراد نگیرد
+        }).optional())
         .transform((obj) => {
           if (!obj) return undefined;
           

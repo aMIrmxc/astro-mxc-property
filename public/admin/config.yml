@@ -69,7 +69,7 @@ collections:
               - { label: 'ودیعه - در صورت اجاره (تومان)', name: 'deposit', widget: 'number', value_type: 'int', step: 1000000, required: false }
               - { label: 'اجاره ماهانه (تومان)', name: 'monthlyRent', widget: 'number', value_type: 'int', step: 1000000, required: false }
 
-      - { label: 'تاریخ انتشار', name: 'publishDate', widget: 'datetime', date_format: 'YYYY-MM-DD', time_format: false, required: false }
+      - { label: 'تاریخ انتشار', name: 'publishDate', widget: 'datetime', date_format: 'YYYY-MM-DD', time_format: false, required: true }
 
       - label: 'وضعیت آگهی'
         name: 'status'

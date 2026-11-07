@@ -10,7 +10,6 @@ deal:
     price: null
     deposit: null
     monthlyRent: null
-publishDate: ''
 status: موجود
 pinned: false
 region:

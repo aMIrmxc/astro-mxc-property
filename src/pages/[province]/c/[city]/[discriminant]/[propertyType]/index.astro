@@ -89,7 +89,10 @@ const meta = {
 
 <PageLayout meta={meta}>
 	<!-- پیش‌ثبت دائم آیکون‌های کارت در DOM تا در صورت حذف یا پنهان‌شدن آگهی‌های ویژه، رفرنس آیکون‌ها برای آگهی‌های عادی از بین نرود -->
-	<div class="sr-only pointer-events-none absolute -z-50 h-0 w-0 overflow-hidden opacity-0" aria-hidden="true">
+	<div
+		class="pointer-events-none sr-only absolute -z-50 h-0 w-0 overflow-hidden opacity-0"
+		aria-hidden="true"
+	>
 		<Icon name="mdi:image-off-outline" />
 		<Icon name="mdi:texture-box" />
 		<Icon name="mdi:bed" />
@@ -109,18 +112,24 @@ const meta = {
 			class="mb-8 flex flex-col justify-between gap-4 border-b border-gray-100 pb-5 sm:flex-row sm:items-center dark:border-slate-700"
 		>
 			<div>
-				<h2 class="flex items-center gap-2 text-xl font-extrabold text-gray-900 sm:text-2xl dark:text-white">
+				<h2
+					class="flex items-center gap-2 text-xl font-extrabold text-gray-900 sm:text-2xl dark:text-white"
+				>
 					<Icon name="mdi:home-search" class="text-accent h-7 w-7 shrink-0" />
 					نتایج جستجو در {city}
 				</h2>
 				<p class="mt-1 text-xs text-gray-500 sm:text-sm dark:text-gray-400">
-					تعداد <span class="text-accent font-bold" x-text="toFa(filteredPropertiesList.length)"></span> ملک با مشخصات مدنظر پیدا شد
+					تعداد <span class="text-accent font-bold" x-text="toFa(filteredPropertiesList.length)"
+					></span> ملک با مشخصات مدنظر پیدا شد
 				</p>
 			</div>
 
 			<!-- انتخاب‌گر مرتب‌سازی -->
 			<div class="flex items-center gap-2 self-start text-xs sm:self-auto sm:text-sm">
-				<label for="sort-select" class="flex shrink-0 items-center gap-1.5 font-medium text-gray-600 dark:text-gray-300">
+				<label
+					for="sort-select"
+					class="flex shrink-0 items-center gap-1.5 font-medium text-gray-600 dark:text-gray-300"
+				>
 					<Icon name="mdi:sort-variant" class="text-accent h-4 w-4 shrink-0" />
 					مرتب‌سازی:
 				</label>
@@ -129,12 +138,16 @@ const meta = {
 						id="sort-select"
 						x-model="sortBy"
 						@change="changeSort($event.target.value)"
-						class="cursor-pointer appearance-none rounded-xl border border-gray-200 bg-white py-2 pr-3 pl-8 text-xs font-bold text-gray-800 shadow-sm outline-none transition hover:border-gray-300 focus:border-accent sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-gray-200 dark:hover:border-slate-600"
+						class="focus:border-accent cursor-pointer appearance-none rounded-xl border border-gray-200 bg-white py-2 pr-3 pl-8 text-xs font-bold text-gray-800 shadow-sm transition outline-none hover:border-gray-300 sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-gray-200 dark:hover:border-slate-600"
 					>
 						<option value="newest" class="dark:bg-slate-800 dark:text-gray-200">جدیدترین</option>
+						<option value="price-desc" class="dark:bg-slate-800 dark:text-gray-200"
+							>گران‌ترین</option
+						>
 						<option value="oldest" class="dark:bg-slate-800 dark:text-gray-200">قدیمی‌ترین</option>
-						<option value="price-desc" class="dark:bg-slate-800 dark:text-gray-200">گران‌ترین</option>
-						<option value="price-asc" class="dark:bg-slate-800 dark:text-gray-200">ارزان‌ترین</option>
+						<option value="price-asc" class="dark:bg-slate-800 dark:text-gray-200"
+							>ارزان‌ترین</option
+						>
 					</select>
 					<Icon
 						name="mdi:chevron-down"
@@ -149,8 +162,12 @@ const meta = {
 			<aside
 				class="rounded-2xl border border-gray-100 bg-white p-6 shadow-lg lg:sticky lg:top-6 dark:border-slate-700 dark:bg-slate-800"
 			>
-				<div class="mb-5 flex items-center justify-between border-b border-gray-100 pb-4 dark:border-slate-700">
-					<h3 class="flex items-center gap-2 text-base font-bold text-gray-900 sm:text-lg dark:text-white">
+				<div
+					class="mb-5 flex items-center justify-between border-b border-gray-100 pb-4 dark:border-slate-700"
+				>
+					<h3
+						class="flex items-center gap-2 text-base font-bold text-gray-900 sm:text-lg dark:text-white"
+					>
 						<Icon name="mdi:filter-variant" class="text-accent h-5 w-5" />
 						فیلتر پیشرفته
 					</h3>
@@ -166,42 +183,50 @@ const meta = {
 				<div class="space-y-4 text-xs sm:text-sm">
 					<!-- متراژ -->
 					<div>
-						<label class="mb-1.5 block font-medium text-gray-600 dark:text-gray-300">حداقل متراژ (متر)</label>
+						<label class="mb-1.5 block font-medium text-gray-600 dark:text-gray-300"
+							>حداقل متراژ (متر)</label
+						>
 						<input
 							type="text"
 							x-model="tempFilters.minArea"
 							@input="formatNumberInput('minArea', $event)"
 							inputmode="numeric"
-							class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-gray-900 outline-none transition focus:border-accent focus:bg-white dark:border-slate-700 dark:bg-slate-900/60 dark:text-white dark:focus:border-accent dark:focus:bg-slate-900"
+							class="focus:border-accent dark:focus:border-accent w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-gray-900 transition outline-none focus:bg-white dark:border-slate-700 dark:bg-slate-900/60 dark:text-white dark:focus:bg-slate-900"
 							placeholder="مثلا: ۱۰۰"
 						/>
 					</div>
 
 					<!-- منطقه شهرداری -->
 					<div>
-						<label class="mb-1.5 block font-medium text-gray-600 dark:text-gray-300">منطقه شهرداری</label>
+						<label class="mb-1.5 block font-medium text-gray-600 dark:text-gray-300"
+							>منطقه شهرداری</label
+						>
 						<input
 							type="text"
 							x-model="tempFilters.district"
 							@input="formatDistrictInput($event)"
 							inputmode="numeric"
-							class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-gray-900 outline-none transition focus:border-accent focus:bg-white dark:border-slate-700 dark:bg-slate-900/60 dark:text-white dark:focus:border-accent dark:focus:bg-slate-900"
+							class="focus:border-accent dark:focus:border-accent w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-gray-900 transition outline-none focus:bg-white dark:border-slate-700 dark:bg-slate-900/60 dark:text-white dark:focus:bg-slate-900"
 							placeholder="مثلا: ۵"
 						/>
 					</div>
 
 					<!-- تعداد اتاق خواب -->
 					<div>
-						<label class="mb-1.5 block font-medium text-gray-600 dark:text-gray-300">تعداد اتاق خواب</label>
+						<label class="mb-1.5 block font-medium text-gray-600 dark:text-gray-300"
+							>تعداد اتاق خواب</label
+						>
 						<div class="relative">
 							<select
 								x-model="tempFilters.rooms"
-								class="w-full cursor-pointer appearance-none rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-xs font-bold text-gray-800 outline-none transition hover:border-gray-300 focus:border-accent focus:bg-white sm:text-sm dark:border-slate-700 dark:bg-slate-900/60 dark:text-gray-200 dark:hover:border-slate-600 dark:focus:border-accent dark:focus:bg-slate-900"
+								class="focus:border-accent dark:focus:border-accent w-full cursor-pointer appearance-none rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-xs font-bold text-gray-800 transition outline-none hover:border-gray-300 focus:bg-white sm:text-sm dark:border-slate-700 dark:bg-slate-900/60 dark:text-gray-200 dark:hover:border-slate-600 dark:focus:bg-slate-900"
 							>
 								<option value="" class="dark:bg-slate-800 dark:text-gray-200">همه</option>
 								<option value="1" class="dark:bg-slate-800 dark:text-gray-200">۱ خوابه</option>
 								<option value="2" class="dark:bg-slate-800 dark:text-gray-200">۲ خوابه</option>
-								<option value="3" class="dark:bg-slate-800 dark:text-gray-200">۳ خوابه به بالا</option>
+								<option value="3" class="dark:bg-slate-800 dark:text-gray-200"
+									>۳ خوابه به بالا</option
+								>
 							</select>
 							<Icon
 								name="mdi:chevron-down"
@@ -213,24 +238,28 @@ const meta = {
 					<!-- فیلتر حداقل و حداکثر طبقه -->
 					<div class="grid grid-cols-2 gap-3">
 						<div>
-							<label class="mb-1.5 block font-medium text-gray-600 dark:text-gray-300">از طبقه</label>
+							<label class="mb-1.5 block font-medium text-gray-600 dark:text-gray-300"
+								>از طبقه</label
+							>
 							<input
 								type="text"
 								x-model="tempFilters.minFloor"
 								@input="tempFilters.minFloor = toFa(toEnNum($event.target.value).replace(/[^\d]/g, ''))"
 								inputmode="numeric"
-								class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-center text-gray-900 outline-none transition focus:border-accent focus:bg-white dark:border-slate-700 dark:bg-slate-900/60 dark:text-white dark:focus:border-accent dark:focus:bg-slate-900"
+								class="focus:border-accent dark:focus:border-accent w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-center text-gray-900 transition outline-none focus:bg-white dark:border-slate-700 dark:bg-slate-900/60 dark:text-white dark:focus:bg-slate-900"
 								placeholder="۱"
 							/>
 						</div>
 						<div>
-							<label class="mb-1.5 block font-medium text-gray-600 dark:text-gray-300">تا طبقه</label>
+							<label class="mb-1.5 block font-medium text-gray-600 dark:text-gray-300"
+								>تا طبقه</label
+							>
 							<input
 								type="text"
 								x-model="tempFilters.maxFloor"
 								@input="tempFilters.maxFloor = toFa(toEnNum($event.target.value).replace(/[^\d]/g, ''))"
 								inputmode="numeric"
-								class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-center text-gray-900 outline-none transition focus:border-accent focus:bg-white dark:border-slate-700 dark:bg-slate-900/60 dark:text-white dark:focus:border-accent dark:focus:bg-slate-900"
+								class="focus:border-accent dark:focus:border-accent w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-center text-gray-900 transition outline-none focus:bg-white dark:border-slate-700 dark:bg-slate-900/60 dark:text-white dark:focus:bg-slate-900"
 								placeholder="۱۰"
 							/>
 						</div>
@@ -255,7 +284,7 @@ const meta = {
 								x-model="tempFilters.maxPrice"
 								@input="formatNumberInput('maxPrice', $event)"
 								inputmode="numeric"
-								class="w-full rounded-xl border border-gray-200 bg-gray-50 px-2 py-2 text-center text-gray-900 outline-none transition focus:border-accent focus:bg-white dark:border-slate-700 dark:bg-slate-900/60 dark:text-white dark:focus:border-accent dark:focus:bg-slate-900"
+								class="focus:border-accent dark:focus:border-accent w-full rounded-xl border border-gray-200 bg-gray-50 px-2 py-2 text-center text-gray-900 transition outline-none focus:bg-white dark:border-slate-700 dark:bg-slate-900/60 dark:text-white dark:focus:bg-slate-900"
 								placeholder="مبلغ به تومان"
 							/>
 							<button
@@ -290,7 +319,7 @@ const meta = {
 										x-model="tempFilters.maxMonthlyRent"
 										@input="formatNumberInput('maxMonthlyRent', $event)"
 										inputmode="numeric"
-										class="w-full rounded-xl border border-gray-200 bg-gray-50 px-2 py-2 text-center text-gray-900 outline-none transition focus:border-accent focus:bg-white dark:border-slate-700 dark:bg-slate-900/60 dark:text-white dark:focus:border-accent dark:focus:bg-slate-900"
+										class="focus:border-accent dark:focus:border-accent w-full rounded-xl border border-gray-200 bg-gray-50 px-2 py-2 text-center text-gray-900 transition outline-none focus:bg-white dark:border-slate-700 dark:bg-slate-900/60 dark:text-white dark:focus:bg-slate-900"
 										placeholder="مبلغ به تومان"
 									/>
 									<button
@@ -329,7 +358,9 @@ const meta = {
 				<!-- آگهی‌های ویژه (در صورت وجود) -->
 				<div x-show="pinnedProperties.length > 0" class="mb-10">
 					<div class="mb-5 flex items-center gap-2">
-						<span class="bg-accent/10 text-accent flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold">
+						<span
+							class="bg-accent/10 text-accent flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold"
+						>
 							<Icon name="mdi:star" class="text-accent h-4 w-4" />
 							آگهی‌های ویژه
 						</span>
@@ -346,7 +377,9 @@ const meta = {
 				<!-- سایر آگهی‌ها -->
 				<div x-show="regularProperties.length > 0">
 					<div x-show="pinnedProperties.length > 0" class="mb-5 flex items-center gap-2">
-						<span class="text-xs font-bold text-gray-500 sm:text-sm dark:text-gray-400">سایر آگهی‌ها</span>
+						<span class="text-xs font-bold text-gray-500 sm:text-sm dark:text-gray-400"
+							>سایر آگهی‌ها</span
+						>
 						<div class="h-[1px] flex-grow bg-gray-200 dark:bg-slate-700"></div>
 					</div>
 
@@ -363,9 +396,16 @@ const meta = {
 					class="rounded-2xl border border-gray-100 bg-white py-16 text-center shadow-sm dark:border-slate-700 dark:bg-slate-800"
 					x-cloak
 				>
-					<Icon name="mdi:home-off-outline" class="mx-auto mb-3 h-12 w-12 text-gray-400 dark:text-gray-500" />
-					<p class="text-base font-bold text-gray-700 dark:text-gray-200">ملکی با این مشخصات یافت نشد!</p>
-					<p class="mt-1 text-xs text-gray-500 dark:text-gray-400">می‌توانید فیلترها را تغییر داده یا دکمه حذف فیلترها را بزنید.</p>
+					<Icon
+						name="mdi:home-off-outline"
+						class="mx-auto mb-3 h-12 w-12 text-gray-400 dark:text-gray-500"
+					/>
+					<p class="text-base font-bold text-gray-700 dark:text-gray-200">
+						ملکی با این مشخصات یافت نشد!
+					</p>
+					<p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+						می‌توانید فیلترها را تغییر داده یا دکمه حذف فیلترها را بزنید.
+					</p>
 				</div>
 
 				<!-- المان رهگیری اسکرول برای بارگذاری بیشتر (Infinite Scroll) -->
@@ -468,72 +508,59 @@ const meta = {
 			},
 
 			recomputeFiltered() {
-				let result = this.allProperties;
 				const f = this.activeFilters;
-
 				const parseNum = (str) => Number(toEnNum(str).replace(/[^\d]/g, "")) || 0;
 
-				if (f.minArea) {
-					const min = parseNum(f.minArea);
-					if (min > 0) result = result.filter((p) => (p.a || 0) >= min);
-				}
-				if (f.maxPrice) {
-					const max = parseNum(f.maxPrice);
-					if (max > 0) result = result.filter((p) => p.p <= max);
-				}
-				if (this.dealType === "rent" && f.maxMonthlyRent) {
-					const maxRent = parseNum(f.maxMonthlyRent);
-					if (maxRent > 0) result = result.filter((p) => p.r <= maxRent);
-				}
-				if (f.rooms) {
-					if (f.rooms === "3") {
-						result = result.filter((p) => p.b !== null && p.b >= 3);
-					} else {
-						result = result.filter((p) => p.b === Number(f.rooms));
+				// پارس کردن مقادیر فیلتر فقط یک‌بار قبل از شروع حلقه (نه داخل حلقه)
+				const minArea = f.minArea ? parseNum(f.minArea) : null;
+				const maxPrice = f.maxPrice ? parseNum(f.maxPrice) : null;
+				const maxRent =
+					this.dealType === "rent" && f.maxMonthlyRent ? parseNum(f.maxMonthlyRent) : null;
+				const rooms = f.rooms ? Number(f.rooms) : null;
+				const district = f.district !== "" ? parseNum(f.district) : null;
+				const minFloor = f.minFloor !== "" ? parseNum(f.minFloor) : null;
+				const maxFloor = f.maxFloor !== "" ? parseNum(f.maxFloor) : null;
+
+				// یک پیمایش تکی O(N) سریع و بدون تولید آرایه‌های واسط
+				const result = this.allProperties.filter((p) => {
+					if (minArea !== null && (p.a || 0) < minArea) return false;
+					if (maxPrice !== null && (p.p || 0) > maxPrice) return false;
+					if (maxRent !== null && (p.r || 0) > maxRent) return false;
+					if (rooms !== null) {
+						if (rooms === 3) {
+							if (p.b === null || p.b < 3) return false;
+						} else if (p.b !== rooms) {
+							return false;
+						}
 					}
-				}
-				if (f.district !== "") {
-					const dist = parseNum(f.district);
-					result = result.filter((p) => p.d !== null && p.d === dist);
-				}
-				if (f.minFloor !== "") {
-					const minF = parseNum(f.minFloor);
-					result = result.filter((p) => p.f !== null && p.f >= minF);
-				}
-				if (f.maxFloor !== "") {
-					const maxF = parseNum(f.maxFloor);
-					result = result.filter((p) => p.f !== null && p.f <= maxF);
-				}
+					if (district !== null && p.d !== district) return false;
+					if (minFloor !== null && (p.f === null || p.f < minFloor)) return false;
+					if (maxFloor !== null && (p.f === null || p.f > maxFloor)) return false;
+					return true;
+				});
 
-				// مرتب‌سازی
-				const compareByNewest = (a, b) => (b.dt || 0) - (a.dt || 0);
-				const compareByPriceDesc = (a, b) => {
-					const diff = (b.p || 0) - (a.p || 0);
-					if (diff !== 0) return diff;
-					return (b.r || 0) - (a.r || 0);
-				};
-
+				// مقایسه‌گر مرتب‌سازی
 				let sortComparator;
 				switch (this.sortBy) {
 					case "oldest":
-						sortComparator = (a, b) => -compareByNewest(a, b);
+						sortComparator = (a, b) => (a.dt || 0) - (b.dt || 0);
 						break;
 					case "price-desc":
-						sortComparator = compareByPriceDesc;
+						sortComparator = (a, b) => (b.p || 0) - (a.p || 0) || (b.r || 0) - (a.r || 0);
 						break;
 					case "price-asc":
-						sortComparator = (a, b) => -compareByPriceDesc(a, b);
+						sortComparator = (a, b) => (a.p || 0) - (b.p || 0) || (a.r || 0) - (b.r || 0);
 						break;
 					case "newest":
 					default:
-						sortComparator = compareByNewest;
+						sortComparator = (a, b) => (b.dt || 0) - (a.dt || 0);
 						break;
 				}
 
-				this.filteredPropertiesList = [...result].sort((a, b) => {
+				// اولویت اول سنجاق‌شده‌ها (Pinned)، سپس مرتب‌سازی انتخابی
+				this.filteredPropertiesList = result.sort((a, b) => {
 					const pinnedDiff = (b.pi ? 1 : 0) - (a.pi ? 1 : 0);
-					if (pinnedDiff !== 0) return pinnedDiff;
-					return sortComparator(a, b);
+					return pinnedDiff !== 0 ? pinnedDiff : sortComparator(a, b);
 				});
 
 				this.updateDisplayed();

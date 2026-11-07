@@ -1,11 +1,13 @@
 // src/data/property.ts
 import { type CollectionEntry, getCollection } from "astro:content";
 
-/** گرفتن تمام آگهی‌های فعال */
+/** 
+ * گرفتن تمام آگهی‌های معتبر و فعال
+ * املاک «فروخته‌شده» و «اجاره‌رفته» تحت هیچ شرایطی در فرانت لود نمی‌شوند
+ */
 export async function getAllProperties(): Promise<CollectionEntry<"properties">[]> {
 	return await getCollection("properties", ({ data }) => {
-		// در حالت پروداکشن، آگهی‌های فروخته/اجاره شده را فیلتر می‌کنیم (اختیاری)
-		return import.meta.env.PROD ? data.status === "موجود" : true;
+		return data.status === "موجود";
 	});
 }
 
@@ -19,14 +21,14 @@ export function getUniquePropertyPaths(properties: CollectionEntry<"properties">
 	const paths = new Set<string>();
 	
 	properties.forEach((prop) => {
-		const { region , deal, propertyType } = prop.data;
+		const { region, deal, propertyType } = prop.data;
 		// ساخت یک کلید یکتا برای جلوگیری از مسیرهای تکراری
 		paths.add(`${region.province}|${region.city}|${deal.discriminant}|${propertyType}`);
 	});
 
 	return Array.from(paths).map((path) => {
 		const [province, city, discriminant, propertyType] = path.split("|");
-        return { 
+		return { 
 			province: province as string, 
 			city: city as string, 
 			discriminant: discriminant as string, 

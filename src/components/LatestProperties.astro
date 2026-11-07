@@ -1,6 +1,7 @@
 ---
-import { getCollection } from "astro:content";
+
 import PropertiesSection from "@/components/PropertiesSection.astro";
+import { getAllProperties } from "@/data/property";
 
 interface Props {
 	title?: string;
@@ -16,7 +17,7 @@ const {
 	enableLoadMore = true,
 } = Astro.props;
 
-const allProperties = await getCollection("properties");
+const allProperties = await getAllProperties();
 const sortedProperties = allProperties.sort(
 	(a, b) => b.data.publishDate.getTime() - a.data.publishDate.getTime(),
 );

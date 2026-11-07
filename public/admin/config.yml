@@ -71,14 +71,14 @@ collections:
 
       - { label: 'تاریخ انتشار', name: 'publishDate', widget: 'datetime', date_format: 'YYYY-MM-DD', time_format: false, required: true }
 
-      - label: 'وضعیت آگهی'
+      - label: ' (ملک غیرموجود در سایت نمایش داده نمی‌شود) وضعیت آگهی'
         name: 'status'
         widget: 'select'
         default: 'موجود'
         options:
           - { label: 'موجود', value: 'موجود' }
-          - { label: 'فروخته‌شده', value: 'فروخته‌شده' }
-          - { label: 'اجاره‌رفته', value: 'اجاره‌رفته' }
+          - { label: 'فروخته‌ شد', value: 'فروخته‌شده' }
+          - { label: 'اجاره‌ شد', value: 'اجاره‌رفته' }
 
       - { label: 'آگهی ویژه (سنجاق شده)', name: 'pinned', widget: 'boolean', default: false, required: false }
 

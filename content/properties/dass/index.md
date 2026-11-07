@@ -10,7 +10,7 @@ deal:
     price: null
     deposit: null
     monthlyRent: null
-status: موجود
+status: اجاره‌رفته
 pinned: false
 region:
   discriminant: تهران

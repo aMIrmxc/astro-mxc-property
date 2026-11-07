@@ -20,31 +20,27 @@ const { dealType, isPinned = false } = Astro.props;
 >
 	<!-- تصویر شاخص ملک -->
 	<div class="relative aspect-video w-full overflow-hidden bg-gray-100 dark:bg-slate-700/50">
-		<template x-if="prop.i">
-			<img
-				:src="prop.i"
-				:alt="prop.t"
-				class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-				loading="lazy"
-				decoding="async"
-				width="400"
-				height="225"
-			/>
-		</template>
-		<template x-if="!prop.i">
-			<div class="flex h-full w-full items-center justify-center text-gray-400 dark:text-gray-500">
-				<Icon name="mdi:image-off-outline" class="h-12 w-12" />
-			</div>
-		</template>
+		<img
+			x-show="prop.i"
+			:src="prop.i || ''"
+			:alt="prop.t"
+			class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+			loading="lazy"
+			decoding="async"
+			width="400"
+			height="225"
+		/>
+		<div x-show="!prop.i" class="flex h-full w-full items-center justify-center text-gray-400 dark:text-gray-500">
+			<Icon name="mdi:image-off-outline" class="h-12 w-12" />
+		</div>
 
 		<!-- برچسب آگهی ویژه -->
-		<template x-if="prop.pi">
-			<span
-				class="bg-accent absolute top-3 right-3 rounded-lg px-2.5 py-1 text-xs font-bold text-white shadow-md backdrop-blur-sm"
-			>
-				ویژه
-			</span>
-		</template>
+		<span
+			x-show="prop.pi"
+			class="bg-accent absolute top-3 right-3 rounded-lg px-2.5 py-1 text-xs font-bold text-white shadow-md backdrop-blur-sm"
+		>
+			ویژه
+		</span>
 	</div>
 
 	<!-- جزییات و مشخصات ملک -->
@@ -76,12 +72,10 @@ const { dealType, isPinned = false } = Astro.props;
 							<span class="text-gray-500 dark:text-gray-400">ودیعه:</span>
 							<span class="text-accent font-bold" x-text="formatPrice(prop.p) + (prop.p > 0 ? ' تومان' : '')"></span>
 						</div>
-						<template x-if="prop.r > 0">
-							<div class="flex items-center justify-between text-sm">
-								<span class="text-gray-500 dark:text-gray-400">اجاره ماهیانه:</span>
-								<span class="text-accent font-bold" x-text="formatPrice(prop.r) + ' تومان'"></span>
-							</div>
-						</template>
+						<div x-show="prop.r > 0" class="flex items-center justify-between text-sm">
+							<span class="text-gray-500 dark:text-gray-400">اجاره ماهیانه:</span>
+							<span class="text-accent font-bold" x-text="formatPrice(prop.r) + ' تومان'"></span>
+						</div>
 					</div>
 				)
 			}
@@ -89,68 +83,55 @@ const { dealType, isPinned = false } = Astro.props;
 			{
 				!dealType && (
 					<div>
-						<template x-if="dealType === 'sale'">
-							<div>
-								<span class="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">قیمت کل:</span>
-								<div class="text-accent text-lg font-extrabold sm:text-xl">
-									<span x-text="formatPrice(prop.p) + (prop.p > 0 ? ' تومان' : '')"></span>
-								</div>
+						<div x-show="dealType === 'sale'">
+							<span class="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">قیمت کل:</span>
+							<div class="text-accent text-lg font-extrabold sm:text-xl">
+								<span x-text="formatPrice(prop.p) + (prop.p > 0 ? ' تومان' : '')"></span>
 							</div>
-						</template>
-						<template x-if="dealType === 'rent'">
-							<div class="space-y-1.5">
-								<div class="flex items-center justify-between text-sm">
-									<span class="text-gray-500 dark:text-gray-400">ودیعه:</span>
-									<span class="text-accent font-bold" x-text="formatPrice(prop.p) + (prop.p > 0 ? ' تومان' : '')"></span>
-								</div>
-								<template x-if="prop.r > 0">
-									<div class="flex items-center justify-between text-sm">
-										<span class="text-gray-500 dark:text-gray-400">اجاره ماهیانه:</span>
-										<span class="text-accent font-bold" x-text="formatPrice(prop.r) + ' تومان'"></span>
-									</div>
-								</template>
+						</div>
+						<div x-show="dealType === 'rent'" class="space-y-1.5">
+							<div class="flex items-center justify-between text-sm">
+								<span class="text-gray-500 dark:text-gray-400">ودیعه:</span>
+								<span class="text-accent font-bold" x-text="formatPrice(prop.p) + (prop.p > 0 ? ' تومان' : '')"></span>
 							</div>
-						</template>
+							<div x-show="prop.r > 0" class="flex items-center justify-between text-sm">
+								<span class="text-gray-500 dark:text-gray-400">اجاره ماهیانه:</span>
+								<span class="text-accent font-bold" x-text="formatPrice(prop.r) + ' تومان'"></span>
+							</div>
+						</div>
 					</div>
 				)
 			}
 		</div>
 
 		<!-- ! نمایش مشخصات کلیدی (متراژ، خواب، منطقه، طبقه) فقط در صورت وجود دیتا -->
-		<template x-if="(prop.a && prop.a > 0) || (prop.b !== null && prop.b > 0) || (prop.d !== null && prop.d !== '') || (prop.f !== null && prop.f !== '')">
-			<div class="mt-auto flex flex-wrap items-center gap-3 pt-1 text-xs text-gray-600 sm:text-sm dark:text-gray-300">
-				<!-- متراژ -->
-				<template x-if="prop.a && prop.a > 0">
-					<span class="flex items-center gap-1 rounded-md bg-gray-50 px-2 py-1 font-medium dark:bg-slate-700/60">
-						<Icon name="mdi:texture-box" class="text-accent h-4 w-4 shrink-0" />
-						<span x-text="toFa(prop.a) + ' متر'"></span>
-					</span>
-				</template>
+		<div
+			x-show="(prop.a && prop.a > 0) || (prop.b !== null && prop.b > 0) || (prop.d !== null && prop.d !== '') || (prop.f !== null && prop.f !== '')"
+			class="mt-auto flex flex-wrap items-center gap-3 pt-1 text-xs text-gray-600 sm:text-sm dark:text-gray-300"
+		>
+			<!-- متراژ -->
+			<span x-show="prop.a && prop.a > 0" class="flex items-center gap-1 rounded-md bg-gray-50 px-2 py-1 font-medium dark:bg-slate-700/60">
+				<Icon name="mdi:texture-box" class="text-accent h-4 w-4 shrink-0" />
+				<span x-text="toFa(prop.a) + ' متر'"></span>
+			</span>
 
-				<!-- تعداد اتاق خواب -->
-				<template x-if="prop.b !== null && prop.b > 0">
-					<span class="flex items-center gap-1 rounded-md bg-gray-50 px-2 py-1 font-medium dark:bg-slate-700/60">
-						<Icon name="mdi:bed" class="text-accent h-4 w-4 shrink-0" />
-						<span x-text="toFa(prop.b) + ' خواب'"></span>
-					</span>
-				</template>
+			<!-- تعداد اتاق خواب -->
+			<span x-show="prop.b !== null && prop.b > 0" class="flex items-center gap-1 rounded-md bg-gray-50 px-2 py-1 font-medium dark:bg-slate-700/60">
+				<Icon name="mdi:bed" class="text-accent h-4 w-4 shrink-0" />
+				<span x-text="toFa(prop.b) + ' خواب'"></span>
+			</span>
 
-				<!-- منطقه شهرداری -->
-				<template x-if="prop.d !== null && prop.d !== ''">
-					<span class="flex items-center gap-1 rounded-md bg-gray-50 px-2 py-1 font-medium dark:bg-slate-700/60">
-						<Icon name="mdi:map-marker-outline" class="text-accent h-4 w-4 shrink-0" />
-						<span x-text="'منطقه ' + toFa(prop.d)"></span>
-					</span>
-				</template>
+			<!-- منطقه شهرداری -->
+			<span x-show="prop.d !== null && prop.d !== ''" class="flex items-center gap-1 rounded-md bg-gray-50 px-2 py-1 font-medium dark:bg-slate-700/60">
+				<Icon name="mdi:map-marker-outline" class="text-accent h-4 w-4 shrink-0" />
+				<span x-text="'منطقه ' + toFa(prop.d)"></span>
+			</span>
 
-				<!-- طبقه -->
-				<template x-if="prop.f !== null && prop.f !== ''">
-					<span class="flex items-center gap-1 rounded-md bg-gray-50 px-2 py-1 font-medium dark:bg-slate-700/60">
-						<Icon name="mdi:stairs-up" class="text-accent h-4 w-4 shrink-0" />
-						<span x-text="'طبقه ' + (prop.f === 0 ? 'همکف' : toFa(prop.f)) + (prop.tf ? ' از ' + toFa(prop.tf) : '')"></span>
-					</span>
-				</template>
-			</div>
-		</template>
+			<!-- طبقه -->
+			<span x-show="prop.f !== null && prop.f !== ''" class="flex items-center gap-1 rounded-md bg-gray-50 px-2 py-1 font-medium dark:bg-slate-700/60">
+				<Icon name="mdi:stairs-up" class="text-accent h-4 w-4 shrink-0" />
+				<span x-text="'طبقه ' + (prop.f === 0 ? 'همکف' : toFa(prop.f)) + (prop.tf ? ' از ' + toFa(prop.tf) : '')"></span>
+			</span>
+		</div>
 	</div>
 </a>

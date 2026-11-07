@@ -88,6 +88,15 @@ const meta = {
 ---
 
 <PageLayout meta={meta}>
+	<!-- پیش‌ثبت دائم آیکون‌های کارت در DOM تا در صورت حذف یا پنهان‌شدن آگهی‌های ویژه، رفرنس آیکون‌ها برای آگهی‌های عادی از بین نرود -->
+	<div class="sr-only pointer-events-none absolute -z-50 h-0 w-0 overflow-hidden opacity-0" aria-hidden="true">
+		<Icon name="mdi:image-off-outline" />
+		<Icon name="mdi:texture-box" />
+		<Icon name="mdi:bed" />
+		<Icon name="mdi:map-marker-outline" />
+		<Icon name="mdi:stairs-up" />
+	</div>
+
 	<!-- بدنه اصلی صفحه، فیلتر و لیست آگهی‌ها -->
 	<div
 		dir="rtl"

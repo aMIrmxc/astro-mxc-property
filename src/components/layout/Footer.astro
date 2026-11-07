@@ -67,50 +67,60 @@ const serviceLinks = [
 ];
 ---
 
-<footer dir="rtl" class="border-t border-gray-100 bg-gray-50 dark:border-slate-700 dark:bg-slate-900">
-	{phoneNumber && (
-		<div class="bg-accent text-white">
-			<div class="mx-auto max-w-7xl px-4 py-8 md:px-6">
-				<div class="flex flex-col items-center justify-between gap-6 md:flex-row">
-					<div class="flex items-center gap-4 text-center md:text-right">
-						<div class="flex h-14 w-14 items-center justify-center rounded-full bg-white/20 backdrop-blur-sm">
-							<Icon name="mdi:headset" class="h-7 w-7" />
+<footer
+	dir="rtl"
+	class="border-t border-gray-100 bg-gray-50 dark:border-slate-700 dark:bg-slate-900"
+>
+	{
+		phoneNumber && (
+			<div class="bg-accent text-white">
+				<div class="max-w-8xl mx-auto px-4 py-8 md:px-6">
+					<div class="flex flex-col items-center justify-between gap-6 md:flex-row">
+						<div class="flex items-center gap-4 text-center md:text-right">
+							<div class="flex h-14 w-14 items-center justify-center rounded-full bg-white/20 backdrop-blur-sm">
+								<Icon name="mdi:headset" class="h-7 w-7" />
+							</div>
+							<div>
+								<h3 class="text-lg font-extrabold md:text-xl">نیاز به مشاوره رایگان دارید؟</h3>
+								<p class="text-sm text-white/80">همین حالا با کارشناسان ما تماس بگیرید</p>
+							</div>
 						</div>
-						<div>
-							<h3 class="text-lg font-extrabold md:text-xl">نیاز به مشاوره رایگان دارید؟</h3>
-							<p class="text-sm text-white/80">همین حالا با کارشناسان ما تماس بگیرید</p>
-						</div>
+						<a
+							href={phoneHref}
+							class="text-accent flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-lg font-bold shadow-lg transition-transform hover:scale-105"
+						>
+							<Icon name="mdi:phone" class="h-5 w-5" />
+							<span>{phoneNumber}</span>
+						</a>
 					</div>
-					<a
-						href={phoneHref}
-						class="text-accent flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-lg font-bold shadow-lg transition-transform hover:scale-105"
-					>
-						<Icon name="mdi:phone" class="h-5 w-5" />
-						<span>{phoneNumber}</span>
-					</a>
 				</div>
 			</div>
-		</div>
-	)}
+		)
+	}
 
-	<div class="mx-auto max-w-7xl px-4 py-12 md:px-6 lg:py-16">
+	<div class="max-w-8xl mx-auto px-4 py-12 md:px-6 lg:py-16">
 		<div class="grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-			
 			<!-- ستون اول: درباره ما -->
 			<div class="lg:col-span-1">
 				<a href="/" class="mb-5 flex items-center gap-3">
-					<div class="bg-accent/10 dark:bg-accent/20 flex h-10 w-10 items-center justify-center rounded-xl">
+					<div
+						class="bg-accent/10 dark:bg-accent/20 flex h-10 w-10 items-center justify-center rounded-xl"
+					>
 						<img src={logoSrc} alt={title ?? "لوگو"} class="h-6 w-6" />
 					</div>
-					{title && (
-						<span class="text-xl font-extrabold text-gray-900 dark:text-white">{title}</span>
-					)}
+					{
+						title && (
+							<span class="text-xl font-extrabold text-gray-900 dark:text-white">{title}</span>
+						)
+					}
 				</a>
-				{shortAbout && (
-					<p class="mb-6 text-sm leading-relaxed text-gray-500 dark:text-gray-400">
-						{shortAbout}
-					</p>
-				)}
+				{
+					shortAbout && (
+						<p class="mb-6 text-sm leading-relaxed text-gray-500 dark:text-gray-400">
+							{shortAbout}
+						</p>
+					)
+				}
 			</div>
 
 			<!-- ستون دوم: دسترسی سریع -->
@@ -120,18 +130,20 @@ const serviceLinks = [
 					دسترسی سریع
 				</h3>
 				<nav class="flex flex-col gap-3">
-					{mainLinks.map((link) => (
-						<a
-							href={link.href}
-							class="group hover:text-accent flex items-center gap-2 text-sm text-gray-500 transition-colors dark:text-gray-400"
-						>
-							<Icon
-								name={link.icon}
-								class="h-4 w-4 shrink-0 opacity-0 transition-all group-hover:opacity-100"
-							/>
-							<span>{link.label}</span>
-						</a>
-					))}
+					{
+						mainLinks.map((link) => (
+							<a
+								href={link.href}
+								class="group hover:text-accent flex items-center gap-2 text-sm text-gray-500 transition-colors dark:text-gray-400"
+							>
+								<Icon
+									name={link.icon}
+									class="h-4 w-4 shrink-0 opacity-0 transition-all group-hover:opacity-100"
+								/>
+								<span>{link.label}</span>
+							</a>
+						))
+					}
 				</nav>
 			</div>
 
@@ -142,78 +154,83 @@ const serviceLinks = [
 					املاک
 				</h3>
 				<nav class="flex flex-col gap-3">
-					{propertyLinks.map((link) => (
-						<a
-							href={link.href}
-							class="group hover:text-accent flex items-center gap-2 text-sm text-gray-500 transition-colors dark:text-gray-400"
-						>
-							<Icon
-								name={link.icon}
-								class="h-4 w-4 shrink-0 opacity-0 transition-all group-hover:opacity-100"
-							/>
-							<span>{link.label}</span>
-						</a>
-					))}
+					{
+						propertyLinks.map((link) => (
+							<a
+								href={link.href}
+								class="group hover:text-accent flex items-center gap-2 text-sm text-gray-500 transition-colors dark:text-gray-400"
+							>
+								<Icon
+									name={link.icon}
+									class="h-4 w-4 shrink-0 opacity-0 transition-all group-hover:opacity-100"
+								/>
+								<span>{link.label}</span>
+							</a>
+						))
+					}
 				</nav>
 			</div>
 
-			
-
 			<!-- ستون پنجم: اطلاعات تماس و شبکه‌های اجتماعی -->
 			<div class="space-y-6">
-				{(address || email || workingHours) && (
-					<div class="space-y-3">
-						{address && (
-							<div class="flex items-start gap-3 text-sm text-gray-600 dark:text-gray-300">
-								<Icon name="mdi:map-marker-outline" class="text-accent mt-0.5 h-5 w-5 shrink-0" />
-								<span>{address}</span>
-							</div>
-						)}
-						{email && (
-							<div class="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-300">
-								<Icon name="mdi:email-outline" class="text-accent h-5 w-5 shrink-0" />
-								<a href={`mailto:${email}`} class="hover:text-accent transition-colors" dir="ltr">
-									{email}
-								</a>
-							</div>
-						)}
-						{workingHours && (
-							<div class="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-300">
-								<Icon name="mdi:clock-outline" class="text-accent h-5 w-5 shrink-0" />
-								<span>{workingHours}</span>
-							</div>
-						)}
-					</div>
-				)}
-
-				{socialLinks.length > 0 && (
-					<div>
-						<h4 class="mb-3 text-sm font-bold text-gray-900 dark:text-white">
-							ما را دنبال کنید:
-						</h4>
-						<div class="flex flex-wrap gap-3">
-							{socialLinks.map((item) => (
-								<a
-									href={item.href}
-									target="_blank"
-									rel="noopener noreferrer"
-									class="hover:bg-accent flex h-9 w-9 items-center justify-center rounded-lg bg-gray-100 text-gray-500 transition-all hover:text-white dark:bg-slate-800 dark:text-gray-400"
-									aria-label={item.title}
-									title={item.title}
-								>
-									<Icon name={item.icon} class="h-5 w-5" />
-								</a>
-							))}
+				{
+					(address || email || workingHours) && (
+						<div class="space-y-3">
+							{address && (
+								<div class="flex items-start gap-3 text-sm text-gray-600 dark:text-gray-300">
+									<Icon name="mdi:map-marker-outline" class="text-accent mt-0.5 h-5 w-5 shrink-0" />
+									<span>{address}</span>
+								</div>
+							)}
+							{email && (
+								<div class="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-300">
+									<Icon name="mdi:email-outline" class="text-accent h-5 w-5 shrink-0" />
+									<a href={`mailto:${email}`} class="hover:text-accent transition-colors" dir="ltr">
+										{email}
+									</a>
+								</div>
+							)}
+							{workingHours && (
+								<div class="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-300">
+									<Icon name="mdi:clock-outline" class="text-accent h-5 w-5 shrink-0" />
+									<span>{workingHours}</span>
+								</div>
+							)}
 						</div>
-					</div>
-				)}
-			</div>
+					)
+				}
 
+				{
+					socialLinks.length > 0 && (
+						<div>
+							<h4 class="mb-3 text-sm font-bold text-gray-900 dark:text-white">
+								ما را دنبال کنید:
+							</h4>
+							<div class="flex flex-wrap gap-3">
+								{socialLinks.map((item) => (
+									<a
+										href={item.href}
+										target="_blank"
+										rel="noopener noreferrer"
+										class="hover:bg-accent flex h-9 w-9 items-center justify-center rounded-lg bg-gray-100 text-gray-500 transition-all hover:text-white dark:bg-slate-800 dark:text-gray-400"
+										aria-label={item.title}
+										title={item.title}
+									>
+										<Icon name={item.icon} class="h-5 w-5" />
+									</a>
+								))}
+							</div>
+						</div>
+					)
+				}
+			</div>
 		</div>
 	</div>
 
 	<div class="border-t border-gray-200 bg-white dark:border-slate-800 dark:bg-slate-800/50">
-		<div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-6 md:flex-row md:px-6">
+		<div
+			class="max-w-8xl mx-auto flex flex-col items-center justify-between gap-4 px-4 py-6 md:flex-row md:px-6"
+		>
 			<p class="text-xs text-gray-500 dark:text-gray-400">
 				© {currentYear}&nbsp;
 				{title && <span class="font-bold text-gray-700 dark:text-gray-200">{title}</span>}

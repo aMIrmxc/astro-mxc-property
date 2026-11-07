@@ -13,15 +13,14 @@
 
 	/* Brand / Interactive */
 	/* خواندن رنگ از JSON (اگر نبود از #0284c7 استفاده میکند) */
-	--color-brand-primary: var(--theme-primary-light, #0284c7);
-	--color-brand-secondary: var(--theme-secondary-light, #336f8e);
+	--color-brand-primary: var(--theme-primary-light, #a6c702);
+	--color-brand-secondary: var(--theme-secondary-light, #8e7c33);
 
-	--color-complementary: var(--theme-secondary-light, #006090);
 
 	--color-accent: var(--color-brand-primary);
 	--color-accent-2: var(--color-brand-secondary);
 
-	--color-link: var(--color-complementary);
+	--color-link: var(--color-brand-secondary);
 
 	/* Layout */
 	--max-width-8xl: 88rem;
@@ -41,15 +40,14 @@ html[data-theme="dark"] {
 	--color-quote: #d1d5db;
 
     /* خواندن رنگ دارک از JSON */
-	--color-brand-primary: var(--theme-primary-dark, #38bdf8);
-	--color-brand-secondary: var(--theme-secondary-dark, #5da5c9);
+	--color-brand-primary: var(--theme-primary-dark, #e5f838);
+	--color-brand-secondary: var(--theme-secondary-dark, #c9c25d);
 
-	--color-complementary: var(--theme-secondary-dark, #006090);
 
 	--color-accent: var(--color-brand-primary);
 	--color-accent-2: var(--color-brand-secondary);
 
-	--color-link: var(--color-complementary);
+	--color-link: var(--color-brand-secondary);
 }
 
 /* =========================================================

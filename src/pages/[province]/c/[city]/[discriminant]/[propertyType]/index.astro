@@ -70,6 +70,8 @@ const alpineDataPromises = properties.map(async (p) => {
 		i: optimizedImage,
 		u: `/properties/${p.id}`,
 		pi: Boolean(p.data.pinned),
+		// ذخیره تایم‌استمپ جهت مرتب‌سازی بهینه کلاینت‌ساید
+		dt: p.data.publishDate ? new Date(p.data.publishDate).getTime() : 0,
 	};
 });
 
@@ -99,17 +101,47 @@ const titleMap: Record<string, string> = {
 		x-data={`propertyFilter(${safeData}, '${discriminant}')`}
 	>
 		<section class="mx-auto max-w-7xl">
-			<!-- هدر صفحه -->
-			<div id="results-top" class="border-accent/20 mb-8 scroll-mt-28 border-b pb-5">
-				<h1 class="text-accent-2 flex items-center gap-2 text-2xl font-bold md:text-3xl">
-					<Icon name="mdi:home-search" class="text-accent h-8 w-8 shrink-0" />
-					آگهی‌های {titleMap[discriminant] || discriminant}
-					{titleMap[propertyType] || propertyType} در {city}
-				</h1>
-				<p class="text-muted mt-2 text-sm">
-					<span class="text-accent font-bold" x-text="toFa(filteredPropertiesList.length)"></span> ملک
-					یافت شد
-				</p>
+			<!-- هدر صفحه و انتخاب‌گر مرتب‌سازی -->
+			<div
+				id="results-top"
+				class="border-accent/20 mb-8 flex flex-col justify-between gap-4 border-b pb-5 sm:flex-row sm:items-end"
+			>
+				<div>
+					<h1 class="text-accent-2 flex items-center gap-2 text-2xl font-bold md:text-3xl">
+						<Icon name="mdi:home-search" class="text-accent h-8 w-8 shrink-0" />
+						آگهی‌های {titleMap[discriminant] || discriminant}
+						{titleMap[propertyType] || propertyType} در {city}
+					</h1>
+					<p class="text-muted mt-2 text-sm">
+						<span class="text-accent font-bold" x-text="toFa(filteredPropertiesList.length)"></span> ملک
+						یافت شد
+					</p>
+				</div>
+
+				<!-- دراپ‌داون مرتب‌سازی -->
+				<div class="flex items-center gap-2 self-start text-xs sm:self-auto sm:text-sm">
+					<label for="sort-select" class="text-muted flex shrink-0 items-center gap-1.5 font-medium">
+						<Icon name="mdi:sort-variant" class="text-accent h-4 w-4 shrink-0" />
+						مرتب‌سازی:
+					</label>
+					<div class="relative">
+						<select
+							id="sort-select"
+							x-model="sortBy"
+							@change="changeSort($event.target.value)"
+							class="bg-surface border-accent/25 focus:border-accent text-accent-2 cursor-pointer rounded-lg border py-2 pr-3 pl-8 text-xs font-medium transition outline-none sm:text-sm"
+						>
+							<option value="newest">جدیدترین (جدید به قدیم)</option>
+							<option value="oldest">قدیمی‌ترین (قدیم به جدید)</option>
+							<option value="price-desc">گران‌ترین به ارزان‌ترین</option>
+							<option value="price-asc">ارزان‌ترین به گران‌ترین</option>
+						</select>
+						<Icon
+							name="mdi:chevron-down"
+							class="text-muted pointer-events-none absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2"
+						/>
+					</div>
+				</div>
 			</div>
 
 			<div class="grid items-start gap-8 lg:grid-cols-[280px_1fr] xl:grid-cols-[320px_1fr]">
@@ -500,7 +532,7 @@ const titleMap: Record<string, string> = {
 	</div>
 </PageLayout>
 
-<!-- لاجیک Alpine برای فیلتر و Infinite Scroll با پشتیبانی کامل ارقام فارسی -->
+<!-- لاجیک Alpine برای فیلتر، مرتب‌سازی و Infinite Scroll -->
 <script is:inline>
 	const PERSIAN_DIGITS = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
 	const ARABIC_DIGITS = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
@@ -535,6 +567,9 @@ const titleMap: Record<string, string> = {
 			itemsPerPage: 12,
 			currentPage: 1,
 
+			// مرتب‌سازی پیش‌فرض: جدید به قدیم
+			sortBy: "newest",
+
 			filteredPropertiesList: [],
 			displayedProperties: [],
 			pinnedProperties: [],
@@ -565,6 +600,12 @@ const titleMap: Record<string, string> = {
 
 			toFa(val) {
 				return toFaNum(val);
+			},
+
+			changeSort(newSort) {
+				this.sortBy = newSort;
+				this.currentPage = 1;
+				this.recomputeFiltered();
 			},
 
 			recomputeFiltered() {
@@ -608,8 +649,48 @@ const titleMap: Record<string, string> = {
 					result = result.filter((p) => p.f !== null && p.f <= maxF);
 				}
 
-				// مرتب‌سازی: آگهی‌های ویژه همواره در ابتدای نتایج فیلترشده قرار می‌گیرند
-				this.filteredPropertiesList = [...result].sort((a, b) => (b.pi ? 1 : 0) - (a.pi ? 1 : 0));
+				// ==========================================
+				// 🔄 توابع پایه مقایسه (جدیدترین و گران‌ترین)
+				// ==========================================
+				const compareByNewest = (a, b) => (b.dt || 0) - (a.dt || 0);
+
+				const compareByPriceDesc = (a, b) => {
+					// اولویت اول مقایسه قیمت کل / ودیعه
+					const diff = (b.p || 0) - (a.p || 0);
+					if (diff !== 0) return diff;
+					// در صورت برابری در رهن و اجاره، اجاره ماهیانه بررسی می‌شود
+					return (b.r || 0) - (a.r || 0);
+				};
+
+				// اعمال منطق مرتب‌سازی معکوس بر روی دو حالت پایه
+				let sortComparator;
+				switch (this.sortBy) {
+					case "oldest":
+						// برعکس حالت جدید به قدیم
+						sortComparator = (a, b) => -compareByNewest(a, b);
+						break;
+					case "price-desc":
+						// گران‌ترین به ارزان‌ترین
+						sortComparator = compareByPriceDesc;
+						break;
+					case "price-asc":
+						// برعکس حالت گران‌ترین به ارزان‌ترین
+						sortComparator = (a, b) => -compareByPriceDesc(a, b);
+						break;
+					case "newest":
+					default:
+						// جدید به قدیم (پیش‌فرض)
+						sortComparator = compareByNewest;
+						break;
+				}
+
+				// اولویت همیشگی با آگهی‌های ویژه است، سپس سورت انتخابی اعمال می‌شود
+				this.filteredPropertiesList = [...result].sort((a, b) => {
+					const pinnedDiff = (b.pi ? 1 : 0) - (a.pi ? 1 : 0);
+					if (pinnedDiff !== 0) return pinnedDiff;
+					return sortComparator(a, b);
+				});
+
 				this.updateDisplayed();
 			},
 
@@ -688,6 +769,7 @@ const titleMap: Record<string, string> = {
 					minFloor: "",
 					maxFloor: "",
 				};
+				this.sortBy = "newest";
 				this.currentPage = 1;
 				this.recomputeFiltered();
 

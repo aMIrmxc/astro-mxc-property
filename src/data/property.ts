@@ -1,14 +1,25 @@
-// src/data/property.ts
 import { type CollectionEntry, getCollection } from "astro:content";
+import { maxAllowedProperties } from "./settings";
 
 /** 
- * گرفتن تمام آگهی‌های معتبر و فعال
- * املاک «فروخته‌شده» و «اجاره‌ شده» تحت هیچ شرایطی در فرانت لود نمی‌شوند
+ * گرفتن آگهی‌های معتبر و فعال
+ * املاک «فروخته‌شده» و «اجاره‌ شده» تحت هیچ شرایطی لود نمی‌شوند.
+ * در صورتی که تعداد آگهی‌ها بیشتر از سقف مجاز باشد، فقط به تعداد مجاز (آگهی‌های اول)
+ * انتخاب شده و تمام آگهی‌های اضافه به‌طور کامل حذف می‌شوند.
  */
 export async function getAllProperties(): Promise<CollectionEntry<"properties">[]> {
-	return await getCollection("properties", ({ data }) => {
+	const properties = await getCollection("properties", ({ data }) => {
 		return data.status === "موجود";
 	});
+
+	const limit = maxAllowedProperties;
+
+	// فقط تعداد مجاز آگهی اول انتخاب شده و آگهی‌های اضافه بعد از آن حذف می‌شوند
+	if (typeof limit === "number" && limit > 0) {
+		return properties.slice(0, limit);
+	}
+
+	return properties;
 }
 
 /** مرتب‌سازی بر اساس تاریخ (جدیدترین‌ها) */

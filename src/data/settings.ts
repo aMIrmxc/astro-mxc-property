@@ -1,4 +1,8 @@
-export const noindexPaths = [];
+import settings from "../../data/settings.json";
 
-// ! Please remember to replace the following site property with your own domain, used in astro.config.ts
-export const siteUrl = "https://example.ir";
+
+export const siteUrl = settings.siteUrl;
+export const noindexPaths = settings.noindexPaths;
+export const maxAllowedProperties = settings.mAP;
+
+export default settings;

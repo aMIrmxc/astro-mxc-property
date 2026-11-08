@@ -102,7 +102,7 @@ const properties = defineCollection({
 
       propertyType: z.enum(["apartment", "villa", "commercial"]),
       publishDate: safeDate,
-      status: z.enum(["موجود", "فروخته‌شده", "اجاره‌رفته"]).default("موجود"),
+      status: z.enum(["موجود","فروخته شد","اجاره‌ شد"]).default("موجود"),
       pinned: z.boolean().default(false),
 
       region: z

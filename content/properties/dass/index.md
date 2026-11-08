@@ -10,13 +10,13 @@ deal:
     price: null
     deposit: null
     monthlyRent: null
-status: اجاره‌رفته
+status: اجاره‌ شد
 pinned: false
 region:
   discriminant: تهران
   value: تهران
 district: null
-coordinates: ''
+coordinates: ""
 floor: null
 totalFloors: null
 rooms: null
@@ -26,9 +26,9 @@ hasElevator: false
 hasStorage: false
 hasBalcony: false
 additionalFeatures: null
-instagramVideoLink: ''
+instagramVideoLink: ""
 indexInSearch: true
 images:
   - test.jpeg
-adminNote: ''
+adminNote: ""
 ---

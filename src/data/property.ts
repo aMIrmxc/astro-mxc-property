@@ -3,7 +3,7 @@ import { type CollectionEntry, getCollection } from "astro:content";
 
 /** 
  * گرفتن تمام آگهی‌های معتبر و فعال
- * املاک «فروخته‌شده» و «اجاره‌رفته» تحت هیچ شرایطی در فرانت لود نمی‌شوند
+ * املاک «فروخته‌شده» و «اجاره‌ شده» تحت هیچ شرایطی در فرانت لود نمی‌شوند
  */
 export async function getAllProperties(): Promise<CollectionEntry<"properties">[]> {
 	return await getCollection("properties", ({ data }) => {

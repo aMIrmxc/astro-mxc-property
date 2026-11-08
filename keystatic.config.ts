@@ -284,8 +284,8 @@ export default config({
           label: 'وضعیت آگهی',
           options: [
             { label: 'موجود', value: 'موجود' },
-            { label: 'فروخته‌شده', value: 'فروخته‌شده' },
-            { label: 'اجاره‌رفته', value: 'اجاره‌رفته' },
+            { label: 'فروخته شده', value: 'فروخته شده' },
+            { label: 'اجاره‌ شده', value: 'اجاره‌ شده' },
           ],
           defaultValue: 'موجود',
         }),

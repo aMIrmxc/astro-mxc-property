@@ -71,6 +71,11 @@ const alpineDataPromises = properties.map(async (p) => {
 		d: p.data.district ?? null,
 		f: p.data.floor ?? null,
 		tf: p.data.totalFloors ?? null,
+		y: p.data.yearBuilt ?? null,
+		hp: Boolean(p.data.hasParking),
+		he: Boolean(p.data.hasElevator),
+		hs: Boolean(p.data.hasStorage),
+		hb: Boolean(p.data.hasBalcony),
 		i: optimizedImage,
 		u: `/properties/${p.id}`,
 		pi: Boolean(p.data.pinned),
@@ -98,6 +103,7 @@ const meta = {
 		<Icon name="mdi:bed" />
 		<Icon name="mdi:map-marker-outline" />
 		<Icon name="mdi:stairs-up" />
+		<Icon name="mdi:calendar-outline" />
 	</div>
 
 	<!-- بدنه اصلی صفحه، فیلتر و لیست آگهی‌ها -->
@@ -141,13 +147,11 @@ const meta = {
 						class="focus:border-accent cursor-pointer appearance-none rounded-xl border border-gray-200 bg-white py-2 pr-3 pl-8 text-xs font-bold text-gray-800 shadow-sm transition outline-none hover:border-gray-300 sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-gray-200 dark:hover:border-slate-600"
 					>
 						<option value="newest" class="dark:bg-slate-800 dark:text-gray-200">جدیدترین</option>
-						<option value="price-desc" class="dark:bg-slate-800 dark:text-gray-200"
-							>گران‌ترین</option
-						>
-						<option value="oldest" class="dark:bg-slate-800 dark:text-gray-200">قدیمی‌ترین</option>
-						<option value="price-asc" class="dark:bg-slate-800 dark:text-gray-200"
-							>ارزان‌ترین</option
-						>
+						<option value="price-desc" class="dark:bg-slate-800 dark:text-gray-200">گران‌ترین</option>
+						<option value="price-asc" class="dark:bg-slate-800 dark:text-gray-200">ارزان‌ترین</option>
+						<option value="year-desc" class="dark:bg-slate-800 dark:text-gray-200">نوسازترین</option>
+						<option value="year-asc" class="dark:bg-slate-800 dark:text-gray-200">قدیمی‌سازترین</option>
+						<option value="oldest" class="dark:bg-slate-800 dark:text-gray-200">قدیمی‌ترین آگهی</option>
 					</select>
 					<Icon
 						name="mdi:chevron-down"
@@ -335,6 +339,62 @@ const meta = {
 						)
 					}
 
+					<!-- امکانات کلیدی ملک (پارکینگ، آسانسور، انباری، بالکن) -->
+					<div class="pt-2">
+						<label class="mb-2 block font-medium text-gray-600 dark:text-gray-300">
+							امکانات ملک
+						</label>
+						<div class="grid grid-cols-2 gap-2">
+							<!-- پارکینگ -->
+							<label
+								class="flex cursor-pointer items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 p-2.5 transition hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-900/60 dark:hover:bg-slate-700/50"
+							>
+								<input
+									type="checkbox"
+									x-model="tempFilters.hasParking"
+									class="text-accent focus:ring-accent rounded border-gray-300 dark:border-slate-600 dark:bg-slate-800"
+								/>
+								<span class="text-xs font-medium text-gray-700 dark:text-gray-300">پارکینگ</span>
+							</label>
+
+							<!-- آسانسور -->
+							<label
+								class="flex cursor-pointer items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 p-2.5 transition hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-900/60 dark:hover:bg-slate-700/50"
+							>
+								<input
+									type="checkbox"
+									x-model="tempFilters.hasElevator"
+									class="text-accent focus:ring-accent rounded border-gray-300 dark:border-slate-600 dark:bg-slate-800"
+								/>
+								<span class="text-xs font-medium text-gray-700 dark:text-gray-300">آسانسور</span>
+							</label>
+
+							<!-- انباری -->
+							<label
+								class="flex cursor-pointer items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 p-2.5 transition hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-900/60 dark:hover:bg-slate-700/50"
+							>
+								<input
+									type="checkbox"
+									x-model="tempFilters.hasStorage"
+									class="text-accent focus:ring-accent rounded border-gray-300 dark:border-slate-600 dark:bg-slate-800"
+								/>
+								<span class="text-xs font-medium text-gray-700 dark:text-gray-300">انباری</span>
+							</label>
+
+							<!-- بالکن -->
+							<label
+								class="flex cursor-pointer items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 p-2.5 transition hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-900/60 dark:hover:bg-slate-700/50"
+							>
+								<input
+									type="checkbox"
+									x-model="tempFilters.hasBalcony"
+									class="text-accent focus:ring-accent rounded border-gray-300 dark:border-slate-600 dark:bg-slate-800"
+								/>
+								<span class="text-xs font-medium text-gray-700 dark:text-gray-300">بالکن</span>
+							</label>
+						</div>
+					</div>
+
 					<!-- ! بخش دکمه‌های کنترلی فیلتر -->
 					<div class="space-y-2 pt-4">
 						<button
@@ -478,6 +538,10 @@ const meta = {
 				district: "",
 				minFloor: "",
 				maxFloor: "",
+				hasParking: false,
+				hasElevator: false,
+				hasStorage: false,
+				hasBalcony: false,
 			},
 			activeFilters: {
 				minArea: "",
@@ -487,6 +551,10 @@ const meta = {
 				district: "",
 				minFloor: "",
 				maxFloor: "",
+				hasParking: false,
+				hasElevator: false,
+				hasStorage: false,
+				hasBalcony: false,
 			},
 
 			init() {
@@ -494,7 +562,19 @@ const meta = {
 			},
 
 			get hasActiveFilter() {
-				return Object.values(this.activeFilters).some((v) => v !== "");
+				return (
+					this.activeFilters.minArea !== "" ||
+					this.activeFilters.maxPrice !== "" ||
+					this.activeFilters.maxMonthlyRent !== "" ||
+					this.activeFilters.rooms !== "" ||
+					this.activeFilters.district !== "" ||
+					this.activeFilters.minFloor !== "" ||
+					this.activeFilters.maxFloor !== "" ||
+					this.activeFilters.hasParking ||
+					this.activeFilters.hasElevator ||
+					this.activeFilters.hasStorage ||
+					this.activeFilters.hasBalcony
+				);
 			},
 
 			toFa(val) {
@@ -536,10 +616,17 @@ const meta = {
 					if (district !== null && p.d !== district) return false;
 					if (minFloor !== null && (p.f === null || p.f < minFloor)) return false;
 					if (maxFloor !== null && (p.f === null || p.f > maxFloor)) return false;
+
+					// فیلتر امکانات ۴گانه
+					if (f.hasParking && !p.hp) return false;
+					if (f.hasElevator && !p.he) return false;
+					if (f.hasStorage && !p.hs) return false;
+					if (f.hasBalcony && !p.hb) return false;
+
 					return true;
 				});
 
-				// مقایسه‌گر مرتب‌سازی
+				// مقایسه‌گر مرتب‌سازی هوشمند
 				let sortComparator;
 				switch (this.sortBy) {
 					case "oldest":
@@ -550,6 +637,22 @@ const meta = {
 						break;
 					case "price-asc":
 						sortComparator = (a, b) => (a.p || 0) - (b.p || 0) || (a.r || 0) - (b.r || 0);
+						break;
+					case "year-desc":
+						sortComparator = (a, b) => {
+							if (!a.y && !b.y) return 0;
+							if (!a.y) return 1;
+							if (!b.y) return -1;
+							return b.y - a.y;
+						};
+						break;
+					case "year-asc":
+						sortComparator = (a, b) => {
+							if (!a.y && !b.y) return 0;
+							if (!a.y) return 1;
+							if (!b.y) return -1;
+							return a.y - b.y;
+						};
 						break;
 					case "newest":
 					default:
@@ -630,6 +733,10 @@ const meta = {
 					district: "",
 					minFloor: "",
 					maxFloor: "",
+					hasParking: false,
+					hasElevator: false,
+					hasStorage: false,
+					hasBalcony: false,
 				};
 				this.activeFilters = {
 					minArea: "",
@@ -639,6 +746,10 @@ const meta = {
 					district: "",
 					minFloor: "",
 					maxFloor: "",
+					hasParking: false,
+					hasElevator: false,
+					hasStorage: false,
+					hasBalcony: false,
 				};
 				this.sortBy = "newest";
 				this.currentPage = 1;

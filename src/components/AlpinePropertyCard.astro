@@ -104,9 +104,9 @@ const { dealType, isPinned = false } = Astro.props;
 			}
 		</div>
 
-		<!-- ! نمایش مشخصات کلیدی (متراژ، خواب، منطقه، طبقه) فقط در صورت وجود دیتا -->
+		<!-- ! نمایش مشخصات کلیدی (متراژ، خواب، منطقه، طبقه، سال ساخت) فقط در صورت وجود دیتا -->
 		<div
-			x-show="(prop.a && prop.a > 0) || (prop.b !== null && prop.b > 0) || (prop.d !== null && prop.d !== '') || (prop.f !== null && prop.f !== '')"
+			x-show="(prop.a && prop.a > 0) || (prop.b !== null && prop.b > 0) || (prop.d !== null && prop.d !== '') || (prop.f !== null && prop.f !== '') || (prop.y && prop.y > 0)"
 			class="mt-auto flex flex-wrap items-center gap-3 pt-1 text-xs text-gray-600 sm:text-sm dark:text-gray-300"
 		>
 			<!-- متراژ -->
@@ -131,6 +131,12 @@ const { dealType, isPinned = false } = Astro.props;
 			<span x-show="prop.f !== null && prop.f !== ''" class="flex items-center gap-1 rounded-md bg-gray-50 px-2 py-1 font-medium dark:bg-slate-700/60">
 				<Icon name="mdi:stairs-up" class="text-accent h-4 w-4 shrink-0" />
 				<span x-text="'طبقه ' + (prop.f === 0 ? 'همکف' : toFa(prop.f)) + (prop.tf ? ' از ' + toFa(prop.tf) : '')"></span>
+			</span>
+
+			<!-- سال ساخت (در صورت وجود) -->
+			<span x-show="prop.y && prop.y > 0" class="flex items-center gap-1 rounded-md bg-gray-50 px-2 py-1 font-medium dark:bg-slate-700/60">
+				<Icon name="mdi:calendar-outline" class="text-accent h-4 w-4 shrink-0" />
+				<span x-text="'ساخت ' + toFa(prop.y)"></span>
 			</span>
 		</div>
 	</div>

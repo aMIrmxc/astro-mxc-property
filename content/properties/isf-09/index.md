@@ -1,10 +1,12 @@
 ---
 title: اجاره آپارتمان ۱۰۰ متری در امین‌آباد شاهین‌شهر
+agent: default
 propertyType: apartment
 area: 100
 deal:
   discriminant: rent
   value:
+    price: null
     deposit: 500000000
     monthlyRent: 8000000
 publishDate: 2026-10-26
@@ -14,6 +16,7 @@ region:
   discriminant: اصفهان
   value: شاهین‌شهر
 district: 2
+neighborhood: سعادت
 coordinates: 32.8620, 51.5480
 floor: 1
 totalFloors: 4
@@ -29,14 +32,17 @@ additionalFeatures:
   restroom: ایرانی و فرنگی
   waterHeater: پکیج
   documentStatus: سند رسمی
-  amenities: |
+  amenities: |-
     آشپزخانه کابینت ممبران
     اتاق خواب مستر
     خیابان عریض و پارکینگ مزاحم
     نزدیک به بازارچه
+instagramVideoLink: ''
 indexInSearch: true
+images: []
 adminNote: مالک فقط خانواده بدون فرزند می‌پذیرد.
 ---
+
 ## سکونتی آرام در شاهین‌شهر
 
 واحدی ۱۰۰ متری در بلوار امین‌آباد شاهین‌شهر که با طراحی مدرن و استفاده از متریال باکیفیت، محیطی دلنشین را برای زندگی فراهم کرده است.

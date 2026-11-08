@@ -262,6 +262,33 @@ const directChatButtons = [
 				</>
 			)
 		}
+
+		{/* ایندکس امکانات و ویژگی‌های تکمیلی ملک در موتور جستجوی Pagefind */}
+		{
+			(data.additionalFeatures?.coolingHeating ||
+				data.additionalFeatures?.floorMaterial ||
+				data.additionalFeatures?.restroom ||
+				data.additionalFeatures?.waterHeater ||
+				data.additionalFeatures?.documentStatus ||
+				data.additionalFeatures?.amenities) && (
+				<div>
+					<span data-pagefind-meta="features">
+						{data.additionalFeatures?.coolingHeating &&
+							`سرمایش و گرمایش ${data.additionalFeatures.coolingHeating} `}
+						{data.additionalFeatures?.floorMaterial &&
+							`کف ${data.additionalFeatures.floorMaterial} `}
+						{data.additionalFeatures?.restroom &&
+							`سرویس بهداشتی ${data.additionalFeatures.restroom} `}
+						{data.additionalFeatures?.waterHeater &&
+							`آبگرمکن ${data.additionalFeatures.waterHeater} `}
+						{data.additionalFeatures?.documentStatus &&
+							`سند ${data.additionalFeatures.documentStatus} `}
+						{data.additionalFeatures?.amenities &&
+							`امکانات رفاهی ${data.additionalFeatures.amenities}`}
+					</span>
+				</div>
+			)
+		}
 	</div>
 
 	<div dir="rtl" class="min-h-screen bg-gray-50 px-4 pt-24 pb-20 sm:px-6 lg:px-8 dark:bg-slate-900">
@@ -296,9 +323,7 @@ const directChatButtons = [
 						data.neighborhood && (
 							<li class="flex items-center">
 								<Icon name="mdi:chevron-left" class="mx-1 h-4 w-4" />
-								<span class="text-gray-700 dark:text-gray-200">
-									{data.neighborhood}
-								</span>
+								<span class="text-gray-700 dark:text-gray-200">{data.neighborhood}</span>
 							</li>
 						)
 					}
@@ -816,7 +841,7 @@ const directChatButtons = [
 										{cleanAgentPhone && (
 											<a
 												href={`tel:${cleanAgentPhone}`}
-												class="bg-accent hover:bg-accent/90 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold text-bg shadow-md transition-all duration-200 hover:scale-[1.02] hover:shadow-lg"
+												class="bg-accent hover:bg-accent/90 text-bg flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold shadow-md transition-all duration-200 hover:scale-[1.02] hover:shadow-lg"
 												title="تماس تلفنی با مشاور این ملک"
 											>
 												<Icon name="mdi:phone" class="h-5 w-5 shrink-0" />

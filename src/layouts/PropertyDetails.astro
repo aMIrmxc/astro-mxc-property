@@ -70,6 +70,7 @@ const locationText = [
 	data.region.province,
 	data.region.city,
 	data.district ? `منطقه ${toPersianDigits(data.district)}` : null,
+	data.neighborhood || null,
 ]
 	.filter(Boolean)
 	.join("، ");
@@ -291,6 +292,16 @@ const directChatButtons = [
 							</li>
 						)
 					}
+					{
+						data.neighborhood && (
+							<li class="flex items-center">
+								<Icon name="mdi:chevron-left" class="mx-1 h-4 w-4" />
+								<span class="text-gray-700 dark:text-gray-200">
+									{data.neighborhood}
+								</span>
+							</li>
+						)
+					}
 				</ol>
 			</nav>
 
@@ -436,6 +447,7 @@ const directChatButtons = [
 									<span>
 										{data.region.province}، {data.region.city}
 										{data.district && `، منطقه ${toPersianDigits(data.district)}`}
+										{data.neighborhood && `، ${data.neighborhood}`}
 									</span>
 								</div>
 							</div>

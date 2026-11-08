@@ -116,6 +116,7 @@ const properties = defineCollection({
         })),
 
       district: safeNumber,
+      neighborhood: z.string().optional(),
 
       latitude: safeNumber,
       longitude: safeNumber,

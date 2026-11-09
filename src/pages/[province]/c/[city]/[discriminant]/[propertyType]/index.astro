@@ -497,7 +497,7 @@ const meta = {
 	</div>
 </PageLayout>
 
-<!-- اسکریپت Alpine برای محاسبات کلاینت ساید فیلتر، مرتب‌سازی و اسکرول -->
+<!-- اسکریپت Alpine برای محاسبات کلاینت ساید فیلتر، مرتب‌سازی، همگام‌سازی با URL و اسکرول -->
 <script is:inline>
 	const PERSIAN_DIGITS = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
 	const ARABIC_DIGITS = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
@@ -525,6 +525,20 @@ const meta = {
 		return new Intl.NumberFormat("fa-IR").format(clean);
 	};
 
+	const getDefaultFilters = () => ({
+		minArea: "",
+		maxPrice: "",
+		maxMonthlyRent: "",
+		rooms: "",
+		district: "",
+		minFloor: "",
+		maxFloor: "",
+		hasParking: false,
+		hasElevator: false,
+		hasStorage: false,
+		hasBalcony: false,
+	});
+
 	document.addEventListener("alpine:init", () => {
 		Alpine.data("propertyFilter", (initialData, dealType) => ({
 			allProperties: initialData,
@@ -539,35 +553,153 @@ const meta = {
 			pinnedProperties: [],
 			regularProperties: [],
 
-			tempFilters: {
-				minArea: "",
-				maxPrice: "",
-				maxMonthlyRent: "",
-				rooms: "",
-				district: "",
-				minFloor: "",
-				maxFloor: "",
-				hasParking: false,
-				hasElevator: false,
-				hasStorage: false,
-				hasBalcony: false,
-			},
-			activeFilters: {
-				minArea: "",
-				maxPrice: "",
-				maxMonthlyRent: "",
-				rooms: "",
-				district: "",
-				minFloor: "",
-				maxFloor: "",
-				hasParking: false,
-				hasElevator: false,
-				hasStorage: false,
-				hasBalcony: false,
-			},
+			tempFilters: getDefaultFilters(),
+			activeFilters: getDefaultFilters(),
 
 			init() {
+				// خواندن فیلترها و مرتب‌سازی از روی URL در اولین لود صفحه
+				this.readFiltersFromURL();
 				this.recomputeFiltered();
+
+				// پشتیبانی از دکمه‌های بازگشت / جلو مرورگر (Back / Forward)
+				window.addEventListener("popstate", () => {
+					this.tempFilters = getDefaultFilters();
+					this.activeFilters = getDefaultFilters();
+					this.readFiltersFromURL();
+					this.recomputeFiltered();
+				});
+			},
+
+			// خواندن پارامترهای query string از URL
+			readFiltersFromURL() {
+				const params = new URLSearchParams(window.location.search);
+
+				// مرتب‌سازی (sort)
+				const sortParam = params.get("sort") || params.get("sortBy");
+				if (
+					sortParam &&
+					["newest", "price-desc", "price-asc", "year-desc", "year-asc", "oldest"].includes(
+						sortParam,
+					)
+				) {
+					this.sortBy = sortParam;
+				}
+
+				// منطقه شهرداری (district)
+				const district = params.get("district");
+				if (district) {
+					const clean = toEnNum(district).replace(/[^\d]/g, "");
+					if (clean) this.tempFilters.district = toFaNum(clean);
+				}
+
+				// طبقه (floor یا minFloor / maxFloor)
+				const floor = params.get("floor");
+				const minFloor = params.get("minFloor");
+				const maxFloor = params.get("maxFloor");
+
+				if (floor && !minFloor && !maxFloor) {
+					const clean = toEnNum(floor).replace(/[^\d]/g, "");
+					if (clean) {
+						this.tempFilters.minFloor = toFaNum(clean);
+						this.tempFilters.maxFloor = toFaNum(clean);
+					}
+				} else {
+					if (minFloor) {
+						const clean = toEnNum(minFloor).replace(/[^\d]/g, "");
+						if (clean) this.tempFilters.minFloor = toFaNum(clean);
+					}
+					if (maxFloor) {
+						const clean = toEnNum(maxFloor).replace(/[^\d]/g, "");
+						if (clean) this.tempFilters.maxFloor = toFaNum(clean);
+					}
+				}
+
+				// متراژ (minArea یا area)
+				const area = params.get("minArea") || params.get("area");
+				if (area) {
+					const clean = toEnNum(area).replace(/[^\d]/g, "");
+					if (clean) this.tempFilters.minArea = formatWithCommasFa(clean);
+				}
+
+				// قیمت / ودیعه (maxPrice یا price)
+				const price = params.get("maxPrice") || params.get("price");
+				if (price) {
+					const clean = toEnNum(price).replace(/[^\d]/g, "");
+					if (clean) this.tempFilters.maxPrice = formatWithCommasFa(clean);
+				}
+
+				// اجاره ماهانه (maxMonthlyRent یا rent)
+				const rent = params.get("maxMonthlyRent") || params.get("rent");
+				if (rent) {
+					const clean = toEnNum(rent).replace(/[^\d]/g, "");
+					if (clean) this.tempFilters.maxMonthlyRent = formatWithCommasFa(clean);
+				}
+
+				// تعداد خواب (rooms یا room)
+				const rooms = params.get("rooms") || params.get("room");
+				if (rooms) {
+					const clean = toEnNum(rooms).replace(/[^\d]/g, "");
+					if (["1", "2", "3"].includes(clean)) {
+						this.tempFilters.rooms = clean;
+					}
+				}
+
+				// امکانات ۴گانه (بولین)
+				const isTruthy = (val) => val === "true" || val === "1";
+				if (isTruthy(params.get("hasParking") || params.get("parking"))) {
+					this.tempFilters.hasParking = true;
+				}
+				if (isTruthy(params.get("hasElevator") || params.get("elevator"))) {
+					this.tempFilters.hasElevator = true;
+				}
+				if (isTruthy(params.get("hasStorage") || params.get("storage"))) {
+					this.tempFilters.hasStorage = true;
+				}
+				if (isTruthy(params.get("hasBalcony") || params.get("balcony"))) {
+					this.tempFilters.hasBalcony = true;
+				}
+
+				// ست کردن فیلترهای اکتیو بر اساس مقادیر خوانده شده
+				this.activeFilters = JSON.parse(JSON.stringify(this.tempFilters));
+			},
+
+			// همگام‌سازی فیلترهای فعال با URL مرورگر
+			syncURLWithFilters() {
+				const params = new URLSearchParams();
+				const f = this.activeFilters;
+				const parseRawNum = (val) => toEnNum(val).replace(/[^\d]/g, "");
+
+				if (f.district) params.set("district", parseRawNum(f.district));
+				if (f.minArea) params.set("minArea", parseRawNum(f.minArea));
+				if (f.maxPrice) params.set("maxPrice", parseRawNum(f.maxPrice));
+				if (this.dealType === "rent" && f.maxMonthlyRent) {
+					params.set("maxMonthlyRent", parseRawNum(f.maxMonthlyRent));
+				}
+				if (f.rooms) params.set("rooms", f.rooms);
+
+				// اگر هر دو طبقه یکی بود، از floor استفاده کن در غیر این صورت min/max
+				const minF = parseRawNum(f.minFloor);
+				const maxF = parseRawNum(f.maxFloor);
+				if (minF && maxF && minF === maxF) {
+					params.set("floor", minF);
+				} else {
+					if (minF) params.set("minFloor", minF);
+					if (maxF) params.set("maxFloor", maxF);
+				}
+
+				if (f.hasParking) params.set("hasParking", "true");
+				if (f.hasElevator) params.set("hasElevator", "true");
+				if (f.hasStorage) params.set("hasStorage", "true");
+				if (f.hasBalcony) params.set("hasBalcony", "true");
+
+				if (this.sortBy && this.sortBy !== "newest") {
+					params.set("sort", this.sortBy);
+				}
+
+				const query = params.toString();
+				const newUrl = query ? `${window.location.pathname}?${query}` : window.location.pathname;
+
+				window.history.pushState({}, "", newUrl);
 			},
 
 			get hasActiveFilter() {
@@ -593,6 +725,7 @@ const meta = {
 			changeSort(newSort) {
 				this.sortBy = newSort;
 				this.currentPage = 1;
+				this.syncURLWithFilters();
 				this.recomputeFiltered();
 			},
 
@@ -600,7 +733,6 @@ const meta = {
 				const f = this.activeFilters;
 				const parseNum = (str) => Number(toEnNum(str).replace(/[^\d]/g, "")) || 0;
 
-				// پارس کردن مقادیر فیلتر فقط یک‌بار قبل از شروع حلقه (نه داخل حلقه)
 				const minArea = f.minArea ? parseNum(f.minArea) : null;
 				const maxPrice = f.maxPrice ? parseNum(f.maxPrice) : null;
 				const maxRent =
@@ -610,7 +742,6 @@ const meta = {
 				const minFloor = f.minFloor !== "" ? parseNum(f.minFloor) : null;
 				const maxFloor = f.maxFloor !== "" ? parseNum(f.maxFloor) : null;
 
-				// یک پیمایش تکی O(N) سریع و بدون تولید آرایه‌های واسط
 				const result = this.allProperties.filter((p) => {
 					if (minArea !== null && (p.a || 0) < minArea) return false;
 					if (maxPrice !== null && (p.p || 0) > maxPrice) return false;
@@ -626,7 +757,6 @@ const meta = {
 					if (minFloor !== null && (p.f === null || p.f < minFloor)) return false;
 					if (maxFloor !== null && (p.f === null || p.f > maxFloor)) return false;
 
-					// فیلتر امکانات ۴گانه
 					if (f.hasParking && !p.hp) return false;
 					if (f.hasElevator && !p.he) return false;
 					if (f.hasStorage && !p.hs) return false;
@@ -635,7 +765,6 @@ const meta = {
 					return true;
 				});
 
-				// مقایسه‌گر مرتب‌سازی هوشمند
 				let sortComparator;
 				switch (this.sortBy) {
 					case "oldest":
@@ -669,7 +798,6 @@ const meta = {
 						break;
 				}
 
-				// اولویت اول سنجاق‌شده‌ها (Pinned)، سپس مرتب‌سازی انتخابی
 				this.filteredPropertiesList = result.sort((a, b) => {
 					const pinnedDiff = (b.pi ? 1 : 0) - (a.pi ? 1 : 0);
 					return pinnedDiff !== 0 ? pinnedDiff : sortComparator(a, b);
@@ -725,6 +853,7 @@ const meta = {
 			applyFilters() {
 				this.activeFilters = JSON.parse(JSON.stringify(this.tempFilters));
 				this.currentPage = 1;
+				this.syncURLWithFilters();
 				this.recomputeFiltered();
 
 				const target = document.getElementById("results-top");
@@ -734,34 +863,11 @@ const meta = {
 			},
 
 			resetFilters() {
-				this.tempFilters = {
-					minArea: "",
-					maxPrice: "",
-					maxMonthlyRent: "",
-					rooms: "",
-					district: "",
-					minFloor: "",
-					maxFloor: "",
-					hasParking: false,
-					hasElevator: false,
-					hasStorage: false,
-					hasBalcony: false,
-				};
-				this.activeFilters = {
-					minArea: "",
-					maxPrice: "",
-					maxMonthlyRent: "",
-					rooms: "",
-					district: "",
-					minFloor: "",
-					maxFloor: "",
-					hasParking: false,
-					hasElevator: false,
-					hasStorage: false,
-					hasBalcony: false,
-				};
+				this.tempFilters = getDefaultFilters();
+				this.activeFilters = getDefaultFilters();
 				this.sortBy = "newest";
 				this.currentPage = 1;
+				this.syncURLWithFilters();
 				this.recomputeFiltered();
 
 				const target = document.getElementById("results-top");

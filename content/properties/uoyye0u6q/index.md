@@ -1,10 +1,12 @@
 ---
 title: اجاره آپارتمان ۹۰ متری دوخواب در خانه اصفهان
+agent: vahid_naseri_demo
 propertyType: apartment
 area: 90
 deal:
   discriminant: rent
   value:
+    price: null
     deposit: 250000000
     monthlyRent: 8000000
 publishDate: 2026-10-23
@@ -13,8 +15,9 @@ pinned: false
 region:
   discriminant: اصفهان
   value: اصفهان
-district: 7
-coordinates: '32.7067, 51.6770'
+  district: null
+  neighborhood: خانه اصفهان
+  coordinates: ''
 floor: 1
 totalFloors: 4
 rooms: 2
@@ -29,14 +32,17 @@ additionalFeatures:
   restroom: سرویس ایرانی
   waterHeater: آبگرمکن دیواری
   documentStatus: مدارک مالکیت هنگام عقد قرارداد ارائه می‌شود
-  amenities: |
-        پارکینگ اختصاصی
-        انباری مجزا
-        آشپزخانه با کابینت ام‌دی‌اف
-        طبقه اول با دسترسی پله‌ای کوتاه
-agent: vahid_naseri_demo
+  amenities: |-
+    پارکینگ اختصاصی
+    انباری مجزا
+    آشپزخانه با کابینت ام‌دی‌اف
+    طبقه اول با دسترسی پله‌ای کوتاه
+instagramVideoLink: ''
 indexInSearch: true
+images: []
 adminNote: اطلاعات این آگهی نمونه و ساختگی است؛ پیش از انتشار با اطلاعات واقعی جایگزین شود.
+coordinates: 32.7067, 51.6770
+district: 7
 ---
 
 ## اجاره آپارتمان ۹۰ متری دوخواب در خانه اصفهان

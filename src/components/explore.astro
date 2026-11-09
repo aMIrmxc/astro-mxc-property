@@ -72,7 +72,7 @@ const dicJSON = JSON.stringify(dic);
 								: 'border-gray-200 bg-gray-50 text-gray-700 hover:border-gray-300 hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-700/50 dark:text-gray-300 dark:hover:bg-slate-700'"
 							class="cursor-pointer rounded-xl border px-5 py-2.5 text-sm font-bold transition-all duration-200 hover:scale-[1.02]"
 							x-text="province"
-						/>
+						></button>
 					</template>
 				</div>
 			</div>
@@ -96,7 +96,7 @@ const dicJSON = JSON.stringify(dic);
 									: 'border-gray-200 bg-gray-50 text-gray-700 hover:border-gray-300 hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-700/50 dark:text-gray-300 dark:hover:bg-slate-700'"
 								class="cursor-pointer rounded-xl border px-5 py-2.5 text-sm font-bold transition-all duration-200 hover:scale-[1.02]"
 								x-text="city"
-							/>
+							></button>
 						</template>
 					</div>
 				</div>
@@ -121,7 +121,7 @@ const dicJSON = JSON.stringify(dic);
 									: 'border-gray-200 bg-gray-50 text-gray-700 hover:border-gray-300 hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-700/50 dark:text-gray-300 dark:hover:bg-slate-700'"
 								class="min-w-[140px] cursor-pointer rounded-xl border px-6 py-3.5 text-center text-sm font-bold transition-all duration-200 hover:scale-[1.02] sm:text-base"
 								x-text="dic[disc]"
-							/>
+							></button>
 						</template>
 					</div>
 				</div>
@@ -148,22 +148,22 @@ const dicJSON = JSON.stringify(dic);
 							>
 								<div :class="selectedPropertyType === type ? 'text-accent' : 'text-gray-400 dark:text-gray-500'">
 									<svg x-show="type === 'apartment'" xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-										<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
-										<path d="M9 22v-4h6v4" /><path d="M8 10h.01" /><path d="M12 10h.01" /><path d="M16 10h.01" />
-										<path d="M8 14h.01" /><path d="M12 14h.01" /><path d="M16 14h.01" />
+										<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+										<path d="M9 22v-4h6v4"></path><path d="M8 10h.01"></path><path d="M12 10h.01"></path><path d="M16 10h.01"></path>
+										<path d="M8 14h.01"></path><path d="M12 14h.01"></path><path d="M16 14h.01"></path>
 									</svg>
 									<svg x-show="type === 'villa'" xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-										<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-										<polyline points="9 22 9 12 15 12 15 22" />
+										<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+										<polyline points="9 22 9 12 15 12 15 22"></polyline>
 									</svg>
 									<svg x-show="type === 'commercial'" xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-										<path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7" />
-										<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
-										<path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4" />
-										<path d="M2 7h20" />
+										<path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"></path>
+										<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
+										<path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"></path>
+										<path d="M2 7h20"></path>
 									</svg>
 								</div>
-								<span class="text-sm font-bold" x-text="dic[type]" />
+								<span class="text-sm font-bold" x-text="dic[type]"></span>
 							</button>
 						</template>
 					</div>
@@ -207,7 +207,7 @@ const dicJSON = JSON.stringify(dic);
 											: 'bg-white text-gray-700 hover:bg-gray-100 border border-gray-200 dark:bg-slate-700 dark:text-gray-300 dark:border-slate-600'"
 										class="cursor-pointer rounded-lg px-3 py-1.5 text-xs font-bold transition-all"
 										x-text="`منطقه ${toFa(dist)}`"
-									/>
+									></button>
 								</template>
 							</div>
 						</div>
@@ -238,7 +238,7 @@ const dicJSON = JSON.stringify(dic);
 											: 'bg-white text-gray-700 hover:bg-gray-100 border border-gray-200 dark:bg-slate-700 dark:text-gray-300 dark:border-slate-600'"
 										class="cursor-pointer rounded-lg px-3 py-1.5 text-xs font-bold transition-all"
 										x-text="nh"
-									/>
+									></button>
 								</template>
 							</div>
 						</div>
@@ -269,7 +269,7 @@ const dicJSON = JSON.stringify(dic);
 											: 'bg-white text-gray-700 hover:bg-gray-100 border border-gray-200 dark:bg-slate-700 dark:text-gray-300 dark:border-slate-600'"
 										class="cursor-pointer rounded-lg px-3 py-1.5 text-xs font-bold transition-all"
 										x-text="fl === 0 ? 'همکف' : `طبقه ${toFa(fl)}`"
-									/>
+									></button>
 								</template>
 							</div>
 						</div>

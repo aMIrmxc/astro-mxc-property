@@ -1,19 +1,23 @@
 ---
 title: فروش آپارتمان ۸۲ متری دوخواب در خانه اصفهان با انباری
+agent: mehdi_naderi_demo
 propertyType: apartment
 area: 82
 deal:
   discriminant: sale
   value:
     price: 6750000000
+    deposit: null
+    monthlyRent: null
 publishDate: 2026-10-23
 status: موجود
 pinned: false
 region:
   discriminant: اصفهان
   value: اصفهان
-district: 8
-coordinates: '32.6846, 51.6651'
+  district: null
+  neighborhood: خانه اصفهان
+  coordinates: ''
 floor: 3
 totalFloors: 4
 rooms: 2
@@ -28,13 +32,17 @@ additionalFeatures:
   restroom: سرویس ایرانی
   waterHeater: آبگرمکن دیواری
   documentStatus: سند تک‌برگ؛ استعلام نهایی در زمان معامله
-  amenities: |
-        انباری اختصاصی
-        بالکن کاربردی
-        نورگیری از سمت جنوبی
-        فضای نشیمن قابل چیدمان
-agent: mehdi_naderi_demo
+  amenities: |-
+    انباری اختصاصی
+    بالکن کاربردی
+    نورگیری از سمت جنوبی
+    فضای نشیمن قابل چیدمان
+instagramVideoLink: ''
 indexInSearch: true
+images: []
+adminNote: ''
+coordinates: 32.6846, 51.6651
+district: 8
 ---
 
 ## گزینه‌ای اقتصادی برای سکونت در خانه اصفهان

@@ -1,19 +1,23 @@
 ---
 title: فروش آپارتمان ۱۳۰ متری در شهرک پردیس اصفهان (مناسب سرمایه‌گذاری)
+agent: default
 propertyType: apartment
 area: 130
 deal:
   discriminant: sale
   value:
     price: 11500000000
+    deposit: null
+    monthlyRent: null
 publishDate: 2026-10-26
 status: موجود
 pinned: false
 region:
   discriminant: اصفهان
   value: اصفهان
-district: 12
-coordinates: 32.5810, 51.5230
+  district: null
+  neighborhood: شهرک پردیس
+  coordinates: ''
 floor: 3
 totalFloors: 5
 rooms: 3
@@ -28,14 +32,19 @@ additionalFeatures:
   restroom: دو سرویس
   waterHeater: موتورخانه
   documentStatus: سند آماده
-  amenities: |
+  amenities: |-
     شهرک با امکانات رفاهی کامل
     مسجد، مدرسه و فروشگاه در داخل شهرک
     فضای سبز گسترده
     رشد قیمت بالا در سال‌های اخیر
+instagramVideoLink: ''
 indexInSearch: true
+images: []
 adminNote: فروشنده پول‌لازم است. تهاتر با خودرو نیز پذیرفته می‌شود.
+coordinates: 32.5810, 51.5230
+district: 12
 ---
+
 ## سرمایه‌گذاری مطمئن در غرب اصفهان
 
 شهرک پردیس به دلیل توسعه روزافزون و زیرساخت‌های قوی، به یکی از قطب‌های سرمایه‌گذاری مسکن در غرب اصفهان تبدیل شده است. این واحد ۱۳۰ متری با قیمت مناسب، فرصتی ایده‌آل برای حفظ ارزش پول شماست.

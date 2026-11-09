@@ -5,13 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex" />
     <title>پنل مدیریت املاک</title>
-
-    <!-- تنظیمات پیش‌فرض کاربر در Sveltia CMS -->
     <script>
       try {
-        const key = "sveltia-cms.prefs";
-        const currentPrefs = JSON.parse(localStorage.getItem(key) || "{}");
+        const key = 'sveltia-cms.prefs';
+        const currentPrefs = JSON.parse(localStorage.getItem(key) || '{}');
 
+        // تمام تنظیمات دلخواه شما به صورت پیش‌فرض
         const defaultPrefs = {
           locale: "fa",
           devModeEnabled: false,
@@ -20,128 +19,21 @@
           closeWithEscape: true,
           underlineLinks: true,
           localGitCommits: false,
-          defaultTranslationService: "google",
+          defaultTranslationService: "google"
         };
 
+        // ادغام مقادیر: اگر تنظیمی وجود نداشت، مقدار پیش‌فرض بالا قرار می‌گیرد
         const mergedPrefs = { ...defaultPrefs, ...currentPrefs };
         localStorage.setItem(key, JSON.stringify(mergedPrefs));
       } catch (e) {
-        console.error("Error setting default preferences:", e);
+        console.error('Error setting default preferences:', e);
       }
-    </script>
-
-    <!-- 🚀 اسکریپت بهینه‌سازی و فشرده‌سازی خودکار تصاویر قبل از ارسال به گیت‌هاب -->
-    <script>
-      (() => {
-        // حداکثر اندازه برای طولانی‌ترین ضلع تصویر (افقی یا عمودی)
-        const MAX_DIMENSION = 1920;
-        const QUALITY = 0.82; // کیفیت فوق‌العاده با فشرده‌سازی بسیار بالا
-
-        // تابع تغییر اندازه و فشرده‌سازی عکس با Canvas مرورگر
-        async function compressImageBase64(base64Data, mimeType) {
-          return new Promise((resolve) => {
-            const img = new Image();
-            img.onload = () => {
-              let width = img.width;
-              let height = img.height;
-
-              // حفظ تناسب تصویر بر اساس بزرگ‌ترین ضلع (پشتیبانی از عکس افقی و عمودی)
-              if (width > MAX_DIMENSION || height > MAX_DIMENSION) {
-                if (width > height) {
-                  height = Math.round((height * MAX_DIMENSION) / width);
-                  width = MAX_DIMENSION;
-                } else {
-                  width = Math.round((width * MAX_DIMENSION) / height);
-                  height = MAX_DIMENSION;
-                }
-              }
-
-              const canvas = document.createElement("canvas");
-              canvas.width = width;
-              canvas.height = height;
-
-              const ctx = canvas.getContext("2d");
-              // زمینه سفید برای جلوگیری از سیاه‌شدن پس‌زمینه‌های شفاف هنگام تبدیل PNG به JPEG
-              ctx.fillStyle = "#ffffff";
-              ctx.fillRect(0, 0, width, height);
-              ctx.drawImage(img, 0, 0, width, height);
-
-              // خروجی همواره JPEG برای سبک‌ترین حجم ممکن در وب‌سایت املاک
-              canvas.toBlob(
-                (blob) => {
-                  if (!blob) {
-                    resolve(base64Data);
-                    return;
-                  }
-                  const reader = new FileReader();
-                  reader.onloadend = () => {
-                    const result = reader.result;
-                    const commaIdx = result.indexOf(",");
-                    resolve(commaIdx !== -1 ? result.slice(commaIdx + 1) : result);
-                  };
-                  reader.readAsDataURL(blob);
-                },
-                "image/jpeg",
-                QUALITY
-              );
-            };
-
-            img.onerror = () => resolve(base64Data);
-            img.src = `data:${mimeType};base64,${base64Data}`;
-          });
-        }
-
-        // رهگیری تمام درخواست‌های ارتباطی Fetch
-        const originalFetch = window.fetch;
-        window.fetch = async function (...args) {
-          const [resource, config] = args;
-
-          if (config && config.body && typeof config.body === "string") {
-            try {
-              const body = JSON.parse(config.body);
-
-              // بررسی وجود فیلد محتوا (بدون وابستگی به فیلد اختیاری encoding)
-              if (body && typeof body.content === "string") {
-                const content = body.content.replace(/\s+/g, "");
-                let detectedMime = null;
-
-                // تشخیص نوع عکس از روی Magic Bytes در Base64
-                if (content.startsWith("/9j/")) {
-                  detectedMime = "image/jpeg";
-                } else if (content.startsWith("iVBORw0KGgo")) {
-                  detectedMime = "image/png";
-                } else if (content.startsWith("UklGR")) {
-                  detectedMime = "image/webp";
-                }
-
-                // فقط اگر فایل شناسایی‌شده یک تصویر بود عملیات فشرده‌سازی انجام شود
-                if (detectedMime) {
-                  const originalSizeKb = Math.round((content.length * 0.75) / 1024);
-
-                  // اگر حجم تصویر کمتر از ۱۵۰ کیلوبایت بود نیازی به فشرده‌سازی مجدد نیست
-                  if (originalSizeKb > 150) {
-                    console.log(`[Image Optimizer] 📸 در حال بهینه‌سازی تصویر (${originalSizeKb} KB)...`);
-                    const compressed = await compressImageBase64(content, detectedMime);
-                    const newSizeKb = Math.round((compressed.length * 0.75) / 1024);
-
-                    console.log(`[Image Optimizer] ✅ فشرده شد: ${originalSizeKb}KB ➔ ${newSizeKb}KB`);
-                    body.content = compressed;
-                    config.body = JSON.stringify(body);
-                  }
-                }
-              }
-            } catch (err) {
-              // در صورت بروز هر خطایی، درخواست به‌صورت عادی و دست‌نخورده عبور می‌کند
-            }
-          }
-
-          return originalFetch.apply(this, [resource, config]);
-        };
-      })();
     </script>
   </head>
   <body>
-    <!-- لود اسکریپت اصلی Sveltia CMS -->
+    <!-- لود اس‌ولتیا سی‌ام‌اس -->
     <script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js"></script>
+
+
   </body>
 </html>

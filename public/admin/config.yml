@@ -15,7 +15,6 @@ logo:
 
 logout_redirect_url: https://kara-code.ir
 
-
 media_folder: "data/assets"
 public_folder: "/data/assets"
 
@@ -41,13 +40,16 @@ media_libraries:
         height: 1920
 
 collections:
+  # ==============================================================
+  # ۱. کالکشن املاک (Entry Collection)
+  # ==============================================================
   - name: "properties"
     label: "آگهی‌های املاک"
     label_singular: "آگهی ملک"
+    icon: "apartment"
     folder: "content/properties"
     create: true
     path: "{{slug}}/index"
-
     format: "frontmatter"
 
     # ! کلیدهای حالت ۱: عکس‌ها دقیقاً داخل پوشه خود ملک کنار index.md ذخیره می‌شوند
@@ -60,7 +62,7 @@ collections:
       - label: "مشاور مسئول ملک"
         name: "agent"
         widget: "relation"
-        collection: "settings"
+        collection: "agents"
         file: "agents"
         search_fields: ["agents.*.name", "agents.*.id"]
         value_field: "agents.*.id"
@@ -203,19 +205,16 @@ collections:
             widget: "number"
             value_type: "int"
             required: false
-        
 
           - label: "نام محله (مثلا سعادت‌ آباد)"
             name: "neighborhood"
             widget: "string"
             required: false
 
-
           - label: "مختصات روی نقشه (مثال:  32.632486,51.697940)"
             name: "coordinates"
             widget: "string"
             required: false
-
 
       - { label: "طبقه", name: "floor", widget: "number", value_type: "int", required: false }
       - {
@@ -294,15 +293,84 @@ collections:
       - { label: "یادداشت شخصی (فقط نمایش به ادمین)", name: "adminNote", widget: "text", required: false }
       - { label: "توضیحات تکمیلی آگهی", name: "body", widget: "markdown", required: false }
 
+
+
   # ==============================================================
-  # تنظیمات و سینگلتون‌ها (Settings)
+  # ۲. سینگلتون: مشاورین املاک (Singleton واقعی در Sveltia)
   # ==============================================================
-  - name: "settings"
-    label: "تنظیمات و اطلاعات پایه"
+  - name: "agents"
+    label: "مشاورین املاک"
+    icon: "support_agent"
     files:
-      # اطلاعات اصلی سایت (data/info.json)
+      - name: "agents"
+        label: "مشاورین املاک"
+        file: "data/agents.json"
+        format: "json"
+        fields:
+          - label: "فهرست مشاورین مجموعه"
+            name: "agents"
+            widget: "list"
+            fields:
+              - { label: "شناسه یکتا (مثال: rezaei)", name: "id", widget: "string", required: true }
+              - { label: "نام و نام خانوادگی", name: "name", widget: "string", required: true }
+              - { label: "شماره تماس همراه", name: "phone", widget: "string", required: false }
+              - {
+                  label: "آیدی یا لینک تلگرام",
+                  name: "telegram",
+                  widget: "string",
+                  required: false,
+                }
+              - { label: "آیدی یا لینک بله", name: "bale", widget: "string", required: false }
+              - {
+                  label: "شماره یا لینک واتساپ",
+                  name: "whatsapp",
+                  widget: "string",
+                  required: false,
+                }
+
+  - divider: true
+
+
+  # ==============================================================
+  # ۴. کالکشن فایل‌ها: سایر صفحات سایت
+  # ==============================================================
+  - name: "pages"
+    label: "صفحات سایت"
+    icon: "description"
+    files:
+      # سوالات متداول (data/pages/faq.json)
+      - name: "faq"
+        label: "سوالات متداول (FAQ)"
+        file: "data/pages/faq.json"
+        format: "json"
+        fields:
+          - { label: "عنوان صفحه", name: "title", widget: "string", required: true }
+          - label: "لیست سوالات"
+            name: "questions"
+            widget: "list"
+            fields:
+              - { label: "سوال", name: "question", widget: "string", required: true }
+              - { label: "جواب", name: "answer", widget: "text", required: true }
+
+      # درباره ما (data/pages/about.mdx)
+      - name: "about"
+        label: "درباره ما"
+        file: "data/pages/about.mdx"
+        format: "frontmatter"
+        fields:
+          - { label: "محتوای صفحه", name: "body", widget: "markdown", required: true }
+
+  - divider: true
+
+  # ==============================================================
+  # ۳. سینگلتون: اطلاعات و تنظیمات سایت (Singleton واقعی در Sveltia)
+  # ==============================================================
+  - name: "info"
+    label: "اطلاعات و تنظیمات سایت"
+    icon: "tune"
+    files:
       - name: "info"
-        label: "اطلاعات و تنظیمات سایت (Info)"
+        label: "اطلاعات و تنظیمات سایت"
         file: "data/info.json"
         format: "json"
         fields:
@@ -448,51 +516,4 @@ collections:
                           default: "#f9fafb",
                         }
 
-      # فهرست مشاورین املاک (data/agents.json)
-      - name: "agents"
-        label: "مشاورین املاک"
-        file: "data/agents.json"
-        format: "json"
-        fields:
-          - label: "فهرست مشاورین مجموعه"
-            name: "agents"
-            widget: "list"
-            fields:
-              - { label: "شناسه یکتا (مثال: rezaei)", name: "id", widget: "string", required: true }
-              - { label: "نام و نام خانوادگی", name: "name", widget: "string", required: true }
-              - { label: "شماره تماس همراه", name: "phone", widget: "string", required: false }
-              - {
-                  label: "آیدی یا لینک تلگرام",
-                  name: "telegram",
-                  widget: "string",
-                  required: false,
-                }
-              - { label: "آیدی یا لینک بله", name: "bale", widget: "string", required: false }
-              - {
-                  label: "شماره یا لینک واتساپ",
-                  name: "whatsapp",
-                  widget: "string",
-                  required: false,
-                }
-
-      # سوالات متداول (data/pages/faq.json)
-      - name: "faq"
-        label: "سوالات متداول (FAQ)"
-        file: "data/pages/faq.json"
-        format: "json"
-        fields:
-          - { label: "عنوان صفحه", name: "title", widget: "string", required: true }
-          - label: "لیست سوالات"
-            name: "questions"
-            widget: "list"
-            fields:
-              - { label: "سوال", name: "question", widget: "string", required: true }
-              - { label: "جواب", name: "answer", widget: "text", required: true }
-
-      # درباره ما (data/pages/about.mdx)
-      - name: "about"
-        label: "درباره ما"
-        file: "data/pages/about.mdx"
-        format: "frontmatter"
-        fields:
-          - { label: "محتوای صفحه", name: "body", widget: "markdown", required: true }
+  - divider: true

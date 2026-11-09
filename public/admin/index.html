@@ -29,6 +29,116 @@
         console.error('Error setting default preferences:', e);
       }
     </script>
+
+
+    <!-- 🚀 اسکریپت بهینه‌سازی و فشرده‌سازی خودکار تصاویر قبل از ارسال به گیت‌هاب -->
+    <script>
+      (() => {
+        const MAX_WIDTH = 1920;   // حداکثر عرض مجاز (پیکسل)
+        const MAX_HEIGHT = 1080;  // حداکثر ارتفاع مجاز (پیکسل)
+        const QUALITY = 0.82;     // کیفیت خروجی (0.82 معادل ۸۲ درصد، فوق‌العاده باکیفیت و کم‌حجم)
+
+        // تابع تغییر اندازه و فشرده‌سازی عکس با Canvas مرورگر
+        async function compressImageBase64(base64Data, mimeType) {
+          return new Promise((resolve) => {
+            const img = new Image();
+            img.onload = () => {
+              let width = img.width;
+              let height = img.height;
+
+              // محاسبه ابعاد حفظ نسبت (Aspect Ratio)
+              if (width > MAX_WIDTH || height > MAX_HEIGHT) {
+                if (width / height > MAX_WIDTH / MAX_HEIGHT) {
+                  height = Math.round((height * MAX_WIDTH) / width);
+                  width = MAX_WIDTH;
+                } else {
+                  width = Math.round((width * MAX_HEIGHT) / height);
+                  height = MAX_HEIGHT;
+                }
+              }
+
+              const canvas = document.createElement("canvas");
+              canvas.width = width;
+              canvas.height = height;
+
+              const ctx = canvas.getContext("2d");
+              // برای تصاویر با پس‌زمینه شفاف (PNG) در صورت تبدیل به JPEG پس‌زمینه سفید می‌شود
+              ctx.fillStyle = "#ffffff";
+              ctx.fillRect(0, 0, width, height);
+              ctx.drawImage(img, 0, 0, width, height);
+
+              // برای املاک بهترین فرمت image/jpeg است
+              canvas.toBlob(
+                (blob) => {
+                  if (!blob) {
+                    resolve(base64Data);
+                    return;
+                  }
+                  const reader = new FileReader();
+                  reader.onloadend = () => {
+                    const result = reader.result;
+                    const commaIdx = result.indexOf(",");
+                    resolve(commaIdx !== -1 ? result.slice(commaIdx + 1) : result);
+                  };
+                  reader.readAsDataURL(blob);
+                },
+                "image/jpeg",
+                QUALITY
+              );
+            };
+
+            img.onerror = () => resolve(base64Data);
+            img.src = `data:${mimeType};base64,${base64Data}`;
+          });
+        }
+
+        // رهگیری تمام درخواست‌های ارتباطی با GitHub API
+        const originalFetch = window.fetch;
+        window.fetch = async function (...args) {
+          const [resource, config] = args;
+
+          if (config && config.body && typeof config.body === "string") {
+            try {
+              const body = JSON.parse(config.body);
+
+              // تشخیص فایل‌های ارسالی در قالب Blob گیت‌هاب
+              if (body && body.content && body.encoding === "base64") {
+                const content = body.content.trim();
+                let detectedMime = null;
+
+                // تشخیص نوع عکس از روی Magic Bytes در Base64
+                if (content.startsWith("/9j/")) {
+                  detectedMime = "image/jpeg";
+                } else if (content.startsWith("iVBORw0KGgo")) {
+                  detectedMime = "image/png";
+                } else if (content.startsWith("UklGR")) {
+                  detectedMime = "image/webp";
+                }
+
+                if (detectedMime) {
+                  const originalSizeKb = Math.round((content.length * 0.75) / 1024);
+                  console.log(`[Image Optimizer] 📸 در حال فشرده‌سازی تصویر (${originalSizeKb} KB)...`);
+
+                  const compressed = await compressImageBase64(content, detectedMime);
+                  const newSizeKb = Math.round((compressed.length * 0.75) / 1024);
+
+                  console.log(`[Image Optimizer] ✅ تصویر با موفقیت فشرده شد: ${originalSizeKb}KB ➔ ${newSizeKb}KB`);
+                  
+                  body.content = compressed;
+                  config.body = JSON.stringify(body);
+                }
+              }
+            } catch (err) {
+              // در صورت بروز هرگونه خطا، روند نرمال بدون فشرده‌سازی ادامه پیدا می‌کند
+            }
+          }
+
+          return originalFetch.apply(this, [resource, config]);
+        };
+      })();
+    </script>
+
+
   </head>
   <body>
     <!-- لود اس‌ولتیا سی‌ام‌اس -->

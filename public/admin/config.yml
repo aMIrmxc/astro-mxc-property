@@ -4,13 +4,13 @@ backend:
   branch: main
 
 site_url: https://example.com
-display_url: https://kara-code.ir
+display_url: https://example2.com
 locale: fa
 
-app_title: kara-code.ir | Admin Panel
+app_title: Admin Panel by kara-code.ir
 
 logo:
-  src: /public/kc.png
+  src: /kc.png
   show_in_header: true
 
 logout_redirect_url: https://kara-code.ir
@@ -98,7 +98,7 @@ collections:
             options:
               - { label: "فروش", value: "sale" }
               - { label: "اجاره", value: "rent" }
-          - label: "مقادیر مالی (بر حسب نوع معامله فقط فیلد مربوطه را پر کنید) (در صورت خالی گذاشتن قیمت تماس‌بگیرید نوشته خواهد شد)"
+          - label: "مقادیر مالی (بر حسب نوع معامله فقط فیلد مربوطه را پر کنید) (در صورت خالی گذاشتن عبارت تماس‌بگیرید نوشته خواهد شد)"
             name: "value"
             widget: "object"
             fields:
@@ -136,7 +136,7 @@ collections:
           required: true,
         }
 
-      - label: " (ملک غیرموجود در سایت نمایش داده نمی‌شود) وضعیت آگهی"
+      - label: "وضعیت آگهی (ملک غیرموجود در سایت نمایش داده نمی‌شود)"
         name: "status"
         widget: "select"
         default: "موجود"
@@ -153,7 +153,7 @@ collections:
           required: false,
         }
 
-      - label: "موقعیت جغرافیایی"
+      - label: "موقعیت جغرافیایی ملک"
         name: "region"
         widget: "object"
         fields:
@@ -193,27 +193,29 @@ collections:
               - "هرمزگان"
               - "همدان"
               - "یزد"
-          - { label: "شهر", name: "value", widget: "string", default: "تهران", required: true }
+          - label: "شهر"
+            name: "value"
+            widget: "city-select"
+            required: true
 
-      - {
-          label: "شماره منطقه",
-          name: "district",
-          widget: "number",
-          value_type: "int",
-          required: false,
-        }
-      - {
-          label: "نام محله (مثلا سعادت‌ آباد)",
-          name: "neighborhood",
-          widget: "string",
-          required: false,
-        }
-      - {
-          label: "مختصات روی نقشه (مثال:  32.632486,51.697940)",
-          name: "coordinates",
-          widget: "string",
-          required: false,
-        }
+          - label: "شماره منطقه شهرداری"
+            name: "district"
+            widget: "number"
+            value_type: "int"
+            required: false
+        
+
+          - label: "نام محله (مثلا سعادت‌ آباد)"
+            name: "neighborhood"
+            widget: "string"
+            required: false
+
+
+          - label: "مختصات روی نقشه (مثال:  32.632486,51.697940)"
+            name: "coordinates"
+            widget: "string"
+            required: false
+
 
       - { label: "طبقه", name: "floor", widget: "number", value_type: "int", required: false }
       - {
@@ -289,7 +291,7 @@ collections:
         required: false
         field: { label: "تصویر", name: "image", widget: "image" }
 
-      - { label: "یادداشت شخصی (فقط ادمین)", name: "adminNote", widget: "text", required: false }
+      - { label: "یادداشت شخصی (فقط نمایش به ادمین)", name: "adminNote", widget: "text", required: false }
       - { label: "توضیحات تکمیلی آگهی", name: "body", widget: "markdown", required: false }
 
   # ==============================================================

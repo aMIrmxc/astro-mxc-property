@@ -1,39 +1,93 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="robots" content="noindex" />
-    <title>پنل مدیریت املاک</title>
-    <script>
-      try {
-        const key = 'sveltia-cms.prefs';
-        const currentPrefs = JSON.parse(localStorage.getItem(key) || '{}');
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<meta name="robots" content="noindex" />
+		<title>پنل مدیریت املاک</title>
+		<script>
+			try {
+				const key = "sveltia-cms.prefs";
+				const currentPrefs = JSON.parse(localStorage.getItem(key) || "{}");
 
-        // تمام تنظیمات دلخواه شما به صورت پیش‌فرض
-        const defaultPrefs = {
-          locale: "fa",
-          devModeEnabled: false,
-          useDraftBackup: true,
-          closeOnSave: true,
-          closeWithEscape: true,
-          underlineLinks: true,
-          localGitCommits: false,
-          defaultTranslationService: "google"
-        };
+				// تمام تنظیمات دلخواه شما به صورت پیش‌فرض
+				const defaultPrefs = {
+					locale: "fa",
+					devModeEnabled: false,
+					useDraftBackup: true,
+					closeOnSave: true,
+					closeWithEscape: true,
+					underlineLinks: true,
+					localGitCommits: false,
+					defaultTranslationService: "google",
+				};
 
-        // ادغام مقادیر: اگر تنظیمی وجود نداشت، مقدار پیش‌فرض بالا قرار می‌گیرد
-        const mergedPrefs = { ...defaultPrefs, ...currentPrefs };
-        localStorage.setItem(key, JSON.stringify(mergedPrefs));
-      } catch (e) {
-        console.error('Error setting default preferences:', e);
-      }
-    </script>
-  </head>
-  <body>
-    <!-- لود اس‌ولتیا سی‌ام‌اس -->
-    <script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js"></script>
+				// ادغام مقادیر: اگر تنظیمی وجود نداشت، مقدار پیش‌فرض بالا قرار می‌گیرد
+				const mergedPrefs = { ...defaultPrefs, ...currentPrefs };
+				localStorage.setItem(key, JSON.stringify(mergedPrefs));
+			} catch (e) {
+				console.error("Error setting default preferences:", e);
+			}
+		</script>
+	</head>
+	<body>
+		<!-- لود اس‌ولتیا سی‌ام‌اس -->
+		<script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js"></script>
 
+		<script>
+			const { useState, useEffect } = CMS.React;
+			const SelectControl = CMS.getFieldType("select").control;
 
-  </body>
+			let citiesPromise = null;
+			const getCities = () => {
+				if (!citiesPromise) {
+					citiesPromise = fetch("/cities.json").then((res) => res.json());
+				}
+				return citiesPromise;
+			};
+
+			const CitySelectControl = ({ entry, field, forID, value, onChange }) => {
+				const [citiesData, setCitiesData] = useState(null);
+
+				useEffect(() => {
+					getCities().then((data) => setCitiesData(data));
+				}, []);
+
+				// اگر فرم تازه باز شده بود و هنوز مقداری ست نشده بود، پیش‌فرض 'تهران' در نظر گرفته می‌شود
+				const province = entry.getIn(["data", "region", "discriminant"]) || "تهران";
+
+				// فیلتر شهرها بر اساس استان جاری
+				const provinceData = citiesData?.find((p) => p.name === province);
+				const options = provinceData
+					? provinceData.cities.map((c) => ({ label: c.name, value: c.name }))
+					: [];
+
+				// همگام‌سازی خودکار شهر با تغییر استان
+				useEffect(() => {
+					if (citiesData && options.length > 0) {
+						if (!value || !options.some((opt) => opt.value === value)) {
+							onChange(options[0].value);
+						}
+					}
+				}, [province, citiesData, value]);
+
+				if (!citiesData) {
+					return html`<p style="padding: 8px; color: #64748b; font-size: 13px; direction: rtl;">
+						در حال بارگذاری شهرها...
+					</p>`;
+				}
+
+				return html`
+					<${SelectControl}
+						field=${{ name: field.get("name"), options }}
+						value=${value || (options[0]?.value ?? "")}
+						forID=${forID}
+						onChange=${onChange}
+					/>
+				`;
+			};
+
+			CMS.registerFieldType("city-select", CitySelectControl);
+		</script>
+	</body>
 </html>

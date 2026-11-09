@@ -3,6 +3,7 @@ import type { CollectionEntry } from "astro:content";
 import { Image } from "astro:assets";
 import { Icon } from "astro-icon/components";
 import { toPersianDigits, formatPersianNumber } from "@/utils/numbers";
+import { getPropertyTypeLabel, getDealTypeLabel } from "@/utils/property";
 
 interface Props {
 	property: CollectionEntry<"properties">;
@@ -15,16 +16,8 @@ const { data, id } = property;
 const mainImage = data.images?.[0];
 const deal = data.deal.discriminant;
 
-const propertyTypes: Record<string, string> = {
-	apartment: "آپارتمان",
-	villa: "ویلایی",
-	commercial: "تجاری",
-};
-
-const dealTypes: Record<string, string> = {
-	sale: "فروش",
-	rent: "رهن و اجاره",
-};
+const propertyTypeLabel = getPropertyTypeLabel(data.propertyType);
+const dealTypeLabel = getDealTypeLabel(deal);
 
 const toPersianDate = (date: Date) => {
 	return new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
@@ -34,18 +27,28 @@ const toPersianDate = (date: Date) => {
 	}).format(date);
 };
 
+// همان فرمت‌بندی اولیه قیمت
 const formatPriceDisplay = (price?: number | null) => {
 	if (!price) return "تماس‌بگیرید";
 	return `${formatPersianNumber(price)} تومان`;
 };
 
-// بررسی وجود حداقل یکی از مشخصات ملک برای رندر شرطی باکس مشخصات
+// ساخت آدرس کامل موقعیت مکانی (استان، شهر، منطقه و محله)
+const locationParts = [
+	data.region?.province,
+	data.region?.city,
+	data.district ? `منطقه ${toPersianDigits(data.district)}` : null,
+	data.neighborhood?.trim() || null,
+].filter(Boolean);
+
+const locationText = locationParts.join("، ");
+
+// بررسی مشخصات فنی برای رندر شرطی باکس مشخصات
 const hasArea = data.area != null && data.area > 0;
 const hasRooms = data.rooms != null && data.rooms > 0;
+const hasFloor = data.floor !== null && data.floor !== undefined;
 const hasYearBuilt = data.yearBuilt != null;
-const hasSpecs = hasArea || hasRooms || hasYearBuilt;
-
-const locationText = [data.region?.province, data.region?.city].filter(Boolean).join("، ");
+const hasSpecs = hasArea || hasRooms || hasFloor || hasYearBuilt;
 ---
 
 <li
@@ -62,6 +65,7 @@ const locationText = [data.region?.province, data.region?.city].filter(Boolean).
 		rel="noopener noreferrer"
 		class="flex h-full flex-col"
 	>
+		{/* تصویر و برچسب‌های ملک */}
 		<div class="relative aspect-[16/10] overflow-hidden bg-gray-100 dark:bg-slate-700">
 			{
 				mainImage ? (
@@ -79,24 +83,8 @@ const locationText = [data.region?.province, data.region?.city].filter(Boolean).
 				)
 			}
 
-			<div class="absolute top-3 right-3 flex flex-col gap-2">
-				{
-					data.pinned && (
-						<span class="bg-accent flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold text-bg shadow-sm backdrop-blur-sm">
-							<Icon name="mdi:star" class="h-3.5 w-3.5" />
-							ویژه
-						</span>
-					)
-				}
-				{
-					deal && (
-						<span
-							class={`rounded-full px-2.5 py-1 text-xs font-bold shadow-sm backdrop-blur-sm ${deal === "sale" ? "bg-blue-500/90 text-white" : "bg-orange-500/90 text-white"}`}
-						>
-							{dealTypes[deal] ?? deal} {propertyTypes[data.propertyType] ?? data.propertyType}
-						</span>
-					)
-				}
+			<div class="absolute top-3 right-3 flex flex-col gap-1.5 sm:gap-2 items-center">
+				
 				{
 					data.status && data.status !== "موجود" && (
 						<span class="rounded-full bg-red-500/90 px-2.5 py-1 text-xs font-bold text-white shadow-sm backdrop-blur-sm">
@@ -104,51 +92,98 @@ const locationText = [data.region?.province, data.region?.city].filter(Boolean).
 						</span>
 					)
 				}
+				{
+					deal && (
+						<span
+							class={`rounded-full px-2.5 py-1 text-xs font-bold shadow-sm backdrop-blur-sm ${deal === "sale" ? "bg-blue-600/90 text-white" : "bg-orange-500/90 text-white"}`}
+						>
+							{dealTypeLabel} • {propertyTypeLabel}
+						</span>
+					)
+				}
+				{
+					data.pinned && (
+						<span class="self-start bg-accent text-bg flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold shadow-sm backdrop-blur-sm">
+							<Icon name="mdi:star" class="h-3.5 w-3.5" />
+							ویژه
+						</span>
+					)
+				}
+
 			</div>
 		</div>
 
+		{/* بدنه کارت */}
 		<div class="flex flex-grow flex-col p-5">
+			{/* ردیف بالا: موقعیت مکانی در راست و تاریخ در چپ */}
 			{
-				locationText && (
-					<div class="mb-2 flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
-						<Icon name="mdi:map-marker-outline" class="h-4 w-4" />
-						<span class="truncate">{locationText}</span>
+				(locationText || data.publishDate) && (
+					<div class="mb-2 flex items-center justify-between gap-2 text-xs text-gray-500 dark:text-gray-400">
+						{locationText ? (
+							<div class="flex items-center gap-1.5 truncate">
+								<Icon name="mdi:map-marker-outline" class="text-accent h-4 w-4 shrink-0" />
+								<span class="truncate" title={locationText}>
+									{locationText}
+								</span>
+							</div>
+						) : (
+							<div />
+						)}
+
+						{data.publishDate && (
+							<div class="flex shrink-0 items-center gap-1 text-gray-400 dark:text-gray-500 pl-2">
+								<Icon name="mdi:calendar-outline" class="h-3.5 w-3.5" />
+								<span>{toPersianDate(data.publishDate)}</span>
+							</div>
+						)}
 					</div>
 				)
 			}
 
+			{/* عنوان آگهی */}
 			<h3
 				class="group-hover:text-accent mb-3 line-clamp-1 text-lg font-bold text-gray-900 transition-colors dark:text-white"
 			>
 				{data.title}
 			</h3>
 
+			{/* نوار مشخصات فنی (متراژ، خواب، طبقه، سال ساخت) */}
 			{
 				hasSpecs && (
-					<div class="mb-4 flex items-center gap-4 border-b border-gray-100 pb-4 text-sm text-gray-600 dark:border-slate-700 dark:text-gray-300">
+					<div class="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-gray-100 pb-4 text-xs sm:text-sm text-gray-600 dark:border-slate-700 dark:text-gray-300">
 						{hasArea && (
 							<div class="flex items-center gap-1.5">
-								<Icon name="mdi:expand-all" class="text-accent h-4 w-4" />
+								<Icon name="mdi:expand-all" class="text-accent h-4 w-4 shrink-0" />
 								<span>{toPersianDigits(data.area)} متر</span>
 							</div>
 						)}
 						{hasRooms && (
 							<div class="flex items-center gap-1.5">
-								<Icon name="mdi:bed-king-outline" class="text-accent h-4 w-4" />
-								<span>{toPersianDigits(data.rooms)} خواب</span>
+								<Icon name="mdi:bed-king-outline" class="text-accent h-4 w-4 shrink-0" />
+								<span>{toPersianDigits(data.rooms)} اتاق</span>
+							</div>
+						)}
+						{hasFloor && (
+							<div class="flex items-center gap-1.5">
+								<Icon name="mdi:home-floor-1" class="text-accent h-4 w-4 shrink-0" />
+								<span>
+									{data.floor === 0 ? "همکف" : `طبقه ${toPersianDigits(data.floor)}`}
+									{data.totalFloors ? ` از ${toPersianDigits(data.totalFloors)}` : ""}
+								</span>
 							</div>
 						)}
 						{hasYearBuilt && (
 							<div class="flex items-center gap-1.5">
-								<Icon name="mdi:calendar-clock" class="text-accent h-4 w-4" />
-								<span>{toPersianDigits(data.yearBuilt)}</span>
+								<Icon name="mdi:calendar-clock" class="text-accent h-4 w-4 shrink-0" />
+								<span>ساخت {toPersianDigits(data.yearBuilt)}</span>
 							</div>
 						)}
 					</div>
 				)
 			}
 
-			<div class="mt-auto flex items-center justify-between">
+			{/* بخش قیمت به حالت اولیه */}
+			<div class="mt-auto flex items-center justify-between pt-1">
 				<div class="text-accent text-lg font-extrabold">
 					{
 						deal === "sale"
@@ -158,14 +193,6 @@ const locationText = [data.region?.province, data.region?.city].filter(Boolean).
 								: "تماس‌بگیرید"
 					}
 				</div>
-				{
-					data.publishDate && (
-						<div class="flex items-center gap-1 text-xs text-gray-400 dark:text-gray-500">
-							<Icon name="mdi:calendar-outline" class="h-3.5 w-3.5" />
-							{toPersianDate(data.publishDate)}
-						</div>
-					)
-				}
 			</div>
 		</div>
 	</a>

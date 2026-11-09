@@ -147,11 +147,20 @@ const meta = {
 						class="focus:border-accent cursor-pointer appearance-none rounded-xl border border-gray-200 bg-white py-2 pr-3 pl-8 text-xs font-bold text-gray-800 shadow-sm transition outline-none hover:border-gray-300 sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-gray-200 dark:hover:border-slate-600"
 					>
 						<option value="newest" class="dark:bg-slate-800 dark:text-gray-200">جدیدترین</option>
-						<option value="price-desc" class="dark:bg-slate-800 dark:text-gray-200">گران‌ترین</option>
-						<option value="price-asc" class="dark:bg-slate-800 dark:text-gray-200">ارزان‌ترین</option>
-						<option value="year-desc" class="dark:bg-slate-800 dark:text-gray-200">نوسازترین</option>
-						<option value="year-asc" class="dark:bg-slate-800 dark:text-gray-200">قدیمی‌سازترین</option>
-						<option value="oldest" class="dark:bg-slate-800 dark:text-gray-200">قدیمی‌ترین آگهی</option>
+						<option value="price-desc" class="dark:bg-slate-800 dark:text-gray-200"
+							>گران‌ترین</option
+						>
+						<option value="price-asc" class="dark:bg-slate-800 dark:text-gray-200"
+							>ارزان‌ترین</option
+						>
+						<option value="year-desc" class="dark:bg-slate-800 dark:text-gray-200">نوسازترین</option
+						>
+						<option value="year-asc" class="dark:bg-slate-800 dark:text-gray-200"
+							>قدیمی‌سازترین</option
+						>
+						<option value="oldest" class="dark:bg-slate-800 dark:text-gray-200"
+							>قدیمی‌ترین آگهی</option
+						>
 					</select>
 					<Icon
 						name="mdi:chevron-down"
@@ -226,10 +235,10 @@ const meta = {
 								class="focus:border-accent dark:focus:border-accent w-full cursor-pointer appearance-none rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-xs font-bold text-gray-800 transition outline-none hover:border-gray-300 focus:bg-white sm:text-sm dark:border-slate-700 dark:bg-slate-900/60 dark:text-gray-200 dark:hover:border-slate-600 dark:focus:bg-slate-900"
 							>
 								<option value="" class="dark:bg-slate-800 dark:text-gray-200">همه</option>
-								<option value="1" class="dark:bg-slate-800 dark:text-gray-200">۱ خوابه</option>
-								<option value="2" class="dark:bg-slate-800 dark:text-gray-200">۲ خوابه</option>
+								<option value="1" class="dark:bg-slate-800 dark:text-gray-200">۱ اتاقه</option>
+								<option value="2" class="dark:bg-slate-800 dark:text-gray-200">۲ اتاقه</option>
 								<option value="3" class="dark:bg-slate-800 dark:text-gray-200"
-									>۳ خوابه به بالا</option
+									>۳ اتاقه به بالا</option
 								>
 							</select>
 							<Icon
@@ -703,7 +712,7 @@ const meta = {
 			stepValue(field, direction) {
 				let rawVal = toEnNum(this.tempFilters[field] || "0").replace(/[^\d]/g, "");
 				let currentVal = Number(rawVal) || 0;
-				const stepAmount = field === "maxMonthlyRent" ? 1000000 : 100000000;
+				const stepAmount = field === "maxMonthlyRent" ? 1000000 : 500000000;
 
 				if (direction === "up") {
 					currentVal += stepAmount;

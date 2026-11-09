@@ -88,7 +88,7 @@ const priceDetail =
 		: `ودیعه: ${formatPersianPrice(data.deal.value.deposit)} تومان | اجاره: ${formatPersianPrice(data.deal.value.monthlyRent)} تومان`;
 
 const autoDescription = [
-	`${dealTypeLabel} ${propertyTypeLabel} ${data.area ? `${toPersianDigits(data.area)} متری` : ""}${data.rooms ? `، ${toPersianDigits(data.rooms)} خواب` : ""}`.trim(),
+	`${dealTypeLabel} ${propertyTypeLabel} ${data.area ? `${toPersianDigits(data.area)} متری` : ""}${data.rooms ? `، ${toPersianDigits(data.rooms)} اتاق` : ""}`.trim(),
 	`در ${locationText}`,
 	floorText || null,
 	yearText || null,
@@ -134,7 +134,7 @@ const shareLines = [
 	`🏡 ${dealTypeLabel} ${propertyTypeLabel}: ${data.title}`,
 	`📍 موقعیت: ${locationText}`,
 	data.area
-		? `📐 متراژ: ${toPersianDigits(data.area)} متر${data.rooms ? ` | ${toPersianDigits(data.rooms)} خواب` : ""}`
+		? `📐 متراژ: ${toPersianDigits(data.area)} متر${data.rooms ? ` | ${toPersianDigits(data.rooms)} اتاق` : ""}`
 		: null,
 	shareSpecs.length > 0 ? `🏢 مشخصات: ${shareSpecs.join(" | ")}` : null,
 	features.length > 0 ? `✨ امکانات: ${features.join("، ")}` : null,
@@ -516,7 +516,7 @@ const directChatButtons = [
 								data.rooms !== null && data.rooms !== undefined && (
 									<div class="text-center">
 										<Icon name="mdi:bed-king-outline" class="text-accent mx-auto mb-1 h-8 w-8" />
-										<div class="text-sm text-gray-500 dark:text-gray-400">اتاق خواب</div>
+										<div class="text-sm text-gray-500 dark:text-gray-400">تعداد اتاق</div>
 										<div class="font-bold text-gray-900 dark:text-white">
 											{toPersianDigits(data.rooms)}
 										</div>

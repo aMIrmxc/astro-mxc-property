@@ -307,11 +307,18 @@ collections:
                 widget: "image"
                 media_folder: "data/images/logo"
                 public_folder: "/data/images/logo"
+                media_libraries:
+                  all:
+                    transformations: {}
               - label: "تصویر هیرو"
                 name: "heroImage"
                 widget: "image"
                 media_folder: "data/images/hero"
                 public_folder: "/data/images/hero"
+                # 🚀 لغو فشرده‌سازی سراسری برای هیرو
+                media_libraries:
+                  all:
+                    transformations: {}
 
           - label: "اطلاعات تکمیلی و موقعیت مکانی"
             name: "moreInfo"

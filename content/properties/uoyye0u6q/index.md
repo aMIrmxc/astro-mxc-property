@@ -15,7 +15,7 @@ pinned: false
 region:
   discriminant: اصفهان
   value: اصفهان
-  district: null
+  district: 1
   neighborhood: خانه اصفهان
   coordinates: ''
 floor: 1

@@ -70,9 +70,7 @@ const dicJSON = JSON.stringify(dic);
 						<button
 							type="button"
 							@click="selectProvince(province)"
-							:class="selectedProvince === province 
-								? 'border-accent bg-accent text-white shadow-md' 
-								: 'border-gray-200 bg-gray-50 text-gray-700 hover:border-gray-300 hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-700/50 dark:text-gray-300 dark:hover:bg-slate-700'"
+							:class="chipClass(selectedProvince === province)"
 							class="cursor-pointer rounded-xl border px-5 py-2.5 text-sm font-bold transition-all duration-200 hover:scale-[1.02]"
 							x-text="province"></button>
 					</template>
@@ -97,9 +95,7 @@ const dicJSON = JSON.stringify(dic);
 							<button
 								type="button"
 								@click="selectCity(city)"
-								:class="selectedCity === city 
-									? 'border-accent bg-accent text-white shadow-md' 
-									: 'border-gray-200 bg-gray-50 text-gray-700 hover:border-gray-300 hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-700/50 dark:text-gray-300 dark:hover:bg-slate-700'"
+								:class="chipClass(selectedCity === city)"
 								class="cursor-pointer rounded-xl border px-5 py-2.5 text-sm font-bold transition-all duration-200 hover:scale-[1.02]"
 								x-text="city"></button>
 						</template>
@@ -125,9 +121,7 @@ const dicJSON = JSON.stringify(dic);
 							<button
 								type="button"
 								@click="selectDiscriminant(disc)"
-								:class="selectedDiscriminant === disc 
-									? 'border-accent bg-accent/10 text-accent ring-2 ring-accent' 
-									: 'border-gray-200 bg-gray-50 text-gray-700 hover:border-gray-300 hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-700/50 dark:text-gray-300 dark:hover:bg-slate-700'"
+								:class="cardClass(selectedDiscriminant === disc)"
 								class="min-w-[140px] cursor-pointer rounded-xl border px-6 py-3.5 text-center text-sm font-bold transition-all duration-200 hover:scale-[1.02] sm:text-base"
 								x-text="dic[disc]"></button>
 						</template>
@@ -153,14 +147,10 @@ const dicJSON = JSON.stringify(dic);
 							<button
 								type="button"
 								@click="selectPropertyType(type)"
-								:class="selectedPropertyType === type 
-									? 'border-accent bg-accent/10 text-accent ring-2 ring-accent' 
-									: 'border-gray-200 bg-gray-50 text-gray-700 hover:border-gray-300 hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-700/50 dark:text-gray-300 dark:hover:bg-slate-700'"
+								:class="cardClass(selectedPropertyType === type)"
 								class="flex cursor-pointer flex-col items-center justify-center gap-2.5 rounded-xl border p-4 transition-all duration-200 hover:scale-[1.02]"
 							>
-								<div
-									:class="selectedPropertyType === type ? 'text-accent' : 'text-gray-400 dark:text-gray-500'"
-								>
+								<div :class="iconClass(selectedPropertyType === type)">
 									<svg
 										x-show="type === 'apartment'"
 										xmlns="http://www.w3.org/2000/svg"
@@ -176,10 +166,13 @@ const dicJSON = JSON.stringify(dic);
 										<path
 											d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"
 										></path>
-										<path d="M9 22v-4h6v4"></path><path d="M8 10h.01"></path><path d="M12 10h.01"
-										></path><path d="M16 10h.01"></path>
-										<path d="M8 14h.01"></path><path d="M12 14h.01"></path><path d="M16 14h.01"
-										></path>
+										<path d="M9 22v-4h6v4"></path>
+										<path d="M8 10h.01"></path>
+										<path d="M12 10h.01"></path>
+										<path d="M16 10h.01"></path>
+										<path d="M8 14h.01"></path>
+										<path d="M12 14h.01"></path>
+										<path d="M16 14h.01"></path>
 									</svg>
 									<svg
 										x-show="type === 'villa'"
@@ -239,9 +232,7 @@ const dicJSON = JSON.stringify(dic);
 						<button
 							type="button"
 							@click="selectedDistrict = null"
-							:class="selectedDistrict === null 
-								? 'border-accent bg-accent text-white shadow-md' 
-								: 'border-gray-200 bg-gray-50 text-gray-700 hover:border-gray-300 hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-700/50 dark:text-gray-300 dark:hover:bg-slate-700'"
+							:class="chipClass(selectedDistrict === null)"
 							class="cursor-pointer rounded-xl border px-5 py-2.5 text-sm font-bold transition-all duration-200 hover:scale-[1.02]"
 						>
 							همه مناطق
@@ -250,11 +241,9 @@ const dicJSON = JSON.stringify(dic);
 							<button
 								type="button"
 								@click="selectedDistrict = dist"
-								:class="selectedDistrict === dist 
-									? 'border-accent bg-accent text-white shadow-md' 
-									: 'border-gray-200 bg-gray-50 text-gray-700 hover:border-gray-300 hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-700/50 dark:text-gray-300 dark:hover:bg-slate-700'"
+								:class="chipClass(selectedDistrict === dist)"
 								class="cursor-pointer rounded-xl border px-5 py-2.5 text-sm font-bold transition-all duration-200 hover:scale-[1.02]"
-								x-text="`منطقه ${toFa(dist)}`"></button>
+								x-text="districtLabel(dist)"></button>
 						</template>
 					</div>
 				</div>
@@ -264,14 +253,12 @@ const dicJSON = JSON.stringify(dic);
 			<div x-show="selectedPropertyType" x-collapse x-cloak>
 				<div class="mt-8 border-t border-gray-100 pt-8 text-center dark:border-slate-700">
 					<p class="mb-6 text-sm text-gray-600 sm:text-base dark:text-gray-300">
-						شما در حال جستجوی <strong
-							class="text-gray-900 dark:text-white"
-							x-text="` ${dic[selectedDiscriminant] || ''} ${dic[selectedPropertyType] || ''} `"
-						></strong> در شهر <strong class="text-gray-900 dark:text-white" x-text="selectedCity"
-						></strong>
-						<span x-show="selectedDistrict !== null" x-text="` ، منطقه ${toFa(selectedDistrict)}` "
-						></span>
-						&nbsp; هستید. &nbsp;
+						شما در حال جستجوی
+						<strong class="text-gray-900 dark:text-white" x-text="summaryText"></strong>
+						در شهر
+						<strong class="text-gray-900 dark:text-white" x-text="selectedCity"></strong>
+						<span x-show="selectedDistrict !== null" x-text="districtSuffix"></span>
+						هستید.
 					</p>
 
 					<a
@@ -291,6 +278,12 @@ const dicJSON = JSON.stringify(dic);
 
 <script>
 	import { getAvailableDistricts } from "@/utils/district";
+
+	// کلاس‌های مشترک دکمه‌ها (خارج از template تا از رشته‌های چندخطی جلوگیری شود)
+	const IDLE_CLASS =
+		"border-gray-200 bg-gray-50 text-gray-700 hover:border-gray-300 hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-700/50 dark:text-gray-300 dark:hover:bg-slate-700";
+	const CHIP_ACTIVE = "border-accent bg-accent text-white shadow-md";
+	const CARD_ACTIVE = "border-accent bg-accent/10 text-accent ring-2 ring-accent";
 
 	function initLocationBrowser() {
 		if (window.Alpine && !window.Alpine._locationBrowserRegistered) {
@@ -325,12 +318,41 @@ const dicJSON = JSON.stringify(dic);
 					}
 				},
 
+				// ---------- کمکی‌های نمایش ----------
 				toFa(num) {
 					if (num === null || num === undefined) return "";
 					const persianDigits = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
 					return String(num).replace(/[0-9]/g, (char) => persianDigits[Number(char)] ?? char);
 				},
 
+				chipClass(active) {
+					return active ? CHIP_ACTIVE : IDLE_CLASS;
+				},
+
+				cardClass(active) {
+					return active ? CARD_ACTIVE : IDLE_CLASS;
+				},
+
+				iconClass(active) {
+					return active ? "text-accent" : "text-gray-400 dark:text-gray-500";
+				},
+
+				districtLabel(dist) {
+					return `منطقه ${this.toFa(dist)}`;
+				},
+
+				get summaryText() {
+					const deal = this.dic[this.selectedDiscriminant] || "";
+					const type = this.dic[this.selectedPropertyType] || "";
+					return `${deal} ${type}`.trim();
+				},
+
+				get districtSuffix() {
+					if (this.selectedDistrict === null) return "";
+					return `، منطقه ${this.toFa(this.selectedDistrict)}`;
+				},
+
+				// ---------- داده‌های فیلترشده ----------
 				get provinces() {
 					return Array.from(new Set(this.properties.map((p) => p.province))).sort();
 				},
@@ -410,6 +432,7 @@ const dicJSON = JSON.stringify(dic);
 					return url;
 				},
 
+				// ---------- انتخاب مرحله‌ای ----------
 				selectProvince(province) {
 					if (this.selectedProvince === province) return;
 					this.selectedProvince = province;

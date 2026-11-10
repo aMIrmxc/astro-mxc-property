@@ -1,3 +1,6 @@
+import type { Alpine } from "alpinejs";
+
+
 declare module "@pagefind/default-ui" {
 	declare class PagefindUI {
 		constructor(arg: unknown);
@@ -5,6 +8,11 @@ declare module "@pagefind/default-ui" {
 }
 
 
+declare global {
+	interface Window {
+		Alpine: Alpine;
+	}
+}
 
 /// <reference types="astro/client" />
 

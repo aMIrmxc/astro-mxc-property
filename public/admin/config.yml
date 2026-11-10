@@ -49,6 +49,7 @@ collections:
     folder: "content/properties"
     create: true
     path: "{{slug}}/index"
+    slug: "{{uuid_short}}"
     format: "frontmatter"
 
     # ! کلیدهای حالت ۱: عکس‌ها دقیقاً داخل پوشه خود ملک کنار index.md ذخیره می‌شوند

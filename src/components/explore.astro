@@ -3,13 +3,13 @@ import { Icon } from "astro-icon/components";
 import { getAllProperties } from "@/data/property";
 import { PROPERTY_TYPES, DEAL_TYPES } from "@/utils/property";
 
-// ۱. دیکشنری مشترک و استاندارد از فایل مرجع
+// ۱. دیکشنری مشترک و استاندارد
 const dic: Record<string, string> = {
 	...DEAL_TYPES,
 	...PROPERTY_TYPES,
 };
 
-// ۲. واکشی تمام املاک معتبر و استخراج فیلدهای ضروری با بهینه‌سازی حجم دیتا
+// ۲. واکشی تمام املاک معتبر و بهینه‌سازی دیتای انتقالی به کلاینت
 const allProperties = await getAllProperties();
 
 const propertiesData = allProperties.map((p) => ({
@@ -17,16 +17,11 @@ const propertiesData = allProperties.map((p) => ({
 	province: p.data.region.province,
 	city: p.data.region.city,
 	district: p.data.district ?? null,
-	neighborhood: p.data.neighborhood?.trim() || null,
-	floor: p.data.floor !== null && p.data.floor !== undefined ? p.data.floor : null,
 	discriminant: p.data.deal.discriminant,
 	propertyType: p.data.propertyType,
 }));
 
-// ۳. شرط عدم نمایش در صورت نبود دیتا
 const hasData = propertiesData.length > 0;
-
-// تبدیل ایمن داده‌ها به رشته JSON برای انتقال به Alpine.js
 const propsJSON = JSON.stringify(propertiesData);
 const dicJSON = JSON.stringify(dic);
 ---
@@ -41,10 +36,12 @@ const dicJSON = JSON.stringify(dic);
 	data-props={propsJSON}
 	data-dic={dicJSON}
 >
-	<section class="mx-auto max-w-8xl">
+	<section class="max-w-8xl mx-auto">
 		{/* هدر */}
 		<div class="mb-10 text-center sm:text-start">
-			<h1 class="flex items-center justify-center gap-3 text-3xl font-extrabold text-gray-900 sm:justify-start md:text-4xl dark:text-white">
+			<h1
+				class="flex items-center justify-center gap-3 text-3xl font-extrabold text-gray-900 sm:justify-start md:text-4xl dark:text-white"
+			>
 				<Icon name="mdi:map-search" class="text-accent h-10 w-10 shrink-0" />
 				یافتن و کاوش هوشمند ملک
 			</h1>
@@ -53,11 +50,17 @@ const dicJSON = JSON.stringify(dic);
 			</p>
 		</div>
 
-		<div class="space-y-6 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-700 dark:bg-slate-800">
+		<div
+			class="space-y-6 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-700 dark:bg-slate-800"
+		>
 			{/* مرحله ۱: استان */}
 			<div>
-				<h2 class="mb-4 flex items-center gap-2 text-base font-bold text-gray-900 sm:text-lg dark:text-white">
-					<span class="bg-accent flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold text-white shadow-sm">
+				<h2
+					class="mb-4 flex items-center gap-2 text-base font-bold text-gray-900 sm:text-lg dark:text-white"
+				>
+					<span
+						class="bg-accent flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold text-white shadow-sm"
+					>
 						۱
 					</span>
 					انتخاب استان
@@ -71,8 +74,7 @@ const dicJSON = JSON.stringify(dic);
 								? 'border-accent bg-accent text-white shadow-md' 
 								: 'border-gray-200 bg-gray-50 text-gray-700 hover:border-gray-300 hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-700/50 dark:text-gray-300 dark:hover:bg-slate-700'"
 							class="cursor-pointer rounded-xl border px-5 py-2.5 text-sm font-bold transition-all duration-200 hover:scale-[1.02]"
-							x-text="province"
-						></button>
+							x-text="province"></button>
 					</template>
 				</div>
 			</div>
@@ -80,8 +82,12 @@ const dicJSON = JSON.stringify(dic);
 			{/* مرحله ۲: شهر */}
 			<div x-show="selectedProvince" x-collapse x-cloak>
 				<div class="border-t border-gray-100 pt-6 dark:border-slate-700">
-					<h2 class="mb-4 flex items-center gap-2 text-base font-bold text-gray-900 sm:text-lg dark:text-white">
-						<span class="bg-accent flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold text-white shadow-sm">
+					<h2
+						class="mb-4 flex items-center gap-2 text-base font-bold text-gray-900 sm:text-lg dark:text-white"
+					>
+						<span
+							class="bg-accent flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold text-white shadow-sm"
+						>
 							۲
 						</span>
 						انتخاب شهر
@@ -95,18 +101,21 @@ const dicJSON = JSON.stringify(dic);
 									? 'border-accent bg-accent text-white shadow-md' 
 									: 'border-gray-200 bg-gray-50 text-gray-700 hover:border-gray-300 hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-700/50 dark:text-gray-300 dark:hover:bg-slate-700'"
 								class="cursor-pointer rounded-xl border px-5 py-2.5 text-sm font-bold transition-all duration-200 hover:scale-[1.02]"
-								x-text="city"
-							></button>
+								x-text="city"></button>
 						</template>
 					</div>
 				</div>
 			</div>
 
-			{/* مرحله ۳: نوع معامله (فروش / رهن و اجاره) */}
+			{/* مرحله ۳: نوع معامله */}
 			<div x-show="selectedCity" x-collapse x-cloak>
 				<div class="border-t border-gray-100 pt-6 dark:border-slate-700">
-					<h2 class="mb-4 flex items-center gap-2 text-base font-bold text-gray-900 sm:text-lg dark:text-white">
-						<span class="bg-accent flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold text-white shadow-sm">
+					<h2
+						class="mb-4 flex items-center gap-2 text-base font-bold text-gray-900 sm:text-lg dark:text-white"
+					>
+						<span
+							class="bg-accent flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold text-white shadow-sm"
+						>
 							۳
 						</span>
 						نوع معامله
@@ -120,18 +129,21 @@ const dicJSON = JSON.stringify(dic);
 									? 'border-accent bg-accent/10 text-accent ring-2 ring-accent' 
 									: 'border-gray-200 bg-gray-50 text-gray-700 hover:border-gray-300 hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-700/50 dark:text-gray-300 dark:hover:bg-slate-700'"
 								class="min-w-[140px] cursor-pointer rounded-xl border px-6 py-3.5 text-center text-sm font-bold transition-all duration-200 hover:scale-[1.02] sm:text-base"
-								x-text="dic[disc]"
-							></button>
+								x-text="dic[disc]"></button>
 						</template>
 					</div>
 				</div>
 			</div>
 
-			{/* مرحله ۴: نوع ملک (آپارتمان / ویلایی / تجاری) */}
+			{/* مرحله ۴: نوع ملک */}
 			<div x-show="selectedDiscriminant" x-collapse x-cloak>
 				<div class="border-t border-gray-100 pt-6 dark:border-slate-700">
-					<h2 class="mb-4 flex items-center gap-2 text-base font-bold text-gray-900 sm:text-lg dark:text-white">
-						<span class="bg-accent flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold text-white shadow-sm">
+					<h2
+						class="mb-4 flex items-center gap-2 text-base font-bold text-gray-900 sm:text-lg dark:text-white"
+					>
+						<span
+							class="bg-accent flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold text-white shadow-sm"
+						>
 							۴
 						</span>
 						نوع ملک
@@ -146,17 +158,56 @@ const dicJSON = JSON.stringify(dic);
 									: 'border-gray-200 bg-gray-50 text-gray-700 hover:border-gray-300 hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-700/50 dark:text-gray-300 dark:hover:bg-slate-700'"
 								class="flex cursor-pointer flex-col items-center justify-center gap-2.5 rounded-xl border p-4 transition-all duration-200 hover:scale-[1.02]"
 							>
-								<div :class="selectedPropertyType === type ? 'text-accent' : 'text-gray-400 dark:text-gray-500'">
-									<svg x-show="type === 'apartment'" xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-										<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-										<path d="M9 22v-4h6v4"></path><path d="M8 10h.01"></path><path d="M12 10h.01"></path><path d="M16 10h.01"></path>
-										<path d="M8 14h.01"></path><path d="M12 14h.01"></path><path d="M16 14h.01"></path>
+								<div
+									:class="selectedPropertyType === type ? 'text-accent' : 'text-gray-400 dark:text-gray-500'"
+								>
+									<svg
+										x-show="type === 'apartment'"
+										xmlns="http://www.w3.org/2000/svg"
+										width="30"
+										height="30"
+										viewBox="0 0 24 24"
+										fill="none"
+										stroke="currentColor"
+										stroke-width="2"
+										stroke-linecap="round"
+										stroke-linejoin="round"
+									>
+										<path
+											d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"
+										></path>
+										<path d="M9 22v-4h6v4"></path><path d="M8 10h.01"></path><path d="M12 10h.01"
+										></path><path d="M16 10h.01"></path>
+										<path d="M8 14h.01"></path><path d="M12 14h.01"></path><path d="M16 14h.01"
+										></path>
 									</svg>
-									<svg x-show="type === 'villa'" xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<svg
+										x-show="type === 'villa'"
+										xmlns="http://www.w3.org/2000/svg"
+										width="30"
+										height="30"
+										viewBox="0 0 24 24"
+										fill="none"
+										stroke="currentColor"
+										stroke-width="2"
+										stroke-linecap="round"
+										stroke-linejoin="round"
+									>
 										<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
 										<polyline points="9 22 9 12 15 12 15 22"></polyline>
 									</svg>
-									<svg x-show="type === 'commercial'" xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<svg
+										x-show="type === 'commercial'"
+										xmlns="http://www.w3.org/2000/svg"
+										width="30"
+										height="30"
+										viewBox="0 0 24 24"
+										fill="none"
+										stroke="currentColor"
+										stroke-width="2"
+										stroke-linecap="round"
+										stroke-linejoin="round"
+									>
 										<path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"></path>
 										<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
 										<path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"></path>
@@ -170,109 +221,41 @@ const dicJSON = JSON.stringify(dic);
 				</div>
 			</div>
 
-			{/* مرحله ۵: مشخصات تکمیلی (منطقه، محله و طبقه) - رندر کاملاً شرطی */}
-			<div x-show="selectedPropertyType && hasAdditionalSpecs" x-collapse x-cloak>
+			{/* مرحله ۵: فقط انتخاب منطقه شهرداری (در صورت وجود منطقه) */}
+			<div x-show="selectedPropertyType && availableDistricts.length > 0" x-collapse x-cloak>
 				<div class="border-t border-gray-100 pt-6 dark:border-slate-700">
-					<h2 class="mb-4 flex items-center gap-2 text-base font-bold text-gray-900 sm:text-lg dark:text-white">
-						<span class="bg-accent flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold text-white shadow-sm">
+					<h2
+						class="mb-4 flex items-center gap-2 text-base font-bold text-gray-900 sm:text-lg dark:text-white"
+					>
+						<span
+							class="bg-accent flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold text-white shadow-sm"
+						>
 							۵
 						</span>
-						محدوده و مشخصات ساختمانی
+						انتخاب منطقه شهرداری
 					</h2>
 
-					<div class="space-y-5 rounded-xl p-4 sm:p-5">
-						{/* فیلتر منطقه (تنها در صورت وجود در دیتابیس) */}
-						<div x-show="availableDistricts.length > 0">
-							<div class="mb-2.5 flex items-center gap-1.5 text-xs font-bold text-gray-600 sm:text-sm dark:text-gray-300">
-								<Icon name="mdi:map-marker-radius" class="text-accent h-4 w-4" />
-								<span>منطقه شهرداری:</span>
-							</div>
-							<div class="flex flex-wrap gap-2">
-								<button
-									type="button"
-									@click="selectedDistrict = null"
-									:class="selectedDistrict === null 
-										? 'bg-accent text-white shadow-sm' 
-										: 'bg-white text-gray-700 hover:bg-gray-100 border border-gray-200 dark:bg-slate-700 dark:text-gray-300 dark:border-slate-600'"
-									class="cursor-pointer rounded-lg px-3 py-1.5 text-xs font-bold transition-all"
-								>
-									همه مناطق
-								</button>
-								<template x-for="dist in availableDistricts" :key="dist">
-									<button
-										type="button"
-										@click="selectedDistrict = dist"
-										:class="selectedDistrict === dist 
-											? 'bg-accent text-white shadow-sm' 
-											: 'bg-white text-gray-700 hover:bg-gray-100 border border-gray-200 dark:bg-slate-700 dark:text-gray-300 dark:border-slate-600'"
-										class="cursor-pointer rounded-lg px-3 py-1.5 text-xs font-bold transition-all"
-										x-text="`منطقه ${toFa(dist)}`"
-									></button>
-								</template>
-							</div>
-						</div>
-
-						{/* فیلتر محله (تنها در صورت وجود در دیتابیس) */}
-						<div x-show="availableNeighborhoods.length > 0">
-							<div class="mb-2.5 flex items-center gap-1.5 text-xs font-bold text-gray-600 sm:text-sm dark:text-gray-300">
-								<Icon name="mdi:map-marker-outline" class="text-accent h-4 w-4" />
-								<span>محله:</span>
-							</div>
-							<div class="flex flex-wrap gap-2">
-								<button
-									type="button"
-									@click="selectedNeighborhood = null"
-									:class="selectedNeighborhood === null 
-										? 'bg-accent text-white shadow-sm' 
-										: 'bg-white text-gray-700 hover:bg-gray-100 border border-gray-200 dark:bg-slate-700 dark:text-gray-300 dark:border-slate-600'"
-									class="cursor-pointer rounded-lg px-3 py-1.5 text-xs font-bold transition-all"
-								>
-									همه محله‌ها
-								</button>
-								<template x-for="nh in availableNeighborhoods" :key="nh">
-									<button
-										type="button"
-										@click="selectedNeighborhood = nh"
-										:class="selectedNeighborhood === nh 
-											? 'bg-accent text-white shadow-sm' 
-											: 'bg-white text-gray-700 hover:bg-gray-100 border border-gray-200 dark:bg-slate-700 dark:text-gray-300 dark:border-slate-600'"
-										class="cursor-pointer rounded-lg px-3 py-1.5 text-xs font-bold transition-all"
-										x-text="nh"
-									></button>
-								</template>
-							</div>
-						</div>
-
-						{/* فیلتر طبقه (تنها در صورت وجود در دیتابیس) */}
-						<div x-show="availableFloors.length > 0">
-							<div class="mb-2.5 flex items-center gap-1.5 text-xs font-bold text-gray-600 sm:text-sm dark:text-gray-300">
-								<Icon name="mdi:home-floor-1" class="text-accent h-4 w-4" />
-								<span>طبقه:</span>
-							</div>
-							<div class="flex flex-wrap gap-2">
-								<button
-									type="button"
-									@click="selectedFloor = null"
-									:class="selectedFloor === null 
-										? 'bg-accent text-white shadow-sm' 
-										: 'bg-white text-gray-700 hover:bg-gray-100 border border-gray-200 dark:bg-slate-700 dark:text-gray-300 dark:border-slate-600'"
-									class="cursor-pointer rounded-lg px-3 py-1.5 text-xs font-bold transition-all"
-								>
-									همه طبقات
-								</button>
-								<template x-for="fl in availableFloors" :key="fl">
-									<button
-										type="button"
-										@click="selectedFloor = fl"
-										:class="selectedFloor === fl 
-											? 'bg-accent text-white shadow-sm' 
-											: 'bg-white text-gray-700 hover:bg-gray-100 border border-gray-200 dark:bg-slate-700 dark:text-gray-300 dark:border-slate-600'"
-										class="cursor-pointer rounded-lg px-3 py-1.5 text-xs font-bold transition-all"
-										x-text="fl === 0 ? 'همکف' : `طبقه ${toFa(fl)}`"
-									></button>
-								</template>
-							</div>
-						</div>
+					<div class="flex flex-wrap gap-2.5">
+						<button
+							type="button"
+							@click="selectedDistrict = null"
+							:class="selectedDistrict === null 
+								? 'border-accent bg-accent text-white shadow-md' 
+								: 'border-gray-200 bg-gray-50 text-gray-700 hover:border-gray-300 hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-700/50 dark:text-gray-300 dark:hover:bg-slate-700'"
+							class="cursor-pointer rounded-xl border px-5 py-2.5 text-sm font-bold transition-all duration-200 hover:scale-[1.02]"
+						>
+							همه مناطق
+						</button>
+						<template x-for="dist in availableDistricts" :key="dist">
+							<button
+								type="button"
+								@click="selectedDistrict = dist"
+								:class="selectedDistrict === dist 
+									? 'border-accent bg-accent text-white shadow-md' 
+									: 'border-gray-200 bg-gray-50 text-gray-700 hover:border-gray-300 hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-700/50 dark:text-gray-300 dark:hover:bg-slate-700'"
+								class="cursor-pointer rounded-xl border px-5 py-2.5 text-sm font-bold transition-all duration-200 hover:scale-[1.02]"
+								x-text="`منطقه ${toFa(dist)}`"></button>
+						</template>
 					</div>
 				</div>
 			</div>
@@ -281,10 +264,13 @@ const dicJSON = JSON.stringify(dic);
 			<div x-show="selectedPropertyType" x-collapse x-cloak>
 				<div class="mt-8 border-t border-gray-100 pt-8 text-center dark:border-slate-700">
 					<p class="mb-6 text-sm text-gray-600 sm:text-base dark:text-gray-300">
-						شما در حال جستجوی <strong class="text-gray-900 dark:text-white" x-text="` ${dic[selectedDiscriminant] || ''} ${dic[selectedPropertyType] || ''} `"></strong> در شهر <strong class="text-gray-900 dark:text-white" x-text="selectedCity"></strong>
-						<span x-show="selectedDistrict !== null" x-text="` ، منطقه ${toFa(selectedDistrict)}` "></span>
-						<span x-show="selectedNeighborhood !== null" x-text="` ، ${selectedNeighborhood}   `"></span>
-						<span x-show="selectedFloor !== null" x-text="` (طبقه ${selectedFloor === 0 ? ' همکف ' : toFa(selectedFloor)}) `"></span>
+						شما در حال جستجوی <strong
+							class="text-gray-900 dark:text-white"
+							x-text="` ${dic[selectedDiscriminant] || ''} ${dic[selectedPropertyType] || ''} `"
+						></strong> در شهر <strong class="text-gray-900 dark:text-white" x-text="selectedCity"
+						></strong>
+						<span x-show="selectedDistrict !== null" x-text="` ، منطقه ${toFa(selectedDistrict)}` "
+						></span>
 						&nbsp; هستید. &nbsp;
 					</p>
 
@@ -303,8 +289,9 @@ const dicJSON = JSON.stringify(dic);
 	</section>
 </div>
 
-<!-- لاجیک بهینه‌سازی‌شده Alpine.js -->
-<script is:inline>
+<script>
+	import { getAvailableDistricts } from "@/utils/district";
+
 	function initLocationBrowser() {
 		if (window.Alpine && !window.Alpine._locationBrowserRegistered) {
 			window.Alpine._locationBrowserRegistered = true;
@@ -318,10 +305,7 @@ const dicJSON = JSON.stringify(dic);
 				selectedDiscriminant: null,
 				selectedPropertyType: null,
 				selectedDistrict: null,
-				selectedNeighborhood: null,
-				selectedFloor: null,
 
-				// تابع دریافت و پارس ایمن داده‌ها از data-attributes
 				initData() {
 					const propsStr = this.$el.dataset.props || "[]";
 					const dicStr = this.$el.dataset.dic || "{}";
@@ -335,7 +319,6 @@ const dicJSON = JSON.stringify(dic);
 						this.dic = {};
 					}
 
-					// انتخاب خودکار در صورت وجود یک استان
 					const provs = this.provinces;
 					if (provs.length === 1) {
 						this.selectProvince(provs[0]);
@@ -368,9 +351,7 @@ const dicJSON = JSON.stringify(dic);
 					return Array.from(
 						new Set(
 							this.properties
-								.filter(
-									(p) => p.province === this.selectedProvince && p.city === this.selectedCity,
-								)
+								.filter((p) => p.province === this.selectedProvince && p.city === this.selectedCity)
 								.map((p) => p.discriminant),
 						),
 					);
@@ -392,63 +373,17 @@ const dicJSON = JSON.stringify(dic);
 					);
 				},
 
-				// مناطق شهرداری موجود در ترکیب فعلی
+				// استفاده از تابع کمکی مستقل
 				get availableDistricts() {
 					if (!this.selectedPropertyType) return [];
-					const items = this.properties.filter(
-						(p) =>
-							p.province === this.selectedProvince &&
-							p.city === this.selectedCity &&
-							p.discriminant === this.selectedDiscriminant &&
-							p.propertyType === this.selectedPropertyType &&
-							p.district !== null &&
-							p.district !== undefined,
-					);
-					return Array.from(new Set(items.map((p) => p.district))).sort((a, b) => a - b);
+					return getAvailableDistricts(this.properties, {
+						province: this.selectedProvince,
+						city: this.selectedCity,
+						discriminant: this.selectedDiscriminant,
+						propertyType: this.selectedPropertyType,
+					});
 				},
 
-				// محله‌های موجود در ترکیب فعلی
-				get availableNeighborhoods() {
-					if (!this.selectedPropertyType) return [];
-					const items = this.properties.filter(
-						(p) =>
-							p.province === this.selectedProvince &&
-							p.city === this.selectedCity &&
-							p.discriminant === this.selectedDiscriminant &&
-							p.propertyType === this.selectedPropertyType &&
-							(this.selectedDistrict === null || p.district === this.selectedDistrict) &&
-							Boolean(p.neighborhood),
-					);
-					return Array.from(new Set(items.map((p) => p.neighborhood))).sort();
-				},
-
-				// طبقات موجود در ترکیب فعلی
-				get availableFloors() {
-					if (!this.selectedPropertyType) return [];
-					const items = this.properties.filter(
-						(p) =>
-							p.province === this.selectedProvince &&
-							p.city === this.selectedCity &&
-							p.discriminant === this.selectedDiscriminant &&
-							p.propertyType === this.selectedPropertyType &&
-							(this.selectedDistrict === null || p.district === this.selectedDistrict) &&
-							(this.selectedNeighborhood === null || p.neighborhood === this.selectedNeighborhood) &&
-							p.floor !== null &&
-							p.floor !== undefined,
-					);
-					return Array.from(new Set(items.map((p) => p.floor))).sort((a, b) => a - b);
-				},
-
-				// آیا برای این نوع ملک مشخصه تکمیلی (منطقه، محله، طبقه) موجود است؟
-				get hasAdditionalSpecs() {
-					return (
-						this.availableDistricts.length > 0 ||
-						this.availableNeighborhoods.length > 0 ||
-						this.availableFloors.length > 0
-					);
-				},
-
-				// شمارش دقیق تعداد آگهی‌های منطبق با تمام فیلترهای انتخابی
 				get filteredCount() {
 					if (!this.selectedPropertyType) return 0;
 					return this.properties.filter((p) => {
@@ -456,14 +391,12 @@ const dicJSON = JSON.stringify(dic);
 						if (p.city !== this.selectedCity) return false;
 						if (p.discriminant !== this.selectedDiscriminant) return false;
 						if (p.propertyType !== this.selectedPropertyType) return false;
-						if (this.selectedDistrict !== null && p.district !== this.selectedDistrict) return false;
-						if (this.selectedNeighborhood !== null && p.neighborhood !== this.selectedNeighborhood) return false;
-						if (this.selectedFloor !== null && p.floor !== this.selectedFloor) return false;
+						if (this.selectedDistrict !== null && p.district !== this.selectedDistrict)
+							return false;
 						return true;
 					}).length;
 				},
 
-				// ساخت آدرس مقصد با رمزگذاری ایمن مسیرهای فارسی و دارای فاصله
 				get finalUrl() {
 					if (!this.selectedPropertyType) return "#";
 
@@ -471,14 +404,8 @@ const dicJSON = JSON.stringify(dic);
 					const c = encodeURIComponent(this.selectedCity);
 
 					let url = `/${p}/c/${c}/${this.selectedDiscriminant}/${this.selectedPropertyType}/`;
-					const params = [];
-
-					if (this.selectedDistrict !== null) params.push(`district=${encodeURIComponent(this.selectedDistrict)}`);
-					if (this.selectedNeighborhood !== null) params.push(`neighborhood=${encodeURIComponent(this.selectedNeighborhood)}`);
-					if (this.selectedFloor !== null) params.push(`floor=${encodeURIComponent(this.selectedFloor)}`);
-
-					if (params.length > 0) {
-						url += `?${params.join("&")}`;
+					if (this.selectedDistrict !== null) {
+						url += `?district=${encodeURIComponent(this.selectedDistrict)}`;
 					}
 					return url;
 				},
@@ -489,7 +416,7 @@ const dicJSON = JSON.stringify(dic);
 					this.selectedCity = null;
 					this.selectedDiscriminant = null;
 					this.selectedPropertyType = null;
-					this.resetSpecs();
+					this.selectedDistrict = null;
 
 					if (this.cities.length === 1) {
 						this.selectCity(this.cities[0]);
@@ -501,7 +428,7 @@ const dicJSON = JSON.stringify(dic);
 					this.selectedCity = city;
 					this.selectedDiscriminant = null;
 					this.selectedPropertyType = null;
-					this.resetSpecs();
+					this.selectedDistrict = null;
 
 					if (this.discriminants.length === 1) {
 						this.selectDiscriminant(this.discriminants[0]);
@@ -512,7 +439,7 @@ const dicJSON = JSON.stringify(dic);
 					if (this.selectedDiscriminant === disc) return;
 					this.selectedDiscriminant = disc;
 					this.selectedPropertyType = null;
-					this.resetSpecs();
+					this.selectedDistrict = null;
 
 					if (this.propertyTypes.length === 1) {
 						this.selectPropertyType(this.propertyTypes[0]);
@@ -521,13 +448,7 @@ const dicJSON = JSON.stringify(dic);
 
 				selectPropertyType(type) {
 					this.selectedPropertyType = type;
-					this.resetSpecs();
-				},
-
-				resetSpecs() {
 					this.selectedDistrict = null;
-					this.selectedNeighborhood = null;
-					this.selectedFloor = null;
 				},
 			}));
 		}

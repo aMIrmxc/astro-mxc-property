@@ -8,6 +8,7 @@ import AlpinePropertyCard from "@/components/AlpinePropertyCard.astro";
 
 import { getAllProperties, getUniquePropertyPaths, sortPropertiesByDate } from "@/data/property";
 import { getDealTypeLabel, getPropertyTypeLabel } from "@/utils/property";
+import { getAvailableDistricts } from "@/utils/district";
 
 export const getStaticPaths = (async () => {
 	const allProperties = await getAllProperties();
@@ -35,6 +36,9 @@ interface Props {
 
 const { properties } = Astro.props;
 const { province: rawProvince, city: rawCity, discriminant, propertyType } = Astro.params;
+
+// استخراج مناطق شهرداری موجود در همین دسته‌بندی
+const availableDistricts = getAvailableDistricts(properties);
 
 const province = decodeURI(rawProvince);
 const city = decodeURI(rawCity);
@@ -209,20 +213,35 @@ const meta = {
 						/>
 					</div>
 
-					<!-- منطقه شهرداری -->
-					<div>
-						<label class="mb-1.5 block font-medium text-gray-600 dark:text-gray-300"
-							>منطقه شهرداری</label
-						>
-						<input
-							type="text"
-							x-model="tempFilters.district"
-							@input="formatDistrictInput($event)"
-							inputmode="numeric"
-							class="focus:border-accent dark:focus:border-accent w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-gray-900 transition outline-none focus:bg-white dark:border-slate-700 dark:bg-slate-900/60 dark:text-white dark:focus:bg-slate-900"
-							placeholder="مثلا: ۵"
-						/>
-					</div>
+					<!-- منطقه شهرداری (دراپ‌داون) -->
+					{
+						availableDistricts.length > 0 && (
+							<div>
+								<label class="mb-1.5 block font-medium text-gray-600 dark:text-gray-300">
+									منطقه شهرداری
+								</label>
+								<div class="relative">
+									<select
+										x-model="tempFilters.district"
+										class="focus:border-accent dark:focus:border-accent w-full cursor-pointer appearance-none rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-xs font-bold text-gray-800 transition outline-none hover:border-gray-300 focus:bg-white sm:text-sm dark:border-slate-700 dark:bg-slate-900/60 dark:text-gray-200 dark:hover:border-slate-600 dark:focus:bg-slate-900"
+									>
+										<option value="" class="dark:bg-slate-800 dark:text-gray-200">
+											همه مناطق
+										</option>
+										{availableDistricts.map((d) => (
+											<option value={String(d)} class="dark:bg-slate-800 dark:text-gray-200">
+												منطقه {d.toLocaleString("fa-IR")}
+											</option>
+										))}
+									</select>
+									<Icon
+										name="mdi:chevron-down"
+										class="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400"
+									/>
+								</div>
+							</div>
+						)
+					}
 
 					<!-- تعداد اتاق خواب -->
 					<div>
@@ -589,7 +608,7 @@ const meta = {
 				const district = params.get("district");
 				if (district) {
 					const clean = toEnNum(district).replace(/[^\d]/g, "");
-					if (clean) this.tempFilters.district = toFaNum(clean);
+					if (clean) this.tempFilters.district = clean;
 				}
 
 				// طبقه (floor یا minFloor / maxFloor)
@@ -677,7 +696,6 @@ const meta = {
 				}
 				if (f.rooms) params.set("rooms", f.rooms);
 
-				// اگر هر دو طبقه یکی بود، از floor استفاده کن در غیر این صورت min/max
 				const minF = parseRawNum(f.minFloor);
 				const maxF = parseRawNum(f.maxFloor);
 				if (minF && maxF && minF === maxF) {
@@ -830,11 +848,6 @@ const meta = {
 				let val = event.target.value;
 				val = toEnNum(val).replace(/[^\d]/g, "");
 				this.tempFilters[field] = val ? formatWithCommasFa(val) : "";
-			},
-
-			formatDistrictInput(event) {
-				let val = toEnNum(event.target.value).replace(/[^\d]/g, "");
-				this.tempFilters.district = val ? toFaNum(val) : "";
 			},
 
 			stepValue(field, direction) {

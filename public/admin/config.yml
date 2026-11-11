@@ -3,8 +3,8 @@ backend:
   repo: amirmxc/astro-mxc-property
   branch: main
 
-site_url: https://example.com
-display_url: https://example2.com
+site_url: https://kara-code.ir
+display_url: https://kara-code.ir
 locale: fa
 
 app_title: Admin Panel by kara-code.ir

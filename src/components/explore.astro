@@ -253,12 +253,21 @@ const dicJSON = JSON.stringify(dic);
 			<div x-show="selectedPropertyType" x-collapse x-cloak>
 				<div class="mt-8 border-t border-gray-100 pt-8 text-center dark:border-slate-700">
 					<p class="mb-6 text-sm text-gray-600 sm:text-base dark:text-gray-300">
-						شما در حال جستجوی
-						<strong class="text-gray-900 dark:text-white" x-text="summaryText"></strong>
-						در شهر
-						<strong class="text-gray-900 dark:text-white" x-text="selectedCity"></strong>
-						<span x-show="selectedDistrict !== null" x-text="districtSuffix"></span>
-						هستید.
+						شما در حال جستجوی <strong
+							class="text-gray-900 dark:text-white"
+							x-text="` ${dic[selectedDiscriminant] || ''} ${dic[selectedPropertyType] || ''} `"
+						></strong> در شهر <strong class="text-gray-900 dark:text-white" x-text="selectedCity"
+						></strong>
+						<span x-show="selectedDistrict !== null" x-text="` ، منطقه ${toFa(selectedDistrict)}` "
+						></span>
+						<span x-show="selectedNeighborhood !== null" x-text="` ، ${selectedNeighborhood}   `"
+						></span>
+						<span
+							x-show="selectedFloor !== null"
+							x-text="` (طبقه ${selectedFloor === 0 ? ' همکف ' : toFa(selectedFloor)}) `"></span>
+<!-- این قسمت رو تغییر نده !-->
+
+						&nbsp; هستید. &nbsp;
 					</p>
 
 					<a

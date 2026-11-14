@@ -1,346 +1,933 @@
 ---
 // /src/components/SearchLogic.astro
 import "@/styles/blocks/search.css";
+import { Icon } from "astro-icon/components";
 ---
 
+<dialog
+	id="property-search-dialog"
+	dir="rtl"
+	aria-label="جستجوی پیشرفته املاک"
+	class="pf-search-dialog m-auto w-[96vw] max-w-6xl rounded-2xl border border-gray-200 bg-white p-0 text-right text-gray-900 shadow-2xl backdrop:bg-slate-950/70 backdrop:backdrop-blur-sm dark:border-slate-700 dark:bg-slate-900 dark:text-gray-100"
+>
+	<div class="flex max-h-[88vh] flex-col overflow-hidden">
+		<!-- هدر و نوار جستجو -->
+		<div class="border-b border-gray-100 bg-white p-4 sm:p-5 dark:border-slate-800 dark:bg-slate-900">
+			<div class="flex items-center gap-3">
+				<div class="relative flex-1">
+					<Icon
+						name="mdi:magnify"
+						class="pointer-events-none absolute top-1/2 right-3.5 h-5 w-5 -translate-y-1/2 text-gray-400"
+					/>
+					<input
+						id="pf-search-input"
+						type="search"
+						autocomplete="off"
+						placeholder="جستجو بر اساس عنوان، محله، متراژ، تعداد خواب، کد ملک یا امکانات..."
+						class="focus:border-accent focus:ring-accent/20 w-full rounded-xl border border-gray-200 bg-gray-50 py-3 pr-11 pl-10 text-sm text-gray-900 transition outline-none focus:bg-white focus:ring-4 sm:text-base dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:focus:bg-slate-800"
+					/>
+					<button
+						id="pf-clear-input"
+						type="button"
+						title="پاک کردن متن"
+						class="hidden cursor-pointer rounded-lg p-1 text-gray-400 transition hover:bg-gray-200 hover:text-gray-700 dark:hover:bg-slate-700 dark:hover:text-gray-200"
+						style="position: absolute; left: 0.65rem; top: 50%; transform: translateY(-50%);"
+					>
+						<Icon name="mdi:close-circle" class="h-5 w-5" />
+					</button>
+				</div>
+
+				<button
+					id="pf-mobile-filter-toggle"
+					type="button"
+					class="relative flex cursor-pointer items-center gap-1.5 rounded-xl border border-gray-200 bg-gray-50 px-3 py-3 text-sm font-medium text-gray-700 transition hover:bg-gray-100 lg:hidden dark:border-slate-700 dark:bg-slate-800 dark:text-gray-200"
+				>
+					<Icon name="mdi:filter-variant" class="h-5 w-5" />
+					<span class="hidden sm:inline">فیلترها</span>
+					<span
+						id="pf-mobile-filter-badge"
+						class="bg-accent hidden h-5 min-w-5 items-center justify-center rounded-full px-1 text-xs font-bold text-white"
+					>
+						۰
+					</span>
+				</button>
+
+				<button
+					id="pf-close-dialog"
+					type="button"
+					title="بستن (Esc)"
+					class="flex cursor-pointer items-center justify-center rounded-xl border border-gray-200 p-2.5 text-gray-500 transition hover:bg-gray-100 hover:text-gray-800 dark:border-slate-700 dark:text-gray-400 dark:hover:bg-slate-800 dark:hover:text-white"
+				>
+					<Icon name="mdi:close" class="h-5 w-5" />
+				</button>
+			</div>
+
+			<!-- نوار ابزار: دسترسی سریع، مرتب‌سازی و شمارنده -->
+			<div class="mt-3 flex flex-wrap items-center justify-between gap-3">
+				<div id="pf-quick-pills" class="flex flex-wrap items-center gap-1.5">
+					<button type="button" data-quick-reset class="pf-pill pf-pill-active">همه</button>
+					<button type="button" data-quick-filter="نوع معامله:فروش" class="pf-pill">فروش</button>
+					<button type="button" data-quick-filter="نوع معامله:رهن و اجاره" class="pf-pill">
+						رهن و اجاره
+					</button>
+					<button type="button" data-quick-filter="نوع ملک:آپارتمان" class="pf-pill">آپارتمان</button>
+					<button type="button" data-quick-filter="نوع ملک:ویلایی" class="pf-pill">ویلایی</button>
+					<button type="button" data-quick-filter="نوع ملک:تجاری/اداری" class="pf-pill">
+						تجاری/اداری
+					</button>
+				</div>
+
+				<div class="flex items-center gap-2">
+					<label for="pf-sort-select" class="text-xs text-gray-500 dark:text-gray-400">
+						مرتب‌سازی:
+					</label>
+					<select
+						id="pf-sort-select"
+						class="focus:border-accent cursor-pointer rounded-lg border border-gray-200 bg-gray-50 px-2.5 py-1.5 text-xs font-medium text-gray-700 outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-gray-200"
+					>
+						<option value="relevance">مرتبط‌ترین</option>
+						<option value="featured:desc">پیشنهاد ویژه</option>
+						<option value="date:desc">جدیدترین آگهی</option>
+						<option value="price:asc">ارزان‌ترین</option>
+						<option value="price:desc">گران‌ترین</option>
+						<option value="area:desc">بیشترین متراژ</option>
+					</select>
+				</div>
+			</div>
+
+			<!-- چیپ‌های فیلترهای فعال -->
+			<div id="pf-active-filters" class="mt-3 hidden flex-wrap items-center gap-2"></div>
+		</div>
+
+		<!-- بدنه دو ستونه -->
+		<div class="flex min-h-0 flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden">
+			<!-- ستون فیلترها -->
+			<aside
+				id="pf-filters-sidebar"
+				class="hidden w-full shrink-0 border-b border-gray-100 bg-gray-50/70 p-4 lg:block lg:w-72 lg:overflow-y-auto lg:border-b-0 lg:border-l dark:border-slate-800 dark:bg-slate-900/60"
+			>
+				<div class="mb-3 flex items-center justify-between">
+					<h3 class="flex items-center gap-1.5 text-sm font-bold text-gray-800 dark:text-gray-200">
+						<Icon name="mdi:tune-variant" class="text-accent h-4 w-4" />
+						فیلترهای پیشرفته
+					</h3>
+					<button
+						id="pf-reset-filters"
+						type="button"
+						class="text-accent hidden cursor-pointer text-xs font-medium hover:underline"
+					>
+						پاک کردن همه
+					</button>
+				</div>
+				<div id="pf-filters-container" class="space-y-3"></div>
+			</aside>
+
+			<!-- ستون نتایج -->
+			<main class="min-w-0 flex-1 overflow-y-auto p-4 sm:p-5">
+				<div id="pf-status-bar" class="mb-4 hidden items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+					<span id="pf-results-count"></span>
+					<span class="hidden sm:inline">میانبر کیبورد: Ctrl + K</span>
+				</div>
+
+				<!-- حالت آماده جستجو -->
+				<div id="pf-empty-state" class="py-10 text-center">
+					<div class="bg-accent/10 mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl">
+						<Icon name="mdi:home-search-outline" class="text-accent h-8 w-8" />
+					</div>
+					<h4 class="text-base font-bold text-gray-800 dark:text-gray-100">
+						ملک مورد نظر خود را پیدا کنید
+					</h4>
+					<p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+						عبارت دلخواه را بنویسید یا از فیلترهای سمت راست استفاده کنید
+					</p>
+
+					<div class="mt-5 flex flex-wrap justify-center gap-2">
+						<button type="button" data-suggest="آپارتمان پارکینگ" class="pf-suggest-chip">
+							آپارتمان پارکینگ‌دار
+						</button>
+						<button type="button" data-suggest="نوساز" class="pf-suggest-chip">نوساز</button>
+						<button type="button" data-suggest="سند" class="pf-suggest-chip">سند دار</button>
+						<button type="button" data-suggest="آسانسور" class="pf-suggest-chip">آسانسور</button>
+						<button type="button" id="pf-show-all-btn" class="pf-suggest-chip border-accent/40 text-accent">
+							نمایش همه آگهی‌ها
+						</button>
+					</div>
+				</div>
+
+				<!-- لودینگ -->
+				<div id="pf-loading-state" class="hidden py-12 text-center">
+					<div class="border-accent mx-auto h-8 w-8 animate-spin rounded-full border-2 border-t-transparent"></div>
+					<p class="mt-3 text-sm text-gray-500 dark:text-gray-400">در حال جستجو...</p>
+				</div>
+
+				<!-- لیست نتایج -->
+				<div id="pf-results-list" class="space-y-3"></div>
+
+				<!-- دکمه نمایش بیشتر -->
+				<div id="pf-load-more-wrap" class="mt-5 hidden text-center">
+					<button
+						id="pf-load-more-btn"
+						type="button"
+						class="hover:border-accent hover:text-accent cursor-pointer rounded-xl border border-gray-200 bg-white px-6 py-2.5 text-sm font-bold text-gray-700 shadow-sm transition dark:border-slate-700 dark:bg-slate-800 dark:text-gray-200"
+					>
+						نمایش آگهی‌های بیشتر
+					</button>
+				</div>
+			</main>
+		</div>
+	</div>
+</dialog>
+
 <script>
-	// ۱. تابع تبدیل ارقام فارسی و عربی به انگلیسی
-	const toEnglishDigits = (str: string) => {
+	interface PagefindResultItem {
+		id: string;
+		score: number;
+		data: () => Promise<PagefindResultData>;
+	}
+
+	interface PagefindResultData {
+		url: string;
+		excerpt: string;
+		meta: Record<string, string>;
+		filters: Record<string, string[]>;
+	}
+
+	interface PagefindSearchResponse {
+		results: PagefindResultItem[];
+		filters: Record<string, Record<string, number>>;
+		totalFilters: Record<string, Record<string, number>>;
+		unfilteredResultCount: number;
+	}
+
+	interface PagefindModule {
+		options: (opts: Record<string, unknown>) => Promise<void>;
+		init: () => Promise<void>;
+		filters: () => Promise<Record<string, Record<string, number>>>;
+		search: (
+			term: string | null,
+			opts?: Record<string, unknown>,
+		) => Promise<PagefindSearchResponse>;
+		debouncedSearch: (
+			term: string | null,
+			opts?: Record<string, unknown>,
+			debounceMs?: number,
+		) => Promise<PagefindSearchResponse | null>;
+	}
+
+	const PAGE_SIZE = 10;
+
+	const FILTER_ORDER = [
+		"نوع معامله",
+		"نوع ملک",
+		"بازه قیمت",
+		"بازه متراژ",
+		"تعداد اتاق",
+		"امکانات",
+		"استان",
+		"شهر",
+		"منطقه",
+		"محله",
+		"سن بنا",
+		"وضعیت سند",
+		"ویژگی آگهی",
+		"مشاور",
+	];
+
+	const toPersianDigits = (val: string | number): string => {
+		const digits = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
+		return String(val).replace(/[0-9]/g, (d) => digits[Number(d)] ?? d);
+	};
+
+	const toEnglishDigits = (str: string): string => {
 		if (!str) return "";
 		return str
 			.replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 1776))
 			.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632));
 	};
 
-	// ۲. فرمت کردن کوتیشن برای اعداد مستقل (Exact Match بدون نمایش به کاربر)
-	const formatSearchQuery = (str: string) => {
-		if (!str) return "";
-		let clean = toEnglishDigits(str).trim();
-		// اعداد مجزایی که داخل کوتیشن نیستند را در کوتیشن قرار می‌دهد (مثلاً ۳ -> "3" تا ۱۳۹۰ را نیاورد)
-		clean = clean.replace(/(?<!["\d])(\d+)(?!["\d])/g, '"$1"');
-		return clean;
+	const formatSearchQuery = (str: string): string => {
+		const converted = toEnglishDigits(str).trim();
+		if (!converted) return "";
+		// فقط اعداد مستقل با فاصله (یا ابتدا/انتهای متن) در کوتیشن قرار می‌گیرند
+		return converted.replace(/(^|\s)(\d+)(?=\s|$)/g, '$1"$2"');
 	};
 
-	(() => {
-		const onIdle = window.requestIdleCallback || ((cb) => setTimeout(cb, 1));
-		onIdle(async () => {
-			await import("@pagefind/component-ui");
+	const escapeHtml = (str: string): string =>
+		str
+			.replace(/&/g, "&amp;")
+			.replace(/</g, "&lt;")
+			.replace(/>/g, "&gt;")
+			.replace(/"/g, "&quot;")
+			.replace(/'/g, "&#39;");
 
-			const setupAdvancedSearch = () => {
-				const modal = document.querySelector("pagefind-modal");
-				if (!modal) return;
-				const root = modal.shadowRoot || modal;
+	let pagefindInstance: PagefindModule | null = null;
+	let pagefindInitPromise: Promise<PagefindModule | null> | null = null;
 
-				const win = window as any;
+	async function loadPagefind(): Promise<PagefindModule | null> {
+		if (pagefindInstance) return pagefindInstance;
+		if (pagefindInitPromise) return pagefindInitPromise;
 
-				// تنظیم طول گزیده متن برای نمایش حداکثری مشخصات ملک
-				const checkPagefindInterval = setInterval(async () => {
-					if (win.pagefind) {
-						clearInterval(checkPagefindInterval);
-						try {
-							await win.pagefind.options({ excerptLength: 5000 });
-						} catch (e) {
-							console.error(e);
-						}
-					}
-				}, 100);
-
-				const observer = new MutationObserver(() => {
-					// الف) تنظیم هوشمند فیلد جستجو (تبدیل اعداد و Exact Match)
-					const input = root.querySelector(
-						"input[type='text'], input[type='search']",
-					) as HTMLInputElement;
-
-					if (input && !input.dataset.exactBound) {
-						input.dataset.exactBound = "true";
-
-						const originalDescriptor = Object.getOwnPropertyDescriptor(
-							HTMLInputElement.prototype,
-							"value",
-						);
-
-						Object.defineProperty(input, "value", {
-							get() {
-								const realValue = originalDescriptor?.get?.call(this) || "";
-								return formatSearchQuery(realValue);
-							},
-							set(val) {
-								originalDescriptor?.set?.call(this, val);
-							},
-						});
-
-						// تبدیل زنده اعداد فارسی تایپ‌شده در کادر به انگلیسی
-						input.addEventListener("input", () => {
-							const current = originalDescriptor?.get?.call(input) || "";
-							const converted = toEnglishDigits(current);
-							if (converted !== current) {
-								originalDescriptor?.set?.call(input, converted);
-							}
-						});
-					}
-
-					// ب) نمایش بلادرنگ نتایج با تغییر چک‌باکس‌های فیلتر
-					if (!root.querySelector(".pagefind-ui")?.hasAttribute("data-filter-sync")) {
-						const uiContainer = root.querySelector(".pagefind-ui");
-						if (uiContainer) {
-							uiContainer.setAttribute("data-filter-sync", "true");
-							uiContainer.addEventListener("change", (e) => {
-								const target = e.target as HTMLElement;
-								if (target && target.matches('input[type="checkbox"]')) {
-									const drawer = root.querySelector<HTMLElement>(".pagefind-ui__drawer");
-									if (drawer) {
-										drawer.setAttribute("aria-hidden", "false");
-									}
-								}
-							});
-						}
-					}
-
-					// ج) تزریق استایل‌های ساختار دو ستونه، نمایش عکس و بهینه‌سازی تم به درون Shadow DOM
-					if (!root.querySelector("#custom-shadow-style")) {
-						const style = document.createElement("style");
-						style.id = "custom-shadow-style";
-						style.textContent = `
-							:host {
-								--pagefind-ui-direction: rtl;
-								direction: rtl !important;
-								--pagefind-ui-image-width: 140px !important;
-							}
-							dialog.pf-modal,
-							.pf-modal-dialog,
-							dialog {
-								max-width: 1200px !important;
-								width: 96vw !important;
-								border-radius: 1rem !important;
-								padding: 1.5rem !important;
-								direction: rtl !important;
-							}
-							.pagefind-ui__search-input {
-								min-height: 3.75rem !important;
-								font-size: 1.15rem !important;
-								padding: 0.85rem 1.25rem !important;
-								border-radius: 0.85rem !important;
-								width: 100% !important;
-							}
-							/* باز بودن مداوم دراور */
-							.pagefind-ui__drawer {
-								display: flex !important;
-								flex-direction: column !important;
-								gap: 1.5rem !important;
-								margin-top: 1.5rem !important;
-							}
-							/* ساختار دو ستونه دسکتاپ: فیلترها در راست، نتایج در چپ */
-							@media (min-width: 768px) {
-								.pagefind-ui__drawer {
-									flex-direction: row !important;
-									align-items: flex-start !important;
-									gap: 2rem !important;
-								}
-								.pagefind-ui__filter-panel,
-								.pagefind-ui__filters {
-									width: 290px !important;
-									min-width: 270px !important;
-									max-width: 320px !important;
-									flex-shrink: 0 !important;
-									position: sticky !important;
-									top: 0.5rem !important;
-									max-height: 75vh !important;
-									overflow-y: auto !important;
-								}
-								.pagefind-ui__results-area {
-									flex: 1 1 0% !important;
-									min-width: 0 !important;
-								}
-							}
-							.pagefind-ui__filter-panel,
-							.pagefind-ui__filters {
-								background: #f8fafc;
-								border: 1px solid #e2e8f0;
-								border-radius: 0.85rem;
-								padding: 1.25rem;
-							}
-							:host-context(.dark) .pagefind-ui__filter-panel,
-							:host-context(.dark) .pagefind-ui__filters {
-								background: #18181b;
-								border-color: #27272a;
-							}
-							/* مخفی بودن بخش نتایج تا زمانی که جستجو یا فیلتری اعمال نشده */
-							.pagefind-ui__results-area:empty {
-								display: none !important;
-							}
-
-							/* کانتینر هر آیتم ملک پیدا شده */
-							.pagefind-ui__result {
-								padding: 1.25rem !important;
-								margin-bottom: 1rem !important;
-								border-radius: 0.85rem !important;
-								border: 1px solid #e2e8f0 !important;
-								display: flex !important;
-								flex-direction: row !important;
-								align-items: flex-start !important;
-								gap: 1.25rem !important;
-							}
-							:host-context(.dark) .pagefind-ui__result {
-								border-color: #27272a !important;
-								background-color: #141416 !important;
-							}
-
-							/* قاب تصویر ملک */
-							.pagefind-ui__result-thumb {
-								display: block !important;
-								width: 130px !important;
-								min-width: 130px !important;
-								max-width: 130px !important;
-								height: 105px !important;
-								border-radius: 0.65rem !important;
-								overflow: hidden !important;
-								flex-shrink: 0 !important;
-								background-color: #e2e8f0;
-								border: 1px solid #cbd5e1;
-							}
-							:host-context(.dark) .pagefind-ui__result-thumb {
-								background-color: #27272a;
-								border-color: #3f3f46;
-							}
-
-							/* تصویر داخل قاب */
-							.pagefind-ui__result-image {
-								display: block !important;
-								width: 100% !important;
-								height: 100% !important;
-								object-fit: cover !important;
-							}
-
-							/* بخش مشخصات و متن */
-							.pagefind-ui__result-inner {
-								flex: 1 1 0% !important;
-								min-width: 0 !important;
-							}
-
-							@media (max-width: 640px) {
-								.pagefind-ui__result {
-									flex-direction: column !important;
-								}
-								.pagefind-ui__result-thumb {
-									width: 100% !important;
-									max-width: 100% !important;
-									height: 175px !important;
-								}
-							}
-
-							/* عدم قیچی شدن متن آگهی */
-							.pagefind-ui__result-excerpt {
-								display: block !important;
-								-webkit-line-clamp: unset !important;
-								line-clamp: unset !important;
-								overflow: visible !important;
-								white-space: normal !important;
-								max-height: none !important;
-								font-size: 1rem !important;
-								line-height: 2 !important;
-								margin-top: 0.75rem !important;
-							}
-						`;
-						root.appendChild(style);
-					}
+		pagefindInitPromise = (async () => {
+			try {
+				const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+				const pfPath = `${base}/pagefind/pagefind.js`;
+				const pf = (await import(/* @vite-ignore */ pfPath)) as PagefindModule;
+				await pf.options({
+					basePath: `${base}/pagefind/`,
+					excerptLength: 28,
 				});
-
-				observer.observe(root, { childList: true, subtree: true });
-			};
-
-			setupAdvancedSearch();
-			document.addEventListener("astro:page-load", setupAdvancedSearch);
-		});
-	})();
-</script>
-
-<!-- ! فعال‌سازی صریح نمایش عکس‌ها در پیکربندی Pagefind -->
-<pagefind-config
-	baseUrl={`${import.meta.env.BASE_URL}`}
-	bundle-path={`${import.meta.env.BASE_URL.replace(/\/$/, "")}/pagefind/`}
-	show-images="true"></pagefind-config>
-
-<!-- دکمه مخفی پیش‌فرض پیج‌فایند -->
-<div dir="rtl" style="display: none;">
-	<pagefind-modal-trigger id="search" hide-shortcut compact></pagefind-modal-trigger>
-</div>
-
-<!-- ! فعال‌سازی هم‌زمان نمایش فیلترها و تصاویر -->
-<pagefind-modal show-filters="true" show-images="true"></pagefind-modal>
-
-<!-- اسکریپت اتصال دکمه‌های کاستوم به مودال و فوکوس خودکار روی اینپوت -->
-<script>
-	document.addEventListener("click", (e) => {
-		const target = e.target as HTMLElement;
-		const customBtn = target.closest(".custom-search-btn");
-
-		if (customBtn) {
-			e.preventDefault();
-
-			const pfTrigger = document.querySelector("pagefind-modal-trigger");
-			if (pfTrigger) {
-				const internalBtn =
-					pfTrigger.shadowRoot?.querySelector("button") || pfTrigger.querySelector("button");
-				if (internalBtn) {
-					(internalBtn as HTMLElement).click();
-				} else {
-					(pfTrigger as HTMLElement).click();
-				}
-
-				// فوکوس خودکار روی اینپوت بعد از باز شدن مودال
-				const focusInput = () => {
-					const modal = document.querySelector("pagefind-modal");
-					if (!modal) return;
-					const root = modal.shadowRoot || modal;
-					const input = root.querySelector(
-						"input[type='text'], input[type='search']",
-					) as HTMLInputElement;
-					input?.focus();
-				};
-
-				setTimeout(focusInput, 50);
-				setTimeout(focusInput, 150);
-				setTimeout(focusInput, 300);
+				await pf.init();
+				pagefindInstance = pf;
+				return pf;
+			} catch (err) {
+				console.warn("Pagefind index not available yet:", err);
+				return null;
 			}
-		}
-	});
+		})();
 
-	// فعال‌سازی باز شدن مودال جستجو با کلید میانبر Ctrl + K یا Cmd + K
-	window.addEventListener("keydown", (e) => {
-		if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-			e.preventDefault();
-			const btn = document.querySelector<HTMLElement>(".custom-search-btn");
-			btn?.click();
+		return pagefindInitPromise;
+	}
+
+	function initSearchUI() {
+		const dialog = document.getElementById("property-search-dialog") as HTMLDialogElement | null;
+		if (!dialog || dialog.dataset.bound === "true") return;
+		dialog.dataset.bound = "true";
+
+		const input = document.getElementById("pf-search-input") as HTMLInputElement;
+		const clearInputBtn = document.getElementById("pf-clear-input") as HTMLButtonElement;
+		const closeBtn = document.getElementById("pf-close-dialog") as HTMLButtonElement;
+		const mobileFilterToggle = document.getElementById(
+			"pf-mobile-filter-toggle",
+		) as HTMLButtonElement;
+		const mobileFilterBadge = document.getElementById("pf-mobile-filter-badge") as HTMLSpanElement;
+		const filtersSidebar = document.getElementById("pf-filters-sidebar") as HTMLElement;
+		const filtersContainer = document.getElementById("pf-filters-container") as HTMLElement;
+		const resetFiltersBtn = document.getElementById("pf-reset-filters") as HTMLButtonElement;
+		const activeFiltersEl = document.getElementById("pf-active-filters") as HTMLElement;
+		const sortSelect = document.getElementById("pf-sort-select") as HTMLSelectElement;
+		const statusBar = document.getElementById("pf-status-bar") as HTMLElement;
+		const resultsCountEl = document.getElementById("pf-results-count") as HTMLElement;
+		const emptyState = document.getElementById("pf-empty-state") as HTMLElement;
+		const loadingState = document.getElementById("pf-loading-state") as HTMLElement;
+		const resultsList = document.getElementById("pf-results-list") as HTMLElement;
+		const loadMoreWrap = document.getElementById("pf-load-more-wrap") as HTMLElement;
+		const loadMoreBtn = document.getElementById("pf-load-more-btn") as HTMLButtonElement;
+		const quickPillsWrap = document.getElementById("pf-quick-pills") as HTMLElement;
+		const showAllBtn = document.getElementById("pf-show-all-btn") as HTMLButtonElement;
+
+		// وضعیت جستجو
+		const selectedFilters: Record<string, Set<string>> = {};
+		let allFiltersCatalog: Record<string, Record<string, number>> = {};
+		let currentResults: PagefindResultItem[] = [];
+		let renderedCount = 0;
+		let forceShowAll = false;
+		let searchSequence = 0;
+
+		const getSelectedFiltersCount = () =>
+			Object.values(selectedFilters).reduce((acc, set) => acc + set.size, 0);
+
+		const buildPagefindFiltersPayload = () => {
+			const payload: Record<string, unknown> = {};
+			for (const [key, values] of Object.entries(selectedFilters)) {
+				if (values.size === 0) continue;
+				const arr = Array.from(values);
+				// برای امکانات، همه گزینه‌های انتخاب‌شده باید هم‌زمان وجود داشته باشند
+				payload[key] = key === "امکانات" && arr.length > 1 ? { all: arr } : arr;
+			}
+			return payload;
+		};
+
+		const buildSortPayload = (): Record<string, "asc" | "desc"> | undefined => {
+			const val = sortSelect.value;
+			if (!val || val === "relevance") return undefined;
+			const [field, dir] = val.split(":");
+			if (!field || (dir !== "asc" && dir !== "desc")) return undefined;
+			return { [field]: dir };
+		};
+
+		const syncQuickPills = () => {
+			quickPillsWrap.querySelectorAll<HTMLButtonElement>("button").forEach((btn) => {
+				if (btn.hasAttribute("data-quick-reset")) {
+					const active = getSelectedFiltersCount() === 0;
+					btn.classList.toggle("pf-pill-active", active);
+					return;
+				}
+				const raw = btn.getAttribute("data-quick-filter") || "";
+				const [group, val] = raw.split(":");
+				const isSelected = Boolean(group && val && selectedFilters[group]?.has(val));
+				btn.classList.toggle("pf-pill-active", isSelected);
+			});
+		};
+
+		const renderActiveFilterChips = () => {
+			const count = getSelectedFiltersCount();
+			resetFiltersBtn.classList.toggle("hidden", count === 0);
+
+			if (count > 0) {
+				mobileFilterBadge.textContent = toPersianDigits(count);
+				mobileFilterBadge.classList.remove("hidden");
+				mobileFilterBadge.classList.add("inline-flex");
+			} else {
+				mobileFilterBadge.classList.add("hidden");
+				mobileFilterBadge.classList.remove("inline-flex");
+			}
+
+			if (count === 0) {
+				activeFiltersEl.innerHTML = "";
+				activeFiltersEl.classList.add("hidden");
+				activeFiltersEl.classList.remove("flex");
+				return;
+			}
+
+			const chips: string[] = [];
+			for (const [group, set] of Object.entries(selectedFilters)) {
+				for (const value of set) {
+					chips.push(`
+						<button
+							type="button"
+							data-remove-group="${escapeHtml(group)}"
+							data-remove-value="${escapeHtml(value)}"
+							class="bg-accent/10 text-accent hover:bg-accent/20 inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition"
+						>
+							<span>${escapeHtml(group)}: <strong>${escapeHtml(value)}</strong></span>
+							<span aria-hidden="true">×</span>
+						</button>
+					`);
+				}
+			}
+
+			activeFiltersEl.innerHTML = chips.join("");
+			activeFiltersEl.classList.remove("hidden");
+			activeFiltersEl.classList.add("flex");
+		};
+
+		const renderFiltersPanel = (dynamicCounts?: Record<string, Record<string, number>>) => {
+			const source = allFiltersCatalog;
+			const keys = Object.keys(source).sort((a, b) => {
+				const ia = FILTER_ORDER.indexOf(a);
+				const ib = FILTER_ORDER.indexOf(b);
+				if (ia === -1 && ib === -1) return a.localeCompare(b, "fa");
+				if (ia === -1) return 1;
+				if (ib === -1) return -1;
+				return ia - ib;
+			});
+
+			if (keys.length === 0) {
+				filtersContainer.innerHTML =
+					'<p class="text-xs text-gray-500 dark:text-gray-400">فیلتری یافت نشد.</p>';
+				return;
+			}
+
+			filtersContainer.innerHTML = keys
+				.map((group, idx) => {
+					const optionsObj = source[group] || {};
+					const entries = Object.entries(optionsObj);
+					if (entries.length === 0) return "";
+					const isOpen = idx < 4 || (selectedFilters[group]?.size ?? 0) > 0;
+
+					const itemsHtml = entries
+						.map(([val, totalCount]) => {
+							const count = dynamicCounts?.[group]?.[val] ?? totalCount;
+							const checked = selectedFilters[group]?.has(val) ?? false;
+							const disabled = count === 0 && !checked;
+
+							return `
+								<label class="flex cursor-pointer items-center justify-between gap-2 rounded-lg px-2 py-1 text-xs transition hover:bg-gray-100 dark:hover:bg-slate-800 ${
+									disabled ? "opacity-45" : ""
+								}">
+									<span class="flex min-w-0 items-center gap-2">
+										<input
+											type="checkbox"
+											data-filter-group="${escapeHtml(group)}"
+											data-filter-value="${escapeHtml(val)}"
+											${checked ? "checked" : ""}
+											class="accent-accent h-3.5 w-3.5 shrink-0 rounded border-gray-300"
+										/>
+										<span class="truncate text-gray-700 dark:text-gray-200">${escapeHtml(val)}</span>
+									</span>
+									<span class="shrink-0 rounded bg-gray-200/70 px-1.5 py-0.5 font-mono text-[11px] text-gray-600 dark:bg-slate-800 dark:text-gray-400">
+										${toPersianDigits(count)}
+									</span>
+								</label>
+							`;
+						})
+						.join("");
+
+					return `
+						<details ${isOpen ? "open" : ""} class="rounded-xl border border-gray-200/80 bg-white p-2.5 dark:border-slate-800 dark:bg-slate-900">
+							<summary class="flex cursor-pointer list-none items-center justify-between text-xs font-bold text-gray-800 dark:text-gray-200">
+								<span>${escapeHtml(group)}</span>
+								<span class="text-gray-400">▾</span>
+							</summary>
+							<div class="mt-2 max-h-48 space-y-1 overflow-y-auto pr-0.5">
+								${itemsHtml}
+							</div>
+						</details>
+					`;
+				})
+				.join("");
+		};
+
+		const buildResultCardHtml = (data: PagefindResultData): string => {
+			const m = data.meta || {};
+			const title = escapeHtml(m.title || "آگهی ملک");
+			const url = escapeHtml(data.url || "#");
+			const price = m.price ? escapeHtml(m.price) : "";
+			const location = m.location ? escapeHtml(m.location) : "";
+			const category = m.category ? escapeHtml(m.category) : "";
+			const code = m.code ? escapeHtml(m.code) : "";
+			const area = m.area ? escapeHtml(m.area) : "";
+			const rooms = m.rooms ? escapeHtml(m.rooms) : "";
+			const floor = m.floor ? escapeHtml(m.floor) : "";
+			const yearBuilt = m.yearBuilt ? escapeHtml(m.yearBuilt) : "";
+			const agent = m.agent ? escapeHtml(m.agent) : "";
+			const pinned = m.pinned ? escapeHtml(m.pinned) : "";
+			const imageSrc = m.image ? escapeHtml(m.image) : "";
+			const imageAlt = escapeHtml(m.image_alt || m.title || "تصویر ملک");
+
+			const specPills = [
+				area ? `<span class="pf-spec-pill">${area}</span>` : "",
+				rooms ? `<span class="pf-spec-pill">${rooms}</span>` : "",
+				floor ? `<span class="pf-spec-pill">${floor}</span>` : "",
+				yearBuilt ? `<span class="pf-spec-pill">ساخت ${yearBuilt}</span>` : "",
+			]
+				.filter(Boolean)
+				.join("");
+
+			return `
+				<a
+					href="${url}"
+					class="group hover:border-accent/60 flex flex-col gap-4 rounded-2xl border border-gray-200 bg-white p-3.5 shadow-xs transition hover:shadow-md sm:flex-row dark:border-slate-800 dark:bg-slate-800/70"
+				>
+					${
+						imageSrc
+							? `<div class="relative h-44 w-full shrink-0 overflow-hidden rounded-xl bg-gray-100 sm:h-32 sm:w-40 dark:bg-slate-800">
+									<img
+										src="${imageSrc}"
+										alt="${imageAlt}"
+										loading="lazy"
+										class="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+									/>
+									${
+										pinned
+											? `<span class="bg-accent absolute top-2 right-2 rounded-md px-2 py-0.5 text-[11px] font-bold text-white shadow">${pinned}</span>`
+											: ""
+									}
+								</div>`
+							: ""
+					}
+					<div class="min-w-0 flex-1">
+						<div class="flex flex-wrap items-center justify-between gap-2">
+							<div class="flex flex-wrap items-center gap-1.5">
+								${
+									category
+										? `<span class="bg-accent/10 text-accent rounded-full px-2.5 py-0.5 text-[11px] font-bold">${category}</span>`
+										: ""
+								}
+								${
+									!imageSrc && pinned
+										? `<span class="bg-accent rounded-full px-2 py-0.5 text-[11px] font-bold text-white">${pinned}</span>`
+										: ""
+								}
+								${
+									code
+										? `<span class="rounded bg-gray-100 px-2 py-0.5 font-mono text-[11px] text-gray-600 dark:bg-slate-700 dark:text-gray-300">کد: ${code}</span>`
+										: ""
+								}
+							</div>
+							${
+								price
+									? `<span class="text-accent text-sm font-extrabold">${price}</span>`
+									: ""
+							}
+						</div>
+
+						<h3 class="group-hover:text-accent mt-2 line-clamp-1 text-base font-bold text-gray-900 transition dark:text-white">
+							${title}
+						</h3>
+
+						${
+							location
+								? `<p class="mt-1 text-xs text-gray-500 dark:text-gray-400">📍 ${location}</p>`
+								: ""
+						}
+
+						${
+							specPills
+								? `<div class="mt-2 flex flex-wrap gap-1.5">${specPills}</div>`
+								: ""
+						}
+
+						${
+							data.excerpt
+								? `<p class="pf-excerpt mt-2 line-clamp-2 text-xs leading-6 text-gray-600 dark:text-gray-300">${data.excerpt}</p>`
+								: ""
+						}
+
+						${
+							agent
+								? `<p class="mt-2 text-[11px] text-gray-500 dark:text-gray-400">مشاور: ${agent}</p>`
+								: ""
+						}
+					</div>
+				</a>
+			`;
+		};
+
+		const renderMoreResults = async (append = false) => {
+			if (!append) {
+				resultsList.innerHTML = "";
+				renderedCount = 0;
+			}
+
+			const slice = currentResults.slice(renderedCount, renderedCount + PAGE_SIZE);
+			if (slice.length === 0 && !append) {
+				resultsList.innerHTML = `
+					<div class="rounded-2xl border border-dashed border-gray-200 py-10 text-center dark:border-slate-700">
+						<p class="text-sm font-bold text-gray-700 dark:text-gray-200">ملکی با این مشخصات پیدا نشد</p>
+						<p class="mt-1 text-xs text-gray-500 dark:text-gray-400">کلمه جستجو را تغییر دهید یا برخی از فیلترها را بردارید.</p>
+					</div>
+				`;
+				loadMoreWrap.classList.add("hidden");
+				return;
+			}
+
+			const itemsData = await Promise.all(slice.map((item) => item.data()));
+			const html = itemsData.map(buildResultCardHtml).join("");
+			resultsList.insertAdjacentHTML("beforeend", html);
+			renderedCount += slice.length;
+
+			const remaining = currentResults.length - renderedCount;
+			if (remaining > 0) {
+				loadMoreBtn.textContent = `نمایش ${toPersianDigits(Math.min(PAGE_SIZE, remaining))} آگهی دیگر (باقیمانده: ${toPersianDigits(remaining)})`;
+				loadMoreWrap.classList.remove("hidden");
+			} else {
+				loadMoreWrap.classList.add("hidden");
+			}
+		};
+
+		const executeSearch = async (immediate = false) => {
+			const rawQuery = input.value;
+			const formattedQuery = formatSearchQuery(rawQuery);
+			const activeFilterCount = getSelectedFiltersCount();
+			const hasSort = sortSelect.value !== "relevance";
+
+			clearInputBtn.classList.toggle("hidden", rawQuery.length === 0);
+			renderActiveFilterChips();
+			syncQuickPills();
+
+			// اگر هیچ متنی تایپ نشده، فیلتری فعال نیست و نمایش همه هم زده نشده: نمایش حالت آماده
+			if (!formattedQuery && activeFilterCount === 0 && !forceShowAll && !hasSort) {
+				currentResults = [];
+				resultsList.innerHTML = "";
+				loadMoreWrap.classList.add("hidden");
+				statusBar.classList.add("hidden");
+				statusBar.classList.remove("flex");
+				loadingState.classList.add("hidden");
+				emptyState.classList.remove("hidden");
+				renderFiltersPanel();
+				return;
+			}
+
+			emptyState.classList.add("hidden");
+			loadingState.classList.remove("hidden");
+
+			const pf = await loadPagefind();
+			if (!pf) {
+				loadingState.classList.add("hidden");
+				resultsList.innerHTML = `
+					<div class="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-center text-sm text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-300">
+						ایندکس جستجو هنوز ساخته نشده است. در محیط توسعه ابتدا یک بار دستور <code class="font-mono font-bold">pnpm build</code> را اجرا کنید.
+					</div>
+				`;
+				return;
+			}
+
+			const seq = ++searchSequence;
+			const searchTerm = formattedQuery || null;
+			const searchOpts: Record<string, unknown> = {
+				filters: buildPagefindFiltersPayload(),
+			};
+			const sortPayload = buildSortPayload();
+			if (sortPayload) searchOpts.sort = sortPayload;
+
+			const response = immediate
+				? await pf.search(searchTerm, searchOpts)
+				: await pf.debouncedSearch(searchTerm, searchOpts, 160);
+
+			if (!response || seq !== searchSequence) return;
+
+			loadingState.classList.add("hidden");
+			currentResults = response.results;
+
+			resultsCountEl.textContent = `${toPersianDigits(response.results.length)} آگهی یافت شد`;
+			statusBar.classList.remove("hidden");
+			statusBar.classList.add("flex");
+
+			renderFiltersPanel(response.filters);
+			await renderMoreResults(false);
+		};
+
+		const openModal = async () => {
+			if (dialog.open) return;
+			dialog.showModal();
+			document.body.style.overflow = "hidden";
+			setTimeout(() => input.focus(), 50);
+
+			const pf = await loadPagefind();
+			if (pf && Object.keys(allFiltersCatalog).length === 0) {
+				allFiltersCatalog = await pf.filters();
+				renderFiltersPanel();
+			}
+		};
+
+		const closeModal = () => {
+			if (dialog.open) dialog.close();
+		};
+
+		dialog.addEventListener("close", () => {
+			document.body.style.overflow = "";
+		});
+
+		// بستن با کلیک روی پس‌زمینه مودال
+		dialog.addEventListener("click", (e) => {
+			if (e.target === dialog) closeModal();
+		});
+
+		closeBtn.addEventListener("click", closeModal);
+
+		input.addEventListener("input", () => {
+			forceShowAll = false;
+			void executeSearch(false);
+		});
+
+		clearInputBtn.addEventListener("click", () => {
+			input.value = "";
+			forceShowAll = false;
+			input.focus();
+			void executeSearch(true);
+		});
+
+		sortSelect.addEventListener("change", () => {
+			void executeSearch(true);
+		});
+
+		loadMoreBtn.addEventListener("click", () => {
+			void renderMoreResults(true);
+		});
+
+		showAllBtn.addEventListener("click", () => {
+			forceShowAll = true;
+			void executeSearch(true);
+		});
+
+		// پیشنهادهای سریع
+		emptyState.querySelectorAll<HTMLButtonElement>("[data-suggest]").forEach((btn) => {
+			btn.addEventListener("click", () => {
+				input.value = btn.getAttribute("data-suggest") || "";
+				void executeSearch(true);
+			});
+		});
+
+		// تغییر چک‌باکس‌های سایدبار فیلتر
+		filtersContainer.addEventListener("change", (e) => {
+			const target = e.target as HTMLInputElement;
+			if (!target || target.type !== "checkbox") return;
+			const group = target.getAttribute("data-filter-group");
+			const val = target.getAttribute("data-filter-value");
+			if (!group || !val) return;
+
+			if (!selectedFilters[group]) selectedFilters[group] = new Set();
+			if (target.checked) selectedFilters[group].add(val);
+			else selectedFilters[group].delete(val);
+
+			void executeSearch(true);
+		});
+
+		// حذف تکی چیپ فیلتر
+		activeFiltersEl.addEventListener("click", (e) => {
+			const btn = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-remove-group]");
+			if (!btn) return;
+			const group = btn.getAttribute("data-remove-group");
+			const val = btn.getAttribute("data-remove-value");
+			if (group && val) {
+				selectedFilters[group]?.delete(val);
+				void executeSearch(true);
+			}
+		});
+
+		// پاک کردن تمام فیلترها
+		resetFiltersBtn.addEventListener("click", () => {
+			for (const key of Object.keys(selectedFilters)) {
+				selectedFilters[key].clear();
+			}
+			void executeSearch(true);
+		});
+
+		// دکمه‌های فیلتر سریع بالای مودال
+		quickPillsWrap.addEventListener("click", (e) => {
+			const btn = (e.target as HTMLElement).closest<HTMLButtonElement>("button");
+			if (!btn) return;
+
+			if (btn.hasAttribute("data-quick-reset")) {
+				for (const key of Object.keys(selectedFilters)) {
+					selectedFilters[key].clear();
+				}
+				forceShowAll = true;
+				void executeSearch(true);
+				return;
+			}
+
+			const raw = btn.getAttribute("data-quick-filter");
+			if (!raw) return;
+			const [group, val] = raw.split(":");
+			if (!group || !val) return;
+
+			if (!selectedFilters[group]) selectedFilters[group] = new Set();
+			if (selectedFilters[group].has(val)) {
+				selectedFilters[group].delete(val);
+			} else {
+				selectedFilters[group].clear();
+				selectedFilters[group].add(val);
+			}
+			void executeSearch(true);
+		});
+
+		// نمایش/مخفی فیلترها در موبایل
+		mobileFilterToggle.addEventListener("click", () => {
+			filtersSidebar.classList.toggle("hidden");
+		});
+
+		// اتصال به دکمه‌های جستجوی سایت (.custom-search-btn)
+		if (document.documentElement.dataset.pfSearchGlobalBound !== "true") {
+			document.documentElement.dataset.pfSearchGlobalBound = "true";
+
+			document.addEventListener("click", (e) => {
+				const target = e.target as HTMLElement;
+				if (target.closest(".custom-search-btn")) {
+					e.preventDefault();
+					const activeDialog = document.getElementById(
+						"property-search-dialog",
+					) as HTMLDialogElement | null;
+					activeDialog?.dispatchEvent(new CustomEvent("pf:open"));
+				}
+			});
+
+			window.addEventListener("keydown", (e) => {
+				if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+					e.preventDefault();
+					const activeDialog = document.getElementById(
+						"property-search-dialog",
+					) as HTMLDialogElement | null;
+					if (activeDialog?.open) activeDialog.close();
+					else activeDialog?.dispatchEvent(new CustomEvent("pf:open"));
+				}
+			});
 		}
-	});
+
+		dialog.addEventListener("pf:open", () => {
+			void openModal();
+		});
+	}
+
+	initSearchUI();
+	document.addEventListener("astro:page-load", initSearchUI);
 </script>
 
 <style is:global>
-	:root {
-		--pagefind-ui-scale: 1.05;
-		--pagefind-ui-max-width: 1200px !important;
+	.pf-search-dialog[open] {
+		display: block;
+		animation: pfFadeIn 0.18s ease-out;
 	}
 
-	dialog.pf-modal {
-		max-width: 1200px !important;
-		width: 96vw !important;
-		direction: rtl !important;
+	@keyframes pfFadeIn {
+		from {
+			opacity: 0;
+			transform: translateY(-8px) scale(0.99);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0) scale(1);
+		}
 	}
 
-	/* هایلایت زرد رنگ کلمات و اعداد پیدا شده */
-	.pagefind-ui mark,
-	pagefind-modal mark {
-		background-color: #fef08a !important;
-		color: #854d0e !important;
-		font-weight: 900 !important;
-		padding: 0.15rem 0.35rem !important;
-		border-radius: 0.25rem !important;
-		box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+	.pf-pill {
+		cursor: pointer;
+		border-radius: 9999px;
+		border: 1px solid #e2e8f0;
+		background: #f8fafc;
+		padding: 0.3rem 0.75rem;
+		font-size: 0.75rem;
+		font-weight: 600;
+		color: #475569;
+		transition: all 0.15s ease;
 	}
 
-	.dark .pagefind-ui mark,
-	.dark pagefind-modal mark {
-		background-color: #ca8a04 !important;
+	.pf-pill:hover {
+		border-color: var(--color-accent, #2563eb);
+		color: var(--color-accent, #2563eb);
+	}
+
+	.pf-pill-active {
+		border-color: var(--color-accent, #2563eb);
+		background: var(--color-accent, #2563eb);
 		color: #ffffff !important;
+	}
+
+	.dark .pf-pill {
+		border-color: #334155;
+		background: #1e293b;
+		color: #cbd5e1;
+	}
+
+	.pf-suggest-chip {
+		cursor: pointer;
+		border-radius: 0.75rem;
+		border: 1px solid #e2e8f0;
+		background: #f8fafc;
+		padding: 0.45rem 0.9rem;
+		font-size: 0.78rem;
+		font-weight: 600;
+		color: #334155;
+		transition: all 0.15s ease;
+	}
+
+	.pf-suggest-chip:hover {
+		border-color: var(--color-accent, #2563eb);
+		color: var(--color-accent, #2563eb);
+	}
+
+	.dark .pf-suggest-chip {
+		border-color: #334155;
+		background: #1e293b;
+		color: #e2e8f0;
+	}
+
+	.pf-spec-pill {
+		border-radius: 0.5rem;
+		background: #f1f5f9;
+		padding: 0.15rem 0.55rem;
+		font-size: 0.72rem;
+		font-weight: 600;
+		color: #334155;
+	}
+
+	.dark .pf-spec-pill {
+		background: #334155;
+		color: #e2e8f0;
+	}
+
+	/* هایلایت کلمات پیداشده توسط Pagefind */
+	.pf-excerpt mark {
+		background-color: #fef08a;
+		color: #854d0e;
+		font-weight: 800;
+		padding: 0.05rem 0.3rem;
+		border-radius: 0.25rem;
+	}
+
+	.dark .pf-excerpt mark {
+		background-color: #ca8a04;
+		color: #ffffff;
 	}
 </style>

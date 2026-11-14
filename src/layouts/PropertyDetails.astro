@@ -4,11 +4,12 @@ import { Icon } from "astro-icon/components";
 import type { CollectionEntry } from "astro:content";
 import BaseLayout from "./Base.astro";
 import Slider from "@/components/Slider.astro";
+import PropertyPagefind from "@/components/PropertyPagefind.astro";
 import { siteUrl } from "@/data/settings";
 import infoData from "../../data/info.json";
 import agentsData from "../../data/agents.json";
 import { toPersianDigits, formatPersianPrice } from "@/utils/numbers";
-import { getPropertyTypeLabel, getDealTypeLabel } from "@/utils/property";
+import { getPropertyTypeLabel, getDealTypeLabel, isPublished } from "@/utils/property";
 
 interface Props {
 	property: CollectionEntry<"properties">;
@@ -29,6 +30,9 @@ const toPersianDate = (date: Date) => {
 
 const propertyTypeLabel = getPropertyTypeLabel(data.propertyType);
 const dealTypeLabel = getDealTypeLabel(data.deal.discriminant);
+
+//! بررسی شرایط ایندکس شدن در موتور جستجوی Pagefind (موجود بودن ملک + فعال بودن indexInSearch)
+const shouldIndexInPagefind = data.indexInSearch !== false && isPublished(property);
 
 // ۲. پردازش تصاویر و تبدیل قطعی تمامی لینک‌های لایت‌باکس و نمایش به فرمت WebP
 const hasImages = Array.isArray(data.images) && data.images.length > 0;
@@ -51,6 +55,17 @@ const processedImages = hasImages
 			}),
 		)
 	: [];
+
+// تصویر بندانگشتی سبک و بهینه برای کارت نتایج جستجوی Pagefind
+const pagefindThumb =
+	shouldIndexInPagefind && hasImages
+		? await getImage({
+				src: data.images[0].src,
+				width: 480,
+				format: "webp",
+				quality: 75,
+			})
+		: null;
 
 // ! استخراج امن آدرس تصویر
 const socialImage =
@@ -245,51 +260,18 @@ const directChatButtons = [
 ---
 
 <BaseLayout meta={{ title, description, ogImage: socialImage, noindex }}>
-	<div data-pagefind-body class="sr-only">
-		<h1 data-pagefind-meta="title">{data.title}</h1>
-		<p>{autoDescription}</p>
-		<span>{property.id}</span>
-		{socialImage && <img src={socialImage} alt={data.title} data-pagefind-meta="image[src]" />}
-
-		{/* ایندکس مشخصات مشاور اختصاصی در موتور جستجوی Pagefind */}
-		{
-			hasCustomAgent && agentData.name?.trim() && (
-				<>
-					<span data-pagefind-filter="مشاور">{agentData.name.trim()}</span>
-					<span data-pagefind-meta="agent">{agentData.name.trim()}</span>
-					<span>مشاور: {agentData.name.trim()}</span>
-					{agentData.phone?.trim() && <span>تلفن مشاور: {agentData.phone.trim()}</span>}
-				</>
-			)
-		}
-
-		{/* ایندکس امکانات و ویژگی‌های تکمیلی ملک در موتور جستجوی Pagefind */}
-		{
-			(data.additionalFeatures?.coolingHeating ||
-				data.additionalFeatures?.floorMaterial ||
-				data.additionalFeatures?.restroom ||
-				data.additionalFeatures?.waterHeater ||
-				data.additionalFeatures?.documentStatus ||
-				data.additionalFeatures?.amenities) && (
-				<div>
-					<span data-pagefind-meta="features">
-						{data.additionalFeatures?.coolingHeating &&
-							`سرمایش و گرمایش ${data.additionalFeatures.coolingHeating} `}
-						{data.additionalFeatures?.floorMaterial &&
-							`کف ${data.additionalFeatures.floorMaterial} `}
-						{data.additionalFeatures?.restroom &&
-							`سرویس بهداشتی ${data.additionalFeatures.restroom} `}
-						{data.additionalFeatures?.waterHeater &&
-							`آبگرمکن ${data.additionalFeatures.waterHeater} `}
-						{data.additionalFeatures?.documentStatus &&
-							`سند ${data.additionalFeatures.documentStatus} `}
-						{data.additionalFeatures?.amenities &&
-							`امکانات رفاهی ${data.additionalFeatures.amenities}`}
-					</span>
-				</div>
-			)
-		}
-	</div>
+	{
+		shouldIndexInPagefind && (
+			<PropertyPagefind
+				property={property}
+				thumbnailSrc={pagefindThumb?.src}
+				thumbnailAlt={processedImages[0]?.alt}
+				agentName={hasCustomAgent ? agentData?.name : null}
+				agentPhone={hasCustomAgent ? agentData?.phone : null}
+				publishDateFormatted={data.publishDate ? toPersianDate(data.publishDate) : undefined}
+			/>
+		)
+	}
 
 	<div dir="rtl" class="min-h-screen bg-gray-50 px-4 pt-24 pb-20 sm:px-6 lg:px-8 dark:bg-slate-900">
 		<div class="max-w-8xl mx-auto">
@@ -653,7 +635,7 @@ const directChatButtons = [
 						)
 					}
 
-					{/* توضیحات آگهی */}
+					{/* توضیحات آگهی (همراه با ایندکس خودکار در Pagefind) */}
 					<div
 						class="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-800"
 					>
@@ -665,6 +647,8 @@ const directChatButtons = [
 						</h2>
 						<div
 							class="prose prose-base lg:prose-lg dark:prose-invert w-full max-w-none text-gray-600 dark:text-gray-300"
+							data-pagefind-body={shouldIndexInPagefind ? true : undefined}
+							data-pagefind-weight={shouldIndexInPagefind ? "1.5" : undefined}
 						>
 							<slot />
 						</div>

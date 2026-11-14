@@ -1,0 +1,324 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { toPersianDigits, toEnglishDigits } from "@/utils/numbers";
+import {
+	getPropertyTypeLabel,
+	getDealTypeLabel,
+	getCategorySlug,
+	categoryLabels,
+	formatRentPrice,
+	formatPrice,
+} from "@/utils/property";
+
+interface Props {
+	property: CollectionEntry<"properties">;
+	thumbnailSrc?: string;
+	thumbnailAlt?: string;
+	agentName?: string | null;
+	agentPhone?: string | null;
+	publishDateFormatted?: string;
+}
+
+const {
+	property,
+	thumbnailSrc,
+	thumbnailAlt,
+	agentName,
+	agentPhone,
+	publishDateFormatted,
+} = Astro.props;
+
+const { data } = property;
+
+const dealTypeLabel = getDealTypeLabel(data.deal.discriminant);
+const propertyTypeLabel = getPropertyTypeLabel(data.propertyType);
+const categoryLabel = categoryLabels[getCategorySlug(property)];
+const formattedPrice = formatRentPrice(property);
+
+// مترادف‌های پرکاربرد در جستجوی املاک
+const dealSynonyms =
+	data.deal.discriminant === "sale"
+		? "فروش خرید معامله"
+		: "رهن اجاره رهن و اجاره کرایه";
+
+const propertyTypeSynonymsMap: Record<string, string> = {
+	apartment: "آپارتمان واحد مجتمع مسکونی",
+	villa: "ویلایی ویلا خانه منزل حیاط‌دار مستقل",
+	commercial: "تجاری اداری مغازه دفتر کار مطب شرکت",
+};
+const propertySynonyms = propertyTypeSynonymsMap[data.propertyType] ?? propertyTypeLabel;
+
+// موقعیت مکانی
+const locationParts = [
+	data.region.province,
+	data.region.city,
+	data.district !== undefined ? `منطقه ${toPersianDigits(data.district)}` : null,
+	data.neighborhood?.trim() || null,
+].filter(Boolean) as string[];
+const locationText = locationParts.join("، ");
+
+// طبقه
+const floorText =
+	data.floor !== undefined
+		? `طبقه ${data.floor === 0 ? "همکف" : toPersianDigits(data.floor)}${
+				data.totalFloors !== undefined ? ` از ${toPersianDigits(data.totalFloors)}` : ""
+			}`
+		: null;
+
+// محاسبه سال جاری شمسی برای دسته‌بندی سن بنا
+const rawYearDigits = toEnglishDigits(
+	new Intl.DateTimeFormat("fa-IR-u-ca-persian", { year: "numeric" }).format(new Date()),
+).replace(/\D/g, "");
+const currentJalaliYear = Number(rawYearDigits) || 1405;
+
+// بازه متراژ (برای فیلتر)
+const getAreaBucket = (area?: number): string | null => {
+	if (area === undefined) return null;
+	if (area < 70) return "زیر ۷۰ متر";
+	if (area < 100) return "۷۰ تا ۱۰۰ متر";
+	if (area < 150) return "۱۰۰ تا ۱۵۰ متر";
+	if (area < 200) return "۱۵۰ تا ۲۰۰ متر";
+	return "بالای ۲۰۰ متر";
+};
+
+// بازه قیمت / نوع رهن و اجاره (برای فیلتر)
+const getPriceBucket = (): string => {
+	if (data.deal.discriminant === "sale") {
+		const price = data.deal.value.price;
+		if (!price || price <= 0) return "توافقی";
+		if (price < 2_000_000_000) return "زیر ۲ میلیارد";
+		if (price < 5_000_000_000) return "۲ تا ۵ میلیارد";
+		if (price < 10_000_000_000) return "۵ تا ۱۰ میلیارد";
+		if (price < 20_000_000_000) return "۱۰ تا ۲۰ میلیارد";
+		return "بالای ۲۰ میلیارد";
+	}
+
+	const deposit = data.deal.value.deposit ?? 0;
+	const monthlyRent = data.deal.value.monthlyRent ?? 0;
+	if (deposit <= 0 && monthlyRent <= 0) return "توافقی";
+	if (deposit > 0 && monthlyRent <= 0) return "رهن کامل";
+	return "رهن و اجاره";
+};
+
+// سن بنا (برای فیلتر)
+const getBuildingAgeBucket = (yearBuilt?: number): string | null => {
+	if (yearBuilt === undefined) return null;
+	const age = currentJalaliYear - yearBuilt;
+	if (age <= 1) return "نوساز";
+	if (age <= 5) return "۱ تا ۵ سال ساخت";
+	if (age <= 10) return "۵ تا ۱۰ سال ساخت";
+	if (age <= 20) return "۱۰ تا ۲۰ سال ساخت";
+	return "بالای ۲۰ سال ساخت";
+};
+
+const areaBucket = getAreaBucket(data.area);
+const priceBucket = getPriceBucket();
+const ageBucket = getBuildingAgeBucket(data.yearBuilt);
+
+// امکانات بولی و تکمیلی
+const booleanAmenities = [
+	data.hasParking ? "پارکینگ" : null,
+	data.hasElevator ? "آسانسور" : null,
+	data.hasStorage ? "انباری" : null,
+	data.hasBalcony ? "بالکن" : null,
+].filter(Boolean) as string[];
+
+const extraFeatures = [
+	data.additionalFeatures?.coolingHeating?.trim() &&
+		`سرمایش و گرمایش: ${data.additionalFeatures.coolingHeating.trim()}`,
+	data.additionalFeatures?.floorMaterial?.trim() &&
+		`کف: ${data.additionalFeatures.floorMaterial.trim()}`,
+	data.additionalFeatures?.restroom?.trim() &&
+		`سرویس بهداشتی: ${data.additionalFeatures.restroom.trim()}`,
+	data.additionalFeatures?.waterHeater?.trim() &&
+		`آبگرمکن: ${data.additionalFeatures.waterHeater.trim()}`,
+	data.additionalFeatures?.documentStatus?.trim() &&
+		`سند: ${data.additionalFeatures.documentStatus.trim()}`,
+	data.additionalFeatures?.amenities?.trim() &&
+		`امکانات رفاهی: ${data.additionalFeatures.amenities.trim()}`,
+].filter(Boolean) as string[];
+
+const allFeaturesForMeta = [...booleanAmenities, ...extraFeatures];
+
+// مقادیر مرتب‌سازی (Zero-padded برای سورت عددی دقیق در Pagefind)
+const numericSortPrice =
+	data.deal.discriminant === "sale"
+		? (data.deal.value.price ?? 0)
+		: (data.deal.value.deposit ?? 0);
+const sortPricePadded = String(Math.max(0, Math.round(numericSortPrice))).padStart(15, "0");
+const sortAreaPadded =
+	data.area !== undefined ? String(Math.max(0, Math.round(data.area))).padStart(6, "0") : null;
+const sortDateIso = data.publishDate ? data.publishDate.toISOString() : null;
+const sortFeatured = data.pinned ? "1" : "0";
+
+// متن قیمت قابل جستجو (شامل تومان / میلیون / میلیارد با اعداد فارسی و انگلیسی)
+const searchablePriceParts: string[] = [];
+if (data.deal.discriminant === "sale" && data.deal.value.price) {
+	const faPrice = formatPrice(data.deal.value.price);
+	searchablePriceParts.push(faPrice, toEnglishDigits(faPrice));
+} else if (data.deal.discriminant === "rent") {
+	if (data.deal.value.deposit) {
+		const faDep = formatPrice(data.deal.value.deposit);
+		searchablePriceParts.push(`ودیعه ${faDep}`, `رهن ${toEnglishDigits(faDep)}`);
+	}
+	if (data.deal.value.monthlyRent) {
+		const faRent = formatPrice(data.deal.value.monthlyRent);
+		searchablePriceParts.push(`اجاره ${faRent}`, `اجاره ${toEnglishDigits(faRent)}`);
+	}
+}
+---
+
+<div data-pagefind-body aria-hidden="true" class="sr-only">
+	{/* ۱. عنوان و کد ملک با بیشترین وزن جستجو */}
+	<h1 data-pagefind-meta="title" data-pagefind-weight="10">{data.title}</h1>
+	<p data-pagefind-weight="9">
+		کد ملک {property.id} کد آگهی {toPersianDigits(property.id)} {toEnglishDigits(property.id)}
+	</p>
+
+	{/* ۲. متادیتا برای نمایش غنی کارت نتایج در جستجو (فقط در صورت وجود مقدار) */}
+	<span data-value={property.id} data-pagefind-meta="code[data-value]"></span>
+	<span data-value={dealTypeLabel} data-pagefind-meta="dealType[data-value]"></span>
+	<span data-value={propertyTypeLabel} data-pagefind-meta="propertyType[data-value]"></span>
+	<span data-value={categoryLabel} data-pagefind-meta="category[data-value]"></span>
+	<span data-value={formattedPrice} data-pagefind-meta="price[data-value]"></span>
+	<span data-value={locationText} data-pagefind-meta="location[data-value]"></span>
+	<span data-value={data.region.province} data-pagefind-meta="province[data-value]"></span>
+	<span data-value={data.region.city} data-pagefind-meta="city[data-value]"></span>
+	<span data-value={data.status} data-pagefind-meta="status[data-value]"></span>
+
+	{
+		thumbnailSrc && (
+			<span data-value={thumbnailSrc} data-pagefind-meta="image[data-value]" />
+		)
+	}
+	{
+		thumbnailSrc && (thumbnailAlt || data.title) && (
+			<span data-value={thumbnailAlt || data.title} data-pagefind-meta="image_alt[data-value]" />
+		)
+	}
+	{
+		data.district !== undefined && (
+			<span
+				data-value={`منطقه ${toPersianDigits(data.district)}`}
+				data-pagefind-meta="district[data-value]"
+			/>
+		)
+	}
+	{
+		data.neighborhood?.trim() && (
+			<span data-value={data.neighborhood.trim()} data-pagefind-meta="neighborhood[data-value]" />
+		)
+	}
+	{
+		data.area !== undefined && (
+			<span data-value={`${toPersianDigits(data.area)} متر`} data-pagefind-meta="area[data-value]" />
+		)
+	}
+	{
+		data.rooms !== undefined && (
+			<span
+				data-value={data.rooms === 0 ? "بدون اتاق" : `${toPersianDigits(data.rooms)} اتاق`}
+				data-pagefind-meta="rooms[data-value]"
+			/>
+		)
+	}
+	{floorText && <span data-value={floorText} data-pagefind-meta="floor[data-value]" />}
+	{
+		data.yearBuilt !== undefined && (
+			<span data-value={toPersianDigits(data.yearBuilt)} data-pagefind-meta="yearBuilt[data-value]" />
+		)
+	}
+	{
+		allFeaturesForMeta.length > 0 && (
+			<span data-value={allFeaturesForMeta.join("، ")} data-pagefind-meta="features[data-value]" />
+		)
+	}
+	{agentName?.trim() && <span data-value={agentName.trim()} data-pagefind-meta="agent[data-value]" />}
+	{data.pinned && <span data-value="ویژه" data-pagefind-meta="pinned[data-value]" />}
+	{publishDateFormatted && <span data-value={publishDateFormatted} data-pagefind-meta="date[data-value]" />}
+
+	{/* ۳. فیلترهای جستجوی پیشرفته (Faceted Filters) */}
+	<span data-pagefind-filter="نوع معامله">{dealTypeLabel}</span>
+	<span data-pagefind-filter="نوع ملک">{propertyTypeLabel}</span>
+	<span data-pagefind-filter="استان">{data.region.province}</span>
+	<span data-pagefind-filter="شهر">{data.region.city}</span>
+	<span data-pagefind-filter="بازه قیمت">{priceBucket}</span>
+
+	{
+		data.district !== undefined && (
+			<span data-pagefind-filter="منطقه">منطقه {toPersianDigits(data.district)}</span>
+		)
+	}
+	{
+		data.neighborhood?.trim() && (
+			<span data-pagefind-filter="محله">{data.neighborhood.trim()}</span>
+		)
+	}
+	{
+		data.rooms !== undefined && (
+			<span data-pagefind-filter="تعداد اتاق">
+				{data.rooms === 0 ? "بدون اتاق" : `${toPersianDigits(data.rooms)} خواب`}
+			</span>
+		)
+	}
+	{areaBucket && <span data-pagefind-filter="بازه متراژ">{areaBucket}</span>}
+	{ageBucket && <span data-pagefind-filter="سن بنا">{ageBucket}</span>}
+	{
+		booleanAmenities.map((amenity) => (
+			<span data-pagefind-filter="امکانات">{amenity}</span>
+		))
+	}
+	{
+		data.additionalFeatures?.documentStatus?.trim() && (
+			<span data-pagefind-filter="وضعیت سند">{data.additionalFeatures.documentStatus.trim()}</span>
+		)
+	}
+	{agentName?.trim() && <span data-pagefind-filter="مشاور">{agentName.trim()}</span>}
+	{data.pinned && <span data-pagefind-filter="ویژگی آگهی">پیشنهاد ویژه</span>}
+
+	{/* ۴. فیلدهای مرتب‌سازی (Sorting) */}
+	<span data-value={sortPricePadded} data-pagefind-sort="price[data-value]"></span>
+	<span data-value={sortFeatured} data-pagefind-sort="featured[data-value]"></span>
+	{sortDateIso && <span data-value={sortDateIso} data-pagefind-sort="date[data-value]"></span>}
+	{sortAreaPadded && <span data-value={sortAreaPadded} data-pagefind-sort="area[data-value]"></span>}
+
+	{/* ۵. متن کامل قابل جستجو با وزن‌دهی و پشتیبانی از اعداد فارسی/انگلیسی و مترادف‌ها */}
+	<p data-pagefind-weight="7">
+		{locationText}
+		{data.district !== undefined && ` منطقه ${toEnglishDigits(data.district)}`}
+	</p>
+
+	<p data-pagefind-weight="6">
+		{categoryLabel} {dealSynonyms} {propertySynonyms}
+	</p>
+
+	<p data-pagefind-weight="4">
+		{data.area !== undefined && ` ${toPersianDigits(data.area)} متر ${toEnglishDigits(data.area)} متر متراژ `}
+		{data.rooms !== undefined &&
+			(data.rooms === 0
+				? " بدون اتاق سوئیت "
+				: ` ${toPersianDigits(data.rooms)} اتاق ${toEnglishDigits(data.rooms)} اتاق ${toPersianDigits(data.rooms)} خواب ${toEnglishDigits(data.rooms)} خوابه `)}
+		{floorText && ` ${floorText} ${toEnglishDigits(floorText)} `}
+		{data.yearBuilt !== undefined &&
+			` ساخت ${toPersianDigits(data.yearBuilt)} ${toEnglishDigits(data.yearBuilt)} ${ageBucket ?? ""} `}
+		{searchablePriceParts.join(" ")}
+	</p>
+
+	{(booleanAmenities.length > 0 || extraFeatures.length > 0 || data.pinned) && (
+		<p data-pagefind-weight="3">
+			{data.pinned && " ملک ویژه پیشنهاد ویژه "}
+			{booleanAmenities.join(" ")}
+			{data.hasBalcony && " تراس "}
+			{" "}
+			{extraFeatures.join("، ")}
+		</p>
+	)}
+
+	{agentName?.trim() && (
+		<p data-pagefind-weight="2">
+			مشاور: {agentName.trim()}
+			{agentPhone?.trim() &&
+				` تلفن مشاور: ${toPersianDigits(agentPhone.trim())} ${toEnglishDigits(agentPhone.trim())}`}
+		</p>
+	)}
+</div>

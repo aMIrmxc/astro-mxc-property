@@ -111,7 +111,8 @@ const getAreaBucket = (area?: number): string | null => {
 	if (area < 100) return "۷۰ تا ۱۰۰ متر";
 	if (area < 150) return "۱۰۰ تا ۱۵۰ متر";
 	if (area < 200) return "۱۵۰ تا ۲۰۰ متر";
-	return "بالای ۲۰۰ متر";
+	if (area < 300) return "۲۰۰ تا ۳۰۰ متر";
+	return "بالای ۳۰۰ متر";
 };
 
 // بازه قیمت / نوع رهن و اجاره (برای فیلتر)
@@ -119,11 +120,13 @@ const getPriceBucket = (): string => {
 	if (data.deal.discriminant === "sale") {
 		const price = data.deal.value.price;
 		if (!price || price <= 0) return "توافقی";
-		if (price < 2_000_000_000) return "زیر ۲ میلیارد";
-		if (price < 5_000_000_000) return "۲ تا ۵ میلیارد";
+		if (price < 5_000_000_000) return "تا ۵ میلیارد";
 		if (price < 10_000_000_000) return "۵ تا ۱۰ میلیارد";
 		if (price < 20_000_000_000) return "۱۰ تا ۲۰ میلیارد";
-		return "بالای ۲۰ میلیارد";
+		if (price < 30_000_000_000) return "۲۰ تا ۳۰ میلیارد";
+		if (price < 40_000_000_000) return "۳۰ تا ۴۰ میلیارد";
+		if (price < 50_000_000_000) return "۴۰ تا ۵۰ میلیارد";
+		return "بالای ۵۰ میلیارد";
 	}
 
 	const deposit = data.deal.value.deposit ?? 0;
@@ -247,6 +250,9 @@ const normalizedSearchTokens = [
 			<span data-value={data.region.city} data-pagefind-meta="city[data-value]"></span>
 			<span data-value={data.status} data-pagefind-meta="status[data-value]"></span>
 
+			{cleanBodyText && (
+				<span data-value={cleanBodyText} data-pagefind-meta="description[data-value]" />
+			)}
 			{thumbnailSrc && (
 				<span data-value={thumbnailSrc} data-pagefind-meta="image[data-value]" />
 			)}
@@ -325,12 +331,6 @@ const normalizedSearchTokens = [
 			{booleanAmenities.map((amenity) => (
 				<span data-value={amenity} data-pagefind-filter="امکانات[data-value]" />
 			))}
-			{data.additionalFeatures?.documentStatus?.trim() && (
-				<span
-					data-value={data.additionalFeatures.documentStatus.trim()}
-					data-pagefind-filter="وضعیت سند[data-value]"
-				/>
-			)}
 			{agentName?.trim() && (
 				<span data-value={agentName.trim()} data-pagefind-filter="مشاور[data-value]" />
 			)}

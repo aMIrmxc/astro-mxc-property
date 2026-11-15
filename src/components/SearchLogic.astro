@@ -8,9 +8,9 @@ import { Icon } from "astro-icon/components";
 	id="property-search-dialog"
 	dir="rtl"
 	aria-label="جستجوی پیشرفته املاک"
-	class="pf-search-dialog m-auto w-[96vw] max-w-6xl overscroll-contain rounded-2xl border border-gray-200 bg-white p-0 text-right text-gray-900 shadow-2xl backdrop:bg-slate-950/70 backdrop:backdrop-blur-sm dark:border-slate-700 dark:bg-slate-900 dark:text-gray-100"
+	class="pf-search-dialog m-auto w-[96vw] max-w-7xl overscroll-contain rounded-2xl border border-gray-200 bg-white p-0 text-right text-gray-900 shadow-2xl backdrop:bg-slate-950/70 backdrop:backdrop-blur-sm dark:border-slate-700 dark:bg-slate-900 dark:text-gray-100"
 >
-	<div class="flex max-h-[88vh] flex-col overflow-hidden">
+	<div class="relative flex max-h-[88vh] flex-col overflow-hidden">
 		<!-- هدر و نوار جستجو -->
 		<div class="border-b border-gray-100 bg-white p-4 sm:p-5 dark:border-slate-800 dark:bg-slate-900">
 			<div class="flex items-center gap-3">
@@ -43,7 +43,7 @@ import { Icon } from "astro-icon/components";
 					id="pf-mobile-filter-toggle"
 					type="button"
 					aria-expanded="false"
-					aria-controls="pf-filters-sidebar"
+					aria-controls="pf-mobile-drawer"
 					class="relative flex cursor-pointer items-center gap-1.5 rounded-xl border border-gray-200 bg-gray-50 px-3 py-3 text-sm font-medium text-gray-700 transition hover:bg-gray-100 lg:hidden dark:border-slate-700 dark:bg-slate-800 dark:text-gray-200"
 				>
 					<Icon name="mdi:filter-variant" class="h-5 w-5" />
@@ -67,7 +67,7 @@ import { Icon } from "astro-icon/components";
 				</button>
 			</div>
 
-			<!-- نوار ابزار: دسترسی سریع، مرتب‌سازی و شمارنده -->
+			<!-- نوار ابزار: دسترسی سریع، پیشنهاد ویژه، مرتب‌سازی -->
 			<div class="mt-3 flex flex-wrap items-center justify-between gap-3">
 				<div id="pf-quick-pills" class="flex flex-wrap items-center gap-1.5">
 					<button type="button" data-quick-reset class="pf-pill pf-pill-active">همه</button>
@@ -82,21 +82,33 @@ import { Icon } from "astro-icon/components";
 					</button>
 				</div>
 
-				<div class="flex items-center gap-2">
-					<label for="pf-sort-select" class="text-xs text-gray-500 dark:text-gray-400">
-						مرتب‌سازی:
-					</label>
-					<select
-						id="pf-sort-select"
-						class="focus:border-accent cursor-pointer rounded-lg border border-gray-200 bg-gray-50 px-2.5 py-1.5 text-xs font-medium text-gray-700 outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-gray-200"
+				<div class="flex flex-wrap items-center gap-2">
+					<button
+						id="pf-featured-toggle"
+						type="button"
+						aria-pressed="false"
+						class="pf-pill flex items-center gap-1.5"
 					>
-						<option value="relevance">مرتبط‌ترین</option>
-						<option value="featured:desc">پیشنهاد ویژه</option>
-						<option value="date:desc">جدیدترین آگهی</option>
-						<option value="price:asc">ارزان‌ترین</option>
-						<option value="price:desc">گران‌ترین</option>
-						<option value="area:desc">بیشترین متراژ</option>
-					</select>
+						<Icon name="mdi:star-outline" class="h-3.5 w-3.5" />
+						<span>پیشنهاد ویژه</span>
+					</button>
+
+					<div class="flex items-center gap-2">
+						<label for="pf-sort-select" class="text-xs text-gray-500 dark:text-gray-400">
+							مرتب‌سازی:
+						</label>
+						<select
+							id="pf-sort-select"
+							class="focus:border-accent cursor-pointer rounded-lg border border-gray-200 bg-gray-50 px-2.5 py-1.5 text-xs font-medium text-gray-700 outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-gray-200"
+						>
+							<option value="date:desc" selected>جدیدترین آگهی</option>
+							<option value="featured:desc">پیشنهاد ویژه</option>
+							<option value="price:asc">ارزان‌ترین</option>
+							<option value="price:desc">گران‌ترین</option>
+							<option value="area:desc">بیشترین متراژ</option>
+							<option value="area:asc">کمترین متراژ</option>
+						</select>
+					</div>
 				</div>
 			</div>
 
@@ -104,12 +116,12 @@ import { Icon } from "astro-icon/components";
 			<div id="pf-active-filters" class="mt-3 hidden flex-wrap items-center gap-2"></div>
 		</div>
 
-		<!-- بدنه دو ستونه -->
+		<!-- بدنه سه ستونه در دسکتاپ: فیلترهای پیشرفته (راست) | نتایج (وسط) | موقعیت مکانی (چپ) -->
 		<div class="flex min-h-0 flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden">
-			<!-- ستون فیلترها -->
+			<!-- ستون راست: فیلترهای پیشرفته -->
 			<aside
 				id="pf-filters-sidebar"
-				class="hidden w-full shrink-0 border-b border-gray-100 bg-gray-50/70 p-4 lg:block lg:w-72 lg:overflow-y-auto lg:border-b-0 lg:border-l dark:border-slate-800 dark:bg-slate-900/60"
+				class="hidden w-full shrink-0 border-b border-gray-100 bg-gray-50/70 p-4 lg:block lg:w-64 lg:overflow-y-auto lg:border-b-0 lg:border-l xl:w-72 dark:border-slate-800 dark:bg-slate-900/60"
 			>
 				<div class="mb-3 flex items-center justify-between">
 					<h3 class="flex items-center gap-1.5 text-sm font-bold text-gray-800 dark:text-gray-200">
@@ -124,17 +136,18 @@ import { Icon } from "astro-icon/components";
 						پاک کردن همه
 					</button>
 				</div>
-				<div id="pf-filters-container" class="space-y-3"></div>
+				<div id="pf-filters-inner">
+					<div id="pf-filters-container" class="space-y-3"></div>
+				</div>
 			</aside>
 
-			<!-- ستون نتایج -->
-			<main class="min-w-0 flex-1 p-4 sm:p-5 lg:overflow-y-auto">
+			<!-- ستون وسط: نتایج -->
+			<main id="pf-results-main" class="min-w-0 flex-1 p-4 sm:p-5 lg:overflow-y-auto">
 				<div
 					id="pf-status-bar"
 					class="mb-4 hidden items-center justify-between text-xs text-gray-500 dark:text-gray-400"
 				>
 					<span id="pf-results-count"></span>
-					<span class="hidden sm:inline">میانبر کیبورد: Ctrl + K</span>
 				</div>
 
 				<!-- حالت آماده جستجو -->
@@ -146,7 +159,7 @@ import { Icon } from "astro-icon/components";
 						ملک مورد نظر خود را پیدا کنید
 					</h4>
 					<p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-						عبارت دلخواه را بنویسید یا از فیلترهای سمت راست استفاده کنید
+						عبارت دلخواه را بنویسید یا از فیلترهای کنار صفحه استفاده کنید
 					</p>
 
 					<div class="mt-5 flex flex-wrap justify-center gap-2">
@@ -174,20 +187,94 @@ import { Icon } from "astro-icon/components";
 					<p class="mt-3 text-sm text-gray-500 dark:text-gray-400">در حال جستجو...</p>
 				</div>
 
-				<!-- لیست نتایج -->
-				<div id="pf-results-list" class="space-y-3"></div>
+				<!-- لیست نتایج با الهام از کارت‌های AlpinePropertyCard -->
+				<div id="pf-results-list" class="grid grid-cols-1 gap-4 md:grid-cols-2"></div>
 
-				<!-- دکمه نمایش بیشتر -->
-				<div id="pf-load-more-wrap" class="mt-5 hidden text-center">
-					<button
-						id="pf-load-more-btn"
-						type="button"
-						class="hover:border-accent hover:text-accent cursor-pointer rounded-xl border border-gray-200 bg-white px-6 py-2.5 text-sm font-bold text-gray-700 shadow-sm transition disabled:cursor-wait disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-gray-200"
-					>
-						نمایش آگهی‌های بیشتر
-					</button>
+				<!-- سنتینل و لودینگ اسکرول بی‌نهایت -->
+				<div id="pf-scroll-sentinel" class="h-4 w-full" aria-hidden="true"></div>
+				<div id="pf-infinite-loader" class="hidden py-5 text-center">
+					<div
+						class="border-accent mx-auto h-6 w-6 animate-spin rounded-full border-2 border-t-transparent"
+					></div>
+					<p class="mt-2 text-xs text-gray-500 dark:text-gray-400">در حال بارگذاری آگهی‌های بیشتر...</p>
 				</div>
 			</main>
+
+			<!-- ستون چپ: فیلتر موقعیت مکانی (استان، شهر، منطقه، محله) -->
+			<aside
+				id="pf-location-sidebar"
+				class="hidden w-full shrink-0 border-t border-gray-100 bg-gray-50/70 p-4 lg:block lg:w-64 lg:overflow-y-auto lg:border-t-0 lg:border-r xl:w-72 dark:border-slate-800 dark:bg-slate-900/60"
+			>
+				<div class="mb-3 flex items-center justify-between">
+					<h3 class="flex items-center gap-1.5 text-sm font-bold text-gray-800 dark:text-gray-200">
+						<Icon name="mdi:map-marker-radius-outline" class="text-accent h-4 w-4" />
+						موقعیت مکانی
+					</h3>
+					<button
+						id="pf-reset-location-filters"
+						type="button"
+						class="text-accent hidden cursor-pointer text-xs font-medium hover:underline"
+					>
+						پاک کردن
+					</button>
+				</div>
+				<div id="pf-location-inner">
+					<div id="pf-location-container" class="space-y-3"></div>
+				</div>
+			</aside>
+		</div>
+
+		<!-- منوی معلق فیلترها در حالت موبایل (روی صفحه باز می‌شود و با اسکرول از دست نمی‌رود) -->
+		<div
+			id="pf-mobile-drawer"
+			class="absolute inset-0 z-40 hidden flex-col bg-white/95 backdrop-blur-sm lg:hidden dark:bg-slate-900/95"
+			role="region"
+			aria-label="فیلترهای جستجو"
+		>
+			<div class="flex items-center justify-between border-b border-gray-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900">
+				<div class="flex items-center gap-2">
+					<Icon name="mdi:tune-variant" class="text-accent h-5 w-5" />
+					<span class="text-sm font-bold text-gray-800 dark:text-gray-100">فیلترها و موقعیت</span>
+				</div>
+				<div class="flex items-center gap-2">
+					<button
+						id="pf-mobile-reset-all"
+						type="button"
+						class="text-accent hidden cursor-pointer text-xs font-medium hover:underline"
+					>
+						پاک کردن همه
+					</button>
+					<button
+						id="pf-mobile-drawer-close"
+						type="button"
+						class="bg-accent text-bg cursor-pointer rounded-xl px-3.5 py-1.5 text-xs font-bold shadow-sm transition hover:opacity-90"
+					>
+						مشاهده نتایج
+					</button>
+				</div>
+			</div>
+
+			<div class="grid grid-cols-2 gap-2 border-b border-gray-100 bg-gray-50 px-4 py-2 dark:border-slate-800 dark:bg-slate-900/70">
+				<button
+					id="pf-mobile-tab-advanced"
+					type="button"
+					class="pf-mobile-tab pf-mobile-tab-active rounded-xl py-2 text-xs font-bold transition"
+				>
+					فیلترهای پیشرفته
+				</button>
+				<button
+					id="pf-mobile-tab-location"
+					type="button"
+					class="pf-mobile-tab rounded-xl py-2 text-xs font-bold transition"
+				>
+					استان، شهر، منطقه و محله
+				</button>
+			</div>
+
+			<div class="min-h-0 flex-1 overflow-y-auto p-4">
+				<div id="pf-mobile-slot-advanced"></div>
+				<div id="pf-mobile-slot-location" class="hidden"></div>
+			</div>
 		</div>
 	</div>
 </dialog>
@@ -230,30 +317,30 @@ import { Icon } from "astro-icon/components";
 
 	const PAGE_SIZE = 10;
 
-	const FILTER_ORDER = [
+	const ADVANCED_FILTER_ORDER = [
 		"نوع معامله",
 		"نوع ملک",
 		"بازه قیمت",
 		"بازه متراژ",
 		"تعداد اتاق",
 		"امکانات",
-		"استان",
-		"شهر",
-		"منطقه",
-		"محله",
 		"سن بنا",
-		"وضعیت سند",
-		"ویژگی آگهی",
 		"مشاور",
 	];
 
+	const LOCATION_FILTER_ORDER = ["استان", "شهر", "منطقه", "محله"];
+	const LOCATION_FILTER_SET = new Set(LOCATION_FILTER_ORDER);
+	const HIDDEN_FILTER_GROUPS = new Set(["وضعیت سند", "ویژگی آگهی"]);
+
 	const FILTER_VALUE_ORDER: Record<string, string[]> = {
 		"بازه قیمت": [
-			"زیر ۲ میلیارد",
-			"۲ تا ۵ میلیارد",
+			"تا ۵ میلیارد",
 			"۵ تا ۱۰ میلیارد",
 			"۱۰ تا ۲۰ میلیارد",
-			"بالای ۲۰ میلیارد",
+			"۲۰ تا ۳۰ میلیارد",
+			"۳۰ تا ۴۰ میلیارد",
+			"۴۰ تا ۵۰ میلیارد",
+			"بالای ۵۰ میلیارد",
 			"رهن کامل",
 			"رهن و اجاره",
 			"توافقی",
@@ -263,7 +350,8 @@ import { Icon } from "astro-icon/components";
 			"۷۰ تا ۱۰۰ متر",
 			"۱۰۰ تا ۱۵۰ متر",
 			"۱۵۰ تا ۲۰۰ متر",
-			"بالای ۲۰۰ متر",
+			"۲۰۰ تا ۳۰۰ متر",
+			"بالای ۳۰۰ متر",
 		],
 		"سن بنا": [
 			"نوساز",
@@ -358,7 +446,7 @@ import { Icon } from "astro-icon/components";
 				const pf = (await import(/* @vite-ignore */ pfPath)) as PagefindModule;
 				await pf.options({
 					basePath: `${base}/pagefind/`,
-					excerptLength: 28,
+					excerptLength: 100,
 				});
 				await pf.init();
 				pagefindInstance = pf;
@@ -385,30 +473,53 @@ import { Icon } from "astro-icon/components";
 			"pf-mobile-filter-toggle",
 		) as HTMLButtonElement;
 		const mobileFilterBadge = document.getElementById("pf-mobile-filter-badge") as HTMLSpanElement;
+
 		const filtersSidebar = document.getElementById("pf-filters-sidebar") as HTMLElement;
+		const filtersInner = document.getElementById("pf-filters-inner") as HTMLElement;
 		const filtersContainer = document.getElementById("pf-filters-container") as HTMLElement;
 		const resetFiltersBtn = document.getElementById("pf-reset-filters") as HTMLButtonElement;
+
+		const locationSidebar = document.getElementById("pf-location-sidebar") as HTMLElement;
+		const locationInner = document.getElementById("pf-location-inner") as HTMLElement;
+		const locationContainer = document.getElementById("pf-location-container") as HTMLElement;
+		const resetLocationBtn = document.getElementById(
+			"pf-reset-location-filters",
+		) as HTMLButtonElement;
+
+		const mobileDrawer = document.getElementById("pf-mobile-drawer") as HTMLElement;
+		const mobileDrawerClose = document.getElementById("pf-mobile-drawer-close") as HTMLButtonElement;
+		const mobileResetAll = document.getElementById("pf-mobile-reset-all") as HTMLButtonElement;
+		const mobileTabAdvanced = document.getElementById("pf-mobile-tab-advanced") as HTMLButtonElement;
+		const mobileTabLocation = document.getElementById("pf-mobile-tab-location") as HTMLButtonElement;
+		const mobileSlotAdvanced = document.getElementById("pf-mobile-slot-advanced") as HTMLElement;
+		const mobileSlotLocation = document.getElementById("pf-mobile-slot-location") as HTMLElement;
+
 		const activeFiltersEl = document.getElementById("pf-active-filters") as HTMLElement;
+		const featuredToggleBtn = document.getElementById("pf-featured-toggle") as HTMLButtonElement;
 		const sortSelect = document.getElementById("pf-sort-select") as HTMLSelectElement;
 		const statusBar = document.getElementById("pf-status-bar") as HTMLElement;
 		const resultsCountEl = document.getElementById("pf-results-count") as HTMLElement;
 		const emptyState = document.getElementById("pf-empty-state") as HTMLElement;
 		const loadingState = document.getElementById("pf-loading-state") as HTMLElement;
 		const resultsList = document.getElementById("pf-results-list") as HTMLElement;
-		const loadMoreWrap = document.getElementById("pf-load-more-wrap") as HTMLElement;
-		const loadMoreBtn = document.getElementById("pf-load-more-btn") as HTMLButtonElement;
+		const scrollSentinel = document.getElementById("pf-scroll-sentinel") as HTMLElement;
+		const infiniteLoader = document.getElementById("pf-infinite-loader") as HTMLElement;
 		const quickPillsWrap = document.getElementById("pf-quick-pills") as HTMLElement;
 		const showAllBtn = document.getElementById("pf-show-all-btn") as HTMLButtonElement;
 
 		// وضعیت جستجو
 		const selectedFilters: Record<string, Set<string>> = {};
-		const openFilterGroups = new Set<string>(FILTER_ORDER.slice(0, 4));
+		const openFilterGroups = new Set<string>([
+			...ADVANCED_FILTER_ORDER.slice(0, 4),
+			...LOCATION_FILTER_ORDER,
+		]);
 		let allFiltersCatalog: Record<string, Record<string, number>> = {};
 		let currentResults: PagefindResultItem[] = [];
 		let renderedCount = 0;
 		let forceShowAll = false;
 		let searchSequence = 0;
 		let isRenderingMore = false;
+		let isMobileDrawerOpen = false;
 
 		const getOrCreateFilterGroup = (group: string): Set<string> => {
 			let set = selectedFilters[group];
@@ -425,8 +536,17 @@ import { Icon } from "astro-icon/components";
 			}
 		};
 
+		const clearLocationFilters = () => {
+			for (const key of LOCATION_FILTER_ORDER) {
+				selectedFilters[key]?.clear();
+			}
+		};
+
 		const getSelectedFiltersCount = () =>
 			Object.values(selectedFilters).reduce((acc, set) => acc + set.size, 0);
+
+		const getSelectedLocationCount = () =>
+			LOCATION_FILTER_ORDER.reduce((acc, key) => acc + (selectedFilters[key]?.size ?? 0), 0);
 
 		const buildPagefindFiltersPayload = () => {
 			const payload: Record<string, unknown> = {};
@@ -440,8 +560,7 @@ import { Icon } from "astro-icon/components";
 		};
 
 		const buildSortPayload = (): Record<string, "asc" | "desc"> | undefined => {
-			const val = sortSelect.value;
-			if (!val || val === "relevance") return undefined;
+			const val = sortSelect.value || "date:desc";
 			const [field, dir] = val.split(":");
 			if (!field || (dir !== "asc" && dir !== "desc")) return undefined;
 			return { [field]: dir };
@@ -459,14 +578,23 @@ import { Icon } from "astro-icon/components";
 				const isSelected = Boolean(group && val && selectedFilters[group]?.has(val));
 				btn.classList.toggle("pf-pill-active", isSelected);
 			});
+
+			const isFeaturedActive = Boolean(selectedFilters["ویژگی آگهی"]?.has("پیشنهاد ویژه"));
+			featuredToggleBtn.classList.toggle("pf-pill-active", isFeaturedActive);
+			featuredToggleBtn.setAttribute("aria-pressed", String(isFeaturedActive));
 		};
 
 		const renderActiveFilterChips = () => {
-			const count = getSelectedFiltersCount();
-			resetFiltersBtn.classList.toggle("hidden", count === 0);
+			const totalCount = getSelectedFiltersCount();
+			const locationCount = getSelectedLocationCount();
+			const advancedCount = totalCount - locationCount;
 
-			if (count > 0) {
-				mobileFilterBadge.textContent = toPersianDigits(count);
+			resetFiltersBtn.classList.toggle("hidden", advancedCount === 0);
+			resetLocationBtn.classList.toggle("hidden", locationCount === 0);
+			mobileResetAll.classList.toggle("hidden", totalCount === 0);
+
+			if (totalCount > 0) {
+				mobileFilterBadge.textContent = toPersianDigits(totalCount);
 				mobileFilterBadge.classList.remove("hidden");
 				mobileFilterBadge.classList.add("inline-flex");
 			} else {
@@ -474,7 +602,7 @@ import { Icon } from "astro-icon/components";
 				mobileFilterBadge.classList.remove("inline-flex");
 			}
 
-			if (count === 0) {
+			if (totalCount === 0) {
 				activeFiltersEl.innerHTML = "";
 				activeFiltersEl.classList.add("hidden");
 				activeFiltersEl.classList.remove("flex");
@@ -503,50 +631,61 @@ import { Icon } from "astro-icon/components";
 			activeFiltersEl.classList.add("flex");
 		};
 
-		const renderFiltersPanel = (dynamicCounts?: Record<string, Record<string, number>>) => {
-			const source = allFiltersCatalog;
-			const keys = Object.keys(source).sort((a, b) => {
-				const ia = FILTER_ORDER.indexOf(a);
-				const ib = FILTER_ORDER.indexOf(b);
-				if (ia === -1 && ib === -1) return a.localeCompare(b, "fa");
-				if (ia === -1) return 1;
-				if (ib === -1) return -1;
-				return ia - ib;
-			});
-
+		const renderFilterGroupList = (
+			container: HTMLElement,
+			scrollParent: HTMLElement,
+			keys: string[],
+			dynamicCounts?: Record<string, Record<string, number>>,
+			emptyMessage = "فیلتری یافت نشد.",
+		) => {
 			if (keys.length === 0) {
-				filtersContainer.innerHTML =
-					'<p class="text-xs text-gray-500 dark:text-gray-400">فیلتری یافت نشد.</p>';
+				container.innerHTML = `<p class="text-xs text-gray-500 dark:text-gray-400">${emptyMessage}</p>`;
 				return;
 			}
 
-			// حفظ موقعیت اسکرول سایدبار و باکس‌های داخلی هنگام بروزرسانی شمارنده‌ها
-			const sidebarScrollTop = filtersSidebar.scrollTop;
+			const hasSelectedDistrict = (selectedFilters["منطقه"]?.size ?? 0) > 0;
+			const hasSelectedNeighborhood = (selectedFilters["محله"]?.size ?? 0) > 0;
+
+			const parentScrollTop = scrollParent.scrollTop;
 			const innerScrollMap = new Map<string, number>();
-			filtersContainer
+			container
 				.querySelectorAll<HTMLElement>("details[data-group-name] .pf-filter-options")
 				.forEach((el) => {
 					const groupName = el.closest("details")?.getAttribute("data-group-name");
 					if (groupName) innerScrollMap.set(groupName, el.scrollTop);
 				});
 
-			filtersContainer.innerHTML = keys
+			const html = keys
 				.map((group) => {
-					const optionsObj = source[group] || {};
+					const optionsObj = allFiltersCatalog[group] || {};
 					const entries = sortFilterEntries(group, Object.entries(optionsObj));
 					if (entries.length === 0) return "";
+
 					const activeInGroup = selectedFilters[group]?.size ?? 0;
 					const isOpen = openFilterGroups.has(group) || activeInGroup > 0;
+
+					// منطق انحصاری منطقه و محله: تنها یکی از این دو هم‌زمان قابل انتخاب است
+					let exclusiveHint = "";
+					let groupLocked = false;
+					if (group === "منطقه" && hasSelectedNeighborhood) {
+						groupLocked = true;
+						exclusiveHint = "محله انتخاب شده است (برای انتخاب منطقه، محله را بردارید)";
+					} else if (group === "محله" && hasSelectedDistrict) {
+						groupLocked = true;
+						exclusiveHint = "منطقه انتخاب شده است (برای انتخاب محله، منطقه را بردارید)";
+					}
 
 					const itemsHtml = entries
 						.map(([val, totalCount]) => {
 							const count = dynamicCounts ? (dynamicCounts[group]?.[val] ?? 0) : totalCount;
 							const checked = selectedFilters[group]?.has(val) ?? false;
-							const disabled = count === 0 && !checked;
+							const disabled = groupLocked || (count === 0 && !checked);
 
 							return `
-								<label class="flex cursor-pointer items-center justify-between gap-2 rounded-lg px-2 py-1 text-xs transition hover:bg-gray-100 dark:hover:bg-slate-800 ${
-									disabled ? "opacity-45" : ""
+								<label class="flex items-center justify-between gap-2 rounded-lg px-2 py-1 text-xs transition ${
+									disabled
+										? "cursor-not-allowed opacity-45"
+										: "cursor-pointer hover:bg-gray-100 dark:hover:bg-slate-800"
 								}">
 									<span class="flex min-w-0 items-center gap-2">
 										<input
@@ -554,7 +693,8 @@ import { Icon } from "astro-icon/components";
 											data-filter-group="${escapeHtml(group)}"
 											data-filter-value="${escapeHtml(val)}"
 											${checked ? "checked" : ""}
-											class="accent-accent h-3.5 w-3.5 shrink-0 rounded border-gray-300"
+											${disabled ? "disabled" : ""}
+											class="accent-accent h-3.5 w-3.5 shrink-0 rounded border-gray-300 disabled:cursor-not-allowed"
 										/>
 										<span class="truncate text-gray-700 dark:text-gray-200">${escapeHtml(val)}</span>
 									</span>
@@ -579,6 +719,11 @@ import { Icon } from "astro-icon/components";
 								</span>
 								<span class="text-gray-400 transition-transform duration-150 group-open:rotate-180">▾</span>
 							</summary>
+							${
+								exclusiveHint
+									? `<p class="mt-2 rounded-lg bg-amber-50 px-2 py-1 text-[11px] leading-relaxed text-amber-700 dark:bg-amber-950/40 dark:text-amber-300">${escapeHtml(exclusiveHint)}</p>`
+									: ""
+							}
 							<div class="pf-filter-options mt-2 max-h-48 space-y-1 overflow-y-auto pr-0.5">
 								${itemsHtml}
 							</div>
@@ -587,8 +732,10 @@ import { Icon } from "astro-icon/components";
 				})
 				.join("");
 
-			filtersSidebar.scrollTop = sidebarScrollTop;
-			filtersContainer
+			container.innerHTML = html || `<p class="text-xs text-gray-500 dark:text-gray-400">${emptyMessage}</p>`;
+
+			scrollParent.scrollTop = parentScrollTop;
+			container
 				.querySelectorAll<HTMLElement>("details[data-group-name] .pf-filter-options")
 				.forEach((el) => {
 					const groupName = el.closest("details")?.getAttribute("data-group-name");
@@ -597,16 +744,108 @@ import { Icon } from "astro-icon/components";
 				});
 		};
 
+		const renderFiltersPanel = (dynamicCounts?: Record<string, Record<string, number>>) => {
+			const allKeys = Object.keys(allFiltersCatalog);
+
+			const advancedKeys = allKeys
+				.filter((k) => !LOCATION_FILTER_SET.has(k) && !HIDDEN_FILTER_GROUPS.has(k))
+				.sort((a, b) => {
+					const ia = ADVANCED_FILTER_ORDER.indexOf(a);
+					const ib = ADVANCED_FILTER_ORDER.indexOf(b);
+					if (ia === -1 && ib === -1) return a.localeCompare(b, "fa");
+					if (ia === -1) return 1;
+					if (ib === -1) return -1;
+					return ia - ib;
+				});
+
+			const locationKeys = LOCATION_FILTER_ORDER.filter(
+				(k) => k in allFiltersCatalog && Object.keys(allFiltersCatalog[k] || {}).length > 0,
+			);
+
+			renderFilterGroupList(
+				filtersContainer,
+				filtersSidebar,
+				advancedKeys,
+				dynamicCounts,
+				"فیلتری یافت نشد.",
+			);
+			renderFilterGroupList(
+				locationContainer,
+				locationSidebar,
+				locationKeys,
+				dynamicCounts,
+				"موقعیت مکانی یافت نشد.",
+			);
+		};
+
+		const buildPriceSectionHtml = (dealType: string, price: string): string => {
+			if (!price) return "";
+			const safePrice = escapeHtml(price);
+
+			if (dealType === "فروش") {
+				return `
+					<div class="mb-4 border-b border-gray-100 pb-4 dark:border-slate-700">
+						<span class="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
+							قیمت کل:
+						</span>
+						<div class="text-accent text-lg font-extrabold sm:text-xl">
+							<span>${safePrice}</span>
+						</div>
+					</div>
+				`;
+			}
+
+			if (dealType === "رهن و اجاره" && price.includes("|")) {
+				const parts = price
+					.split("|")
+					.map((p) => p.trim())
+					.filter(Boolean);
+				const rowsHtml = parts
+					.map((part) => {
+						const colonIndex = part.indexOf(":");
+						if (colonIndex > 0) {
+							const label = escapeHtml(part.slice(0, colonIndex + 1).trim());
+							const val = escapeHtml(part.slice(colonIndex + 1).trim());
+							return `
+								<div class="flex items-center justify-between text-sm">
+									<span class="text-gray-500 dark:text-gray-400">${label}</span>
+									<span class="text-accent font-bold">${val}</span>
+								</div>
+							`;
+						}
+						return `<div class="text-accent text-sm font-bold">${escapeHtml(part)}</div>`;
+					})
+					.join("");
+
+				return `
+					<div class="mb-4 space-y-1.5 border-b border-gray-100 pb-4 dark:border-slate-700">
+						${rowsHtml}
+					</div>
+				`;
+			}
+
+			return `
+				<div class="mb-4 border-b border-gray-100 pb-4 dark:border-slate-700">
+					<div class="text-accent text-base font-extrabold sm:text-lg">
+						<span>${safePrice}</span>
+					</div>
+				</div>
+			`;
+		};
+
 		const buildResultCardHtml = (data: PagefindResultData): string => {
 			const m = data.meta || {};
 			const title = escapeHtml(m.title || "آگهی ملک");
 			const url = escapeHtml(data.url || "#");
-			const price = m.price ? escapeHtml(m.price) : "";
+			const price = m.price || "";
+			const dealType = m.dealType || "";
 			const location = m.location ? escapeHtml(m.location) : "";
 			const category = m.category ? escapeHtml(m.category) : "";
 			const code = m.code ? escapeHtml(m.code) : "";
 			const area = m.area ? escapeHtml(m.area) : "";
 			const rooms = m.rooms ? escapeHtml(m.rooms) : "";
+			const district = m.district ? escapeHtml(m.district) : "";
+			const neighborhood = m.neighborhood ? escapeHtml(m.neighborhood) : "";
 			const floor = m.floor ? escapeHtml(m.floor) : "";
 			const yearBuilt = m.yearBuilt ? escapeHtml(m.yearBuilt) : "";
 			const agent = m.agent ? escapeHtml(m.agent) : "";
@@ -614,95 +853,147 @@ import { Icon } from "astro-icon/components";
 			const imageSrc = m.image ? escapeHtml(m.image) : "";
 			const imageAlt = escapeHtml(m.image_alt || m.title || "تصویر ملک");
 
-			const specPills = [
-				area ? `<span class="pf-spec-pill">${area}</span>` : "",
-				rooms ? `<span class="pf-spec-pill">${rooms}</span>` : "",
-				floor ? `<span class="pf-spec-pill">${floor}</span>` : "",
-				yearBuilt ? `<span class="pf-spec-pill">ساخت ${yearBuilt}</span>` : "",
-			]
-				.filter(Boolean)
-				.join("");
+			const hasHighlight = Boolean(data.excerpt && data.excerpt.includes("<mark"));
+			const descriptionHtml = hasHighlight
+				? data.excerpt
+				: m.description
+					? escapeHtml(m.description)
+					: data.excerpt || "";
+
+			const specItems: string[] = [];
+			if (area) {
+				specItems.push(`
+					<span class="flex items-center gap-1 rounded-md bg-gray-50 px-2 py-1 font-medium dark:bg-slate-700/60">
+						<svg class="text-accent h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1m1 2v14h14V5H5m2 2h4v4H7V7m6 0h4v4h-4V7m-6 6h4v4H7v-4m6 0h4v4h-4v-4Z"/></svg>
+						<span>${area}</span>
+					</span>
+				`);
+			}
+			if (rooms) {
+				specItems.push(`
+					<span class="flex items-center gap-1 rounded-md bg-gray-50 px-2 py-1 font-medium dark:bg-slate-700/60">
+						<svg class="text-accent h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 7H11v7H3V5H1v15h2v-3h18v3h2v-9a4 4 0 0 0-4-4M7 13a3 3 0 0 0 3-3a3 3 0 0 0-3-3a3 3 0 0 0-3 3a3 3 0 0 0 3 3Z"/></svg>
+						<span>${rooms}</span>
+					</span>
+				`);
+			}
+			if (district) {
+				specItems.push(`
+					<span class="flex items-center gap-1 rounded-md bg-gray-50 px-2 py-1 font-medium dark:bg-slate-700/60">
+						<svg class="text-accent h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 11.5A2.5 2.5 0 0 1 9.5 9A2.5 2.5 0 0 1 12 6.5A2.5 2.5 0 0 1 14.5 9a2.5 2.5 0 0 1-2.5 2.5M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Z"/></svg>
+						<span>${district}</span>
+					</span>
+				`);
+			}
+			if (neighborhood) {
+				specItems.push(`
+					<span class="flex items-center gap-1 rounded-md bg-gray-50 px-2 py-1 font-medium dark:bg-slate-700/60">
+						<svg class="text-accent h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 20v-6h4v6h5v-8h3L12 3L2 12h3v8h5Z"/></svg>
+						<span>${neighborhood}</span>
+					</span>
+				`);
+			}
+			if (floor) {
+				specItems.push(`
+					<span class="flex items-center gap-1 rounded-md bg-gray-50 px-2 py-1 font-medium dark:bg-slate-700/60">
+						<svg class="text-accent h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15 5v4h-4v4H7v4H3v3h18V5h-6Z"/></svg>
+						<span>${floor}</span>
+					</span>
+				`);
+			}
+			if (yearBuilt) {
+				specItems.push(`
+					<span class="flex items-center gap-1 rounded-md bg-gray-50 px-2 py-1 font-medium dark:bg-slate-700/60">
+						<svg class="text-accent h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.1 0-2 .9-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2m0 16H5V9h14v11Z"/></svg>
+						<span>ساخت ${yearBuilt}</span>
+					</span>
+				`);
+			}
+
+			const cardHighlightClass = pinned
+				? "hover:border-accent ring-1 ring-accent/20"
+				: "hover:border-gray-300 dark:hover:border-slate-600";
 
 			return `
 				<a
 					href="${url}"
-					class="group hover:border-accent/60 flex flex-col gap-4 rounded-2xl border border-gray-200 bg-white p-3.5 shadow-xs transition hover:shadow-md sm:flex-row dark:border-slate-800 dark:bg-slate-800/70"
+					class="group flex flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-xl dark:border-slate-700 dark:bg-slate-800 ${cardHighlightClass}"
 				>
-					${
-						imageSrc
-							? `<div class="relative h-44 w-full shrink-0 overflow-hidden rounded-xl bg-gray-100 sm:h-32 sm:w-40 dark:bg-slate-800">
-									<img
+					<div class="relative aspect-video w-full overflow-hidden bg-gray-100 dark:bg-slate-700/50">
+						${
+							imageSrc
+								? `<img
 										src="${imageSrc}"
 										alt="${imageAlt}"
 										loading="lazy"
 										decoding="async"
-										class="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-									/>
-									${
-										pinned
-											? `<span class="bg-accent absolute top-2 right-2 rounded-md px-2 py-0.5 text-[11px] font-bold text-white shadow">${pinned}</span>`
-											: ""
-									}
-								</div>`
-							: ""
-					}
-					<div class="min-w-0 flex-1">
-						<div class="flex flex-wrap items-center justify-between gap-2">
-							<div class="flex flex-wrap items-center gap-1.5">
-								${
-									category
-										? `<span class="bg-accent/10 text-accent rounded-full px-2.5 py-0.5 text-[11px] font-bold">${category}</span>`
-										: ""
-								}
-								${
-									!imageSrc && pinned
-										? `<span class="bg-accent rounded-full px-2 py-0.5 text-[11px] font-bold text-white">${pinned}</span>`
-										: ""
-								}
-								${
-									code
-										? `<span class="rounded bg-gray-100 px-2 py-0.5 font-mono text-[11px] text-gray-600 dark:bg-slate-700 dark:text-gray-300">کد: <span dir="ltr">${code}</span></span>`
-										: ""
-								}
-							</div>
-							${
-								price
-									? `<span class="text-accent text-sm font-extrabold">${price}</span>`
-									: ""
-							}
-						</div>
+										width="400"
+										height="225"
+										class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+									/>`
+								: `<div class="flex h-full w-full items-center justify-center text-gray-400 dark:text-gray-500">
+										<svg class="h-12 w-12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 5v6.59l-3-3.01-4 4.01-4-4-4 4-3-3.01V5c0-1.1.9-2 2-2h14c1.1 0 2 .9 2 2m-3 6.42 3 3.01V19c0 1.1-.9 2-2 2H5c-1.1 0-2-.9-2-2v-6.58l3 2.99 4-4 4 4 4-3.99Z"/></svg>
+									</div>`
+						}
+						${
+							pinned
+								? `<span class="bg-accent text-bg absolute top-3 right-3 rounded-lg px-2.5 py-1 text-xs font-bold shadow-md backdrop-blur-sm">${pinned}</span>`
+								: ""
+						}
+						${
+							category
+								? `<span class="absolute top-3 left-3 rounded-lg bg-slate-900/75 px-2.5 py-1 text-xs font-bold text-white shadow-md backdrop-blur-sm">${category}</span>`
+								: ""
+						}
+					</div>
 
-						<h3 class="group-hover:text-accent mt-2 line-clamp-1 text-base font-bold text-gray-900 transition dark:text-white">
+					<div class="flex flex-grow flex-col p-5">
+						${
+							code || location
+								? `<div class="mb-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-gray-500 dark:text-gray-400">
+										${location ? `<span class="truncate">📍 ${location}</span>` : "<span></span>"}
+										${code ? `<span class="shrink-0 rounded bg-gray-100 px-2 py-0.5 font-mono text-gray-600 dark:bg-slate-700 dark:text-gray-300">کد: <span dir="ltr">${code}</span></span>` : ""}
+									</div>`
+								: ""
+						}
+
+						<h3 class="group-hover:text-accent mb-3 text-base leading-snug font-bold break-words text-gray-900 transition-colors sm:text-lg dark:text-white">
 							${title}
 						</h3>
 
+						${buildPriceSectionHtml(dealType, price)}
+
 						${
-							location
-								? `<p class="mt-1 text-xs text-gray-500 dark:text-gray-400">📍 ${location}</p>`
+							descriptionHtml
+								? `<p class="pf-excerpt mb-4 text-xs leading-6 break-words text-gray-600 dark:text-gray-300">${descriptionHtml}</p>`
 								: ""
 						}
 
 						${
-							specPills
-								? `<div class="mt-2 flex flex-wrap gap-1.5">${specPills}</div>`
-								: ""
-						}
-
-						${
-							data.excerpt
-								? `<p class="pf-excerpt mt-2 line-clamp-2 text-xs leading-6 text-gray-600 dark:text-gray-300">${data.excerpt}</p>`
+							specItems.length > 0
+								? `<div class="mt-auto flex flex-wrap items-center gap-2 pt-1 text-xs text-gray-600 sm:text-sm dark:text-gray-300">${specItems.join("")}</div>`
 								: ""
 						}
 
 						${
 							agent
-								? `<p class="mt-2 text-[11px] text-gray-500 dark:text-gray-400">مشاور: ${agent}</p>`
+								? `<p class="mt-3 border-t border-gray-100 pt-2.5 text-[11px] text-gray-500 dark:border-slate-700 dark:text-gray-400">مشاور: ${agent}</p>`
 								: ""
 						}
 					</div>
 				</a>
 			`;
 		};
+
+		const updateMobileCloseLabel = () => {
+			if (!emptyState.classList.contains("hidden")) {
+				mobileDrawerClose.textContent = "مشاهده نتایج";
+				return;
+			}
+			mobileDrawerClose.textContent = `مشاهده نتایج (${toPersianDigits(currentResults.length)})`;
+		};
+
+		let scrollObserver: IntersectionObserver | null = null;
 
 		const renderMoreResults = async (append = false, seq = searchSequence) => {
 			if (append && isRenderingMore) return;
@@ -715,17 +1006,22 @@ import { Icon } from "astro-icon/components";
 			const slice = currentResults.slice(renderedCount, renderedCount + PAGE_SIZE);
 			if (slice.length === 0 && !append) {
 				resultsList.innerHTML = `
-					<div class="rounded-2xl border border-dashed border-gray-200 py-10 text-center dark:border-slate-700">
+					<div class="col-span-full rounded-2xl border border-dashed border-gray-200 py-10 text-center dark:border-slate-700">
 						<p class="text-sm font-bold text-gray-700 dark:text-gray-200">ملکی با این مشخصات پیدا نشد</p>
 						<p class="mt-1 text-xs text-gray-500 dark:text-gray-400">کلمه جستجو را تغییر دهید یا برخی از فیلترها را بردارید.</p>
 					</div>
 				`;
-				loadMoreWrap.classList.add("hidden");
+				infiniteLoader.classList.add("hidden");
+				return;
+			}
+
+			if (slice.length === 0) {
+				infiniteLoader.classList.add("hidden");
 				return;
 			}
 
 			isRenderingMore = true;
-			loadMoreBtn.disabled = true;
+			if (append) infiniteLoader.classList.remove("hidden");
 
 			try {
 				const itemsData = await Promise.all(slice.map((item) => item.data()));
@@ -735,46 +1031,59 @@ import { Icon } from "astro-icon/components";
 				resultsList.insertAdjacentHTML("beforeend", html);
 				renderedCount += slice.length;
 
-				const remaining = currentResults.length - renderedCount;
-				if (remaining > 0) {
-					loadMoreBtn.textContent = `نمایش ${toPersianDigits(Math.min(PAGE_SIZE, remaining))} آگهی دیگر (باقیمانده: ${toPersianDigits(remaining)})`;
-					loadMoreWrap.classList.remove("hidden");
-				} else {
-					loadMoreWrap.classList.add("hidden");
+				if (renderedCount < currentResults.length && scrollObserver) {
+					scrollObserver.unobserve(scrollSentinel);
+					scrollObserver.observe(scrollSentinel);
 				}
 			} finally {
 				isRenderingMore = false;
-				loadMoreBtn.disabled = false;
+				infiniteLoader.classList.add("hidden");
 			}
 		};
+
+		scrollObserver = new IntersectionObserver(
+			(entries) => {
+				const entry = entries[0];
+				if (entry?.isIntersecting && renderedCount < currentResults.length && !isRenderingMore) {
+					void renderMoreResults(true, searchSequence);
+				}
+			},
+			{
+				root: null,
+				rootMargin: "240px 0px",
+				threshold: 0,
+			},
+		);
+		scrollObserver.observe(scrollSentinel);
 
 		const executeSearch = async (immediate = false) => {
 			const seq = ++searchSequence;
 			const rawQuery = input.value;
 			const formattedQuery = formatSearchQuery(rawQuery);
 			const activeFilterCount = getSelectedFiltersCount();
-			const hasSort = sortSelect.value !== "relevance";
 
 			clearInputBtn.classList.toggle("hidden", rawQuery.length === 0);
 			renderActiveFilterChips();
 			syncQuickPills();
 
 			// اگر هیچ متنی تایپ نشده، فیلتری فعال نیست و نمایش همه هم زده نشده: نمایش حالت آماده
-			if (!formattedQuery && activeFilterCount === 0 && !forceShowAll && !hasSort) {
+			if (!formattedQuery && activeFilterCount === 0 && !forceShowAll) {
 				currentResults = [];
 				renderedCount = 0;
 				resultsList.innerHTML = "";
-				loadMoreWrap.classList.add("hidden");
+				infiniteLoader.classList.add("hidden");
 				statusBar.classList.add("hidden");
 				statusBar.classList.remove("flex");
 				loadingState.classList.add("hidden");
 				emptyState.classList.remove("hidden");
 				renderFiltersPanel();
+				updateMobileCloseLabel();
 				return;
 			}
 
 			emptyState.classList.add("hidden");
 			loadingState.classList.remove("hidden");
+			infiniteLoader.classList.add("hidden");
 
 			try {
 				const pf = await loadPagefind();
@@ -784,9 +1093,8 @@ import { Icon } from "astro-icon/components";
 					loadingState.classList.add("hidden");
 					statusBar.classList.add("hidden");
 					statusBar.classList.remove("flex");
-					loadMoreWrap.classList.add("hidden");
 					resultsList.innerHTML = `
-						<div class="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-center text-sm text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-300">
+						<div class="col-span-full rounded-2xl border border-amber-200 bg-amber-50 p-5 text-center text-sm text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-300">
 							ایندکس جستجو هنوز ساخته نشده است. در محیط توسعه ابتدا یک بار دستور <code class="font-mono font-bold">pnpm build</code> را اجرا کنید.
 						</div>
 					`;
@@ -823,19 +1131,54 @@ import { Icon } from "astro-icon/components";
 				statusBar.classList.add("flex");
 
 				renderFiltersPanel(response.filters);
+				updateMobileCloseLabel();
 				await renderMoreResults(false, seq);
 			} catch (err) {
 				if (seq !== searchSequence) return;
 				console.error("Search failed:", err);
 				loadingState.classList.add("hidden");
-				loadMoreWrap.classList.add("hidden");
+				infiniteLoader.classList.add("hidden");
 				resultsList.innerHTML = `
-					<div class="rounded-2xl border border-red-200 bg-red-50 p-5 text-center text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300">
+					<div class="col-span-full rounded-2xl border border-red-200 bg-red-50 p-5 text-center text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300">
 						خطایی در انجام جستجو رخ داد. لطفاً دوباره تلاش کنید.
 					</div>
 				`;
 			}
 		};
+
+		const setMobileTab = (tab: "advanced" | "location") => {
+			const isAdv = tab === "advanced";
+			mobileTabAdvanced.classList.toggle("pf-mobile-tab-active", isAdv);
+			mobileTabLocation.classList.toggle("pf-mobile-tab-active", !isAdv);
+			mobileSlotAdvanced.classList.toggle("hidden", !isAdv);
+			mobileSlotLocation.classList.toggle("hidden", isAdv);
+		};
+
+		const openMobileDrawer = () => {
+			if (isMobileDrawerOpen) return;
+			isMobileDrawerOpen = true;
+			mobileSlotAdvanced.appendChild(filtersInner);
+			mobileSlotLocation.appendChild(locationInner);
+			mobileDrawer.classList.remove("hidden");
+			mobileDrawer.classList.add("flex");
+			mobileFilterToggle.setAttribute("aria-expanded", "true");
+			updateMobileCloseLabel();
+		};
+
+		const closeMobileDrawer = () => {
+			if (!isMobileDrawerOpen) return;
+			isMobileDrawerOpen = false;
+			filtersSidebar.appendChild(filtersInner);
+			locationSidebar.appendChild(locationInner);
+			mobileDrawer.classList.add("hidden");
+			mobileDrawer.classList.remove("flex");
+			mobileFilterToggle.setAttribute("aria-expanded", "false");
+		};
+
+		const desktopMedia = window.matchMedia("(min-width: 1024px)");
+		desktopMedia.addEventListener("change", (e) => {
+			if (e.matches) closeMobileDrawer();
+		});
 
 		const openModal = async () => {
 			if (dialog.open) return;
@@ -851,10 +1194,12 @@ import { Icon } from "astro-icon/components";
 		};
 
 		const closeModal = () => {
+			closeMobileDrawer();
 			if (dialog.open) dialog.close();
 		};
 
 		dialog.addEventListener("close", () => {
+			closeMobileDrawer();
 			document.body.style.overflow = "";
 		});
 
@@ -884,11 +1229,18 @@ import { Icon } from "astro-icon/components";
 		});
 
 		sortSelect.addEventListener("change", () => {
+			forceShowAll = true;
 			void executeSearch(true);
 		});
 
-		loadMoreBtn.addEventListener("click", () => {
-			void renderMoreResults(true, searchSequence);
+		featuredToggleBtn.addEventListener("click", () => {
+			const groupSet = getOrCreateFilterGroup("ویژگی آگهی");
+			if (groupSet.has("پیشنهاد ویژه")) {
+				groupSet.delete("پیشنهاد ویژه");
+			} else {
+				groupSet.add("پیشنهاد ویژه");
+			}
+			void executeSearch(true);
 		});
 
 		showAllBtn.addEventListener("click", () => {
@@ -904,34 +1256,45 @@ import { Icon } from "astro-icon/components";
 			});
 		});
 
-		// ذخیره وضعیت باز/بسته بودن گروه‌های فیلتر
-		filtersContainer.addEventListener(
-			"toggle",
-			(e) => {
-				const details = e.target as HTMLDetailsElement;
-				if (!details || details.tagName !== "DETAILS") return;
-				const groupName = details.getAttribute("data-group-name");
-				if (!groupName) return;
-				if (details.open) openFilterGroups.add(groupName);
-				else openFilterGroups.delete(groupName);
-			},
-			true,
-		);
+		const bindFilterContainerEvents = (container: HTMLElement) => {
+			// ذخیره وضعیت باز/بسته بودن گروه‌های فیلتر
+			container.addEventListener(
+				"toggle",
+				(e) => {
+					const details = e.target as HTMLDetailsElement;
+					if (!details || details.tagName !== "DETAILS") return;
+					const groupName = details.getAttribute("data-group-name");
+					if (!groupName) return;
+					if (details.open) openFilterGroups.add(groupName);
+					else openFilterGroups.delete(groupName);
+				},
+				true,
+			);
 
-		// تغییر چک‌باکس‌های سایدبار فیلتر
-		filtersContainer.addEventListener("change", (e) => {
-			const target = e.target as HTMLInputElement;
-			if (!target || target.type !== "checkbox") return;
-			const group = target.getAttribute("data-filter-group");
-			const val = target.getAttribute("data-filter-value");
-			if (!group || !val) return;
+			// تغییر چک‌باکس‌های فیلتر با رعایت غیرفعال‌سازی و انحصار منطقه/محله
+			container.addEventListener("change", (e) => {
+				const target = e.target as HTMLInputElement;
+				if (!target || target.type !== "checkbox" || target.disabled) return;
+				const group = target.getAttribute("data-filter-group");
+				const val = target.getAttribute("data-filter-value");
+				if (!group || !val) return;
 
-			const groupSet = getOrCreateFilterGroup(group);
-			if (target.checked) groupSet.add(val);
-			else groupSet.delete(val);
+				if (group === "منطقه" && target.checked) {
+					selectedFilters["محله"]?.clear();
+				} else if (group === "محله" && target.checked) {
+					selectedFilters["منطقه"]?.clear();
+				}
 
-			void executeSearch(true);
-		});
+				const groupSet = getOrCreateFilterGroup(group);
+				if (target.checked) groupSet.add(val);
+				else groupSet.delete(val);
+
+				void executeSearch(true);
+			});
+		};
+
+		bindFilterContainerEvents(filtersContainer);
+		bindFilterContainerEvents(locationContainer);
 
 		// حذف تکی چیپ فیلتر
 		activeFiltersEl.addEventListener("click", (e) => {
@@ -945,8 +1308,24 @@ import { Icon } from "astro-icon/components";
 			}
 		});
 
-		// پاک کردن تمام فیلترها
+		// پاک کردن فیلترهای پیشرفته
 		resetFiltersBtn.addEventListener("click", () => {
+			for (const key of Object.keys(selectedFilters)) {
+				if (!LOCATION_FILTER_SET.has(key)) {
+					selectedFilters[key]?.clear();
+				}
+			}
+			void executeSearch(true);
+		});
+
+		// پاک کردن فیلترهای موقعیت مکانی
+		resetLocationBtn.addEventListener("click", () => {
+			clearLocationFilters();
+			void executeSearch(true);
+		});
+
+		// پاک کردن همه در منوی معلق موبایل
+		mobileResetAll.addEventListener("click", () => {
 			clearAllSelectedFilters();
 			void executeSearch(true);
 		});
@@ -978,11 +1357,15 @@ import { Icon } from "astro-icon/components";
 			void executeSearch(true);
 		});
 
-		// نمایش/مخفی فیلترها در موبایل
+		// کنترل منوی معلق فیلترها در موبایل
 		mobileFilterToggle.addEventListener("click", () => {
-			const isNowHidden = filtersSidebar.classList.toggle("hidden");
-			mobileFilterToggle.setAttribute("aria-expanded", String(!isNowHidden));
+			if (isMobileDrawerOpen) closeMobileDrawer();
+			else openMobileDrawer();
 		});
+
+		mobileDrawerClose.addEventListener("click", closeMobileDrawer);
+		mobileTabAdvanced.addEventListener("click", () => setMobileTab("advanced"));
+		mobileTabLocation.addEventListener("click", () => setMobileTab("location"));
 
 		// اتصال به دکمه‌های جستجوی سایت (.custom-search-btn)
 		if (document.documentElement.dataset.pfSearchGlobalBound !== "true") {
@@ -1076,6 +1459,25 @@ import { Icon } from "astro-icon/components";
 		color: #cbd5e1;
 	}
 
+	.pf-mobile-tab {
+		cursor: pointer;
+		border: 1px solid #e2e8f0;
+		background: #ffffff;
+		color: #475569;
+	}
+
+	.dark .pf-mobile-tab {
+		border-color: #334155;
+		background: #1e293b;
+		color: #cbd5e1;
+	}
+
+	.pf-mobile-tab-active {
+		border-color: var(--color-accent, #2563eb);
+		background: var(--color-accent, #2563eb);
+		color: #ffffff !important;
+	}
+
 	.pf-suggest-chip {
 		cursor: pointer;
 		border-radius: 0.75rem;
@@ -1096,20 +1498,6 @@ import { Icon } from "astro-icon/components";
 	.dark .pf-suggest-chip {
 		border-color: #334155;
 		background: #1e293b;
-		color: #e2e8f0;
-	}
-
-	.pf-spec-pill {
-		border-radius: 0.5rem;
-		background: #f1f5f9;
-		padding: 0.15rem 0.55rem;
-		font-size: 0.72rem;
-		font-weight: 600;
-		color: #334155;
-	}
-
-	.dark .pf-spec-pill {
-		background: #334155;
 		color: #e2e8f0;
 	}
 

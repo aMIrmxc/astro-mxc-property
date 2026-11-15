@@ -33,22 +33,29 @@ const formatPriceDisplay = (price?: number | null) => {
 	return `${formatPersianNumber(price)} تومان`;
 };
 
-// ساخت آدرس کامل موقعیت مکانی (استان، شهر، منطقه و محله)
+const neighborhoodRaw = data.neighborhood?.trim();
+const neighborhoodText = neighborhoodRaw
+	? neighborhoodRaw.startsWith("محله")
+		? neighborhoodRaw
+		: `محله ${neighborhoodRaw}`
+	: null;
+
+// ساخت آدرس موقعیت مکانی (استان، شهر و منطقه)
 const locationParts = [
 	data.region?.province,
 	data.region?.city,
 	data.district ? `منطقه ${toPersianDigits(data.district)}` : null,
-	data.neighborhood?.trim() || null,
 ].filter(Boolean);
 
 const locationText = locationParts.join("، ");
 
 // بررسی مشخصات فنی برای رندر شرطی باکس مشخصات
 const hasArea = data.area != null && data.area > 0;
+const hasBuiltArea = data.builtArea != null && data.builtArea > 0;
 const hasRooms = data.rooms != null && data.rooms > 0;
 const hasFloor = data.floor !== null && data.floor !== undefined;
 const hasYearBuilt = data.yearBuilt != null;
-const hasSpecs = hasArea || hasRooms || hasFloor || hasYearBuilt;
+const hasSpecs = hasArea || hasBuiltArea || hasRooms || hasFloor || hasYearBuilt;
 ---
 
 <li
@@ -84,7 +91,6 @@ const hasSpecs = hasArea || hasRooms || hasFloor || hasYearBuilt;
 			}
 
 			<div class="absolute top-3 right-3 flex flex-col gap-1.5 sm:gap-2 items-center">
-				
 				{
 					data.status && data.status !== "موجود" && (
 						<span class="rounded-full bg-red-500/90 px-2.5 py-1 text-xs font-bold text-white shadow-sm backdrop-blur-sm">
@@ -109,7 +115,6 @@ const hasSpecs = hasArea || hasRooms || hasFloor || hasYearBuilt;
 						</span>
 					)
 				}
-
 			</div>
 		</div>
 
@@ -142,12 +147,27 @@ const hasSpecs = hasArea || hasRooms || hasFloor || hasYearBuilt;
 
 			{/* عنوان آگهی */}
 			<h3
-				class="group-hover:text-accent mb-3 line-clamp-1 text-lg font-bold text-gray-900 transition-colors dark:text-white"
+				class:list={[
+					"group-hover:text-accent line-clamp-1 text-lg font-bold text-gray-900 transition-colors dark:text-white",
+					neighborhoodText ? "mb-1.5" : "mb-3",
+				]}
 			>
 				{data.title}
 			</h3>
 
-			{/* نوار مشخصات فنی (متراژ، خواب، طبقه، سال ساخت) */}
+			{/* نام محله (در صورت موجود بودن) */}
+			{
+				neighborhoodText && (
+					<div class="mb-3 flex items-center gap-1.5 text-xs font-medium text-gray-500 dark:text-gray-400">
+						<Icon name="mdi:map-marker-radius-outline" class="text-accent h-3.5 w-3.5 shrink-0" />
+						<span class="truncate" title={neighborhoodText}>
+							{neighborhoodText}
+						</span>
+					</div>
+				)
+			}
+
+			{/* نوار مشخصات فنی (متراژ، زیربنا، خواب، طبقه، سال ساخت) */}
 			{
 				hasSpecs && (
 					<div class="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-gray-100 pb-4 text-xs sm:text-sm text-gray-600 dark:border-slate-700 dark:text-gray-300">
@@ -155,6 +175,12 @@ const hasSpecs = hasArea || hasRooms || hasFloor || hasYearBuilt;
 							<div class="flex items-center gap-1.5">
 								<Icon name="mdi:expand-all" class="text-accent h-4 w-4 shrink-0" />
 								<span>{toPersianDigits(data.area)} متر</span>
+							</div>
+						)}
+						{hasBuiltArea && (
+							<div class="flex items-center gap-1.5">
+								<Icon name="mdi:floor-plan" class="text-accent h-4 w-4 shrink-0" />
+								<span>{toPersianDigits(data.builtArea)} متر زیربنا</span>
 							</div>
 						)}
 						{hasRooms && (

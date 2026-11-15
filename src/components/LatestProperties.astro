@@ -1,5 +1,4 @@
 ---
-
 import PropertiesSection from "@/components/PropertiesSection.astro";
 import { getAllProperties } from "@/data/property";
 
@@ -18,9 +17,9 @@ const {
 } = Astro.props;
 
 const allProperties = await getAllProperties();
-const sortedProperties = allProperties.sort(
-	(a, b) => b.data.publishDate.getTime() - a.data.publishDate.getTime(),
-);
+const sortedProperties = allProperties
+	.filter((property) => !property.data.pinned)
+	.sort((a, b) => b.data.publishDate.getTime() - a.data.publishDate.getTime());
 ---
 
 <PropertiesSection

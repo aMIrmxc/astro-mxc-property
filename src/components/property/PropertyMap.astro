@@ -1,0 +1,66 @@
+---
+import { Icon } from "astro-icon/components";
+
+interface Props {
+	lat: number | null;
+	lng: number | null;
+}
+
+const { lat, lng } = Astro.props;
+const hasCoords = lat !== null && lng !== null;
+
+const mapLinks = hasCoords
+	? [
+			{
+				label: "گوگل مپ",
+				href: `https://www.google.com/maps?q=${lat},${lng}`,
+				icon: "mdi:google-maps",
+				classes: "bg-blue-50 text-blue-700 hover:bg-blue-100",
+			},
+			{
+				label: "نقشه نشان",
+				href: `https://nshn.ir?lat=${lat}&lng=${lng}`,
+				icon: "mdi:map",
+				classes: "bg-purple-50 text-purple-700 hover:bg-purple-100",
+			},
+			{
+				label: "نقشه بلد",
+				href: `https://balad.ir/location?latitude=${lat}&longitude=${lng}`,
+				icon: "mdi:map-outline",
+				classes: "bg-green-50 text-green-700 hover:bg-green-100",
+			},
+		]
+	: [];
+---
+
+{
+	hasCoords && (
+		<div class="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-800">
+			<h2 class="mb-4 flex items-center gap-2 text-xl font-bold text-gray-900 dark:text-white">
+				<Icon name="mdi:map-marker-radius" class="text-accent h-6 w-6" />
+				موقعیت روی نقشه
+			</h2>
+			<div class="mb-4 flex flex-wrap gap-3">
+				{mapLinks.map((link) => (
+					<a
+						href={link.href}
+						target="_blank"
+						rel="noopener noreferrer"
+						class={`flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-medium transition-colors ${link.classes}`}
+					>
+						<Icon name={link.icon} class="h-4 w-4" />
+						{link.label}
+					</a>
+				))}
+			</div>
+			<div class="overflow-hidden rounded-xl border border-gray-200 dark:border-slate-700">
+				<iframe
+					src={`https://www.google.com/maps?q=${lat},${lng}&z=15&output=embed`}
+					style="min-height: 400px; width: 100%; border: 0;"
+					allowfullscreen
+					loading="lazy"
+				/>
+			</div>
+		</div>
+	)
+}

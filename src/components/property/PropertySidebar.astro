@@ -1,0 +1,214 @@
+---
+import { Icon } from "astro-icon/components";
+import { toPersianDigits, formatPersianPrice } from "@/utils/numbers";
+import { getDealPriceInfo, formatMessengerUrl, type Property } from "@/utils/property";
+
+interface Props {
+	property: Property;
+	displayName?: string;
+	hasCustomAgent: boolean;
+	agentPhone: string | null;
+	cleanAgentPhone: string | null;
+	rawTelegram?: string | null;
+	rawBale?: string | null;
+	rawWhatsapp?: string | null;
+	starterMessage: string;
+}
+
+const {
+	property,
+	displayName,
+	hasCustomAgent,
+	agentPhone,
+	cleanAgentPhone,
+	rawTelegram,
+	rawBale,
+	rawWhatsapp,
+	starterMessage,
+} = Astro.props;
+
+const { data } = property;
+const dealPriceInfo = getDealPriceInfo(property);
+
+const persianDateFormatter = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+	year: "numeric",
+	month: "long",
+	day: "numeric",
+});
+const toPersianDate = (date: Date) => toPersianDigits(persianDateFormatter.format(date));
+
+const telegramChatUrl = formatMessengerUrl("telegram", rawTelegram, starterMessage);
+const baleChatUrl = formatMessengerUrl("bale", rawBale, starterMessage);
+const whatsappChatUrl = formatMessengerUrl("whatsapp", rawWhatsapp, starterMessage);
+
+// ! لیست دکمه‌ها (دکمه‌های خالی کاملاً حذف می‌شوند)
+const directChatButtons = [
+	telegramChatUrl && {
+		name: "تلگرام",
+		href: telegramChatUrl,
+		icon: "mdi:send",
+		bgClass: "bg-[#1a7fad] hover:bg-[#1d89bd] dark:bg-[#229ED9] dark:hover:bg-[#156e96]",
+	},
+	baleChatUrl && {
+		name: "بله",
+		href: baleChatUrl,
+		icon: "bale",
+		bgClass: "bg-[#0a9e77] hover:bg-[#0aa37a] dark:bg-[#0CBC8D] dark:hover:bg-[#088665]",
+	},
+	whatsappChatUrl && {
+		name: "واتساپ",
+		href: whatsappChatUrl,
+		icon: "mdi:whatsapp",
+		bgClass: "bg-[#1fa750] hover:bg-[#20ba59] dark:bg-[#25D366] dark:hover:bg-[#1a8e44]",
+	},
+].filter(Boolean) as { name: string; href: string; icon: string; bgClass: string }[];
+---
+
+<aside class="space-y-6 lg:col-span-4">
+	<div
+		class="rounded-2xl border border-gray-100 bg-white p-6 shadow-lg lg:sticky lg:top-6 dark:border-slate-700 dark:bg-slate-800"
+	>
+		<!-- کد آگهی -->
+		<div
+			class="mb-6 flex items-center justify-between border-b border-gray-100 pb-4 dark:border-slate-700"
+		>
+			<span class="text-sm font-medium text-gray-500 dark:text-gray-400">کد آگهی:</span>
+			<span
+				class="rounded bg-gray-100 px-2 py-1 font-mono text-sm text-gray-700 dark:bg-slate-700 dark:text-gray-300"
+				>{property.id}</span
+			>
+		</div>
+
+		<!-- قیمت -->
+		<div class="mb-6">
+			<span class="mb-1 block text-sm text-gray-500 dark:text-gray-400">
+				{
+					dealPriceInfo.type === "sale"
+						? "قیمت کل"
+						: dealPriceInfo.isFullMortgage
+							? "مبلغ رهن کامل"
+							: "مبلغ رهن و اجاره"
+				}
+			</span>
+			{
+				dealPriceInfo.type === "sale" ? (
+					<div class="text-accent text-2xl font-extrabold">
+						{dealPriceInfo.hasPrice
+							? `${formatPersianPrice(dealPriceInfo.price)} تومان`
+							: "تماس بگیرید"}
+					</div>
+				) : dealPriceInfo.isFullMortgage ? (
+					<div class="text-accent text-2xl font-extrabold">
+						<span class="text-sm font-normal text-gray-500 dark:text-gray-400">رهن کامل:</span>{" "}
+						{formatPersianPrice(dealPriceInfo.deposit)} تومان
+					</div>
+				) : dealPriceInfo.hasDeposit || dealPriceInfo.hasMonthlyRent ? (
+					<div class="space-y-1">
+						{dealPriceInfo.hasDeposit && (
+							<div class="text-lg font-bold text-gray-900 dark:text-white">
+								<span class="text-sm font-normal text-gray-500 dark:text-gray-400">رهن:</span>{" "}
+								{formatPersianPrice(dealPriceInfo.deposit)} تومان
+							</div>
+						)}
+						{dealPriceInfo.hasMonthlyRent && (
+							<div class="text-lg font-bold text-gray-900 dark:text-white">
+								<span class="text-sm font-normal text-gray-500 dark:text-gray-400">اجاره:</span>{" "}
+								{formatPersianPrice(dealPriceInfo.monthlyRent)} تومان
+							</div>
+						)}
+					</div>
+				) : (
+					<div class="text-accent text-2xl font-extrabold">تماس بگیرید</div>
+				)
+			}
+		</div>
+
+		<!-- ! نمایش نام مشاور آگهی یا عنوان پیش‌فرض سایت -->
+		<div class="mb-6 flex items-center gap-3 rounded-xl bg-gray-50 p-4 dark:bg-slate-700/50">
+			<div class="bg-accent/20 flex h-12 w-12 items-center justify-center rounded-full">
+				<Icon name="mdi:account-tie" class="text-accent h-6 w-6" />
+			</div>
+			<div>
+				<div class="font-bold text-gray-900 dark:text-white">{displayName}</div>
+				<div class="text-sm text-gray-500 dark:text-gray-400">
+					{hasCustomAgent ? "مشاور این ملک" : "پاسخگوی درخواست‌های شما"}
+				</div>
+			</div>
+		</div>
+
+		<!-- بخش درخواست بازدید و ارتباط -->
+		<div class="space-y-5 border-t border-gray-100 pt-5 dark:border-slate-700">
+			{
+				data.instagramVideoLink && (
+					<div class="space-y-2">
+						<h3 class="flex items-center gap-2 pb-2 font-bold text-gray-900 dark:text-white">
+							<Icon name="mdi:video" class="text-accent h-5 w-5" />
+							معرفی ویدیویی :
+						</h3>
+						<a
+							href={data.instagramVideoLink}
+							target="_blank"
+							rel="noopener noreferrer"
+							class="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#833ab4] to-[#fd1d1d] px-4 py-2.5 font-bold text-white shadow-md transition-all duration-200 hover:scale-[1.02] hover:shadow-lg"
+						>
+							<Icon name="mdi:instagram" class="h-6 w-6" />
+							مشاهده ویدیو در اینستاگرام
+						</a>
+					</div>
+				)
+			}
+
+			<!-- ! ردیف دکمه‌های پیام مستقیم و تماس مشاور -->
+			{
+				(directChatButtons.length > 0 || cleanAgentPhone) && (
+					<div class="space-y-3">
+						<h3 class="flex items-center gap-2 pb-1 font-bold text-gray-900 dark:text-white">
+							<Icon name="mdi:phone-in-talk" class="text-accent h-5 w-5" />
+							درخواست بازدید و ارتباط :
+						</h3>
+
+						{directChatButtons.length > 0 && (
+							<div class="grid auto-cols-fr grid-flow-col gap-2">
+								{directChatButtons.map((btn) => (
+									<a
+										href={btn.href}
+										target="_blank"
+										rel="noopener noreferrer"
+										class={`flex items-center justify-center gap-1.5 rounded-xl px-2 py-3 text-sm font-bold text-white shadow-md transition-all duration-200 hover:scale-[1.02] hover:shadow-lg ${btn.bgClass}`}
+										title={`ارسال پیام در ${btn.name}`}
+									>
+										<Icon name={btn.icon} class="h-5 w-5 shrink-0" />
+										<span>{btn.name}</span>
+									</a>
+								))}
+							</div>
+						)}
+
+						{/* ! دکمه تماس مستقیم مشاور (تنها در صورتی نمایش داده می‌شود که مشاور شماره را وارد کرده باشد) */}
+						{cleanAgentPhone && (
+							<a
+								href={`tel:${cleanAgentPhone}`}
+								class="bg-accent hover:bg-accent/90 text-bg flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold shadow-md transition-all duration-200 hover:scale-[1.02] hover:shadow-lg"
+								title="تماس تلفنی با مشاور این ملک"
+							>
+								<Icon name="mdi:phone" class="h-5 w-5 shrink-0" />
+								<span>تماس مستقیم با مشاور : {toPersianDigits(agentPhone)}</span>
+							</a>
+						)}
+					</div>
+				)
+			}
+		</div>
+
+		{
+			data.publishDate && (
+				<div class="mt-6 flex items-center justify-between border-t border-gray-100 pt-6 text-center dark:border-slate-700">
+					<p class="text-xs text-gray-500 dark:text-gray-400">تاریخ ثبت آگهی:</p>
+					<p class="text-sm font-medium text-gray-700 dark:text-gray-300">
+						{toPersianDate(data.publishDate)}
+					</p>
+				</div>
+			)
+		}
+	</div>
+</aside>

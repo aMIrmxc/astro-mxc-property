@@ -1,0 +1,128 @@
+---
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import Slider from "@/components/Slider.astro";
+import { toPersianDigits } from "@/utils/numbers";
+
+export interface ProcessedPropertyImage {
+	rawSrc: ImageMetadata;
+	lightboxUrl: string;
+	width: number;
+	height: number;
+	alt: string;
+}
+
+interface Props {
+	images: ProcessedPropertyImage[];
+	pinned?: boolean;
+}
+
+const { images, pinned = false } = Astro.props;
+---
+
+{
+	images.length > 0 && (
+		<div class="relative overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800">
+			{pinned && (
+				<span class="bg-accent absolute top-4 right-4 z-10 rounded px-3 py-1 text-sm font-bold text-white shadow-md">
+					ویژه
+				</span>
+			)}
+
+			{images.length === 1 && images[0] ? (
+				/* حالت تک‌تصویر (تمام‌عرض بدون پردازش مجدد Sharp) */
+				<div class="p-2">
+					<div class="relative aspect-video w-full overflow-hidden rounded-xl md:aspect-auto md:h-[450px]">
+						<a
+							href={images[0].lightboxUrl}
+							class="glightbox block h-full w-full"
+							data-gallery="property-gallery"
+						>
+							<img
+								src={images[0].lightboxUrl}
+								alt={images[0].alt}
+								width={images[0].width}
+								height={images[0].height}
+								loading="eager"
+								decoding="async"
+								class="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
+							/>
+						</a>
+					</div>
+				</div>
+			) : (
+				/* حالت چند تصویر (اسلایدر اصلی بدون پردازش مجدد + بندانگشتی‌های سبک 480px) */
+				<div class="grid grid-cols-1 gap-2 p-2 md:h-[450px] md:grid-cols-4">
+					<div class="relative aspect-video overflow-hidden rounded-xl md:col-span-3 md:aspect-auto md:h-full">
+						<Slider navigation={true} pagination={true} effect="fade">
+							{images.map((img, index) => (
+								<div class="swiper-slide h-full">
+									<a
+										href={img.lightboxUrl}
+										class="glightbox block h-full w-full"
+										data-gallery="property-gallery"
+									>
+										<img
+											src={img.lightboxUrl}
+											alt={img.alt}
+											width={img.width}
+											height={img.height}
+											loading={index === 0 ? "eager" : "lazy"}
+											decoding="async"
+											class="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
+										/>
+									</a>
+								</div>
+							))}
+						</Slider>
+					</div>
+
+					<div class="hidden h-full w-full flex-col gap-2 md:flex">
+						{images.slice(1, 4).map((img) => (
+							<a
+								href={img.lightboxUrl}
+								class="glightbox group relative w-full flex-1 overflow-hidden rounded-lg"
+								data-gallery="property-gallery"
+							>
+								<Image
+									src={img.rawSrc}
+									alt={img.alt}
+									width={480}
+									format="webp"
+									quality={75}
+									loading="lazy"
+									class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+								/>
+							</a>
+						))}
+						{images.length > 4 && images[4] && (
+							<a
+								href={images[4].lightboxUrl}
+								class="glightbox group relative w-full flex-1 cursor-pointer overflow-hidden rounded-lg"
+								data-gallery="property-gallery"
+							>
+								<Image
+									src={images[4].rawSrc}
+									alt="تصاویر بیشتر ملک"
+									width={480}
+									format="webp"
+									quality={75}
+									loading="lazy"
+									class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+								/>
+								<div class="absolute inset-0 flex items-center justify-center bg-gray-900/60 transition-colors group-hover:bg-gray-900/70">
+									<span class="z-10 text-lg font-bold text-white">
+										+{toPersianDigits(images.length - 4)} عکس
+									</span>
+								</div>
+							</a>
+						)}
+						{images.slice(5).map((img) => (
+							<a href={img.lightboxUrl} class="glightbox hidden" data-gallery="property-gallery" />
+						))}
+					</div>
+				</div>
+			)}
+		</div>
+	)
+}

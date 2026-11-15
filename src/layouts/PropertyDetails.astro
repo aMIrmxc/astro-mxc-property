@@ -1,15 +1,25 @@
 ---
-import { Image, getImage } from "astro:assets";
+import { getImage } from "astro:assets";
 import { Icon } from "astro-icon/components";
 import type { CollectionEntry } from "astro:content";
 import BaseLayout from "./Base.astro";
-import Slider from "@/components/Slider.astro";
 import PropertyPagefind from "@/components/PropertyPagefind.astro";
+import PropertyGallery, {
+	type ProcessedPropertyImage,
+} from "@/components/property/PropertyGallery.astro";
+import PropertyFeatures from "@/components/property/PropertyFeatures.astro";
+import PropertyMap from "@/components/property/PropertyMap.astro";
+import PropertySidebar from "@/components/property/PropertySidebar.astro";
 import { siteUrl } from "@/data/settings";
 import infoData from "../../data/info.json";
 import agentsData from "../../data/agents.json";
-import { toPersianDigits, formatPersianPrice } from "@/utils/numbers";
-import { getPropertyTypeLabel, getDealTypeLabel, isPublished } from "@/utils/property";
+import { toPersianDigits } from "@/utils/numbers";
+import {
+	isPublished,
+	getPropertyCoordinates,
+	resolvePropertyAgent,
+	buildPropertyTexts,
+} from "@/utils/property";
 
 interface Props {
 	property: CollectionEntry<"properties">;
@@ -18,85 +28,94 @@ interface Props {
 const { property } = Astro.props;
 const { data } = property;
 
-// ۱. توابع تاریخ و عناوین
-const persianDateFormatter = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
-	year: "numeric",
-	month: "long",
-	day: "numeric",
-});
-const toPersianDate = (date: Date) => toPersianDigits(persianDateFormatter.format(date));
-
-const propertyTypeLabel = getPropertyTypeLabel(data.propertyType);
-const dealTypeLabel = getDealTypeLabel(data.deal.discriminant);
-
 //! بررسی شرایط ایندکس شدن در موتور جستجوی Pagefind (موجود بودن ملک + فعال بودن indexInSearch)
 const shouldIndexInPagefind = data.indexInSearch !== false && isPublished(property);
 
-// ۲. پردازش تصاویر: اگر عکس از Sveltia آمده و قبلاً WebP بهینه است، دوباره با Sharp پردازش نشود
-const hasImages = Array.isArray(data.images) && data.images.length > 0;
+//! بررسی فیلد indexInSearch: اگر false بود، noindex برابر true می‌شود
+//! اگر در فایل md تعریف نشده بود، به دلیل default(true) در content.config.ts، مقدارش true است و noindex می‌شود false
+const noindex = data.indexInSearch === false;
 
-const processedImages = hasImages
+// پردازش تصاویر (اگر قبلاً WebP بهینه باشد دوباره پردازش نمی‌شود)
+const processedImages: ProcessedPropertyImage[] = Array.isArray(data.images)
 	? await Promise.all(
 			data.images.map(async (img, index) => {
-				const isAlreadyOptimalWebp = img.src.format === "webp" && img.src.width <= 1920;
-
-				if (isAlreadyOptimalWebp) {
+				const alt = img.alt || `تصویر شماره ${toPersianDigits(index + 1)} ${data.title}`;
+				if (img.src.format === "webp" && img.src.width <= 1920) {
 					return {
 						rawSrc: img.src,
 						lightboxUrl: img.src.src,
 						width: img.src.width,
 						height: img.src.height,
-						alt: img.alt || `تصویر شماره ${toPersianDigits(index + 1)} ${data.title}`,
+						alt,
 					};
 				}
-
-				// فقط برای تصاویر قدیمی یا آپلود دستی (JPG/PNG یا ابعاد بزرگ‌تر از 1920)
-				const webpLightbox = await getImage({
+				const webp = await getImage({
 					src: img.src,
 					width: Math.min(img.src.width, 1920),
 					format: "webp",
 					quality: 80,
 				});
-
 				return {
 					rawSrc: img.src,
-					lightboxUrl: webpLightbox.src,
-					width: Number(webpLightbox.attributes.width || Math.min(img.src.width, 1920)),
-					height: Number(webpLightbox.attributes.height || img.src.height),
-					alt: img.alt || `تصویر شماره ${toPersianDigits(index + 1)} ${data.title}`,
+					lightboxUrl: webp.src,
+					width: Number(webp.attributes.width || Math.min(img.src.width, 1920)),
+					height: Number(webp.attributes.height || img.src.height),
+					alt,
 				};
 			}),
 		)
 	: [];
 
-// تصویر بندانگشتی سبک و بهینه برای کارت نتایج جستجوی Pagefind (هم‌سایز با کارت دسته‌بندی برای استفاده از کش مشترک sharp)
 const firstImageSrc = data.images[0]?.src;
 const pagefindThumb =
 	shouldIndexInPagefind && firstImageSrc
-		? await getImage({
-				src: firstImageSrc,
-				width: 500,
-				format: "webp",
-				quality: 75,
-			})
+		? await getImage({ src: firstImageSrc, width: 500, format: "webp", quality: 75 })
 		: null;
 
 // ! استخراج امن آدرس تصویر
-const socialImage =
-	processedImages.length > 0 && processedImages[0]
-		? new URL(processedImages[0].lightboxUrl, siteUrl).toString()
-		: undefined;
+const socialImage = processedImages[0]
+	? new URL(processedImages[0].lightboxUrl, siteUrl).toString()
+	: undefined;
 
-// ۳. ساخت خودکار SEO Description و بررسی فیلدهای کلیدی مشخصات
-const hasArea = data.area !== null && data.area !== undefined;
-const hasBuiltArea = data.builtArea !== null && data.builtArea !== undefined;
-const hasRooms = data.rooms !== null && data.rooms !== undefined;
-const hasFloor = data.floor !== null && data.floor !== undefined;
-const hasYearBuilt = data.yearBuilt !== null && data.yearBuilt !== undefined;
+const fullUrl = `${siteUrl.replace(/\/$/, "")}${Astro.url.pathname}`;
+const { lat, lng } = getPropertyCoordinates(data);
+const { propertyTypeLabel, dealTypeLabel, description, shareText, starterMessage, specsFlags } =
+	buildPropertyTexts(property, fullUrl);
 
-const visibleSpecsCount = [hasArea, hasBuiltArea, hasRooms, hasFloor, hasYearBuilt].filter(
-	Boolean,
-).length;
+const agentInfo = resolvePropertyAgent(data.agent, agentsData?.agents, infoData?.siteMeta?.title, {
+	telegram: infoData?.social?.telegram?.pv,
+	bale: infoData?.social?.bale?.pv,
+	whatsapp: infoData?.social?.whatsapp?.pv,
+});
+
+const specItems = [
+	specsFlags.hasArea && {
+		icon: "mdi:expand-all",
+		label: "متراژ",
+		value: `${toPersianDigits(data.area)} متر`,
+	},
+	specsFlags.hasBuiltArea && {
+		icon: "mdi:floor-plan",
+		label: "متراژ زیربنا",
+		value: `${toPersianDigits(data.builtArea)} متر`,
+	},
+	specsFlags.hasRooms && {
+		icon: "mdi:bed-king-outline",
+		label: "تعداد اتاق",
+		value: toPersianDigits(data.rooms),
+	},
+	specsFlags.hasFloor && {
+		icon: "mdi:home-floor-1",
+		label: "طبقه",
+		value: `${data.floor === 0 ? "همکف" : toPersianDigits(data.floor)} ${data.totalFloors ? `از ${toPersianDigits(data.totalFloors)}` : ""}`.trim(),
+	},
+	specsFlags.hasYearBuilt && {
+		icon: "mdi:calendar-clock",
+		label: "سال ساخت",
+		value: toPersianDigits(data.yearBuilt),
+	},
+].filter(Boolean) as { icon: string; label: string; value: string }[];
+
 const specsGridColsMap: Record<number, string> = {
 	1: "md:grid-cols-1",
 	2: "md:grid-cols-2",
@@ -104,211 +123,18 @@ const specsGridColsMap: Record<number, string> = {
 	4: "md:grid-cols-4",
 	5: "md:grid-cols-5",
 };
-const specsGridMdClass = specsGridColsMap[visibleSpecsCount] ?? "md:grid-cols-4";
-
-const features: string[] = [];
-if (data.hasParking) features.push("پارکینگ");
-if (data.hasElevator) features.push("آسانسور");
-if (data.hasStorage) features.push("انباری");
-if (data.hasBalcony) features.push("بالکن");
-const featuresText = features.length > 0 ? `دارای ${features.join("، ")}` : "";
-
-const locationText = [
-	data.region.province,
-	data.region.city,
-	data.district ? `منطقه ${toPersianDigits(data.district)}` : null,
-	data.neighborhood || null,
-]
-	.filter(Boolean)
-	.join("، ");
-
-const floorText = hasFloor
-	? `طبقه ${data.floor === 0 ? "همکف" : toPersianDigits(data.floor)}${data.totalFloors ? ` از ${toPersianDigits(data.totalFloors)}` : ""}`
-	: "";
-
-const yearText = hasYearBuilt ? `ساخت ${toPersianDigits(data.yearBuilt)}` : "";
-
-const priceDetail =
-	data.deal.discriminant === "sale"
-		? `قیمت: ${data.deal.value.price ? `${formatPersianPrice(data.deal.value.price)} تومان` : "تماس بگیرید"}`
-		: `ودیعه: ${formatPersianPrice(data.deal.value.deposit)} تومان | اجاره: ${formatPersianPrice(data.deal.value.monthlyRent)} تومان`;
-
-const areaDesc = [
-	hasArea ? `${toPersianDigits(data.area)} متری` : null,
-	hasBuiltArea ? `${toPersianDigits(data.builtArea)} متر زیربنا` : null,
-]
-	.filter(Boolean)
-	.join(" با ");
-
-const autoDescription = [
-	`${dealTypeLabel} ${propertyTypeLabel}${areaDesc ? ` ${areaDesc}` : ""}${hasRooms ? `، ${toPersianDigits(data.rooms)} اتاق` : ""}`.trim(),
-	`در ${locationText}`,
-	floorText || null,
-	yearText || null,
-	featuresText || null,
-	priceDetail,
-]
-	.filter(Boolean)
-	.join(" - ");
-
-const title = data.title;
-const description =
-	autoDescription.length > 160 ? `${autoDescription.slice(0, 157)}...` : autoDescription;
-
-//! بررسی فیلد indexInSearch: اگر false بود، noindex برابر true می‌شود
-//! اگر در فایل md تعریف نشده بود، به دلیل default(true) در content.config.ts، مقدارش true است و noindex می‌شود false
-const noindex = data.indexInSearch === false;
-
-// ۴. مختصات نقشه
-let lat: number | null = null;
-let lng: number | null = null;
-
-if (
-	data.coordinates &&
-	typeof data.coordinates.lat === "number" &&
-	typeof data.coordinates.lng === "number"
-) {
-	lat = data.coordinates.lat;
-	lng = data.coordinates.lng;
-} else if (typeof data.latitude === "number" && typeof data.longitude === "number") {
-	lat = data.latitude;
-	lng = data.longitude;
-}
-
-const hasValidCoordinates = lat !== null && lng !== null;
-const fullUrl = `${siteUrl.replace(/\/$/, "")}${Astro.url.pathname}`;
-
-// ۵. ساخت خودکار متن اشتراک‌گذاری (shareText)
-const shareSpecs: string[] = [];
-if (floorText) shareSpecs.push(floorText);
-if (yearText) shareSpecs.push(`سال ${yearText}`);
-
-const shareAreaParts: string[] = [];
-if (hasArea) shareAreaParts.push(`متراژ: ${toPersianDigits(data.area)} متر`);
-if (hasBuiltArea) shareAreaParts.push(`زیربنا: ${toPersianDigits(data.builtArea)} متر`);
-if (hasRooms) shareAreaParts.push(`${toPersianDigits(data.rooms)} اتاق`);
-
-const shareLines = [
-	`🏡 ${dealTypeLabel} ${propertyTypeLabel}: ${data.title}`,
-	`📍 موقعیت: ${locationText}`,
-	shareAreaParts.length > 0 ? `📐 ${shareAreaParts.join(" | ")}` : null,
-	shareSpecs.length > 0 ? `🏢 مشخصات: ${shareSpecs.join(" | ")}` : null,
-	features.length > 0 ? `✨ امکانات: ${features.join("، ")}` : null,
-	data.additionalFeatures?.documentStatus
-		? `📄 وضعیت سند: ${data.additionalFeatures.documentStatus}`
-		: null,
-	`💰 ${priceDetail}`,
-	data.status !== "موجود" ? `📌 وضعیت: ${data.status}` : null,
-	`🔑 کد ملک: ${property.id}`,
-	`\n🔗 جزئیات بیشتر و تصاویر:\n${fullUrl}`,
-].filter(Boolean);
-
-const shareText = shareLines.join("\n");
-
-// پیدا کردن اطلاعات مشاور از میان داده‌های Singleton مشاورین
-const selectedAgent =
-	data.agent && data.agent !== "default"
-		? agentsData?.agents?.find((a: any) => a.id === data.agent)
-		: null;
-
-// ! بررسی اینکه آیا برای این ملک مشاور اختصاصی ثبت شده است یا خیر
-const agentData: any = selectedAgent || {};
-const hasCustomAgent = Boolean(
-	agentData.name?.trim() ||
-	agentData.phone?.trim() ||
-	agentData.telegram?.trim() ||
-	agentData.bale?.trim() ||
-	agentData.whatsapp?.trim(),
-);
-
-// ! نام نمایشی (نام مشاور اختصاصی یا عنوان پیش‌فرض سایت)
-const displayName = hasCustomAgent
-	? agentData.name?.trim() || infoData?.siteMeta?.title
-	: infoData?.siteMeta?.title;
-
-// ! دریافت شماره تماس مستقیم مشاور (فقط در صورت وجود)
-const agentPhone = agentData.phone?.trim() || null;
-const cleanAgentPhone = agentPhone ? agentPhone.replace(/\s+/g, "") : null;
-
-// ساخت خودکار متن پیام آماده حاوی مشخصات ملک
-const priceText =
-	data.deal.discriminant === "sale"
-		? data.deal.value.price
-			? `قیمت: ${formatPersianPrice(data.deal.value.price)} تومان`
-			: "قیمت: تماس بگیرید"
-		: `رهن: ${formatPersianPrice(data.deal.value.deposit)} تومان | اجاره: ${formatPersianPrice(data.deal.value.monthlyRent)} تومان`;
-
-const starterMessage = `سلام، در رابطه با این ملک پیام می‌دهم:
-کد آگهی: ${property.id}
-عنوان: ${data.title}
-${priceText}
-لینک آگهی: ${fullUrl}`;
-
-// ! نرمال‌سازی آدرس پیام‌رسان
-const formatMessengerUrl = (
-	platform: "telegram" | "bale" | "whatsapp",
-	rawVal?: string | null,
-): string | null => {
-	if (!rawVal || !rawVal.trim()) return null;
-	const clean = rawVal.trim();
-
-	let baseUrl = clean;
-	if (!clean.startsWith("http://") && !clean.startsWith("https://")) {
-		const cleanId = clean.replace(/^@/, "");
-		if (platform === "telegram") baseUrl = `https://t.me/${cleanId}`;
-		if (platform === "bale") baseUrl = `https://ble.ir/${cleanId}`;
-		if (platform === "whatsapp") {
-			const num = cleanId.replace(/[^0-9]/g, "");
-			const formattedNum = num.startsWith("0") ? `98${num.slice(1)}` : num;
-			baseUrl = `https://wa.me/${formattedNum}`;
-		}
-	}
-
-	const cleanBase = baseUrl.split("?")[0];
-	return `${cleanBase}?text=${encodeURIComponent(starterMessage)}`;
-};
-
-// ! تفکیک منابع: اگر مشاور اختصاصی دارد، فقط از داده‌های خودش بخواند و در صورت خالی بودن دکمه ساخته نشود
-const rawTelegram = hasCustomAgent ? agentData.telegram : infoData?.social?.telegram?.pv;
-const rawBale = hasCustomAgent ? agentData.bale : infoData?.social?.bale?.pv;
-const rawWhatsapp = hasCustomAgent ? agentData.whatsapp : infoData?.social?.whatsapp?.pv;
-
-const telegramChatUrl = formatMessengerUrl("telegram", rawTelegram);
-const baleChatUrl = formatMessengerUrl("bale", rawBale);
-const whatsappChatUrl = formatMessengerUrl("whatsapp", rawWhatsapp);
-
-// ! لیست دکمه‌ها (دکمه‌های خالی کاملاً حذف می‌شوند)
-const directChatButtons = [
-	telegramChatUrl && {
-		name: "تلگرام",
-		href: telegramChatUrl,
-		icon: "mdi:send",
-		bgClass: "bg-[#1a7fad] hover:bg-[#1d89bd] dark:bg-[#229ED9] dark:hover:bg-[#156e96]",
-	},
-	baleChatUrl && {
-		name: "بله",
-		href: baleChatUrl,
-		icon: "bale",
-		bgClass: "bg-[#0a9e77] hover:bg-[#0aa37a] dark:bg-[#0CBC8D] dark:hover:bg-[#088665]",
-	},
-	whatsappChatUrl && {
-		name: "واتساپ",
-		href: whatsappChatUrl,
-		icon: "mdi:whatsapp",
-		bgClass: "bg-[#1fa750] hover:bg-[#20ba59] dark:bg-[#25D366] dark:hover:bg-[#1a8e44]",
-	},
-].filter(Boolean) as { name: string; href: string; icon: string; bgClass: string }[];
+const specsGridMdClass = specsGridColsMap[specItems.length] ?? "md:grid-cols-4";
 ---
 
-<BaseLayout meta={{ title, description, ogImage: socialImage, noindex }}>
+<BaseLayout meta={{ title: data.title, description, ogImage: socialImage, noindex }}>
 	{
 		shouldIndexInPagefind && (
 			<PropertyPagefind
 				property={property}
 				thumbnailSrc={pagefindThumb?.src}
 				thumbnailAlt={processedImages[0]?.alt}
-				agentName={hasCustomAgent ? agentData?.name : null}
-				agentPhone={hasCustomAgent ? agentData?.phone : null}
+				agentName={agentInfo.hasCustomAgent ? agentInfo.agentData?.name : null}
+				agentPhone={agentInfo.hasCustomAgent ? agentInfo.agentData?.phone : null}
 			/>
 		)
 	}
@@ -323,31 +149,20 @@ const directChatButtons = [
 						<Icon name="mdi:chevron-left" class="mx-1 h-4 w-4" />
 						<a href="/properties" class="hover:text-accent transition-colors">املاک</a>
 					</li>
-					<li class="flex items-center">
-						<Icon name="mdi:chevron-left" class="mx-1 h-4 w-4" />
-						<span class="text-gray-700 dark:text-gray-200">{data.region.province}</span>
-					</li>
-					<li class="flex items-center">
-						<Icon name="mdi:chevron-left" class="mx-1 h-4 w-4" />
-						<span class="text-gray-700 dark:text-gray-200">{data.region.city}</span>
-					</li>
 					{
-						data.district && (
-							<li class="flex items-center">
-								<Icon name="mdi:chevron-left" class="mx-1 h-4 w-4" />
-								<span class="text-gray-700 dark:text-gray-200">
-									منطقه {toPersianDigits(data.district)}
-								</span>
-							</li>
-						)
-					}
-					{
-						data.neighborhood && (
-							<li class="flex items-center">
-								<Icon name="mdi:chevron-left" class="mx-1 h-4 w-4" />
-								<span class="text-gray-700 dark:text-gray-200">{data.neighborhood}</span>
-							</li>
-						)
+						[
+							data.region.province,
+							data.region.city,
+							data.district ? `منطقه ${toPersianDigits(data.district)}` : null,
+							data.neighborhood || null,
+						]
+							.filter(Boolean)
+							.map((crumb) => (
+								<li class="flex items-center">
+									<Icon name="mdi:chevron-left" class="mx-1 h-4 w-4" />
+									<span class="text-gray-700 dark:text-gray-200">{crumb}</span>
+								</li>
+							))
 					}
 				</ol>
 			</nav>
@@ -355,120 +170,7 @@ const directChatButtons = [
 			<div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
 				{/* ستون اصلی */}
 				<div class="space-y-6 lg:col-span-8">
-					{/* گالری تصاویر */}
-					{
-						hasImages && (
-							<div class="relative overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800">
-								{data.pinned && (
-									<span class="bg-accent absolute top-4 right-4 z-10 rounded px-3 py-1 text-sm font-bold text-white shadow-md">
-										ویژه
-									</span>
-								)}
-
-								{processedImages.length === 1 && processedImages[0] ? (
-									/* حالت تک‌تصویر (تمام‌عرض بدون پردازش مجدد Sharp) */
-									<div class="p-2">
-										<div class="relative aspect-video w-full overflow-hidden rounded-xl md:aspect-auto md:h-[450px]">
-											<a
-												href={processedImages[0].lightboxUrl}
-												class="glightbox block h-full w-full"
-												data-gallery="property-gallery"
-											>
-												<img
-													src={processedImages[0].lightboxUrl}
-													alt={processedImages[0].alt}
-													width={processedImages[0].width}
-													height={processedImages[0].height}
-													loading="eager"
-													decoding="async"
-													class="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
-												/>
-											</a>
-										</div>
-									</div>
-								) : (
-									/* حالت چند تصویر (اسلایدر اصلی بدون پردازش مجدد + بندانگشتی‌های سبک 480px) */
-									<div class="grid grid-cols-1 gap-2 p-2 md:h-[450px] md:grid-cols-4">
-										<div class="relative aspect-video overflow-hidden rounded-xl md:col-span-3 md:aspect-auto md:h-full">
-											<Slider navigation={true} pagination={true} effect="fade">
-												{processedImages.map((img, index) => (
-													<div class="swiper-slide h-full">
-														<a
-															href={img.lightboxUrl}
-															class="glightbox block h-full w-full"
-															data-gallery="property-gallery"
-														>
-															<img
-																src={img.lightboxUrl}
-																alt={img.alt}
-																width={img.width}
-																height={img.height}
-																loading={index === 0 ? "eager" : "lazy"}
-																decoding="async"
-																class="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
-															/>
-														</a>
-													</div>
-												))}
-											</Slider>
-										</div>
-
-										<div class="hidden h-full w-full flex-col gap-2 md:flex">
-											{processedImages.slice(1, 4).map((img) => (
-												<a
-													href={img.lightboxUrl}
-													class="glightbox group relative w-full flex-1 overflow-hidden rounded-lg"
-													data-gallery="property-gallery"
-												>
-													<Image
-														src={img.rawSrc}
-														alt={img.alt}
-														width={480}
-														format="webp"
-														quality={75}
-														loading="lazy"
-														class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-													/>
-												</a>
-											))}
-											{processedImages.length > 4 && processedImages[4] && (
-												<a
-													href={processedImages[4].lightboxUrl}
-													class="glightbox group relative w-full flex-1 cursor-pointer overflow-hidden rounded-lg"
-													data-gallery="property-gallery"
-												>
-													<Image
-														src={processedImages[4].rawSrc}
-														alt="تصاویر بیشتر ملک"
-														width={480}
-														format="webp"
-														quality={75}
-														loading="lazy"
-														class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-													/>
-													<div class="absolute inset-0 flex items-center justify-center bg-gray-900/60 transition-colors group-hover:bg-gray-900/70">
-														<span class="z-10 text-lg font-bold text-white">
-															+{toPersianDigits(processedImages.length - 4)} عکس
-														</span>
-													</div>
-												</a>
-											)}
-											{processedImages.length > 5 &&
-												processedImages
-													.slice(5)
-													.map((img) => (
-														<a
-															href={img.lightboxUrl}
-															class="glightbox hidden"
-															data-gallery="property-gallery"
-														/>
-													))}
-										</div>
-									</div>
-								)}
-							</div>
-						)
-					}
+					<PropertyGallery images={processedImages} pinned={data.pinned} />
 
 					{/* هدر و عنوان ملک */}
 					<div
@@ -477,9 +179,7 @@ const directChatButtons = [
 						<div class="mb-4 flex flex-wrap items-start justify-between gap-4">
 							<div>
 								<div class="mb-2 flex items-center gap-2">
-									<span
-										class="bg-accent-2/10 text-accent-2 rounded-full px-3 py-1 text-xs font-bold"
-									>
+									<span class="bg-accent-2/10 text-accent-2 rounded-full px-3 py-1 text-xs font-bold">
 										{dealTypeLabel} • {propertyTypeLabel}
 									</span>
 									<span
@@ -492,9 +192,7 @@ const directChatButtons = [
 										{data.status}
 									</span>
 								</div>
-								<h1
-									class="pt-3 pb-1 text-2xl font-extrabold text-gray-900 md:text-3xl dark:text-white"
-								>
+								<h1 class="pt-3 pb-1 text-2xl font-extrabold text-gray-900 md:text-3xl dark:text-white">
 									{data.title}
 								</h1>
 								<div class="mt-2 flex items-center gap-2 pb-3 text-gray-500 dark:text-gray-400">
@@ -529,377 +227,51 @@ const directChatButtons = [
 						</div>
 
 						{
-							visibleSpecsCount > 0 && (
+							specItems.length > 0 && (
 								<div
 									class={`grid grid-cols-2 gap-4 border-t border-gray-100 pt-6 ${specsGridMdClass} dark:border-slate-700`}
 								>
-									{hasArea && (
+									{specItems.map((spec) => (
 										<div class="text-center">
-											<Icon name="mdi:expand-all" class="text-accent mx-auto mb-1 h-8 w-8" />
-											<div class="text-sm text-gray-500 dark:text-gray-400">متراژ</div>
-											<div class="font-bold text-gray-900 dark:text-white">
-												{toPersianDigits(data.area)} متر
-											</div>
+											<Icon name={spec.icon} class="text-accent mx-auto mb-1 h-8 w-8" />
+											<div class="text-sm text-gray-500 dark:text-gray-400">{spec.label}</div>
+											<div class="font-bold text-gray-900 dark:text-white">{spec.value}</div>
 										</div>
-									)}
-									{hasBuiltArea && (
-										<div class="text-center">
-											<Icon name="mdi:floor-plan" class="text-accent mx-auto mb-1 h-8 w-8" />
-											<div class="text-sm text-gray-500 dark:text-gray-400">متراژ زیربنا</div>
-											<div class="font-bold text-gray-900 dark:text-white">
-												{toPersianDigits(data.builtArea)} متر
-											</div>
-										</div>
-									)}
-									{hasRooms && (
-										<div class="text-center">
-											<Icon name="mdi:bed-king-outline" class="text-accent mx-auto mb-1 h-8 w-8" />
-											<div class="text-sm text-gray-500 dark:text-gray-400">تعداد اتاق</div>
-											<div class="font-bold text-gray-900 dark:text-white">
-												{toPersianDigits(data.rooms)}
-											</div>
-										</div>
-									)}
-									{hasFloor && (
-										<div class="text-center">
-											<Icon name="mdi:home-floor-1" class="text-accent mx-auto mb-1 h-8 w-8" />
-											<div class="text-sm text-gray-500 dark:text-gray-400">طبقه</div>
-											<div class="font-bold text-gray-900 dark:text-white">
-												{data.floor === 0 ? "همکف" : toPersianDigits(data.floor)}{" "}
-												{data.totalFloors ? `از ${toPersianDigits(data.totalFloors)}` : ""}
-											</div>
-										</div>
-									)}
-									{hasYearBuilt && (
-										<div class="text-center">
-											<Icon name="mdi:calendar-clock" class="text-accent mx-auto mb-1 h-8 w-8" />
-											<div class="text-sm text-gray-500 dark:text-gray-400">سال ساخت</div>
-											<div class="font-bold text-gray-900 dark:text-white">
-												{toPersianDigits(data.yearBuilt)}
-											</div>
-										</div>
-									)}
+									))}
 								</div>
 							)
 						}
 					</div>
 
-					{/* امکانات و ویژگی‌ها */}
-					{
-						(data.hasParking ||
-							data.hasElevator ||
-							data.hasStorage ||
-							data.hasBalcony ||
-							data.additionalFeatures?.coolingHeating ||
-							data.additionalFeatures?.floorMaterial ||
-							data.additionalFeatures?.waterHeater ||
-							data.additionalFeatures?.restroom ||
-							data.additionalFeatures?.documentStatus ||
-							data.additionalFeatures?.amenities) && (
-							<div class="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-800">
-								<h2 class="mb-4 flex items-center gap-2 text-xl font-bold text-gray-900 dark:text-white">
-									<Icon name="mdi:star-outline" class="text-accent h-6 w-6" />
-									امکانات و ویژگی‌ها
-								</h2>
-								<div class="grid grid-cols-2 gap-4 md:grid-cols-3">
-									{data.hasParking && (
-										<div class="flex items-center gap-2 rounded-lg bg-gray-50 p-3 dark:bg-slate-700/50">
-											<Icon name="mdi:car-outline" class="h-5 w-5 text-green-500" />
-											<span class="text-m font-medium text-gray-700 dark:text-gray-300">
-												پارکینگ
-											</span>
-										</div>
-									)}
-									{data.hasElevator && (
-										<div class="flex items-center gap-2 rounded-lg bg-gray-50 p-3 dark:bg-slate-700/50">
-											<Icon name="mdi:elevator-passenger" class="h-5 w-5 text-blue-500" />
-											<span class="text-m font-medium text-gray-700 dark:text-gray-300">
-												آسانسور
-											</span>
-										</div>
-									)}
-									{data.hasStorage && (
-										<div class="flex items-center gap-2 rounded-lg bg-gray-50 p-3 dark:bg-slate-700/50">
-											<Icon name="mdi:archive-outline" class="h-5 w-5 text-orange-500" />
-											<span class="text-m font-medium text-gray-700 dark:text-gray-300">
-												انباری
-											</span>
-										</div>
-									)}
-									{data.hasBalcony && (
-										<div class="flex items-center gap-2 rounded-lg bg-gray-50 p-3 dark:bg-slate-700/50">
-											<Icon name="mdi:balcony" class="h-5 w-5 text-purple-500" />
-											<span class="text-m font-medium text-gray-700 dark:text-gray-300">بالکن</span>
-										</div>
-									)}
-									{data.additionalFeatures?.coolingHeating && (
-										<div class="flex items-center gap-2 rounded-lg bg-gray-50 p-3 dark:bg-slate-700/50">
-											<Icon name="mdi:thermometer-lines" class="h-5 w-5 text-red-500" />
-											<span class="text-m font-medium text-gray-700 dark:text-gray-300">
-												سرمایش/گرمایش: {data.additionalFeatures.coolingHeating}
-											</span>
-										</div>
-									)}
-									{data.additionalFeatures?.floorMaterial && (
-										<div class="flex items-center gap-2 rounded-lg bg-gray-50 p-3 dark:bg-slate-700/50">
-											<Icon name="mdi:format-underline" class="h-5 w-5 text-yellow-600" />
-											<span class="text-m font-medium text-gray-700 dark:text-gray-300">
-												کف: {data.additionalFeatures.floorMaterial}
-											</span>
-										</div>
-									)}
-									{data.additionalFeatures?.waterHeater && (
-										<div class="flex items-center gap-2 rounded-lg bg-gray-50 p-3 dark:bg-slate-700/50">
-											<Icon name="mdi:water-boiler" class="h-5 w-5 text-teal-500" />
-											<span class="text-m font-medium text-gray-700 dark:text-gray-300">
-												آبگرمکن: {data.additionalFeatures.waterHeater}
-											</span>
-										</div>
-									)}
-									{data.additionalFeatures?.restroom && (
-										<div class="flex items-center gap-2 rounded-lg bg-gray-50 p-3 dark:bg-slate-700/50">
-											<Icon name="mdi:toilet" class="h-5 w-5 text-gray-500" />
-											<span class="text-m font-medium text-gray-700 dark:text-gray-300">
-												سرویس: {data.additionalFeatures.restroom}
-											</span>
-										</div>
-									)}
-									{data.additionalFeatures?.documentStatus && (
-										<div class="flex items-center gap-2 rounded-lg bg-gray-50 p-3 dark:bg-slate-700/50">
-											<Icon name="mdi:file-document-outline" class="h-5 w-5 text-indigo-500" />
-											<span class="text-m font-medium text-gray-700 dark:text-gray-300">
-												سند: {data.additionalFeatures.documentStatus}
-											</span>
-										</div>
-									)}
-								</div>
-								{data.additionalFeatures?.amenities && (
-									<div class="mt-4 rounded-lg border border-blue-100 bg-blue-50 p-4 dark:border-blue-800 dark:bg-blue-900/20">
-										<h3 class="mb-2 flex items-center gap-2 font-bold text-blue-800 dark:text-blue-300">
-											<Icon name="mdi:sparkles" class="h-5 w-5" />
-											سایر امکانات رفاهی
-										</h3>
-										<p class="text-m leading-relaxed text-blue-700 dark:text-blue-400">
-											{data.additionalFeatures.amenities}
-										</p>
-									</div>
-								)}
-							</div>
-						)
-					}
+					<PropertyFeatures data={data} />
 
 					{/* توضیحات آگهی (ایندکس یکتا فقط از طریق PropertyPagefind انجام می‌شود) */}
 					<div
 						class="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-800"
 					>
-						<h2
-							class="mb-4 flex items-center gap-2 text-xl font-bold text-gray-900 dark:text-white"
-						>
+						<h2 class="mb-4 flex items-center gap-2 text-xl font-bold text-gray-900 dark:text-white">
 							<Icon name="mdi:text-box-outline" class="text-accent h-6 w-6" />
 							توضیحات آگهی
 						</h2>
-						<div
-							class="prose prose-base lg:prose-lg dark:prose-invert w-full max-w-none text-gray-600 dark:text-gray-300"
-						>
+						<div class="prose prose-base lg:prose-lg dark:prose-invert w-full max-w-none text-gray-600 dark:text-gray-300">
 							<slot />
 						</div>
 					</div>
 
-					{/* موقعیت روی نقشه */}
-					{
-						hasValidCoordinates && (
-							<div class="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-800">
-								<h2 class="mb-4 flex items-center gap-2 text-xl font-bold text-gray-900 dark:text-white">
-									<Icon name="mdi:map-marker-radius" class="text-accent h-6 w-6" />
-									موقعیت روی نقشه
-								</h2>
-								<div class="mb-4 flex flex-wrap gap-3">
-									<a
-										href={`https://www.google.com/maps?q=${lat},${lng}`}
-										target="_blank"
-										rel="noopener noreferrer"
-										class="flex items-center gap-1.5 rounded-lg bg-blue-50 px-4 py-2 text-sm font-medium text-blue-700 transition-colors hover:bg-blue-100"
-									>
-										<Icon name="mdi:google-maps" class="h-4 w-4" />
-										گوگل مپ
-									</a>
-									<a
-										href={`https://nshn.ir?lat=${lat}&lng=${lng}`}
-										target="_blank"
-										rel="noopener noreferrer"
-										class="flex items-center gap-1.5 rounded-lg bg-purple-50 px-4 py-2 text-sm font-medium text-purple-700 transition-colors hover:bg-purple-100"
-									>
-										<Icon name="mdi:map" class="h-4 w-4" />
-										نقشه نشان
-									</a>
-									<a
-										href={`https://balad.ir/location?latitude=${lat}&longitude=${lng}`}
-										target="_blank"
-										rel="noopener noreferrer"
-										class="flex items-center gap-1.5 rounded-lg bg-green-50 px-4 py-2 text-sm font-medium text-green-700 transition-colors hover:bg-green-100"
-									>
-										<Icon name="mdi:map-outline" class="h-4 w-4" />
-										نقشه بلد
-									</a>
-								</div>
-								<div class="overflow-hidden rounded-xl border border-gray-200 dark:border-slate-700">
-									<iframe
-										src={`https://www.google.com/maps?q=${lat},${lng}&z=15&output=embed`}
-										style="min-height: 400px; width: 100%; border: 0;"
-										allowfullscreen
-										loading="lazy"
-									/>
-								</div>
-							</div>
-						)
-					}
+					<PropertyMap lat={lat} lng={lng} />
 				</div>
 
-				{/* ستون کناری */}
-				<aside class="space-y-6 lg:col-span-4">
-					<div
-						class="rounded-2xl border border-gray-100 bg-white p-6 shadow-lg lg:sticky lg:top-6 dark:border-slate-700 dark:bg-slate-800"
-					>
-						<!-- کد آگهی -->
-						<div
-							class="mb-6 flex items-center justify-between border-b border-gray-100 pb-4 dark:border-slate-700"
-						>
-							<span class="text-sm font-medium text-gray-500 dark:text-gray-400">کد آگهی:</span>
-							<span
-								class="rounded bg-gray-100 px-2 py-1 font-mono text-sm text-gray-700 dark:bg-slate-700 dark:text-gray-300"
-								>{property.id}</span
-							>
-						</div>
-
-						<!-- قیمت -->
-						<div class="mb-6">
-							<span class="mb-1 block text-sm text-gray-500 dark:text-gray-400">
-								{data.deal.discriminant === "sale" ? "قیمت کل" : "مبلغ رهن و اجاره"}
-							</span>
-							{
-								data.deal.discriminant === "sale" ? (
-									<div class="text-accent text-2xl font-extrabold">
-										{data.deal.value.price
-											? `${formatPersianPrice(data.deal.value.price)} تومان`
-											: "تماس بگیرید"}
-									</div>
-								) : (
-									<div class="space-y-1">
-										{data.deal.value.deposit !== null && data.deal.value.deposit !== undefined && (
-											<div class="text-lg font-bold text-gray-900 dark:text-white">
-												<span class="text-sm font-normal text-gray-500 dark:text-gray-400">
-													رهن:
-												</span>{" "}
-												{formatPersianPrice(data.deal.value.deposit)} تومان
-											</div>
-										)}
-										{data.deal.value.monthlyRent !== null &&
-											data.deal.value.monthlyRent !== undefined && (
-												<div class="text-lg font-bold text-gray-900 dark:text-white">
-													<span class="text-sm font-normal text-gray-500 dark:text-gray-400">
-														اجاره:
-													</span>{" "}
-													{formatPersianPrice(data.deal.value.monthlyRent)} تومان
-												</div>
-											)}
-									</div>
-								)
-							}
-						</div>
-
-						<!-- ! نمایش نام مشاور آگهی یا عنوان پیش‌فرض سایت -->
-						<div
-							class="mb-6 flex items-center gap-3 rounded-xl bg-gray-50 p-4 dark:bg-slate-700/50"
-						>
-							<div class="bg-accent/20 flex h-12 w-12 items-center justify-center rounded-full">
-								<Icon name="mdi:account-tie" class="text-accent h-6 w-6" />
-							</div>
-							<div>
-								<div class="font-bold text-gray-900 dark:text-white">{displayName}</div>
-								<div class="text-sm text-gray-500 dark:text-gray-400">
-									{hasCustomAgent ? "مشاور این ملک" : "پاسخگوی درخواست‌های شما"}
-								</div>
-							</div>
-						</div>
-
-						<!-- بخش درخواست بازدید و ارتباط -->
-						<div class="space-y-5 border-t border-gray-100 pt-5 dark:border-slate-700">
-							<!-- لینک معرفی ویدیوای این ملک در اینستاگرام -->
-							{
-								data.instagramVideoLink && (
-									<div class="space-y-2">
-										<h3 class="flex items-center gap-2 pb-2 font-bold text-gray-900 dark:text-white">
-											<Icon name="mdi:video" class="text-accent h-5 w-5" />
-											معرفی ویدیویی :
-										</h3>
-										<a
-											href={data.instagramVideoLink}
-											target="_blank"
-											rel="noopener noreferrer"
-											class="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#833ab4] to-[#fd1d1d] px-4 py-2.5 font-bold text-white shadow-md transition-all duration-200 hover:scale-[1.02] hover:shadow-lg"
-										>
-											<Icon name="mdi:instagram" class="h-6 w-6" />
-											مشاهده ویدیو در اینستاگرام
-										</a>
-									</div>
-								)
-							}
-
-							<!-- ! ردیف دکمه‌های پیام مستقیم و تماس مشاور -->
-							{
-								(directChatButtons.length > 0 || cleanAgentPhone) && (
-									<div class="space-y-3">
-										<h3 class="flex items-center gap-2 pb-1 font-bold text-gray-900 dark:text-white">
-											<Icon name="mdi:phone-in-talk" class="text-accent h-5 w-5" />
-											درخواست بازدید و ارتباط :
-										</h3>
-
-										{/* دکمه‌های پی‌وی پیام‌رسان‌ها */}
-										{directChatButtons.length > 0 && (
-											<div class="grid auto-cols-fr grid-flow-col gap-2">
-												{directChatButtons.map((btn) => (
-													<a
-														href={btn.href}
-														target="_blank"
-														rel="noopener noreferrer"
-														class={`flex items-center justify-center gap-1.5 rounded-xl px-2 py-3 text-sm font-bold text-white shadow-md transition-all duration-200 hover:scale-[1.02] hover:shadow-lg ${btn.bgClass}`}
-														title={`ارسال پیام در ${btn.name}`}
-													>
-														<Icon name={btn.icon} class="h-5 w-5 shrink-0" />
-														<span>{btn.name}</span>
-													</a>
-												))}
-											</div>
-										)}
-
-										{/* ! دکمه تماس مستقیم مشاور (تنها در صورتی نمایش داده می‌شود که مشاور شماره را وارد کرده باشد) */}
-										{cleanAgentPhone && (
-											<a
-												href={`tel:${cleanAgentPhone}`}
-												class="bg-accent hover:bg-accent/90 text-bg flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold shadow-md transition-all duration-200 hover:scale-[1.02] hover:shadow-lg"
-												title="تماس تلفنی با مشاور این ملک"
-											>
-												<Icon name="mdi:phone" class="h-5 w-5 shrink-0" />
-												<span>تماس مستقیم با مشاور : {toPersianDigits(agentPhone)}</span>
-											</a>
-										)}
-									</div>
-								)
-							}
-						</div>
-
-						{
-							data.publishDate && (
-								<div class="mt-6 flex items-center justify-between border-t border-gray-100 pt-6 text-center dark:border-slate-700">
-									<p class="text-xs text-gray-500 dark:text-gray-400">تاریخ ثبت آگهی:</p>
-									<p class="text-sm font-medium text-gray-700 dark:text-gray-300">
-										{toPersianDate(data.publishDate)}
-									</p>
-								</div>
-							)
-						}
-					</div>
-				</aside>
+				<PropertySidebar
+					property={property}
+					displayName={agentInfo.displayName}
+					hasCustomAgent={agentInfo.hasCustomAgent}
+					agentPhone={agentInfo.agentPhone}
+					cleanAgentPhone={agentInfo.cleanAgentPhone}
+					rawTelegram={agentInfo.rawTelegram}
+					rawBale={agentInfo.rawBale}
+					rawWhatsapp={agentInfo.rawWhatsapp}
+					starterMessage={starterMessage}
+				/>
 			</div>
 		</div>
 	</div>
@@ -912,45 +284,38 @@ const directChatButtons = [
 
 	let lightboxInstance: ReturnType<typeof GLightbox> | null = null;
 
+	async function copyText(text: string) {
+		if (navigator.clipboard && window.isSecureContext) {
+			await navigator.clipboard.writeText(text);
+			return;
+		}
+		const textArea = document.createElement("textarea");
+		textArea.value = text;
+		textArea.style.position = "fixed";
+		textArea.style.left = "-999999px";
+		textArea.style.top = "-999999px";
+		document.body.appendChild(textArea);
+		textArea.focus();
+		textArea.select();
+		document.execCommand("copy");
+		textArea.remove();
+	}
+
 	function initPage() {
-		// ۱. راه‌اندازی گالری لایت‌باکس با تخریب نمونه قبلی
 		if (lightboxInstance) {
 			lightboxInstance.destroy();
 			lightboxInstance = null;
 		}
-
-		const hasGalleryElements = document.querySelector(".glightbox");
-		if (hasGalleryElements) {
-			lightboxInstance = GLightbox({
-				selector: ".glightbox",
-				touchNavigation: true,
-				loop: true,
-				zoomable: true,
-			});
+		if (document.querySelector(".glightbox")) {
+			lightboxInstance = GLightbox({ selector: ".glightbox", touchNavigation: true, loop: true, zoomable: true });
 		}
 
-		// ۲. دکمه کپی متن آگهی در کلیپ‌بورد
 		const copyBtn = document.getElementById("copy-btn");
 		if (copyBtn && copyBtn.dataset.bound !== "true") {
 			copyBtn.dataset.bound = "true";
 			copyBtn.addEventListener("click", async () => {
-				const textToCopy = copyBtn.getAttribute("data-copy-text") || window.location.href;
 				try {
-					if (navigator.clipboard && window.isSecureContext) {
-						await navigator.clipboard.writeText(textToCopy);
-					} else {
-						const textArea = document.createElement("textarea");
-						textArea.value = textToCopy;
-						textArea.style.position = "fixed";
-						textArea.style.left = "-999999px";
-						textArea.style.top = "-999999px";
-						document.body.appendChild(textArea);
-						textArea.focus();
-						textArea.select();
-						document.execCommand("copy");
-						textArea.remove();
-					}
-
+					await copyText(copyBtn.getAttribute("data-copy-text") || window.location.href);
 					await Modal.fire({
 						title: "کپی شد!",
 						text: "مشخصات و لینک آگهی با موفقیت کپی شد.",
@@ -964,40 +329,32 @@ const directChatButtons = [
 			});
 		}
 
-		// ۳. دکمه اشتراک‌گذاری پیشرفته (Native Share یا کپی لینک به همراه Modal)
-		const nativeShareBtn = document.getElementById("native-share-btn");
-		if (nativeShareBtn && nativeShareBtn.dataset.bound !== "true") {
-			nativeShareBtn.dataset.bound = "true";
-			nativeShareBtn.addEventListener("click", async () => {
+		const shareBtn = document.getElementById("native-share-btn");
+		if (shareBtn && shareBtn.dataset.bound !== "true") {
+			shareBtn.dataset.bound = "true";
+			shareBtn.addEventListener("click", async () => {
 				if (navigator.share) {
 					try {
-						await navigator.share({
-							title: document.title,
-							text: "مشاهده آگهی ملک:",
-							url: window.location.href,
-						});
-					} catch (err) {
-						// کاربر کنسل کرد یا خطا داد
-					}
-				} else {
-					try {
-						await navigator.clipboard.writeText(window.location.href);
-						await Modal.fire({
-							title: "لینک آگهی کپی شد",
-							text: "مرورگر شما از اشتراک مستقیم پشتیبانی نمی‌کند؛ لینک در حافظه موقت ذخیره شد.",
-							icon: "info",
-							timer: 2500,
-							showConfirmButton: false,
-						});
-					} catch (err) {
-						console.error("خطا در کپی لینک:", err);
-					}
+						await navigator.share({ title: document.title, text: "مشاهده آگهی ملک:", url: window.location.href });
+					} catch {}
+					return;
+				}
+				try {
+					await copyText(window.location.href);
+					await Modal.fire({
+						title: "لینک آگهی کپی شد",
+						text: "مرورگر شما از اشتراک مستقیم پشتیبانی نمی‌کند؛ لینک در حافظه موقت ذخیره شد.",
+						icon: "info",
+						timer: 2500,
+						showConfirmButton: false,
+					});
+				} catch (err) {
+					console.error("خطا در کپی لینک:", err);
 				}
 			});
 		}
 	}
 
-	// هماهنگ با SPA / View Transitions و لود اولیه
 	initPage();
 	document.addEventListener("astro:page-load", initPage);
 </script>

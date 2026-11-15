@@ -1,0 +1,73 @@
+---
+import { Icon } from "astro-icon/components";
+import type { Property } from "@/utils/property";
+
+interface Props {
+	data: Property["data"];
+}
+
+const { data } = Astro.props;
+const extra = data.additionalFeatures;
+
+const featureItems = [
+	data.hasParking && { icon: "mdi:car-outline", color: "text-green-500", text: "پارکینگ" },
+	data.hasElevator && { icon: "mdi:elevator-passenger", color: "text-blue-500", text: "آسانسور" },
+	data.hasStorage && { icon: "mdi:archive-outline", color: "text-orange-500", text: "انباری" },
+	data.hasBalcony && { icon: "mdi:balcony", color: "text-purple-500", text: "بالکن" },
+	extra?.coolingHeating && {
+		icon: "mdi:thermometer-lines",
+		color: "text-red-500",
+		text: `سرمایش/گرمایش: ${extra.coolingHeating}`,
+	},
+	extra?.floorMaterial && {
+		icon: "mdi:format-underline",
+		color: "text-yellow-600",
+		text: `کف: ${extra.floorMaterial}`,
+	},
+	extra?.waterHeater && {
+		icon: "mdi:water-boiler",
+		color: "text-teal-500",
+		text: `آبگرمکن: ${extra.waterHeater}`,
+	},
+	extra?.restroom && {
+		icon: "mdi:toilet",
+		color: "text-gray-500",
+		text: `سرویس: ${extra.restroom}`,
+	},
+	extra?.documentStatus && {
+		icon: "mdi:file-document-outline",
+		color: "text-indigo-500",
+		text: `سند: ${extra.documentStatus}`,
+	},
+].filter(Boolean) as { icon: string; color: string; text: string }[];
+---
+
+{
+	(featureItems.length > 0 || extra?.amenities) && (
+		<div class="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-800">
+			<h2 class="mb-4 flex items-center gap-2 text-xl font-bold text-gray-900 dark:text-white">
+				<Icon name="mdi:star-outline" class="text-accent h-6 w-6" />
+				امکانات و ویژگی‌ها
+			</h2>
+			{featureItems.length > 0 && (
+				<div class="grid grid-cols-2 gap-4 md:grid-cols-3">
+					{featureItems.map((item) => (
+						<div class="flex items-center gap-2 rounded-lg bg-gray-50 p-3 dark:bg-slate-700/50">
+							<Icon name={item.icon} class={`h-5 w-5 ${item.color}`} />
+							<span class="text-m font-medium text-gray-700 dark:text-gray-300">{item.text}</span>
+						</div>
+					))}
+				</div>
+			)}
+			{extra?.amenities && (
+				<div class="mt-4 rounded-lg border border-blue-100 bg-blue-50 p-4 dark:border-blue-800 dark:bg-blue-900/20">
+					<h3 class="mb-2 flex items-center gap-2 font-bold text-blue-800 dark:text-blue-300">
+						<Icon name="mdi:sparkles" class="h-5 w-5" />
+						سایر امکانات رفاهی
+					</h3>
+					<p class="text-m leading-relaxed text-blue-700 dark:text-blue-400">{extra.amenities}</p>
+				</div>
+			)}
+		</div>
+	)
+}

@@ -121,23 +121,23 @@ import { Icon } from "astro-icon/components";
 			<!-- ستون راست: فیلترهای پیشرفته -->
 			<aside
 				id="pf-filters-sidebar"
-				class="hidden w-full shrink-0 border-b border-gray-100 bg-gray-50/70 p-4 lg:block lg:w-64 lg:overflow-y-auto lg:border-b-0 lg:border-l xl:w-72 dark:border-slate-800 dark:bg-slate-900/60"
+				class="hidden w-full shrink-0 border-b border-gray-100 bg-gray-50/70 p-3 lg:block lg:w-52 lg:overflow-y-auto lg:border-b-0 lg:border-l xl:w-56 dark:border-slate-800 dark:bg-slate-900/60"
 			>
-				<div class="mb-3 flex items-center justify-between">
-					<h3 class="flex items-center gap-1.5 text-sm font-bold text-gray-800 dark:text-gray-200">
-						<Icon name="mdi:tune-variant" class="text-accent h-4 w-4" />
-						فیلترهای پیشرفته
+				<div class="mb-2.5 flex items-center justify-between gap-1">
+					<h3 class="flex items-center gap-1.5 text-[13px] font-bold text-gray-800 dark:text-gray-200">
+						<Icon name="mdi:tune-variant" class="text-accent h-4 w-4 shrink-0" />
+						<span>فیلترهای پیشرفته</span>
 					</h3>
 					<button
 						id="pf-reset-filters"
 						type="button"
-						class="text-accent hidden cursor-pointer text-xs font-medium hover:underline"
+						class="text-accent hidden shrink-0 cursor-pointer text-[11px] font-medium hover:underline"
 					>
 						پاک کردن همه
 					</button>
 				</div>
 				<div id="pf-filters-inner">
-					<div id="pf-filters-container" class="space-y-3"></div>
+					<div id="pf-filters-container" class="space-y-2.5"></div>
 				</div>
 			</aside>
 
@@ -203,23 +203,23 @@ import { Icon } from "astro-icon/components";
 			<!-- ستون چپ: فیلتر موقعیت مکانی (استان، شهر، منطقه، محله) -->
 			<aside
 				id="pf-location-sidebar"
-				class="hidden w-full shrink-0 border-t border-gray-100 bg-gray-50/70 p-4 lg:block lg:w-64 lg:overflow-y-auto lg:border-t-0 lg:border-r xl:w-72 dark:border-slate-800 dark:bg-slate-900/60"
+				class="hidden w-full shrink-0 border-t border-gray-100 bg-gray-50/70 p-3 lg:block lg:w-52 lg:overflow-y-auto lg:border-t-0 lg:border-r xl:w-56 dark:border-slate-800 dark:bg-slate-900/60"
 			>
-				<div class="mb-3 flex items-center justify-between">
-					<h3 class="flex items-center gap-1.5 text-sm font-bold text-gray-800 dark:text-gray-200">
-						<Icon name="mdi:map-marker-radius-outline" class="text-accent h-4 w-4" />
-						موقعیت مکانی
+				<div class="mb-2.5 flex items-center justify-between gap-1">
+					<h3 class="flex items-center gap-1.5 text-[13px] font-bold text-gray-800 dark:text-gray-200">
+						<Icon name="mdi:map-marker-radius-outline" class="text-accent h-4 w-4 shrink-0" />
+						<span>موقعیت مکانی</span>
 					</h3>
 					<button
 						id="pf-reset-location-filters"
 						type="button"
-						class="text-accent hidden cursor-pointer text-xs font-medium hover:underline"
+						class="text-accent hidden shrink-0 cursor-pointer text-[11px] font-medium hover:underline"
 					>
 						پاک کردن
 					</button>
 				</div>
 				<div id="pf-location-inner">
-					<div id="pf-location-container" class="space-y-3"></div>
+					<div id="pf-location-container" class="space-y-2.5"></div>
 				</div>
 			</aside>
 		</div>
@@ -521,6 +521,15 @@ import { Icon } from "astro-icon/components";
 		let isRenderingMore = false;
 		let isMobileDrawerOpen = false;
 
+		// وضعیت فیلترهای آبشاری موقعیت مکانی (استان ← شهر ← منطقه/محله)
+		let allowedCitiesForProvince: Set<string> | null = null;
+		let allowedDistrictsForCity: Set<string> | null = null;
+		let allowedNeighborhoodsForCity: Set<string> | null = null;
+		const locationScopeCache = new Map<
+			string,
+			{ cities: Set<string>; districts: Set<string>; neighborhoods: Set<string> }
+		>();
+
 		const getOrCreateFilterGroup = (group: string): Set<string> => {
 			let set = selectedFilters[group];
 			if (!set) {
@@ -540,6 +549,9 @@ import { Icon } from "astro-icon/components";
 			for (const key of LOCATION_FILTER_ORDER) {
 				selectedFilters[key]?.clear();
 			}
+			allowedCitiesForProvince = null;
+			allowedDistrictsForCity = null;
+			allowedNeighborhoodsForCity = null;
 		};
 
 		const getSelectedFiltersCount = () =>
@@ -547,6 +559,86 @@ import { Icon } from "astro-icon/components";
 
 		const getSelectedLocationCount = () =>
 			LOCATION_FILTER_ORDER.reduce((acc, key) => acc + (selectedFilters[key]?.size ?? 0), 0);
+
+		const getLocationScope = async (
+			pf: PagefindModule,
+			provinces: string[],
+			cities: string[],
+		) => {
+			const key = `${[...provinces].sort().join("|")}::${[...cities].sort().join("|")}`;
+			const cached = locationScopeCache.get(key);
+			if (cached) return cached;
+
+			const scopeFilters: Record<string, unknown> = {};
+			if (provinces.length > 0) scopeFilters["استان"] = provinces;
+			if (cities.length > 0) scopeFilters["شهر"] = cities;
+
+			const res = await pf.search(null, { filters: scopeFilters });
+			const extractActive = (group: string) =>
+				new Set(
+					Object.entries(res.filters[group] || {})
+						.filter(([, count]) => count > 0)
+						.map(([name]) => name),
+				);
+
+			const result = {
+				cities: extractActive("شهر"),
+				districts: extractActive("منطقه"),
+				neighborhoods: extractActive("محله"),
+			};
+			locationScopeCache.set(key, result);
+			return result;
+		};
+
+		const syncDependentLocationFilters = async (pf: PagefindModule | null) => {
+			const selectedProvinces = Array.from(selectedFilters["استان"] ?? []);
+
+			if (selectedProvinces.length > 0 && pf) {
+				const provScope = await getLocationScope(pf, selectedProvinces, []);
+				allowedCitiesForProvince = provScope.cities;
+
+				const citySet = selectedFilters["شهر"];
+				if (citySet) {
+					for (const city of Array.from(citySet)) {
+						if (!allowedCitiesForProvince.has(city)) {
+							citySet.delete(city);
+						}
+					}
+				}
+			} else {
+				allowedCitiesForProvince = null;
+			}
+
+			const selectedCities = Array.from(selectedFilters["شهر"] ?? []);
+			if (selectedCities.length === 0) {
+				selectedFilters["منطقه"]?.clear();
+				selectedFilters["محله"]?.clear();
+				allowedDistrictsForCity = null;
+				allowedNeighborhoodsForCity = null;
+			} else if (pf) {
+				const cityScope = await getLocationScope(pf, selectedProvinces, selectedCities);
+				allowedDistrictsForCity = cityScope.districts;
+				allowedNeighborhoodsForCity = cityScope.neighborhoods;
+
+				const districtSet = selectedFilters["منطقه"];
+				if (districtSet) {
+					for (const d of Array.from(districtSet)) {
+						if (!allowedDistrictsForCity.has(d)) {
+							districtSet.delete(d);
+						}
+					}
+				}
+
+				const neighborhoodSet = selectedFilters["محله"];
+				if (neighborhoodSet) {
+					for (const n of Array.from(neighborhoodSet)) {
+						if (!allowedNeighborhoodsForCity.has(n)) {
+							neighborhoodSet.delete(n);
+						}
+					}
+				}
+			}
+		};
 
 		const buildPagefindFiltersPayload = () => {
 			const payload: Record<string, unknown> = {};
@@ -636,6 +728,7 @@ import { Icon } from "astro-icon/components";
 			scrollParent: HTMLElement,
 			keys: string[],
 			dynamicCounts?: Record<string, Record<string, number>>,
+			allowedValueSets?: Partial<Record<string, Set<string>>>,
 			emptyMessage = "فیلتری یافت نشد.",
 		) => {
 			if (keys.length === 0) {
@@ -658,7 +751,11 @@ import { Icon } from "astro-icon/components";
 			const html = keys
 				.map((group) => {
 					const optionsObj = allFiltersCatalog[group] || {};
-					const entries = sortFilterEntries(group, Object.entries(optionsObj));
+					let entries = sortFilterEntries(group, Object.entries(optionsObj));
+					const allowedSet = allowedValueSets?.[group];
+					if (allowedSet) {
+						entries = entries.filter(([val]) => allowedSet.has(val));
+					}
 					if (entries.length === 0) return "";
 
 					const activeInGroup = selectedFilters[group]?.size ?? 0;
@@ -682,12 +779,12 @@ import { Icon } from "astro-icon/components";
 							const disabled = groupLocked || (count === 0 && !checked);
 
 							return `
-								<label class="flex items-center justify-between gap-2 rounded-lg px-2 py-1 text-xs transition ${
+								<label class="flex items-center justify-between gap-1.5 rounded-lg px-1.5 py-1 text-xs transition ${
 									disabled
 										? "cursor-not-allowed opacity-45"
 										: "cursor-pointer hover:bg-gray-100 dark:hover:bg-slate-800"
 								}">
-									<span class="flex min-w-0 items-center gap-2">
+									<span class="flex min-w-0 items-center gap-1.5">
 										<input
 											type="checkbox"
 											data-filter-group="${escapeHtml(group)}"
@@ -707,7 +804,7 @@ import { Icon } from "astro-icon/components";
 						.join("");
 
 					return `
-						<details data-group-name="${escapeHtml(group)}" ${isOpen ? "open" : ""} class="pf-filter-details group rounded-xl border border-gray-200/80 bg-white p-2.5 dark:border-slate-800 dark:bg-slate-900">
+						<details data-group-name="${escapeHtml(group)}" ${isOpen ? "open" : ""} class="pf-filter-details group rounded-xl border border-gray-200/80 bg-white p-2 dark:border-slate-800 dark:bg-slate-900">
 							<summary class="flex cursor-pointer list-none items-center justify-between text-xs font-bold text-gray-800 dark:text-gray-200">
 								<span class="flex items-center gap-1.5">
 									<span>${escapeHtml(group)}</span>
@@ -732,7 +829,8 @@ import { Icon } from "astro-icon/components";
 				})
 				.join("");
 
-			container.innerHTML = html || `<p class="text-xs text-gray-500 dark:text-gray-400">${emptyMessage}</p>`;
+			container.innerHTML =
+				html || `<p class="text-xs text-gray-500 dark:text-gray-400">${emptyMessage}</p>`;
 
 			scrollParent.scrollTop = parentScrollTop;
 			container
@@ -758,15 +856,35 @@ import { Icon } from "astro-icon/components";
 					return ia - ib;
 				});
 
-			const locationKeys = LOCATION_FILTER_ORDER.filter(
-				(k) => k in allFiltersCatalog && Object.keys(allFiltersCatalog[k] || {}).length > 0,
-			);
+			const hasSelectedCity = (selectedFilters["شهر"]?.size ?? 0) > 0;
+			const locationKeys = LOCATION_FILTER_ORDER.filter((k) => {
+				if (!(k in allFiltersCatalog) || Object.keys(allFiltersCatalog[k] || {}).length === 0) {
+					return false;
+				}
+				// لیست منطقه و محله تا قبل از انتخاب شهر نمایش داده نمی‌شود
+				if ((k === "منطقه" || k === "محله") && !hasSelectedCity) {
+					return false;
+				}
+				return true;
+			});
+
+			const allowedLocationSets: Partial<Record<string, Set<string>>> = {};
+			if (allowedCitiesForProvince) {
+				allowedLocationSets["شهر"] = allowedCitiesForProvince;
+			}
+			if (allowedDistrictsForCity) {
+				allowedLocationSets["منطقه"] = allowedDistrictsForCity;
+			}
+			if (allowedNeighborhoodsForCity) {
+				allowedLocationSets["محله"] = allowedNeighborhoodsForCity;
+			}
 
 			renderFilterGroupList(
 				filtersContainer,
 				filtersSidebar,
 				advancedKeys,
 				dynamicCounts,
+				undefined,
 				"فیلتری یافت نشد.",
 			);
 			renderFilterGroupList(
@@ -774,6 +892,7 @@ import { Icon } from "astro-icon/components";
 				locationSidebar,
 				locationKeys,
 				dynamicCounts,
+				allowedLocationSets,
 				"موقعیت مکانی یافت نشد.",
 			);
 		};
@@ -852,13 +971,6 @@ import { Icon } from "astro-icon/components";
 			const pinned = m.pinned ? escapeHtml(m.pinned) : "";
 			const imageSrc = m.image ? escapeHtml(m.image) : "";
 			const imageAlt = escapeHtml(m.image_alt || m.title || "تصویر ملک");
-
-			const hasHighlight = Boolean(data.excerpt && data.excerpt.includes("<mark"));
-			const descriptionHtml = hasHighlight
-				? data.excerpt
-				: m.description
-					? escapeHtml(m.description)
-					: data.excerpt || "";
 
 			const specItems: string[] = [];
 			if (area) {
@@ -964,12 +1076,6 @@ import { Icon } from "astro-icon/components";
 						${buildPriceSectionHtml(dealType, price)}
 
 						${
-							descriptionHtml
-								? `<p class="pf-excerpt mb-4 text-xs leading-6 break-words text-gray-600 dark:text-gray-300">${descriptionHtml}</p>`
-								: ""
-						}
-
-						${
 							specItems.length > 0
 								? `<div class="mt-auto flex flex-wrap items-center gap-2 pt-1 text-xs text-gray-600 sm:text-sm dark:text-gray-300">${specItems.join("")}</div>`
 								: ""
@@ -1060,6 +1166,18 @@ import { Icon } from "astro-icon/components";
 			const seq = ++searchSequence;
 			const rawQuery = input.value;
 			const formattedQuery = formatSearchQuery(rawQuery);
+
+			// اگر شهر انتخاب نشده باشد، منطقه و محله بلافاصله پاک می‌شوند
+			if ((selectedFilters["شهر"]?.size ?? 0) === 0) {
+				selectedFilters["منطقه"]?.clear();
+				selectedFilters["محله"]?.clear();
+				allowedDistrictsForCity = null;
+				allowedNeighborhoodsForCity = null;
+			}
+			if ((selectedFilters["استان"]?.size ?? 0) === 0) {
+				allowedCitiesForProvince = null;
+			}
+
 			const activeFilterCount = getSelectedFiltersCount();
 
 			clearInputBtn.classList.toggle("hidden", rawQuery.length === 0);
@@ -1104,6 +1222,26 @@ import { Icon } from "astro-icon/components";
 				if (Object.keys(allFiltersCatalog).length === 0) {
 					allFiltersCatalog = await pf.filters();
 					if (seq !== searchSequence) return;
+				}
+
+				// همگام‌سازی گزینه‌های مجاز شهر (بر اساس استان) و منطقه/محله (بر اساس شهر)
+				await syncDependentLocationFilters(pf);
+				if (seq !== searchSequence) return;
+
+				renderActiveFilterChips();
+				syncQuickPills();
+
+				if (!formattedQuery && getSelectedFiltersCount() === 0 && !forceShowAll) {
+					currentResults = [];
+					renderedCount = 0;
+					resultsList.innerHTML = "";
+					loadingState.classList.add("hidden");
+					statusBar.classList.add("hidden");
+					statusBar.classList.remove("flex");
+					emptyState.classList.remove("hidden");
+					renderFiltersPanel();
+					updateMobileCloseLabel();
+					return;
 				}
 
 				const searchTerm = formattedQuery || null;
@@ -1327,6 +1465,9 @@ import { Icon } from "astro-icon/components";
 		// پاک کردن همه در منوی معلق موبایل
 		mobileResetAll.addEventListener("click", () => {
 			clearAllSelectedFilters();
+			allowedCitiesForProvince = null;
+			allowedDistrictsForCity = null;
+			allowedNeighborhoodsForCity = null;
 			void executeSearch(true);
 		});
 
@@ -1337,6 +1478,9 @@ import { Icon } from "astro-icon/components";
 
 			if (btn.hasAttribute("data-quick-reset")) {
 				clearAllSelectedFilters();
+				allowedCitiesForProvince = null;
+				allowedDistrictsForCity = null;
+				allowedNeighborhoodsForCity = null;
 				forceShowAll = true;
 				void executeSearch(true);
 				return;
@@ -1499,19 +1643,5 @@ import { Icon } from "astro-icon/components";
 		border-color: #334155;
 		background: #1e293b;
 		color: #e2e8f0;
-	}
-
-	/* هایلایت کلمات پیداشده توسط Pagefind */
-	.pf-excerpt mark {
-		background-color: #fef08a;
-		color: #854d0e;
-		font-weight: 800;
-		padding: 0.05rem 0.3rem;
-		border-radius: 0.25rem;
-	}
-
-	.dark .pf-excerpt mark {
-		background-color: #ca8a04;
-		color: #ffffff;
 	}
 </style>

@@ -79,14 +79,20 @@ collections:
           - { label: "ویلا مسکونی", value: "villa" }
           - { label: "تجاری", value: "commercial" }
 
-      - {
-          label: "متراژ (متر مربع)",
-          name: "area",
-          widget: "number",
-          value_type: "int",
-          min: 0,
-          required: true,
-        }
+      - name: area
+        label: "متراژ (متر)"
+        widget: number
+        value_type: int
+        min: 1
+        required: false
+
+      - name: builtArea
+        label: "متراژ زیربنا (متر)"
+        widget: number
+        value_type: int
+        min: 1
+        required: false
+        hint: "اختیاری - در صورت خالی ماندن در سایت نمایش داده نمی‌شود"
 
       - label: "نوع و مشخصات معامله"
         name: "deal"

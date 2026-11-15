@@ -32,17 +32,28 @@ const dealTypeLabel = getDealTypeLabel(data.deal.discriminant);
 //! بررسی شرایط ایندکس شدن در موتور جستجوی Pagefind (موجود بودن ملک + فعال بودن indexInSearch)
 const shouldIndexInPagefind = data.indexInSearch !== false && isPublished(property);
 
-// ۲. پردازش تصاویر و تبدیل قطعی تمامی لینک‌های لایت‌باکس و نمایش به فرمت WebP (یک‌بار پردازش بدون تکرار)
+// ۲. پردازش تصاویر: اگر عکس از Sveltia آمده و قبلاً WebP بهینه است، دوباره با Sharp پردازش نشود
 const hasImages = Array.isArray(data.images) && data.images.length > 0;
 
 const processedImages = hasImages
 	? await Promise.all(
 			data.images.map(async (img, index) => {
-				const targetWidth = img.src.width ? Math.min(img.src.width, 1280) : 1280;
-				// بهینه‌سازی یکپارچه برای نمایش در اسلایدر و فول‌سایز GLightbox با فرمت WebP
+				const isAlreadyOptimalWebp = img.src.format === "webp" && img.src.width <= 1920;
+
+				if (isAlreadyOptimalWebp) {
+					return {
+						rawSrc: img.src,
+						lightboxUrl: img.src.src,
+						width: img.src.width,
+						height: img.src.height,
+						alt: img.alt || `تصویر شماره ${toPersianDigits(index + 1)} ${data.title}`,
+					};
+				}
+
+				// فقط برای تصاویر قدیمی یا آپلود دستی (JPG/PNG یا ابعاد بزرگ‌تر از 1920)
 				const webpLightbox = await getImage({
 					src: img.src,
-					width: targetWidth,
+					width: Math.min(img.src.width, 1920),
 					format: "webp",
 					quality: 80,
 				});
@@ -50,8 +61,8 @@ const processedImages = hasImages
 				return {
 					rawSrc: img.src,
 					lightboxUrl: webpLightbox.src,
-					lightboxWidth: webpLightbox.attributes.width ?? targetWidth,
-					lightboxHeight: webpLightbox.attributes.height,
+					width: Number(webpLightbox.attributes.width || Math.min(img.src.width, 1920)),
+					height: Number(webpLightbox.attributes.height || img.src.height),
 					alt: img.alt || `تصویر شماره ${toPersianDigits(index + 1)} ${data.title}`,
 				};
 			}),
@@ -204,10 +215,10 @@ const selectedAgent =
 const agentData: any = selectedAgent || {};
 const hasCustomAgent = Boolean(
 	agentData.name?.trim() ||
-		agentData.phone?.trim() ||
-		agentData.telegram?.trim() ||
-		agentData.bale?.trim() ||
-		agentData.whatsapp?.trim(),
+	agentData.phone?.trim() ||
+	agentData.telegram?.trim() ||
+	agentData.bale?.trim() ||
+	agentData.whatsapp?.trim(),
 );
 
 // ! نام نمایشی (نام مشاور اختصاصی یا عنوان پیش‌فرض سایت)
@@ -346,7 +357,7 @@ const directChatButtons = [
 				<div class="space-y-6 lg:col-span-8">
 					{/* گالری تصاویر */}
 					{
-						hasImages && processedImages[0] && (
+						hasImages && (
 							<div class="relative overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800">
 								{data.pinned && (
 									<span class="bg-accent absolute top-4 right-4 z-10 rounded px-3 py-1 text-sm font-bold text-white shadow-md">
@@ -354,8 +365,8 @@ const directChatButtons = [
 									</span>
 								)}
 
-								{processedImages.length === 1 ? (
-									/* حالت تک‌تصویر (تمام‌عرض) */
+								{processedImages.length === 1 && processedImages[0] ? (
+									/* حالت تک‌تصویر (تمام‌عرض بدون پردازش مجدد Sharp) */
 									<div class="p-2">
 										<div class="relative aspect-video w-full overflow-hidden rounded-xl md:aspect-auto md:h-[450px]">
 											<a
@@ -366,8 +377,8 @@ const directChatButtons = [
 												<img
 													src={processedImages[0].lightboxUrl}
 													alt={processedImages[0].alt}
-													width={processedImages[0].lightboxWidth}
-													height={processedImages[0].lightboxHeight}
+													width={processedImages[0].width}
+													height={processedImages[0].height}
 													loading="eager"
 													decoding="async"
 													class="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
@@ -376,7 +387,7 @@ const directChatButtons = [
 										</div>
 									</div>
 								) : (
-									/* حالت چند تصویر (اسلایدر + بندانگشتی‌ها) */
+									/* حالت چند تصویر (اسلایدر اصلی بدون پردازش مجدد + بندانگشتی‌های سبک 480px) */
 									<div class="grid grid-cols-1 gap-2 p-2 md:h-[450px] md:grid-cols-4">
 										<div class="relative aspect-video overflow-hidden rounded-xl md:col-span-3 md:aspect-auto md:h-full">
 											<Slider navigation={true} pagination={true} effect="fade">
@@ -390,8 +401,8 @@ const directChatButtons = [
 															<img
 																src={img.lightboxUrl}
 																alt={img.alt}
-																width={img.lightboxWidth}
-																height={img.lightboxHeight}
+																width={img.width}
+																height={img.height}
 																loading={index === 0 ? "eager" : "lazy"}
 																decoding="async"
 																class="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
@@ -412,7 +423,7 @@ const directChatButtons = [
 													<Image
 														src={img.rawSrc}
 														alt={img.alt}
-														width={360}
+														width={480}
 														format="webp"
 														quality={75}
 														loading="lazy"
@@ -429,7 +440,7 @@ const directChatButtons = [
 													<Image
 														src={processedImages[4].rawSrc}
 														alt="تصاویر بیشتر ملک"
-														width={360}
+														width={480}
 														format="webp"
 														quality={75}
 														loading="lazy"

@@ -528,61 +528,66 @@ const meta = {
 
 <!-- اسکریپت Alpine برای محاسبات کلاینت ساید فیلتر، مرتب‌سازی، همگام‌سازی با URL و اسکرول -->
 <script is:inline>
-	const PERSIAN_DIGITS = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
-	const ARABIC_DIGITS = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
-	const FA_NUMBER_FORMAT = new Intl.NumberFormat("fa-IR");
-	const RENT_TO_DEPOSIT_RATIO = 33;
-	const VALID_SORTS = new Set([
-		"newest",
-		"price-desc",
-		"price-asc",
-		"year-desc",
-		"year-asc",
-		"oldest",
-	]);
+	(() => {
+		if (window.__propertyFilterInitialized) return;
+		window.__propertyFilterInitialized = true;
 
-	const toFaNum = (val) => {
-		if (val === null || val === undefined || val === "") return "";
-		return val
-			.toString()
-			.replace(/[0-9]/g, (char) => PERSIAN_DIGITS[Number(char)] ?? char)
-			.replace(/[٠-٩]/g, (char) => PERSIAN_DIGITS[ARABIC_DIGITS.indexOf(char)] ?? char);
-	};
+		const PERSIAN_DIGITS = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
+		const ARABIC_DIGITS = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+		const FA_NUMBER_FORMAT = new Intl.NumberFormat("fa-IR");
+		const RENT_TO_DEPOSIT_RATIO = 33;
+		const VALID_SORTS = new Set([
+			"newest",
+			"price-desc",
+			"price-asc",
+			"year-desc",
+			"year-asc",
+			"oldest",
+		]);
 
-	const toEnNum = (str) => {
-		if (!str) return "";
-		return str
-			.toString()
-			.replace(/[۰-۹]/g, (d) => PERSIAN_DIGITS.indexOf(d).toString())
-			.replace(/[٠-٩]/g, (d) => ARABIC_DIGITS.indexOf(d).toString());
-	};
+		const toFaNum = (val) => {
+			if (val === null || val === undefined || val === "") return "";
+			return val
+				.toString()
+				.replace(/[0-9]/g, (char) => PERSIAN_DIGITS[Number(char)] ?? char)
+				.replace(/[٠-٩]/g, (char) => PERSIAN_DIGITS[ARABIC_DIGITS.indexOf(char)] ?? char);
+		};
 
-	const formatWithCommasFa = (num) => {
-		if (!num && num !== 0) return "";
-		const clean = Number(toEnNum(num).replace(/[^\d.-]/g, ""));
-		if (Number.isNaN(clean)) return "";
-		return FA_NUMBER_FORMAT.format(clean);
-	};
+		const toEnNum = (str) => {
+			if (!str) return "";
+			return str
+				.toString()
+				.replace(/[۰-۹]/g, (d) => PERSIAN_DIGITS.indexOf(d).toString())
+				.replace(/[٠-٩]/g, (d) => ARABIC_DIGITS.indexOf(d).toString());
+		};
 
-	const parseDigitsOnly = (val) => toEnNum(val).replace(/[^\d]/g, "");
+		const formatWithCommasFa = (num) => {
+			if (!num && num !== 0) return "";
+			const clean = Number(toEnNum(num).replace(/[^\d.-]/g, ""));
+			if (Number.isNaN(clean)) return "";
+			return FA_NUMBER_FORMAT.format(clean);
+		};
 
-	const getDefaultFilters = () => ({
-		minArea: "",
-		maxPrice: "",
-		maxMonthlyRent: "",
-		rooms: "",
-		district: "",
-		minFloor: "",
-		maxFloor: "",
-		hasParking: false,
-		hasElevator: false,
-		hasStorage: false,
-		hasBalcony: false,
-	});
+		const parseDigitsOnly = (val) => toEnNum(val).replace(/[^\d]/g, "");
 
-	document.addEventListener("alpine:init", () => {
-		Alpine.data("propertyFilter", (dealType) => ({
-			allProperties: [],
+		const getDefaultFilters = () => ({
+			minArea: "",
+			maxPrice: "",
+			maxMonthlyRent: "",
+			rooms: "",
+			district: "",
+			minFloor: "",
+			maxFloor: "",
+			hasParking: false,
+			hasElevator: false,
+			hasStorage: false,
+			hasBalcony: false,
+		});
+
+		const registerPropertyFilter = () => {
+			Alpine.data("propertyFilter", (dealType) => ({
+				
+							allProperties: [],
 			dealType,
 			itemsPerPage: 10,
 			currentPage: 1,
@@ -941,8 +946,15 @@ const meta = {
 				if (!num || num === 0) return "تماس بگیرید";
 				return FA_NUMBER_FORMAT.format(num);
 			},
-		}));
-	});
+			}));
+		};
+
+		if (window.Alpine) {
+			registerPropertyFilter();
+		} else {
+			document.addEventListener("alpine:init", registerPropertyFilter, { once: true });
+		}
+	})();
 </script>
 
 <style>

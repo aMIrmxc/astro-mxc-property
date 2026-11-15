@@ -6,26 +6,35 @@ import { getImage } from "astro:assets";
 import PageLayout from "@/layouts/Base.astro";
 import AlpinePropertyCard from "@/components/AlpinePropertyCard.astro";
 
-import { getAllProperties, getUniquePropertyPaths, sortPropertiesByDate } from "@/data/property";
+import { getAllProperties, sortPropertiesByDate } from "@/data/property";
 import { getDealTypeLabel, getPropertyTypeLabel } from "@/utils/property";
 import { getAvailableDistricts } from "@/utils/district";
 
 export const getStaticPaths = (async () => {
 	const allProperties = await getAllProperties();
-	const uniquePaths = getUniquePropertyPaths(allProperties);
+	const grouped = new Map<string, CollectionEntry<"properties">[]>();
 
-	return uniquePaths.map(({ province, city, discriminant, propertyType }) => {
-		const filteredProperties = allProperties.filter(
-			(p) =>
-				p.data.region.province === province &&
-				p.data.region.city === city &&
-				p.data.deal.discriminant === discriminant &&
-				p.data.propertyType === propertyType,
-		);
+	for (const prop of allProperties) {
+		const { region, deal, propertyType } = prop.data;
+		const key = `${region.province}|${region.city}|${deal.discriminant}|${propertyType}`;
+		let list = grouped.get(key);
+		if (!list) {
+			list = [];
+			grouped.set(key, list);
+		}
+		list.push(prop);
+	}
 
+	return Array.from(grouped.entries()).map(([key, list]) => {
+		const [province, city, discriminant, propertyType] = key.split("|") as [
+			string,
+			string,
+			string,
+			string,
+		];
 		return {
 			params: { province, city, discriminant, propertyType },
-			props: { properties: sortPropertiesByDate(filteredProperties) },
+			props: { properties: sortPropertiesByDate(list) },
 		};
 	});
 }) satisfies GetStaticPaths;
@@ -47,48 +56,51 @@ const isRent = discriminant === "rent";
 const dealLabel = getDealTypeLabel(discriminant);
 const propertyTypeLabel = getPropertyTypeLabel(propertyType);
 
-// بهینه‌سازی تصاویر در زمان Build برای حفظ سرعت فوق‌العاده
-const alpineDataPromises = properties.map(async (p) => {
-	let optimizedImage: string | null = null;
+// هماهنگ با سایز thumbnail در PropertyDetails.astro (480px) برای استفاده حداکثری از کش sharp
+const alpineData = await Promise.all(
+	properties.map(async (p) => {
+		let optimizedImage: string | null = null;
+		const coverImage = p.data.images[0]?.src;
 
-	if (p.data.images[0]?.src) {
-		try {
-			const optimized = await getImage({
-				src: p.data.images[0].src,
-				width: 500,
-				format: "webp",
-				quality: 75,
-			});
-			optimizedImage = optimized.src;
-		} catch (e) {
-			console.error(`Error optimizing image for property ${p.id}:`, e);
+		if (coverImage) {
+			try {
+				const optimized = await getImage({
+					src: coverImage,
+					width: 480,
+					format: "webp",
+					quality: 75,
+				});
+				optimizedImage = optimized.src;
+			} catch (e) {
+				console.error(`Error optimizing image for property ${p.id}:`, e);
+			}
 		}
-	}
 
-	return {
-		id: p.id,
-		t: p.data.title,
-		p: isRent ? p.data.deal.value.deposit || 0 : p.data.deal.value.price || 0,
-		r: isRent ? p.data.deal.value.monthlyRent || 0 : 0,
-		a: p.data.area ?? null,
-		b: p.data.rooms ?? null,
-		d: p.data.district ?? null,
-		f: p.data.floor ?? null,
-		tf: p.data.totalFloors ?? null,
-		y: p.data.yearBuilt ?? null,
-		hp: Boolean(p.data.hasParking),
-		he: Boolean(p.data.hasElevator),
-		hs: Boolean(p.data.hasStorage),
-		hb: Boolean(p.data.hasBalcony),
-		i: optimizedImage,
-		u: `/properties/${p.id}`,
-		pi: Boolean(p.data.pinned),
-		dt: p.data.publishDate ? new Date(p.data.publishDate).getTime() : 0,
-	};
-});
+		return {
+			id: p.id,
+			t: p.data.title,
+			p: isRent ? p.data.deal.value.deposit || 0 : p.data.deal.value.price || 0,
+			r: isRent ? p.data.deal.value.monthlyRent || 0 : 0,
+			a: p.data.area ?? null,
+			b: p.data.rooms ?? null,
+			d: p.data.district ?? null,
+			f: p.data.floor ?? null,
+			tf: p.data.totalFloors ?? null,
+			y: p.data.yearBuilt ?? null,
+			hp: Boolean(p.data.hasParking),
+			he: Boolean(p.data.hasElevator),
+			hs: Boolean(p.data.hasStorage),
+			hb: Boolean(p.data.hasBalcony),
+			i: optimizedImage,
+			u: `/properties/${p.id}`,
+			pi: Boolean(p.data.pinned),
+			dt: p.data.publishDate ? new Date(p.data.publishDate).getTime() : 0,
+		};
+	}),
+);
 
-const alpineData = await Promise.all(alpineDataPromises);
-const safeData = JSON.stringify(alpineData).replace(/'/g, "&#39;");
+// جلوگیری از شکستن تگ script در صورت وجود کاراکتر < داخل داده‌ها
+const safeJsonData = JSON.stringify(alpineData).replace(/</g, "\\u003c");
 
 const meta = {
 	title: `آگهی‌های ${dealLabel} ${propertyTypeLabel} در ${city} | مشاور املاک`,
@@ -114,8 +126,10 @@ const meta = {
 	<div
 		dir="rtl"
 		class="max-w-8xl mx-auto px-4 py-12 sm:px-6 lg:px-8"
-		x-data={`propertyFilter(${safeData}, '${discriminant}')`}
+		x-data={`propertyFilter('${discriminant}')`}
 	>
+		<script type="application/json" data-properties-json set:html={safeJsonData} />
+
 		<!-- نوار بالای نتایج و مرتب‌سازی -->
 		<div
 			id="results-top"
@@ -373,7 +387,6 @@ const meta = {
 							امکانات ملک
 						</label>
 						<div class="grid grid-cols-2 gap-2">
-							<!-- پارکینگ -->
 							<label
 								class="flex cursor-pointer items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 p-2.5 transition hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-900/60 dark:hover:bg-slate-700/50"
 							>
@@ -385,7 +398,6 @@ const meta = {
 								<span class="text-xs font-medium text-gray-700 dark:text-gray-300">پارکینگ</span>
 							</label>
 
-							<!-- آسانسور -->
 							<label
 								class="flex cursor-pointer items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 p-2.5 transition hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-900/60 dark:hover:bg-slate-700/50"
 							>
@@ -397,7 +409,6 @@ const meta = {
 								<span class="text-xs font-medium text-gray-700 dark:text-gray-300">آسانسور</span>
 							</label>
 
-							<!-- انباری -->
 							<label
 								class="flex cursor-pointer items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 p-2.5 transition hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-900/60 dark:hover:bg-slate-700/50"
 							>
@@ -409,7 +420,6 @@ const meta = {
 								<span class="text-xs font-medium text-gray-700 dark:text-gray-300">انباری</span>
 							</label>
 
-							<!-- بالکن -->
 							<label
 								class="flex cursor-pointer items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 p-2.5 transition hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-900/60 dark:hover:bg-slate-700/50"
 							>
@@ -520,6 +530,16 @@ const meta = {
 <script is:inline>
 	const PERSIAN_DIGITS = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
 	const ARABIC_DIGITS = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+	const FA_NUMBER_FORMAT = new Intl.NumberFormat("fa-IR");
+	const RENT_TO_DEPOSIT_RATIO = 33;
+	const VALID_SORTS = new Set([
+		"newest",
+		"price-desc",
+		"price-asc",
+		"year-desc",
+		"year-asc",
+		"oldest",
+	]);
 
 	const toFaNum = (val) => {
 		if (val === null || val === undefined || val === "") return "";
@@ -540,9 +560,11 @@ const meta = {
 	const formatWithCommasFa = (num) => {
 		if (!num && num !== 0) return "";
 		const clean = Number(toEnNum(num).replace(/[^\d.-]/g, ""));
-		if (isNaN(clean)) return "";
-		return new Intl.NumberFormat("fa-IR").format(clean);
+		if (Number.isNaN(clean)) return "";
+		return FA_NUMBER_FORMAT.format(clean);
 	};
+
+	const parseDigitsOnly = (val) => toEnNum(val).replace(/[^\d]/g, "");
 
 	const getDefaultFilters = () => ({
 		minArea: "",
@@ -559,12 +581,11 @@ const meta = {
 	});
 
 	document.addEventListener("alpine:init", () => {
-		Alpine.data("propertyFilter", (initialData, dealType) => ({
-			allProperties: initialData,
-			dealType: dealType,
+		Alpine.data("propertyFilter", (dealType) => ({
+			allProperties: [],
+			dealType,
 			itemsPerPage: 10,
 			currentPage: 1,
-
 			sortBy: "newest",
 
 			filteredPropertiesList: [],
@@ -574,96 +595,102 @@ const meta = {
 
 			tempFilters: getDefaultFilters(),
 			activeFilters: getDefaultFilters(),
+			_onPopState: null,
 
 			init() {
-				// خواندن فیلترها و مرتب‌سازی از روی URL در اولین لود صفحه
+				const dataEl = this.$el.querySelector("[data-properties-json]");
+				if (dataEl?.textContent) {
+					try {
+						this.allProperties = JSON.parse(dataEl.textContent);
+					} catch (err) {
+						console.error("Failed to parse properties JSON:", err);
+						this.allProperties = [];
+					}
+				}
+
 				this.readFiltersFromURL();
 				this.recomputeFiltered();
 
-				// پشتیبانی از دکمه‌های بازگشت / جلو مرورگر (Back / Forward)
-				window.addEventListener("popstate", () => {
+				this._onPopState = () => {
 					this.tempFilters = getDefaultFilters();
 					this.activeFilters = getDefaultFilters();
+					this.sortBy = "newest";
+					this.currentPage = 1;
 					this.readFiltersFromURL();
 					this.recomputeFiltered();
-				});
+				};
+				window.addEventListener("popstate", this._onPopState);
 			},
 
-			// خواندن پارامترهای query string از URL
+			destroy() {
+				if (this._onPopState) {
+					window.removeEventListener("popstate", this._onPopState);
+					this._onPopState = null;
+				}
+			},
+
 			readFiltersFromURL() {
 				const params = new URLSearchParams(window.location.search);
 
-				// مرتب‌سازی (sort)
 				const sortParam = params.get("sort") || params.get("sortBy");
-				if (
-					sortParam &&
-					["newest", "price-desc", "price-asc", "year-desc", "year-asc", "oldest"].includes(
-						sortParam,
-					)
-				) {
+				if (sortParam && VALID_SORTS.has(sortParam)) {
 					this.sortBy = sortParam;
 				}
 
-				// منطقه شهرداری (district)
 				const district = params.get("district");
 				if (district) {
-					const clean = toEnNum(district).replace(/[^\d]/g, "");
+					const clean = parseDigitsOnly(district);
 					if (clean) this.tempFilters.district = clean;
 				}
 
-				// طبقه (floor یا minFloor / maxFloor)
 				const floor = params.get("floor");
 				const minFloor = params.get("minFloor");
 				const maxFloor = params.get("maxFloor");
 
 				if (floor && !minFloor && !maxFloor) {
-					const clean = toEnNum(floor).replace(/[^\d]/g, "");
+					const clean = parseDigitsOnly(floor);
 					if (clean) {
-						this.tempFilters.minFloor = toFaNum(clean);
-						this.tempFilters.maxFloor = toFaNum(clean);
+						const fa = toFaNum(clean);
+						this.tempFilters.minFloor = fa;
+						this.tempFilters.maxFloor = fa;
 					}
 				} else {
 					if (minFloor) {
-						const clean = toEnNum(minFloor).replace(/[^\d]/g, "");
+						const clean = parseDigitsOnly(minFloor);
 						if (clean) this.tempFilters.minFloor = toFaNum(clean);
 					}
 					if (maxFloor) {
-						const clean = toEnNum(maxFloor).replace(/[^\d]/g, "");
+						const clean = parseDigitsOnly(maxFloor);
 						if (clean) this.tempFilters.maxFloor = toFaNum(clean);
 					}
 				}
 
-				// متراژ (minArea یا area)
 				const area = params.get("minArea") || params.get("area");
 				if (area) {
-					const clean = toEnNum(area).replace(/[^\d]/g, "");
+					const clean = parseDigitsOnly(area);
 					if (clean) this.tempFilters.minArea = formatWithCommasFa(clean);
 				}
 
-				// قیمت / ودیعه (maxPrice یا price)
 				const price = params.get("maxPrice") || params.get("price");
 				if (price) {
-					const clean = toEnNum(price).replace(/[^\d]/g, "");
+					const clean = parseDigitsOnly(price);
 					if (clean) this.tempFilters.maxPrice = formatWithCommasFa(clean);
 				}
 
-				// اجاره ماهانه (maxMonthlyRent یا rent)
 				const rent = params.get("maxMonthlyRent") || params.get("rent");
 				if (rent) {
-					const clean = toEnNum(rent).replace(/[^\d]/g, "");
+					const clean = parseDigitsOnly(rent);
 					if (clean) this.tempFilters.maxMonthlyRent = formatWithCommasFa(clean);
 				}
 
-				// تعداد خواب (rooms یا room)
 				const rooms = params.get("rooms") || params.get("room");
 				if (rooms) {
-					const clean = toEnNum(rooms).replace(/[^\d]/g, "");
-					if (["1", "2", "3"].includes(clean)) {
+					const clean = parseDigitsOnly(rooms);
+					if (clean === "1" || clean === "2" || clean === "3") {
 						this.tempFilters.rooms = clean;
 					}
 				}
 
-				// امکانات ۴گانه (بولین)
 				const isTruthy = (val) => val === "true" || val === "1";
 				if (isTruthy(params.get("hasParking") || params.get("parking"))) {
 					this.tempFilters.hasParking = true;
@@ -678,26 +705,23 @@ const meta = {
 					this.tempFilters.hasBalcony = true;
 				}
 
-				// ست کردن فیلترهای اکتیو بر اساس مقادیر خوانده شده
-				this.activeFilters = JSON.parse(JSON.stringify(this.tempFilters));
+				this.activeFilters = { ...this.tempFilters };
 			},
 
-			// همگام‌سازی فیلترهای فعال با URL مرورگر
 			syncURLWithFilters() {
 				const params = new URLSearchParams();
 				const f = this.activeFilters;
-				const parseRawNum = (val) => toEnNum(val).replace(/[^\d]/g, "");
 
-				if (f.district) params.set("district", parseRawNum(f.district));
-				if (f.minArea) params.set("minArea", parseRawNum(f.minArea));
-				if (f.maxPrice) params.set("maxPrice", parseRawNum(f.maxPrice));
+				if (f.district) params.set("district", parseDigitsOnly(f.district));
+				if (f.minArea) params.set("minArea", parseDigitsOnly(f.minArea));
+				if (f.maxPrice) params.set("maxPrice", parseDigitsOnly(f.maxPrice));
 				if (this.dealType === "rent" && f.maxMonthlyRent) {
-					params.set("maxMonthlyRent", parseRawNum(f.maxMonthlyRent));
+					params.set("maxMonthlyRent", parseDigitsOnly(f.maxMonthlyRent));
 				}
 				if (f.rooms) params.set("rooms", f.rooms);
 
-				const minF = parseRawNum(f.minFloor);
-				const maxF = parseRawNum(f.maxFloor);
+				const minF = parseDigitsOnly(f.minFloor);
+				const maxF = parseDigitsOnly(f.maxFloor);
 				if (minF && maxF && minF === maxF) {
 					params.set("floor", minF);
 				} else {
@@ -716,23 +740,27 @@ const meta = {
 
 				const query = params.toString();
 				const newUrl = query ? `${window.location.pathname}?${query}` : window.location.pathname;
+				const currentUrl = `${window.location.pathname}${window.location.search}`;
 
-				window.history.pushState({}, "", newUrl);
+				if (newUrl !== currentUrl) {
+					window.history.pushState({}, "", newUrl);
+				}
 			},
 
 			get hasActiveFilter() {
-				return (
-					this.activeFilters.minArea !== "" ||
-					this.activeFilters.maxPrice !== "" ||
-					this.activeFilters.maxMonthlyRent !== "" ||
-					this.activeFilters.rooms !== "" ||
-					this.activeFilters.district !== "" ||
-					this.activeFilters.minFloor !== "" ||
-					this.activeFilters.maxFloor !== "" ||
-					this.activeFilters.hasParking ||
-					this.activeFilters.hasElevator ||
-					this.activeFilters.hasStorage ||
-					this.activeFilters.hasBalcony
+				const f = this.activeFilters;
+				return Boolean(
+					f.minArea ||
+						f.maxPrice ||
+						f.maxMonthlyRent ||
+						f.rooms ||
+						f.district ||
+						f.minFloor ||
+						f.maxFloor ||
+						f.hasParking ||
+						f.hasElevator ||
+						f.hasStorage ||
+						f.hasBalcony,
 				);
 			},
 
@@ -747,14 +775,20 @@ const meta = {
 				this.recomputeFiltered();
 			},
 
+			getEffectivePrice(item) {
+				const base = item.p || 0;
+				const rentEquiv = this.dealType === "rent" ? (item.r || 0) * RENT_TO_DEPOSIT_RATIO : 0;
+				return base + rentEquiv;
+			},
+
 			recomputeFiltered() {
 				const f = this.activeFilters;
-				const parseNum = (str) => Number(toEnNum(str).replace(/[^\d]/g, "")) || 0;
+				const parseNum = (str) => Number(parseDigitsOnly(str)) || 0;
+				const isRentDeal = this.dealType === "rent";
 
 				const minArea = f.minArea ? parseNum(f.minArea) : null;
 				const maxPrice = f.maxPrice ? parseNum(f.maxPrice) : null;
-				const maxRent =
-					this.dealType === "rent" && f.maxMonthlyRent ? parseNum(f.maxMonthlyRent) : null;
+				const maxRent = isRentDeal && f.maxMonthlyRent ? parseNum(f.maxMonthlyRent) : null;
 				const rooms = f.rooms ? Number(f.rooms) : null;
 				const district = f.district !== "" ? parseNum(f.district) : null;
 				const minFloor = f.minFloor !== "" ? parseNum(f.minFloor) : null;
@@ -762,7 +796,10 @@ const meta = {
 
 				const result = this.allProperties.filter((p) => {
 					if (minArea !== null && (p.a || 0) < minArea) return false;
-					if (maxPrice !== null && (p.p || 0) > maxPrice) return false;
+					if (maxPrice !== null) {
+						// در فروش، قیمت ۰ یعنی توافقی و نباید در سقف قیمت نمایش داده شود
+						if (isRentDeal ? (p.p || 0) > maxPrice : !p.p || p.p > maxPrice) return false;
+					}
 					if (maxRent !== null && (p.r || 0) > maxRent) return false;
 					if (rooms !== null) {
 						if (rooms === 3) {
@@ -789,10 +826,18 @@ const meta = {
 						sortComparator = (a, b) => (a.dt || 0) - (b.dt || 0);
 						break;
 					case "price-desc":
-						sortComparator = (a, b) => (b.p || 0) - (a.p || 0) || (b.r || 0) - (a.r || 0);
+						sortComparator = (a, b) =>
+							this.getEffectivePrice(b) - this.getEffectivePrice(a);
 						break;
 					case "price-asc":
-						sortComparator = (a, b) => (a.p || 0) - (b.p || 0) || (a.r || 0) - (b.r || 0);
+						sortComparator = (a, b) => {
+							const pa = this.getEffectivePrice(a);
+							const pb = this.getEffectivePrice(b);
+							if (!pa && !pb) return 0;
+							if (!pa) return 1;
+							if (!pb) return -1;
+							return pa - pb;
+						};
 						break;
 					case "year-desc":
 						sortComparator = (a, b) => {
@@ -829,8 +874,14 @@ const meta = {
 					0,
 					this.currentPage * this.itemsPerPage,
 				);
-				this.pinnedProperties = this.displayedProperties.filter((p) => p.pi);
-				this.regularProperties = this.displayedProperties.filter((p) => !p.pi);
+				const pinned = [];
+				const regular = [];
+				for (const item of this.displayedProperties) {
+					if (item.pi) pinned.push(item);
+					else regular.push(item);
+				}
+				this.pinnedProperties = pinned;
+				this.regularProperties = regular;
 			},
 
 			get hasMore() {
@@ -845,15 +896,14 @@ const meta = {
 			},
 
 			formatNumberInput(field, event) {
-				let val = event.target.value;
-				val = toEnNum(val).replace(/[^\d]/g, "");
+				const val = parseDigitsOnly(event.target.value);
 				this.tempFilters[field] = val ? formatWithCommasFa(val) : "";
 			},
 
 			stepValue(field, direction) {
-				let rawVal = toEnNum(this.tempFilters[field] || "0").replace(/[^\d]/g, "");
+				const rawVal = parseDigitsOnly(this.tempFilters[field] || "0");
 				let currentVal = Number(rawVal) || 0;
-				const stepAmount = field === "maxMonthlyRent" ? 1000000 : 500000000;
+				const stepAmount = field === "maxMonthlyRent" ? 1_000_000 : 500_000_000;
 
 				if (direction === "up") {
 					currentVal += stepAmount;
@@ -864,15 +914,14 @@ const meta = {
 			},
 
 			applyFilters() {
-				this.activeFilters = JSON.parse(JSON.stringify(this.tempFilters));
+				this.activeFilters = { ...this.tempFilters };
 				this.currentPage = 1;
 				this.syncURLWithFilters();
 				this.recomputeFiltered();
 
-				const target = document.getElementById("results-top");
-				if (target) {
-					target.scrollIntoView({ behavior: "smooth", block: "start" });
-				}
+				document
+					.getElementById("results-top")
+					?.scrollIntoView({ behavior: "smooth", block: "start" });
 			},
 
 			resetFilters() {
@@ -883,15 +932,14 @@ const meta = {
 				this.syncURLWithFilters();
 				this.recomputeFiltered();
 
-				const target = document.getElementById("results-top");
-				if (target) {
-					target.scrollIntoView({ behavior: "smooth", block: "start" });
-				}
+				document
+					.getElementById("results-top")
+					?.scrollIntoView({ behavior: "smooth", block: "start" });
 			},
 
 			formatPrice(num) {
 				if (!num || num === 0) return "تماس بگیرید";
-				return new Intl.NumberFormat("fa-IR").format(num);
+				return FA_NUMBER_FORMAT.format(num);
 			},
 		}));
 	});

@@ -19,14 +19,12 @@ const { property } = Astro.props;
 const { data } = property;
 
 // ۱. توابع تاریخ و عناوین
-const toPersianDate = (date: Date) => {
-	const formatted = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
-		year: "numeric",
-		month: "long",
-		day: "numeric",
-	}).format(date);
-	return toPersianDigits(formatted);
-};
+const persianDateFormatter = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+	year: "numeric",
+	month: "long",
+	day: "numeric",
+});
+const toPersianDate = (date: Date) => toPersianDigits(persianDateFormatter.format(date));
 
 const propertyTypeLabel = getPropertyTypeLabel(data.propertyType);
 const dealTypeLabel = getDealTypeLabel(data.deal.discriminant);
@@ -34,34 +32,39 @@ const dealTypeLabel = getDealTypeLabel(data.deal.discriminant);
 //! بررسی شرایط ایندکس شدن در موتور جستجوی Pagefind (موجود بودن ملک + فعال بودن indexInSearch)
 const shouldIndexInPagefind = data.indexInSearch !== false && isPublished(property);
 
-// ۲. پردازش تصاویر و تبدیل قطعی تمامی لینک‌های لایت‌باکس و نمایش به فرمت WebP
+// ۲. پردازش تصاویر و تبدیل قطعی تمامی لینک‌های لایت‌باکس و نمایش به فرمت WebP (یک‌بار پردازش بدون تکرار)
 const hasImages = Array.isArray(data.images) && data.images.length > 0;
 
 const processedImages = hasImages
 	? await Promise.all(
 			data.images.map(async (img, index) => {
-				// بهینه‌سازی اختصاصی برای نمایش فول‌سایز در GLightbox با فرمت WebP
+				const targetWidth = img.src.width ? Math.min(img.src.width, 1280) : 1280;
+				// بهینه‌سازی یکپارچه برای نمایش در اسلایدر و فول‌سایز GLightbox با فرمت WebP
 				const webpLightbox = await getImage({
 					src: img.src,
+					width: targetWidth,
 					format: "webp",
-					quality: 85,
+					quality: 80,
 				});
 
 				return {
 					rawSrc: img.src,
 					lightboxUrl: webpLightbox.src,
+					lightboxWidth: webpLightbox.attributes.width ?? targetWidth,
+					lightboxHeight: webpLightbox.attributes.height,
 					alt: img.alt || `تصویر شماره ${toPersianDigits(index + 1)} ${data.title}`,
 				};
 			}),
 		)
 	: [];
 
-// تصویر بندانگشتی سبک و بهینه برای کارت نتایج جستجوی Pagefind
+// تصویر بندانگشتی سبک و بهینه برای کارت نتایج جستجوی Pagefind (هم‌سایز با کارت دسته‌بندی برای استفاده از کش مشترک sharp)
+const firstImageSrc = data.images[0]?.src;
 const pagefindThumb =
-	shouldIndexInPagefind && hasImages
+	shouldIndexInPagefind && firstImageSrc
 		? await getImage({
-				src: data.images[0].src,
-				width: 480,
+				src: firstImageSrc,
+				width: 500,
 				format: "webp",
 				quality: 75,
 			})
@@ -69,7 +72,7 @@ const pagefindThumb =
 
 // ! استخراج امن آدرس تصویر
 const socialImage =
-	processedImages.length > 0
+	processedImages.length > 0 && processedImages[0]
 		? new URL(processedImages[0].lightboxUrl, siteUrl).toString()
 		: undefined;
 
@@ -174,10 +177,10 @@ const selectedAgent =
 const agentData: any = selectedAgent || {};
 const hasCustomAgent = Boolean(
 	agentData.name?.trim() ||
-	agentData.phone?.trim() ||
-	agentData.telegram?.trim() ||
-	agentData.bale?.trim() ||
-	agentData.whatsapp?.trim(),
+		agentData.phone?.trim() ||
+		agentData.telegram?.trim() ||
+		agentData.bale?.trim() ||
+		agentData.whatsapp?.trim(),
 );
 
 // ! نام نمایشی (نام مشاور اختصاصی یا عنوان پیش‌فرض سایت)
@@ -268,7 +271,6 @@ const directChatButtons = [
 				thumbnailAlt={processedImages[0]?.alt}
 				agentName={hasCustomAgent ? agentData?.name : null}
 				agentPhone={hasCustomAgent ? agentData?.phone : null}
-				publishDateFormatted={data.publishDate ? toPersianDate(data.publishDate) : undefined}
 			/>
 		)
 	}
@@ -317,7 +319,7 @@ const directChatButtons = [
 				<div class="space-y-6 lg:col-span-8">
 					{/* گالری تصاویر */}
 					{
-						hasImages && (
+						hasImages && processedImages[0] && (
 							<div class="relative overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800">
 								{data.pinned && (
 									<span class="bg-accent absolute top-4 right-4 z-10 rounded px-3 py-1 text-sm font-bold text-white shadow-md">
@@ -334,11 +336,13 @@ const directChatButtons = [
 												class="glightbox block h-full w-full"
 												data-gallery="property-gallery"
 											>
-												<Image
-													src={processedImages[0].rawSrc}
+												<img
+													src={processedImages[0].lightboxUrl}
 													alt={processedImages[0].alt}
-													format="webp"
+													width={processedImages[0].lightboxWidth}
+													height={processedImages[0].lightboxHeight}
 													loading="eager"
+													decoding="async"
 													class="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
 												/>
 											</a>
@@ -356,11 +360,13 @@ const directChatButtons = [
 															class="glightbox block h-full w-full"
 															data-gallery="property-gallery"
 														>
-															<Image
-																src={img.rawSrc}
+															<img
+																src={img.lightboxUrl}
 																alt={img.alt}
-																format="webp"
+																width={img.lightboxWidth}
+																height={img.lightboxHeight}
 																loading={index === 0 ? "eager" : "lazy"}
+																decoding="async"
 																class="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
 															/>
 														</a>
@@ -379,7 +385,9 @@ const directChatButtons = [
 													<Image
 														src={img.rawSrc}
 														alt={img.alt}
+														width={360}
 														format="webp"
+														quality={75}
 														loading="lazy"
 														class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
 													/>
@@ -394,7 +402,9 @@ const directChatButtons = [
 													<Image
 														src={processedImages[4].rawSrc}
 														alt="تصاویر بیشتر ملک"
+														width={360}
 														format="webp"
+														quality={75}
 														loading="lazy"
 														class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
 													/>
@@ -435,7 +445,7 @@ const directChatButtons = [
 										{dealTypeLabel} • {propertyTypeLabel}
 									</span>
 									<span
-										class={`text-xs font-bold px-3 py-1 rounded-full ${
+										class={`rounded-full px-3 py-1 text-xs font-bold ${
 											data.status === "موجود"
 												? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
 												: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
@@ -635,7 +645,7 @@ const directChatButtons = [
 						)
 					}
 
-					{/* توضیحات آگهی (همراه با ایندکس خودکار در Pagefind) */}
+					{/* توضیحات آگهی (ایندکس یکتا فقط از طریق PropertyPagefind انجام می‌شود) */}
 					<div
 						class="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-800"
 					>
@@ -647,8 +657,6 @@ const directChatButtons = [
 						</h2>
 						<div
 							class="prose prose-base lg:prose-lg dark:prose-invert w-full max-w-none text-gray-600 dark:text-gray-300"
-							data-pagefind-body={shouldIndexInPagefind ? true : undefined}
-							data-pagefind-weight={shouldIndexInPagefind ? "1.5" : undefined}
 						>
 							<slot />
 						</div>
@@ -946,7 +954,7 @@ const directChatButtons = [
 		}
 	}
 
-	// هماهنگ با SPA / View Transitions و لود اولیه DOM
-	document.addEventListener("DOMContentLoaded", initPage);
+	// هماهنگ با SPA / View Transitions و لود اولیه
+	initPage();
 	document.addEventListener("astro:page-load", initPage);
 </script>

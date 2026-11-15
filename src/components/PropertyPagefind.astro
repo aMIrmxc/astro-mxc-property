@@ -1,14 +1,6 @@
 ---
 import type { CollectionEntry } from "astro:content";
-import { toPersianDigits, toEnglishDigits } from "@/utils/numbers";
-import {
-	getPropertyTypeLabel,
-	getDealTypeLabel,
-	getCategorySlug,
-	categoryLabels,
-	formatRentPrice,
-	formatPrice,
-} from "@/utils/property";
+import { buildPropertyPagefindData } from "@/utils/pagefind";
 
 interface Props {
 	property: CollectionEntry<"properties">;
@@ -19,362 +11,40 @@ interface Props {
 	publishDateFormatted?: string;
 }
 
-const {
+const { property, thumbnailSrc, thumbnailAlt, agentName, agentPhone } = Astro.props;
+
+const pagefind = buildPropertyPagefindData({
 	property,
 	thumbnailSrc,
 	thumbnailAlt,
 	agentName,
 	agentPhone,
-} = Astro.props;
-
-const { data } = property;
-
-// عدم ایندکس در صورت غیرفعال بودن indexInSearch یا ناموجود بودن ملک
-const shouldIndex = data.indexInSearch !== false && data.status === "موجود";
-
-// محاسبه سال جاری شمسی یک‌بار در سطح ماژول (به جای ساخت Intl در رندر هر ملک)
-const CURRENT_JALALI_YEAR =
-	Number(
-		toEnglishDigits(
-			new Intl.DateTimeFormat("fa-IR-u-ca-persian", { year: "numeric" }).format(new Date()),
-		).replace(/\D/g, ""),
-	) || 1405;
-
-const normalizePersianText = (text: string): string =>
-	text
-		.replace(/[يى]/g, "ی")
-		.replace(/ك/g, "ک")
-		.replace(/[ةۀ]/g, "ه")
-		.replace(/\s+/g, " ")
-		.trim();
-
-const toSearchableToken = (text: string): string =>
-	normalizePersianText(toEnglishDigits(text).replace(/\u200c/g, " "));
-
-const dedupeWords = (text: string): string => {
-	const words = text.split(/\s+/).filter(Boolean);
-	return Array.from(new Set(words)).join(" ");
-};
-
-const stripMarkdown = (md?: string): string => {
-	if (!md) return "";
-	return md
-		.replace(/```[\s\S]*?```/g, " ")
-		.replace(/`[^`]*`/g, " ")
-		.replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
-		.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
-		.replace(/^:::+.*$/gm, " ")
-		.replace(/<[^>]+>/g, " ")
-		.replace(/[#*_~>|]/g, " ")
-		.replace(/\s+/g, " ")
-		.trim();
-};
-
-const dealTypeLabel = getDealTypeLabel(data.deal.discriminant);
-const propertyTypeLabel = getPropertyTypeLabel(data.propertyType);
-const categoryLabel =
-	categoryLabels[getCategorySlug(property)] ?? `${dealTypeLabel} ${propertyTypeLabel}`.trim();
-const formattedPrice = formatRentPrice(property);
-
-// مترادف‌های پرکاربرد در جستجوی املاک
-const dealSynonyms =
-	data.deal.discriminant === "sale"
-		? "فروش خرید معامله"
-		: "رهن اجاره کرایه";
-
-const propertyTypeSynonymsMap: Record<string, string> = {
-	apartment: "آپارتمان واحد مجتمع مسکونی",
-	villa: "ویلایی ویلا خانه منزل حیاط دار مستقل",
-	commercial: "تجاری اداری مغازه دفتر کار مطب شرکت",
-};
-const propertySynonyms = propertyTypeSynonymsMap[data.propertyType] ?? propertyTypeLabel;
-
-// موقعیت مکانی
-const locationParts = [
-	data.region.province,
-	data.region.city,
-	data.district !== undefined ? `منطقه ${toPersianDigits(data.district)}` : null,
-	data.neighborhood?.trim() || null,
-].filter(Boolean) as string[];
-const locationText = locationParts.join("، ");
-
-// طبقه
-const floorText =
-	data.floor !== undefined
-		? data.floor === 0
-			? "طبقه همکف"
-			: data.floor < 0
-				? `زیرزمین ${toPersianDigits(Math.abs(data.floor))}`
-				: `طبقه ${toPersianDigits(data.floor)}${
-						data.totalFloors !== undefined ? ` از ${toPersianDigits(data.totalFloors)}` : ""
-					}`
-		: null;
-
-// بازه متراژ (برای فیلتر)
-const getAreaBucket = (area?: number): string | null => {
-	if (area === undefined) return null;
-	if (area < 70) return "زیر ۷۰ متر";
-	if (area < 100) return "۷۰ تا ۱۰۰ متر";
-	if (area < 150) return "۱۰۰ تا ۱۵۰ متر";
-	if (area < 200) return "۱۵۰ تا ۲۰۰ متر";
-	if (area < 300) return "۲۰۰ تا ۳۰۰ متر";
-	return "بالای ۳۰۰ متر";
-};
-
-// بازه قیمت / نوع رهن و اجاره (برای فیلتر)
-const getPriceBucket = (): string => {
-	if (data.deal.discriminant === "sale") {
-		const price = data.deal.value.price;
-		if (!price || price <= 0) return "توافقی";
-		if (price < 5_000_000_000) return "تا ۵ میلیارد";
-		if (price < 10_000_000_000) return "۵ تا ۱۰ میلیارد";
-		if (price < 20_000_000_000) return "۱۰ تا ۲۰ میلیارد";
-		if (price < 30_000_000_000) return "۲۰ تا ۳۰ میلیارد";
-		if (price < 40_000_000_000) return "۳۰ تا ۴۰ میلیارد";
-		if (price < 50_000_000_000) return "۴۰ تا ۵۰ میلیارد";
-		return "بالای ۵۰ میلیارد";
-	}
-
-	const deposit = data.deal.value.deposit ?? 0;
-	const monthlyRent = data.deal.value.monthlyRent ?? 0;
-	if (deposit <= 0 && monthlyRent <= 0) return "توافقی";
-	if (deposit > 0 && monthlyRent <= 0) return "رهن کامل";
-	return "رهن و اجاره";
-};
-
-// سن بنا (برای فیلتر)
-const getBuildingAgeBucket = (yearBuilt?: number): string | null => {
-	if (yearBuilt === undefined) return null;
-	const age = CURRENT_JALALI_YEAR - yearBuilt;
-	if (age <= 1) return "نوساز";
-	if (age <= 5) return "۱ تا ۵ سال ساخت";
-	if (age <= 10) return "۵ تا ۱۰ سال ساخت";
-	if (age <= 20) return "۱۰ تا ۲۰ سال ساخت";
-	return "بالای ۲۰ سال ساخت";
-};
-
-const areaBucket = getAreaBucket(data.area);
-const priceBucket = getPriceBucket();
-const ageBucket = getBuildingAgeBucket(data.yearBuilt);
-
-// امکانات بولی و تکمیلی
-const booleanAmenities = [
-	data.hasParking ? "پارکینگ" : null,
-	data.hasElevator ? "آسانسور" : null,
-	data.hasStorage ? "انباری" : null,
-	data.hasBalcony ? "بالکن" : null,
-].filter(Boolean) as string[];
-
-const extraFeatures = [
-	data.additionalFeatures?.coolingHeating?.trim() &&
-		`سرمایش و گرمایش ${data.additionalFeatures.coolingHeating.trim()}`,
-	data.additionalFeatures?.floorMaterial?.trim() &&
-		`کف ${data.additionalFeatures.floorMaterial.trim()}`,
-	data.additionalFeatures?.restroom?.trim() &&
-		`سرویس بهداشتی ${data.additionalFeatures.restroom.trim()}`,
-	data.additionalFeatures?.waterHeater?.trim() &&
-		`آبگرمکن ${data.additionalFeatures.waterHeater.trim()}`,
-	data.additionalFeatures?.documentStatus?.trim() &&
-		`سند ${data.additionalFeatures.documentStatus.trim()}`,
-	data.additionalFeatures?.amenities?.trim(),
-].filter(Boolean) as string[];
-
-// مقادیر بهینه مرتب‌سازی (Sorting)
-// برای رهن و اجاره، معادل رهن محاسبه می‌شود تا با رهن کامل درست مرتب شود
-const numericSortPrice =
-	data.deal.discriminant === "sale"
-		? (data.deal.value.price ?? 0)
-		: (data.deal.value.deposit ?? 0) + (data.deal.value.monthlyRent ?? 0) * 33;
-
-// ذخیره به هزار تومان (۱۰ رقم) برای جدول مرتب‌سازی سبک‌تر و سریع‌تر
-const sortPricePadded =
-	numericSortPrice > 0
-		? String(Math.max(1, Math.round(numericSortPrice / 1_000))).padStart(10, "0")
-		: null;
-
-const sortAreaPadded =
-	data.area !== undefined && data.area > 0
-		? String(Math.round(data.area)).padStart(6, "0")
-		: null;
-
-// تاریخ فشرده بر حسب دقیقه (۹ رقم به جای ۲۴ کاراکتر ISO)
-const epochMinutes =
-	data.publishDate instanceof Date && !Number.isNaN(data.publishDate.getTime())
-		? Math.floor(data.publishDate.getTime() / 60_000)
-		: 0;
-const sortDateCompact = epochMinutes > 0 ? String(epochMinutes).padStart(9, "0") : null;
-
-// کلید ترکیبی ویژه + تاریخ: آگهی‌های ویژه بر اساس جدیدترین در صدر، سپس آگهی‌های عادی بر اساس جدیدترین
-const sortFeaturedComposite = `${data.pinned ? "1" : "0"}_${sortDateCompact ?? "000000000"}`;
-
-// متن قیمت قابل جستجو
-const searchablePriceParts: string[] = [];
-if (data.deal.discriminant === "sale" && data.deal.value.price) {
-	searchablePriceParts.push(formatPrice(data.deal.value.price));
-} else if (data.deal.discriminant === "rent") {
-	if (data.deal.value.deposit) {
-		searchablePriceParts.push(`ودیعه ${formatPrice(data.deal.value.deposit)}`);
-	}
-	if (data.deal.value.monthlyRent) {
-		searchablePriceParts.push(`اجاره ${formatPrice(data.deal.value.monthlyRent)}`);
-	}
-}
-if (priceBucket === "توافقی" || priceBucket === "رهن کامل") {
-	searchablePriceParts.push(priceBucket);
-}
-
-// آماده‌سازی متن‌های یکتا و نرمال‌شده (بدون تکرار مضاعف در HTML و ایندکس)
-const normalizedTitle = toSearchableToken(data.title);
-const hasNormalizedTitleDiff = normalizedTitle !== data.title.trim();
-
-const searchableLocation = toSearchableToken(`${locationText} ${categoryLabel}`);
-const searchableSpecs = toSearchableToken(
-	[
-		data.area !== undefined ? `${data.area} متر` : null,
-		data.rooms !== undefined
-			? data.rooms === 0
-				? "بدون اتاق سوئیت"
-				: `${data.rooms} خواب ${data.rooms} خوابه ${data.rooms} اتاق`
-			: null,
-		floorText,
-		data.yearBuilt !== undefined
-			? `ساخت ${data.yearBuilt}${ageBucket ? ` ${ageBucket}` : ""}`
-			: null,
-		...searchablePriceParts,
-	]
-		.filter(Boolean)
-		.join(" "),
-);
-
-const searchableAmenities = toSearchableToken(
-	[
-		data.pinned ? "پیشنهاد ویژه" : null,
-		data.hasBalcony ? "تراس" : null,
-		...booleanAmenities,
-		...extraFeatures,
-	]
-		.filter(Boolean)
-		.join(" "),
-);
-
-const searchableBody = dedupeWords(toSearchableToken(stripMarkdown(property.body)));
-
-const searchableExtras = dedupeWords(
-	toSearchableToken(
-		[
-			`کد ملک ${property.id} کد آگهی`,
-			dealSynonyms,
-			propertySynonyms,
-			agentName?.trim(),
-			agentPhone?.trim(),
-		]
-			.filter(Boolean)
-			.join(" "),
-	),
-);
+});
 ---
 
 {
-	shouldIndex && (
+	pagefind.shouldIndex && (
 		<div data-pagefind-body aria-hidden="true" class="sr-only">
-			{/* ۱. عنوان اصلی با بالاترین وزن جستجو */}
 			<h1 data-pagefind-meta="title" data-pagefind-weight="10">
-				{data.title}
+				{pagefind.title}
 			</h1>
-			{hasNormalizedTitleDiff && <span data-pagefind-weight="9">{normalizedTitle}</span>}
+			{pagefind.normalizedTitle && <span data-pagefind-weight="9">{pagefind.normalizedTitle}</span>}
 
-			{/* ۲. فقط متادیتای مورد نیاز برای رندر کارت نتایج */}
-			<span data-value={property.id} data-pagefind-meta="code[data-value]" />
-			<span data-value={dealTypeLabel} data-pagefind-meta="dealType[data-value]" />
-			<span data-value={categoryLabel} data-pagefind-meta="category[data-value]" />
-			<span data-value={formattedPrice} data-pagefind-meta="price[data-value]" />
-			<span data-value={locationText} data-pagefind-meta="location[data-value]" />
-
-			{thumbnailSrc && <span data-value={thumbnailSrc} data-pagefind-meta="image[data-value]" />}
-			{thumbnailSrc && (thumbnailAlt || data.title) && (
-				<span data-value={thumbnailAlt || data.title} data-pagefind-meta="image_alt[data-value]" />
-			)}
-			{data.district !== undefined && (
-				<span
-					data-value={`منطقه ${toPersianDigits(data.district)}`}
-					data-pagefind-meta="district[data-value]"
-				/>
-			)}
-			{data.neighborhood?.trim() && (
-				<span data-value={data.neighborhood.trim()} data-pagefind-meta="neighborhood[data-value]" />
-			)}
-			{data.area !== undefined && (
-				<span
-					data-value={`${toPersianDigits(data.area)} متر`}
-					data-pagefind-meta="area[data-value]"
-				/>
-			)}
-			{data.rooms !== undefined && (
-				<span
-					data-value={data.rooms === 0 ? "بدون اتاق" : `${toPersianDigits(data.rooms)} اتاق`}
-					data-pagefind-meta="rooms[data-value]"
-				/>
-			)}
-			{floorText && <span data-value={floorText} data-pagefind-meta="floor[data-value]" />}
-			{data.yearBuilt !== undefined && (
-				<span
-					data-value={toPersianDigits(data.yearBuilt)}
-					data-pagefind-meta="yearBuilt[data-value]"
-				/>
-			)}
-			{agentName?.trim() && (
-				<span data-value={agentName.trim()} data-pagefind-meta="agent[data-value]" />
-			)}
-			{data.pinned && <span data-value="ویژه" data-pagefind-meta="pinned[data-value]" />}
-
-			{/* ۳. فیلترهای جستجوی پیشرفته */}
-			<span data-value={dealTypeLabel} data-pagefind-filter="نوع معامله[data-value]" />
-			<span data-value={propertyTypeLabel} data-pagefind-filter="نوع ملک[data-value]" />
-			<span data-value={data.region.province} data-pagefind-filter="استان[data-value]" />
-			<span data-value={data.region.city} data-pagefind-filter="شهر[data-value]" />
-			<span data-value={priceBucket} data-pagefind-filter="بازه قیمت[data-value]" />
-
-			{data.district !== undefined && (
-				<span
-					data-value={`منطقه ${toPersianDigits(data.district)}`}
-					data-pagefind-filter="منطقه[data-value]"
-				/>
-			)}
-			{data.neighborhood?.trim() && (
-				<span data-value={data.neighborhood.trim()} data-pagefind-filter="محله[data-value]" />
-			)}
-			{data.rooms !== undefined && (
-				<span
-					data-value={data.rooms === 0 ? "بدون اتاق" : `${toPersianDigits(data.rooms)} خواب`}
-					data-pagefind-filter="تعداد اتاق[data-value]"
-				/>
-			)}
-			{areaBucket && <span data-value={areaBucket} data-pagefind-filter="بازه متراژ[data-value]" />}
-			{ageBucket && <span data-value={ageBucket} data-pagefind-filter="سن بنا[data-value]" />}
-			{booleanAmenities.map((amenity) => (
-				<span data-value={amenity} data-pagefind-filter="امکانات[data-value]" />
+			{pagefind.metaEntries.map(([key, value]) => (
+				<span data-value={value} data-pagefind-meta={`${key}[data-value]`} />
 			))}
-			{agentName?.trim() && (
-				<span data-value={agentName.trim()} data-pagefind-filter="مشاور[data-value]" />
-			)}
-			{data.pinned && (
-				<span data-value="پیشنهاد ویژه" data-pagefind-filter="ویژگی آگهی[data-value]" />
-			)}
 
-			{/* ۴. کلیدهای مرتب‌سازی فشرده و بهینه */}
-			{sortPricePadded && (
-				<span data-value={sortPricePadded} data-pagefind-sort="price[data-value]" />
-			)}
-			<span data-value={sortFeaturedComposite} data-pagefind-sort="featured[data-value]" />
-			{sortDateCompact && <span data-value={sortDateCompact} data-pagefind-sort="date[data-value]" />}
-			{sortAreaPadded && <span data-value={sortAreaPadded} data-pagefind-sort="area[data-value]" />}
+			{pagefind.filterEntries.map(([key, value]) => (
+				<span data-value={value} data-pagefind-filter={`${key}[data-value]`} />
+			))}
 
-			{/* ۵. متن‌های نرمال‌شده و وزن‌دهی‌شده (هر بخش فقط یک‌بار) */}
-			{searchableLocation && <p data-pagefind-weight="6">{searchableLocation}</p>}
-			{searchableSpecs && <p data-pagefind-weight="4">{searchableSpecs}</p>}
-			{searchableAmenities && <p data-pagefind-weight="3">{searchableAmenities}</p>}
-			{searchableBody && <p data-pagefind-weight="2">{searchableBody}</p>}
-			{searchableExtras && <p data-pagefind-weight="1">{searchableExtras}</p>}
+			{pagefind.sortEntries.map(([key, value]) => (
+				<span data-value={value} data-pagefind-sort={`${key}[data-value]`} />
+			))}
+
+			{pagefind.weightedTexts.map(({ weight, text }) => (
+				<p data-pagefind-weight={weight}>{text}</p>
+			))}
 		</div>
 	)
 }

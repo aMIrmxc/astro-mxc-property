@@ -2,8 +2,8 @@
 import type { CollectionEntry } from "astro:content";
 import { Image } from "astro:assets";
 import { Icon } from "astro-icon/components";
-import { toPersianDigits, formatPersianNumber } from "@/utils/numbers";
-import { getPropertyTypeLabel, getDealTypeLabel } from "@/utils/property";
+import { toPersianDigits } from "@/utils/numbers";
+import { getPropertyTypeLabel, getDealTypeLabel, formatCardPrice } from "@/utils/property";
 
 interface Props {
 	property: CollectionEntry<"properties">;
@@ -27,11 +27,7 @@ const toPersianDate = (date: Date) => {
 	}).format(date);
 };
 
-// همان فرمت‌بندی اولیه قیمت
-const formatPriceDisplay = (price?: number | null) => {
-	if (!price) return "تماس‌بگیرید";
-	return `${formatPersianNumber(price)} تومان`;
-};
+const priceDisplay = formatCardPrice(property);
 
 const neighborhoodRaw = data.neighborhood?.trim();
 const neighborhoodText = neighborhoodRaw
@@ -90,7 +86,7 @@ const hasSpecs = hasArea || hasBuiltArea || hasRooms || hasFloor || hasYearBuilt
 				)
 			}
 
-			<div class="absolute top-3 right-3 flex flex-col gap-1.5 sm:gap-2 items-center">
+			<div class="absolute top-3 right-3 flex flex-col items-center gap-1.5 sm:gap-2">
 				{
 					data.status && data.status !== "موجود" && (
 						<span class="rounded-full bg-red-500/90 px-2.5 py-1 text-xs font-bold text-white shadow-sm backdrop-blur-sm">
@@ -109,7 +105,7 @@ const hasSpecs = hasArea || hasBuiltArea || hasRooms || hasFloor || hasYearBuilt
 				}
 				{
 					data.pinned && (
-						<span class="self-start bg-accent text-bg flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold shadow-sm backdrop-blur-sm">
+						<span class="bg-accent text-bg flex items-center gap-1 self-start rounded-full px-2.5 py-1 text-xs font-bold shadow-sm backdrop-blur-sm">
 							<Icon name="mdi:star" class="h-3.5 w-3.5" />
 							ویژه
 						</span>
@@ -136,7 +132,7 @@ const hasSpecs = hasArea || hasBuiltArea || hasRooms || hasFloor || hasYearBuilt
 						)}
 
 						{data.publishDate && (
-							<div class="flex shrink-0 items-center gap-1 text-gray-400 dark:text-gray-500 pl-2">
+							<div class="flex shrink-0 items-center gap-1 pl-2 text-gray-400 dark:text-gray-500">
 								<Icon name="mdi:calendar-outline" class="h-3.5 w-3.5" />
 								<span>{toPersianDate(data.publishDate)}</span>
 							</div>
@@ -170,7 +166,7 @@ const hasSpecs = hasArea || hasBuiltArea || hasRooms || hasFloor || hasYearBuilt
 			{/* نوار مشخصات فنی (متراژ، زیربنا، خواب، طبقه، سال ساخت) */}
 			{
 				hasSpecs && (
-					<div class="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-gray-100 pb-4 text-xs sm:text-sm text-gray-600 dark:border-slate-700 dark:text-gray-300">
+					<div class="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-gray-100 pb-4 text-xs text-gray-600 sm:text-sm dark:border-slate-700 dark:text-gray-300">
 						{hasArea && (
 							<div class="flex items-center gap-1.5">
 								<Icon name="mdi:expand-all" class="text-accent h-4 w-4 shrink-0" />
@@ -208,16 +204,10 @@ const hasSpecs = hasArea || hasBuiltArea || hasRooms || hasFloor || hasYearBuilt
 				)
 			}
 
-			{/* بخش قیمت به حالت اولیه */}
+			{/* بخش قیمت */}
 			<div class="mt-auto flex items-center justify-between pt-1">
 				<div class="text-accent text-lg font-extrabold">
-					{
-						deal === "sale"
-							? formatPriceDisplay(data.deal.value.price)
-							: data.deal.value.deposit != null || data.deal.value.monthlyRent != null
-								? `${formatPriceDisplay(data.deal.value.deposit)} / ${formatPriceDisplay(data.deal.value.monthlyRent)}`
-								: "تماس‌بگیرید"
-					}
+					{priceDisplay}
 				</div>
 			</div>
 		</div>

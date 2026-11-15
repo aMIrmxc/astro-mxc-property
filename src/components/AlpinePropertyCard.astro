@@ -7,6 +7,8 @@ interface Props {
 }
 
 const { dealType, isPinned = false } = Astro.props;
+const showSale = !dealType || dealType === "sale";
+const showRent = !dealType || dealType === "rent";
 ---
 
 <!-- ! کارت آگهی ملک با هماهنگی کامل دارک مود، نمایش کامل عنوان و رندر شرطی مشخصات -->
@@ -60,8 +62,8 @@ const { dealType, isPinned = false } = Astro.props;
 		<!-- بخش قیمت و ودیعه/اجاره با استفاده هوشمند از dealType در استرو و آلپاین -->
 		<div class="mb-4 border-b border-gray-100 pb-4 dark:border-slate-700">
 			{
-				dealType === "sale" && (
-					<div>
+				showSale && (
+					<div x-show={!dealType ? "dealType === 'sale'" : undefined}>
 						<span class="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
 							قیمت کل:
 						</span>
@@ -73,10 +75,13 @@ const { dealType, isPinned = false } = Astro.props;
 			}
 
 			{
-				dealType === "rent" && (
-					<div class="space-y-1.5">
+				showRent && (
+					<div x-show={!dealType ? "dealType === 'rent'" : undefined} class="space-y-1.5">
 						<div class="flex items-center justify-between text-sm">
-							<span class="text-gray-500 dark:text-gray-400">ودیعه:</span>
+							<span
+								class="text-gray-500 dark:text-gray-400"
+								x-text="(prop.r === 0 && prop.p > 0) ? 'رهن کامل:' : 'ودیعه:'"
+							/>
 							<span
 								class="text-accent font-bold"
 								x-text="formatPrice(prop.p) + (prop.p > 0 ? ' تومان' : '')"
@@ -89,44 +94,16 @@ const { dealType, isPinned = false } = Astro.props;
 					</div>
 				)
 			}
-
-			{
-				!dealType && (
-					<div>
-						<div x-show="dealType === 'sale'">
-							<span class="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
-								قیمت کل:
-							</span>
-							<div class="text-accent text-lg font-extrabold sm:text-xl">
-								<span x-text="formatPrice(prop.p) + (prop.p > 0 ? ' تومان' : '')" />
-							</div>
-						</div>
-						<div x-show="dealType === 'rent'" class="space-y-1.5">
-							<div class="flex items-center justify-between text-sm">
-								<span class="text-gray-500 dark:text-gray-400">ودیعه:</span>
-								<span
-									class="text-accent font-bold"
-									x-text="formatPrice(prop.p) + (prop.p > 0 ? ' تومان' : '')"
-								/>
-							</div>
-							<div x-show="prop.r > 0" class="flex items-center justify-between text-sm">
-								<span class="text-gray-500 dark:text-gray-400">اجاره ماهیانه:</span>
-								<span class="text-accent font-bold" x-text="formatPrice(prop.r) + ' تومان'" />
-							</div>
-						</div>
-					</div>
-				)
-			}
 		</div>
 
 		<!-- ! نمایش مشخصات کلیدی (متراژ، خواب، منطقه، طبقه، سال ساخت) فقط در صورت وجود دیتا -->
 		<div
-			x-show="(prop.a && prop.a > 0) || (prop.b !== null && prop.b > 0) || (prop.d !== null && prop.d !== '') || (prop.f !== null && prop.f !== '') || (prop.y && prop.y > 0)"
+			x-show="(prop.a > 0) || (prop.b > 0) || (prop.d != null && prop.d !== '') || (prop.f != null && prop.f !== '') || (prop.y > 0)"
 			class="mt-auto flex flex-wrap items-center gap-3 pt-1 text-xs text-gray-600 sm:text-sm dark:text-gray-300"
 		>
 			<!-- متراژ -->
 			<span
-				x-show="prop.a && prop.a > 0"
+				x-show="prop.a > 0"
 				class="flex items-center gap-1 rounded-md bg-gray-50 px-2 py-1 font-medium dark:bg-slate-700/60"
 			>
 				<Icon name="mdi:texture-box" class="text-accent h-4 w-4 shrink-0" />
@@ -135,7 +112,7 @@ const { dealType, isPinned = false } = Astro.props;
 
 			<!-- تعداد اتاق خواب -->
 			<span
-				x-show="prop.b !== null && prop.b > 0"
+				x-show="prop.b > 0"
 				class="flex items-center gap-1 rounded-md bg-gray-50 px-2 py-1 font-medium dark:bg-slate-700/60"
 			>
 				<Icon name="mdi:bed" class="text-accent h-4 w-4 shrink-0" />
@@ -144,7 +121,7 @@ const { dealType, isPinned = false } = Astro.props;
 
 			<!-- منطقه شهرداری -->
 			<span
-				x-show="prop.d !== null && prop.d !== ''"
+				x-show="prop.d != null && prop.d !== ''"
 				class="flex items-center gap-1 rounded-md bg-gray-50 px-2 py-1 font-medium dark:bg-slate-700/60"
 			>
 				<Icon name="mdi:map-marker-outline" class="text-accent h-4 w-4 shrink-0" />
@@ -153,7 +130,7 @@ const { dealType, isPinned = false } = Astro.props;
 
 			<!-- طبقه -->
 			<span
-				x-show="prop.f !== null && prop.f !== ''"
+				x-show="prop.f != null && prop.f !== ''"
 				class="flex items-center gap-1 rounded-md bg-gray-50 px-2 py-1 font-medium dark:bg-slate-700/60"
 			>
 				<Icon name="mdi:stairs-up" class="text-accent h-4 w-4 shrink-0" />
@@ -164,7 +141,7 @@ const { dealType, isPinned = false } = Astro.props;
 
 			<!-- سال ساخت (در صورت وجود) -->
 			<span
-				x-show="prop.y && prop.y > 0"
+				x-show="prop.y > 0"
 				class="flex items-center gap-1 rounded-md bg-gray-50 px-2 py-1 font-medium dark:bg-slate-700/60"
 			>
 				<Icon name="mdi:calendar-outline" class="text-accent h-4 w-4 shrink-0" />

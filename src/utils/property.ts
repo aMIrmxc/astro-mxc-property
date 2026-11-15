@@ -108,6 +108,27 @@ export function getDealPriceInfo(property: Property) {
 	};
 }
 
+// فرمت قیمت کارت‌ها (با پشتیبانی از رهن کامل وقتی monthlyRent برابر 0 باشد)
+export function formatCardPrice(property: Property, fallback = "تماس‌بگیرید"): string {
+	const info = getDealPriceInfo(property);
+
+	if (info.type === "sale") {
+		return info.hasPrice ? `${formatPersianNumber(info.price)} تومان` : fallback;
+	}
+
+	if (info.isFullMortgage) {
+		return `رهن کامل: ${formatPersianNumber(info.deposit)} تومان`;
+	}
+
+	if (info.hasDeposit || info.hasMonthlyRent) {
+		const depositText = info.hasDeposit ? `${formatPersianNumber(info.deposit)} تومان` : fallback;
+		const rentText = info.hasMonthlyRent ? `${formatPersianNumber(info.monthlyRent)} تومان` : fallback;
+		return `${depositText} / ${rentText}`;
+	}
+
+	return fallback;
+}
+
 // فرمت متنی دقیق به تومان (مناسب SEO، اشتراک‌گذاری و پیام آماده)
 export function formatExactDealPrice(property: Property, fallback = "تماس بگیرید"): string {
 	const info = getDealPriceInfo(property);

@@ -5,7 +5,8 @@
 			"@/*": ["./src/*"]
 		},
 		"noImplicitAny": false,
-		"noUncheckedIndexedAccess": false
+		"noUncheckedIndexedAccess": false,
+		"exactOptionalPropertyTypes":false
 	},
 	"include": [".astro/types.d.ts", "**/*"],
 	"exclude": ["node_modules", "**/node_modules/*", ".vscode", "dist"]

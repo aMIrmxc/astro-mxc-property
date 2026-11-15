@@ -172,6 +172,7 @@ const properties = defineCollection({
         }),
 
       area: safeNumber,
+      builtArea: safeNumber,
       rooms: safeNumber,
       floor: safeNumber,
       totalFloors: safeNumber,

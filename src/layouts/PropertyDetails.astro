@@ -76,7 +76,25 @@ const socialImage =
 		? new URL(processedImages[0].lightboxUrl, siteUrl).toString()
 		: undefined;
 
-// ۳. ساخت خودکار SEO Description
+// ۳. ساخت خودکار SEO Description و بررسی فیلدهای کلیدی مشخصات
+const hasArea = data.area !== null && data.area !== undefined;
+const hasBuiltArea = data.builtArea !== null && data.builtArea !== undefined;
+const hasRooms = data.rooms !== null && data.rooms !== undefined;
+const hasFloor = data.floor !== null && data.floor !== undefined;
+const hasYearBuilt = data.yearBuilt !== null && data.yearBuilt !== undefined;
+
+const visibleSpecsCount = [hasArea, hasBuiltArea, hasRooms, hasFloor, hasYearBuilt].filter(
+	Boolean,
+).length;
+const specsGridColsMap: Record<number, string> = {
+	1: "md:grid-cols-1",
+	2: "md:grid-cols-2",
+	3: "md:grid-cols-3",
+	4: "md:grid-cols-4",
+	5: "md:grid-cols-5",
+};
+const specsGridMdClass = specsGridColsMap[visibleSpecsCount] ?? "md:grid-cols-4";
+
 const features: string[] = [];
 if (data.hasParking) features.push("پارکینگ");
 if (data.hasElevator) features.push("آسانسور");
@@ -93,20 +111,26 @@ const locationText = [
 	.filter(Boolean)
 	.join("، ");
 
-const floorText =
-	data.floor !== null && data.floor !== undefined
-		? `طبقه ${data.floor === 0 ? "همکف" : toPersianDigits(data.floor)}${data.totalFloors ? ` از ${toPersianDigits(data.totalFloors)}` : ""}`
-		: "";
+const floorText = hasFloor
+	? `طبقه ${data.floor === 0 ? "همکف" : toPersianDigits(data.floor)}${data.totalFloors ? ` از ${toPersianDigits(data.totalFloors)}` : ""}`
+	: "";
 
-const yearText = data.yearBuilt ? `ساخت ${toPersianDigits(data.yearBuilt)}` : "";
+const yearText = hasYearBuilt ? `ساخت ${toPersianDigits(data.yearBuilt)}` : "";
 
 const priceDetail =
 	data.deal.discriminant === "sale"
 		? `قیمت: ${data.deal.value.price ? `${formatPersianPrice(data.deal.value.price)} تومان` : "تماس بگیرید"}`
 		: `ودیعه: ${formatPersianPrice(data.deal.value.deposit)} تومان | اجاره: ${formatPersianPrice(data.deal.value.monthlyRent)} تومان`;
 
+const areaDesc = [
+	hasArea ? `${toPersianDigits(data.area)} متری` : null,
+	hasBuiltArea ? `${toPersianDigits(data.builtArea)} متر زیربنا` : null,
+]
+	.filter(Boolean)
+	.join(" با ");
+
 const autoDescription = [
-	`${dealTypeLabel} ${propertyTypeLabel} ${data.area ? `${toPersianDigits(data.area)} متری` : ""}${data.rooms ? `، ${toPersianDigits(data.rooms)} اتاق` : ""}`.trim(),
+	`${dealTypeLabel} ${propertyTypeLabel}${areaDesc ? ` ${areaDesc}` : ""}${hasRooms ? `، ${toPersianDigits(data.rooms)} اتاق` : ""}`.trim(),
 	`در ${locationText}`,
 	floorText || null,
 	yearText || null,
@@ -148,12 +172,15 @@ const shareSpecs: string[] = [];
 if (floorText) shareSpecs.push(floorText);
 if (yearText) shareSpecs.push(`سال ${yearText}`);
 
+const shareAreaParts: string[] = [];
+if (hasArea) shareAreaParts.push(`متراژ: ${toPersianDigits(data.area)} متر`);
+if (hasBuiltArea) shareAreaParts.push(`زیربنا: ${toPersianDigits(data.builtArea)} متر`);
+if (hasRooms) shareAreaParts.push(`${toPersianDigits(data.rooms)} اتاق`);
+
 const shareLines = [
 	`🏡 ${dealTypeLabel} ${propertyTypeLabel}: ${data.title}`,
 	`📍 موقعیت: ${locationText}`,
-	data.area
-		? `📐 متراژ: ${toPersianDigits(data.area)} متر${data.rooms ? ` | ${toPersianDigits(data.rooms)} اتاق` : ""}`
-		: null,
+	shareAreaParts.length > 0 ? `📐 ${shareAreaParts.join(" | ")}` : null,
 	shareSpecs.length > 0 ? `🏢 مشخصات: ${shareSpecs.join(" | ")}` : null,
 	features.length > 0 ? `✨ امکانات: ${features.join("، ")}` : null,
 	data.additionalFeatures?.documentStatus
@@ -490,55 +517,60 @@ const directChatButtons = [
 							</div>
 						</div>
 
-						<div
-							class="grid grid-cols-2 gap-4 border-t border-gray-100 pt-6 md:grid-cols-4 dark:border-slate-700"
-						>
-							{
-								data.area !== null && data.area !== undefined && (
-									<div class="text-center">
-										<Icon name="mdi:expand-all" class="text-accent mx-auto mb-1 h-8 w-8" />
-										<div class="text-sm text-gray-500 dark:text-gray-400">متراژ</div>
-										<div class="font-bold text-gray-900 dark:text-white">
-											{toPersianDigits(data.area)} متر
+						{
+							visibleSpecsCount > 0 && (
+								<div
+									class={`grid grid-cols-2 gap-4 border-t border-gray-100 pt-6 ${specsGridMdClass} dark:border-slate-700`}
+								>
+									{hasArea && (
+										<div class="text-center">
+											<Icon name="mdi:expand-all" class="text-accent mx-auto mb-1 h-8 w-8" />
+											<div class="text-sm text-gray-500 dark:text-gray-400">متراژ</div>
+											<div class="font-bold text-gray-900 dark:text-white">
+												{toPersianDigits(data.area)} متر
+											</div>
 										</div>
-									</div>
-								)
-							}
-							{
-								data.rooms !== null && data.rooms !== undefined && (
-									<div class="text-center">
-										<Icon name="mdi:bed-king-outline" class="text-accent mx-auto mb-1 h-8 w-8" />
-										<div class="text-sm text-gray-500 dark:text-gray-400">تعداد اتاق</div>
-										<div class="font-bold text-gray-900 dark:text-white">
-											{toPersianDigits(data.rooms)}
+									)}
+									{hasBuiltArea && (
+										<div class="text-center">
+											<Icon name="mdi:floor-plan" class="text-accent mx-auto mb-1 h-8 w-8" />
+											<div class="text-sm text-gray-500 dark:text-gray-400">متراژ زیربنا</div>
+											<div class="font-bold text-gray-900 dark:text-white">
+												{toPersianDigits(data.builtArea)} متر
+											</div>
 										</div>
-									</div>
-								)
-							}
-							{
-								data.floor !== null && data.floor !== undefined && (
-									<div class="text-center">
-										<Icon name="mdi:home-floor-1" class="text-accent mx-auto mb-1 h-8 w-8" />
-										<div class="text-sm text-gray-500 dark:text-gray-400">طبقه</div>
-										<div class="font-bold text-gray-900 dark:text-white">
-											{data.floor === 0 ? "همکف" : toPersianDigits(data.floor)}{" "}
-											{data.totalFloors ? `از ${toPersianDigits(data.totalFloors)}` : ""}
+									)}
+									{hasRooms && (
+										<div class="text-center">
+											<Icon name="mdi:bed-king-outline" class="text-accent mx-auto mb-1 h-8 w-8" />
+											<div class="text-sm text-gray-500 dark:text-gray-400">تعداد اتاق</div>
+											<div class="font-bold text-gray-900 dark:text-white">
+												{toPersianDigits(data.rooms)}
+											</div>
 										</div>
-									</div>
-								)
-							}
-							{
-								data.yearBuilt !== null && data.yearBuilt !== undefined && (
-									<div class="text-center">
-										<Icon name="mdi:calendar-clock" class="text-accent mx-auto mb-1 h-8 w-8" />
-										<div class="text-sm text-gray-500 dark:text-gray-400">سال ساخت</div>
-										<div class="font-bold text-gray-900 dark:text-white">
-											{toPersianDigits(data.yearBuilt)}
+									)}
+									{hasFloor && (
+										<div class="text-center">
+											<Icon name="mdi:home-floor-1" class="text-accent mx-auto mb-1 h-8 w-8" />
+											<div class="text-sm text-gray-500 dark:text-gray-400">طبقه</div>
+											<div class="font-bold text-gray-900 dark:text-white">
+												{data.floor === 0 ? "همکف" : toPersianDigits(data.floor)}{" "}
+												{data.totalFloors ? `از ${toPersianDigits(data.totalFloors)}` : ""}
+											</div>
 										</div>
-									</div>
-								)
-							}
-						</div>
+									)}
+									{hasYearBuilt && (
+										<div class="text-center">
+											<Icon name="mdi:calendar-clock" class="text-accent mx-auto mb-1 h-8 w-8" />
+											<div class="text-sm text-gray-500 dark:text-gray-400">سال ساخت</div>
+											<div class="font-bold text-gray-900 dark:text-white">
+												{toPersianDigits(data.yearBuilt)}
+											</div>
+										</div>
+									)}
+								</div>
+							)
+						}
 					</div>
 
 					{/* امکانات و ویژگی‌ها */}

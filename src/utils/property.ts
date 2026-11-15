@@ -104,7 +104,6 @@ export function getPropertyUrl(property: Property): string {
 export function isPublished(property: Property): boolean {
 	return property.data.status === "موجود";
 }
-
 // ۸. ساخت خودکار خلاصه مشخصات با مدیریت فیلدهای خالی
 export function generateDescription(property: Property): string {
 	const data = property.data;
@@ -116,6 +115,7 @@ export function generateDescription(property: Property): string {
 		`${dealLabel} ${propLabel} در ${location}`,
 		data.district ? `منطقه ${toPersianDigits(data.district)}` : null,
 		data.area ? `${toPersianDigits(data.area)} متر` : null,
+		data.builtArea ? `${toPersianDigits(data.builtArea)} متر زیربنا` : null,
 		data.rooms ? `${toPersianDigits(data.rooms)} اتاق` : null,
 		data.yearBuilt ? `ساخت ${toPersianDigits(data.yearBuilt)}` : null,
 		formatRentPrice(property),

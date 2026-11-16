@@ -20,16 +20,20 @@ const logoPath = activeLogo?.src || "/favicon-32x32.png";
 // اضافه کردن noindex به پراپ‌های دریافتی
 type Props = SiteMeta & { noindex?: boolean };
 
-const { articleDate, description, title, ogImage, noindex = false } = Astro.props;
+const { articleDate, description, title, noindex = false } = Astro.props;
 
 const titleSeparator = "•";
 
 const pageTitle = `${title} ${titleSeparator} ${infoData.siteMeta.title}`;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
-const socialImageURL = ogImage
-    ? new URL(ogImage, Astro.url).href
-    : new URL("/og-image.jpg", Astro.url).href;
+
+
+// const socialImageURL = ogImage
+//     ? new URL(ogImage, Astro.url).href
+//     : new URL("/og-image.jpg", Astro.url).href;
+
+const socialImageURL =	activeLogo?.src;
 
 // ساخت آدرس کامل برای لوگو جهت استفاده در اسکیما گوگل
 const absoluteLogoUrl = new URL(logoPath, Astro.site?.href || canonicalURL.origin).href;

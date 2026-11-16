@@ -9,6 +9,7 @@ import AlpinePropertyCard from "@/components/AlpinePropertyCard.astro";
 import { getAllProperties, sortPropertiesByDate } from "@/data/property";
 import { getDealTypeLabel, getPropertyTypeLabel } from "@/utils/property";
 import { getAvailableDistricts } from "@/utils/district";
+import { getAvailableNeighborhoods } from "@/utils/neighborhood";
 
 export const getStaticPaths = (async () => {
 	const allProperties = await getAllProperties();
@@ -46,8 +47,11 @@ interface Props {
 const { properties } = Astro.props;
 const { province: rawProvince, city: rawCity, discriminant, propertyType } = Astro.params;
 
-// استخراج مناطق شهرداری موجود در همین دسته‌بندی
+// استخراج مناطق شهرداری و محله‌های موجود در همین دسته‌بندی
 const availableDistricts = getAvailableDistricts(properties);
+const availableNeighborhoods = getAvailableNeighborhoods(properties);
+const hasDistricts = availableDistricts.length > 0;
+const hasNeighborhoods = availableNeighborhoods.length > 0;
 
 const province = decodeURI(rawProvince);
 const city = decodeURI(rawCity);
@@ -84,6 +88,7 @@ const alpineData = await Promise.all(
 			a: p.data.area ?? null,
 			b: p.data.rooms ?? null,
 			d: p.data.district ?? null,
+			n: p.data.neighborhood?.trim() || null,
 			f: p.data.floor ?? null,
 			tf: p.data.totalFloors ?? null,
 			y: p.data.yearBuilt ?? null,
@@ -191,13 +196,13 @@ const meta = {
 		<div class="grid items-start gap-8 lg:grid-cols-[300px_1fr] xl:grid-cols-[320px_1fr]">
 			<!-- ! سایدبار فیلترهای پیشرفته با هماهنگی تم لایت و دارک -->
 			<aside
-				class="rounded-2xl border border-gray-100 bg-white p-6 shadow-lg lg:sticky lg:top-6 dark:border-slate-700 dark:bg-slate-800"
+				class="filter-sidebar-scroll rounded-2xl border border-gray-100 bg-white p-4 shadow-lg sm:p-5 lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto lg:overscroll-contain dark:border-slate-700 dark:bg-slate-800"
 			>
 				<div
-					class="mb-5 flex items-center justify-between border-b border-gray-100 pb-4 dark:border-slate-700"
+					class="mb-3.5 flex items-center justify-between border-b border-gray-100 pb-3 dark:border-slate-700"
 				>
 					<h3
-						class="flex items-center gap-2 text-base font-bold text-gray-900 sm:text-lg dark:text-white"
+						class="flex items-center gap-2 text-sm font-bold text-gray-900 sm:text-base dark:text-white"
 					>
 						<Icon name="mdi:filter-variant" class="text-accent h-5 w-5" />
 						فیلتر پیشرفته
@@ -205,86 +210,156 @@ const meta = {
 					<span
 						x-show="hasActiveFilter"
 						x-cloak
-						class="bg-accent/10 text-accent rounded-full px-2.5 py-0.5 text-xs font-bold"
+						class="bg-accent/10 text-accent rounded-full px-2.5 py-0.5 text-[11px] font-bold"
 					>
 						فعال
 					</span>
 				</div>
 
-				<div class="space-y-4 text-xs sm:text-sm">
-					<!-- متراژ -->
-					<div>
-						<label class="mb-1.5 block font-medium text-gray-600 dark:text-gray-300"
-							>حداقل متراژ (متر)</label
-						>
-						<input
-							type="text"
-							x-model="tempFilters.minArea"
-							@input="formatNumberInput('minArea', $event)"
-							inputmode="numeric"
-							class="focus:border-accent dark:focus:border-accent w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-gray-900 transition outline-none focus:bg-white dark:border-slate-700 dark:bg-slate-900/60 dark:text-white dark:focus:bg-slate-900"
-							placeholder="مثلا: ۱۰۰"
-						/>
+				<div class="space-y-3 text-xs">
+					<!-- متراژ و تعداد اتاق خواب در یک ردیف -->
+					<div class="grid grid-cols-2 gap-2.5">
+						<div>
+							<label class="mb-1 block font-medium text-gray-600 dark:text-gray-300"
+								>حداقل متراژ (متر)</label
+							>
+							<input
+								type="text"
+								x-model="tempFilters.minArea"
+								@input="formatNumberInput('minArea', $event)"
+								inputmode="numeric"
+								class="focus:border-accent dark:focus:border-accent w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-gray-900 transition outline-none focus:bg-white dark:border-slate-700 dark:bg-slate-900/60 dark:text-white dark:focus:bg-slate-900"
+								placeholder="مثلا: ۱۰۰"
+							/>
+						</div>
+
+						<div>
+							<label class="mb-1 block font-medium text-gray-600 dark:text-gray-300"
+								>تعداد اتاق خواب</label
+							>
+							<div class="relative">
+								<select
+									x-model="tempFilters.rooms"
+									class="focus:border-accent dark:focus:border-accent w-full cursor-pointer appearance-none rounded-xl border border-gray-200 bg-gray-50 py-2 pr-3 pl-7 text-xs font-bold text-gray-800 transition outline-none hover:border-gray-300 focus:bg-white dark:border-slate-700 dark:bg-slate-900/60 dark:text-gray-200 dark:hover:border-slate-600 dark:focus:bg-slate-900"
+								>
+									<option value="" class="dark:bg-slate-800 dark:text-gray-200">همه</option>
+									<option value="1" class="dark:bg-slate-800 dark:text-gray-200">۱ اتاقه</option>
+									<option value="2" class="dark:bg-slate-800 dark:text-gray-200">۲ اتاقه</option>
+									<option value="3" class="dark:bg-slate-800 dark:text-gray-200"
+										>۳ اتاقه به بالا</option
+									>
+								</select>
+								<Icon
+									name="mdi:chevron-down"
+									class="pointer-events-none absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2 text-gray-400"
+								/>
+							</div>
+						</div>
 					</div>
 
-					<!-- منطقه شهرداری (دراپ‌داون) -->
+					<!-- منطقه شهرداری و محله (انتخاب فقط یکی از دو مورد) -->
 					{
-						availableDistricts.length > 0 && (
+						(hasDistricts || hasNeighborhoods) && (
 							<div>
-								<label class="mb-1.5 block font-medium text-gray-600 dark:text-gray-300">
-									منطقه شهرداری
-								</label>
-								<div class="relative">
-									<select
-										x-model="tempFilters.district"
-										class="focus:border-accent dark:focus:border-accent w-full cursor-pointer appearance-none rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-xs font-bold text-gray-800 transition outline-none hover:border-gray-300 focus:bg-white sm:text-sm dark:border-slate-700 dark:bg-slate-900/60 dark:text-gray-200 dark:hover:border-slate-600 dark:focus:bg-slate-900"
-									>
-										<option value="" class="dark:bg-slate-800 dark:text-gray-200">
-											همه مناطق
-										</option>
-										{availableDistricts.map((d) => (
-											<option value={String(d)} class="dark:bg-slate-800 dark:text-gray-200">
-												منطقه {d.toLocaleString("fa-IR")}
-											</option>
-										))}
-									</select>
-									<Icon
-										name="mdi:chevron-down"
-										class="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400"
-									/>
+								<div class={hasDistricts && hasNeighborhoods ? "grid grid-cols-2 gap-2.5" : ""}>
+									{hasDistricts && (
+										<div>
+											<div class="mb-1 flex items-center justify-between gap-1">
+												<label class="block font-medium text-gray-600 dark:text-gray-300">
+													منطقه
+												</label>
+												<button
+													type="button"
+													x-show="tempFilters.district"
+													x-cloak
+													@click="tempFilters.district = ''"
+													class="text-accent cursor-pointer text-[10px] font-bold hover:underline"
+												>
+													حذف
+												</button>
+											</div>
+											<div class="relative">
+												<select
+													x-model="tempFilters.district"
+													:disabled="Boolean(tempFilters.neighborhood)"
+													@change="if ($event.target.value) tempFilters.neighborhood = ''"
+													class="focus:border-accent dark:focus:border-accent w-full cursor-pointer appearance-none rounded-xl border border-gray-200 bg-gray-50 py-2 pr-3 pl-7 text-xs font-bold text-gray-800 transition outline-none hover:border-gray-300 focus:bg-white disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900/60 dark:text-gray-200 dark:hover:border-slate-600 dark:focus:bg-slate-900"
+												>
+													<option value="" class="dark:bg-slate-800 dark:text-gray-200">
+														همه مناطق
+													</option>
+													{availableDistricts.map((d) => (
+														<option value={String(d)} class="dark:bg-slate-800 dark:text-gray-200">
+															منطقه {d.toLocaleString("fa-IR")}
+														</option>
+													))}
+												</select>
+												<Icon
+													name="mdi:chevron-down"
+													class="pointer-events-none absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2 text-gray-400"
+												/>
+											</div>
+										</div>
+									)}
+
+									{hasNeighborhoods && (
+										<div>
+											<div class="mb-1 flex items-center justify-between gap-1">
+												<label class="block font-medium text-gray-600 dark:text-gray-300">
+													محله
+												</label>
+												<button
+													type="button"
+													x-show="tempFilters.neighborhood"
+													x-cloak
+													@click="tempFilters.neighborhood = ''"
+													class="text-accent cursor-pointer text-[10px] font-bold hover:underline"
+												>
+													حذف
+												</button>
+											</div>
+											<div class="relative">
+												<select
+													x-model="tempFilters.neighborhood"
+													:disabled="Boolean(tempFilters.district)"
+													@change="if ($event.target.value) tempFilters.district = ''"
+													class="focus:border-accent dark:focus:border-accent w-full cursor-pointer appearance-none rounded-xl border border-gray-200 bg-gray-50 py-2 pr-3 pl-7 text-xs font-bold text-gray-800 transition outline-none hover:border-gray-300 focus:bg-white disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900/60 dark:text-gray-200 dark:hover:border-slate-600 dark:focus:bg-slate-900"
+												>
+													<option value="" class="dark:bg-slate-800 dark:text-gray-200">
+														همه محله‌ها
+													</option>
+													{availableNeighborhoods.map((n) => (
+														<option value={n} class="dark:bg-slate-800 dark:text-gray-200">
+															{n}
+														</option>
+													))}
+												</select>
+												<Icon
+													name="mdi:chevron-down"
+													class="pointer-events-none absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2 text-gray-400"
+												/>
+											</div>
+										</div>
+									)}
 								</div>
+
+								{hasDistricts && hasNeighborhoods && (
+									<p
+										x-show="tempFilters.district || tempFilters.neighborhood"
+										x-cloak
+										class="mt-1 text-[10px] text-gray-400 dark:text-gray-500"
+									>
+										فیلتر منطقه و محله به صورت هم‌زمان امکان‌پذیر نیست.
+									</p>
+								)}
 							</div>
 						)
 					}
 
-					<!-- تعداد اتاق خواب -->
-					<div>
-						<label class="mb-1.5 block font-medium text-gray-600 dark:text-gray-300"
-							>تعداد اتاق خواب</label
-						>
-						<div class="relative">
-							<select
-								x-model="tempFilters.rooms"
-								class="focus:border-accent dark:focus:border-accent w-full cursor-pointer appearance-none rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-xs font-bold text-gray-800 transition outline-none hover:border-gray-300 focus:bg-white sm:text-sm dark:border-slate-700 dark:bg-slate-900/60 dark:text-gray-200 dark:hover:border-slate-600 dark:focus:bg-slate-900"
-							>
-								<option value="" class="dark:bg-slate-800 dark:text-gray-200">همه</option>
-								<option value="1" class="dark:bg-slate-800 dark:text-gray-200">۱ اتاقه</option>
-								<option value="2" class="dark:bg-slate-800 dark:text-gray-200">۲ اتاقه</option>
-								<option value="3" class="dark:bg-slate-800 dark:text-gray-200"
-									>۳ اتاقه به بالا</option
-								>
-							</select>
-							<Icon
-								name="mdi:chevron-down"
-								class="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400"
-							/>
-						</div>
-					</div>
-
 					<!-- فیلتر حداقل و حداکثر طبقه -->
-					<div class="grid grid-cols-2 gap-3">
+					<div class="grid grid-cols-2 gap-2.5">
 						<div>
-							<label class="mb-1.5 block font-medium text-gray-600 dark:text-gray-300"
+							<label class="mb-1 block font-medium text-gray-600 dark:text-gray-300"
 								>از طبقه</label
 							>
 							<input
@@ -297,7 +372,7 @@ const meta = {
 							/>
 						</div>
 						<div>
-							<label class="mb-1.5 block font-medium text-gray-600 dark:text-gray-300"
+							<label class="mb-1 block font-medium text-gray-600 dark:text-gray-300"
 								>تا طبقه</label
 							>
 							<input
@@ -313,7 +388,7 @@ const meta = {
 
 					<!-- حداکثر قیمت / ودیعه با استپر -->
 					<div>
-						<label class="mb-1.5 block font-medium text-gray-600 dark:text-gray-300">
+						<label class="mb-1 block font-medium text-gray-600 dark:text-gray-300">
 							{isRent ? "حداکثر ودیعه" : "حداکثر قیمت"} (تومان)
 						</label>
 						<div class="flex items-center gap-1.5">
@@ -321,7 +396,7 @@ const meta = {
 								type="button"
 								@click="stepValue('maxPrice', 'down')"
 								aria-label="کاهش مبلغ"
-								class="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-gray-200 bg-gray-50 font-bold text-gray-700 transition hover:bg-gray-100 active:scale-95 dark:border-slate-700 dark:bg-slate-900 dark:text-gray-200 dark:hover:bg-slate-700"
+								class="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-gray-200 bg-gray-50 font-bold text-gray-700 transition hover:bg-gray-100 active:scale-95 dark:border-slate-700 dark:bg-slate-900 dark:text-gray-200 dark:hover:bg-slate-700"
 							>
 								-
 							</button>
@@ -337,7 +412,7 @@ const meta = {
 								type="button"
 								@click="stepValue('maxPrice', 'up')"
 								aria-label="افزایش مبلغ"
-								class="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-gray-200 bg-gray-50 font-bold text-gray-700 transition hover:bg-gray-100 active:scale-95 dark:border-slate-700 dark:bg-slate-900 dark:text-gray-200 dark:hover:bg-slate-700"
+								class="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-gray-200 bg-gray-50 font-bold text-gray-700 transition hover:bg-gray-100 active:scale-95 dark:border-slate-700 dark:bg-slate-900 dark:text-gray-200 dark:hover:bg-slate-700"
 							>
 								+
 							</button>
@@ -348,7 +423,7 @@ const meta = {
 					{
 						isRent && (
 							<div>
-								<label class="mb-1.5 block font-medium text-gray-600 dark:text-gray-300">
+								<label class="mb-1 block font-medium text-gray-600 dark:text-gray-300">
 									حداکثر اجاره ماهیانه (تومان)
 								</label>
 								<div class="flex items-center gap-1.5">
@@ -356,7 +431,7 @@ const meta = {
 										type="button"
 										@click="stepValue('maxMonthlyRent', 'down')"
 										aria-label="کاهش اجاره"
-										class="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-gray-200 bg-gray-50 font-bold text-gray-700 transition hover:bg-gray-100 active:scale-95 dark:border-slate-700 dark:bg-slate-900 dark:text-gray-200 dark:hover:bg-slate-700"
+										class="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-gray-200 bg-gray-50 font-bold text-gray-700 transition hover:bg-gray-100 active:scale-95 dark:border-slate-700 dark:bg-slate-900 dark:text-gray-200 dark:hover:bg-slate-700"
 									>
 										-
 									</button>
@@ -372,7 +447,7 @@ const meta = {
 										type="button"
 										@click="stepValue('maxMonthlyRent', 'up')"
 										aria-label="افزایش اجاره"
-										class="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-gray-200 bg-gray-50 font-bold text-gray-700 transition hover:bg-gray-100 active:scale-95 dark:border-slate-700 dark:bg-slate-900 dark:text-gray-200 dark:hover:bg-slate-700"
+										class="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-gray-200 bg-gray-50 font-bold text-gray-700 transition hover:bg-gray-100 active:scale-95 dark:border-slate-700 dark:bg-slate-900 dark:text-gray-200 dark:hover:bg-slate-700"
 									>
 										+
 									</button>
@@ -382,13 +457,13 @@ const meta = {
 					}
 
 					<!-- امکانات کلیدی ملک (پارکینگ، آسانسور، انباری، بالکن) -->
-					<div class="pt-2">
-						<label class="mb-2 block font-medium text-gray-600 dark:text-gray-300">
+					<div class="pt-1">
+						<label class="mb-1.5 block font-medium text-gray-600 dark:text-gray-300">
 							امکانات ملک
 						</label>
-						<div class="grid grid-cols-2 gap-2">
+						<div class="grid grid-cols-2 gap-1.5">
 							<label
-								class="flex cursor-pointer items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 p-2.5 transition hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-900/60 dark:hover:bg-slate-700/50"
+								class="flex cursor-pointer items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-2.5 py-2 transition hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-900/60 dark:hover:bg-slate-700/50"
 							>
 								<input
 									type="checkbox"
@@ -399,7 +474,7 @@ const meta = {
 							</label>
 
 							<label
-								class="flex cursor-pointer items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 p-2.5 transition hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-900/60 dark:hover:bg-slate-700/50"
+								class="flex cursor-pointer items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-2.5 py-2 transition hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-900/60 dark:hover:bg-slate-700/50"
 							>
 								<input
 									type="checkbox"
@@ -410,7 +485,7 @@ const meta = {
 							</label>
 
 							<label
-								class="flex cursor-pointer items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 p-2.5 transition hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-900/60 dark:hover:bg-slate-700/50"
+								class="flex cursor-pointer items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-2.5 py-2 transition hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-900/60 dark:hover:bg-slate-700/50"
 							>
 								<input
 									type="checkbox"
@@ -421,7 +496,7 @@ const meta = {
 							</label>
 
 							<label
-								class="flex cursor-pointer items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 p-2.5 transition hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-900/60 dark:hover:bg-slate-700/50"
+								class="flex cursor-pointer items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-2.5 py-2 transition hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-900/60 dark:hover:bg-slate-700/50"
 							>
 								<input
 									type="checkbox"
@@ -434,16 +509,20 @@ const meta = {
 					</div>
 
 					<!-- ! بخش دکمه‌های کنترلی فیلتر -->
-					<div class="space-y-2 pt-4">
+					<div class="flex items-center gap-2 pt-2">
 						<button
+							type="button"
 							@click="applyFilters()"
-							class="bg-accent w-full cursor-pointer rounded-xl py-3 font-bold text-white shadow-md transition-all duration-200 hover:brightness-110 active:scale-[0.98]"
+							class="bg-accent flex-1 cursor-pointer rounded-xl py-2.5 text-xs font-bold text-white shadow-md transition-all duration-200 hover:brightness-110 active:scale-[0.98] sm:text-sm"
 						>
 							اعمال فیلترها
 						</button>
 						<button
+							type="button"
+							x-show="hasActiveFilter"
+							x-cloak
 							@click="resetFilters()"
-							class="w-full cursor-pointer rounded-xl border border-gray-200 py-2.5 font-medium text-gray-600 transition-all duration-200 hover:bg-gray-100 active:scale-[0.98] dark:border-slate-700 dark:text-gray-300 dark:hover:bg-slate-700/60"
+							class="shrink-0 cursor-pointer rounded-xl border border-gray-200 px-3 py-2.5 text-xs font-bold text-gray-600 transition-all duration-200 hover:border-red-200 hover:bg-red-50 hover:text-red-600 active:scale-[0.98] sm:text-sm dark:border-slate-700 dark:text-gray-300 dark:hover:border-red-900/50 dark:hover:bg-red-950/40 dark:hover:text-red-400"
 						>
 							حذف فیلترها
 						</button>
@@ -576,6 +655,7 @@ const meta = {
 			maxMonthlyRent: "",
 			rooms: "",
 			district: "",
+			neighborhood: "",
 			minFloor: "",
 			maxFloor: "",
 			hasParking: false,
@@ -586,366 +666,383 @@ const meta = {
 
 		const registerPropertyFilter = () => {
 			Alpine.data("propertyFilter", (dealType) => ({
-				
-							allProperties: [],
-			dealType,
-			itemsPerPage: 10,
-			currentPage: 1,
-			sortBy: "newest",
+				allProperties: [],
+				dealType,
+				itemsPerPage: 10,
+				currentPage: 1,
+				sortBy: "newest",
 
-			filteredPropertiesList: [],
-			displayedProperties: [],
-			pinnedProperties: [],
-			regularProperties: [],
+				filteredPropertiesList: [],
+				displayedProperties: [],
+				pinnedProperties: [],
+				regularProperties: [],
 
-			tempFilters: getDefaultFilters(),
-			activeFilters: getDefaultFilters(),
-			_onPopState: null,
+				tempFilters: getDefaultFilters(),
+				activeFilters: getDefaultFilters(),
+				_onPopState: null,
 
-			init() {
-				const dataEl = this.$el.querySelector("[data-properties-json]");
-				if (dataEl?.textContent) {
-					try {
-						this.allProperties = JSON.parse(dataEl.textContent);
-					} catch (err) {
-						console.error("Failed to parse properties JSON:", err);
-						this.allProperties = [];
+				init() {
+					const dataEl = this.$el.querySelector("[data-properties-json]");
+					if (dataEl?.textContent) {
+						try {
+							this.allProperties = JSON.parse(dataEl.textContent);
+						} catch (err) {
+							console.error("Failed to parse properties JSON:", err);
+							this.allProperties = [];
+						}
 					}
-				}
 
-				this.readFiltersFromURL();
-				this.recomputeFiltered();
+					this.readFiltersFromURL();
+					this.recomputeFiltered();
 
-				this._onPopState = () => {
+					this._onPopState = () => {
+						this.tempFilters = getDefaultFilters();
+						this.activeFilters = getDefaultFilters();
+						this.sortBy = "newest";
+						this.currentPage = 1;
+						this.readFiltersFromURL();
+						this.recomputeFiltered();
+					};
+					window.addEventListener("popstate", this._onPopState);
+				},
+
+				destroy() {
+					if (this._onPopState) {
+						window.removeEventListener("popstate", this._onPopState);
+						this._onPopState = null;
+					}
+				},
+
+				readFiltersFromURL() {
+					const params = new URLSearchParams(window.location.search);
+
+					const sortParam = params.get("sort") || params.get("sortBy");
+					if (sortParam && VALID_SORTS.has(sortParam)) {
+						this.sortBy = sortParam;
+					}
+
+					const district = params.get("district");
+					if (district) {
+						const clean = parseDigitsOnly(district);
+						if (clean) this.tempFilters.district = clean;
+					}
+
+					const neighborhood = params.get("neighborhood");
+					if (neighborhood && !this.tempFilters.district) {
+						const clean = neighborhood.trim();
+						if (clean) this.tempFilters.neighborhood = clean;
+					}
+
+					const floor = params.get("floor");
+					const minFloor = params.get("minFloor");
+					const maxFloor = params.get("maxFloor");
+
+					if (floor && !minFloor && !maxFloor) {
+						const clean = parseDigitsOnly(floor);
+						if (clean) {
+							const fa = toFaNum(clean);
+							this.tempFilters.minFloor = fa;
+							this.tempFilters.maxFloor = fa;
+						}
+					} else {
+						if (minFloor) {
+							const clean = parseDigitsOnly(minFloor);
+							if (clean) this.tempFilters.minFloor = toFaNum(clean);
+						}
+						if (maxFloor) {
+							const clean = parseDigitsOnly(maxFloor);
+							if (clean) this.tempFilters.maxFloor = toFaNum(clean);
+						}
+					}
+
+					const area = params.get("minArea") || params.get("area");
+					if (area) {
+						const clean = parseDigitsOnly(area);
+						if (clean) this.tempFilters.minArea = formatWithCommasFa(clean);
+					}
+
+					const price = params.get("maxPrice") || params.get("price");
+					if (price) {
+						const clean = parseDigitsOnly(price);
+						if (clean) this.tempFilters.maxPrice = formatWithCommasFa(clean);
+					}
+
+					const rent = params.get("maxMonthlyRent") || params.get("rent");
+					if (rent) {
+						const clean = parseDigitsOnly(rent);
+						if (clean) this.tempFilters.maxMonthlyRent = formatWithCommasFa(clean);
+					}
+
+					const rooms = params.get("rooms") || params.get("room");
+					if (rooms) {
+						const clean = parseDigitsOnly(rooms);
+						if (clean === "1" || clean === "2" || clean === "3") {
+							this.tempFilters.rooms = clean;
+						}
+					}
+
+					const isTruthy = (val) => val === "true" || val === "1";
+					if (isTruthy(params.get("hasParking") || params.get("parking"))) {
+						this.tempFilters.hasParking = true;
+					}
+					if (isTruthy(params.get("hasElevator") || params.get("elevator"))) {
+						this.tempFilters.hasElevator = true;
+					}
+					if (isTruthy(params.get("hasStorage") || params.get("storage"))) {
+						this.tempFilters.hasStorage = true;
+					}
+					if (isTruthy(params.get("hasBalcony") || params.get("balcony"))) {
+						this.tempFilters.hasBalcony = true;
+					}
+
+					this.activeFilters = { ...this.tempFilters };
+				},
+
+				syncURLWithFilters() {
+					const params = new URLSearchParams();
+					const f = this.activeFilters;
+
+					if (f.district) {
+						params.set("district", parseDigitsOnly(f.district));
+					} else if (f.neighborhood) {
+						params.set("neighborhood", f.neighborhood.trim());
+					}
+
+					if (f.minArea) params.set("minArea", parseDigitsOnly(f.minArea));
+					if (f.maxPrice) params.set("maxPrice", parseDigitsOnly(f.maxPrice));
+					if (this.dealType === "rent" && f.maxMonthlyRent) {
+						params.set("maxMonthlyRent", parseDigitsOnly(f.maxMonthlyRent));
+					}
+					if (f.rooms) params.set("rooms", f.rooms);
+
+					const minF = parseDigitsOnly(f.minFloor);
+					const maxF = parseDigitsOnly(f.maxFloor);
+					if (minF && maxF && minF === maxF) {
+						params.set("floor", minF);
+					} else {
+						if (minF) params.set("minFloor", minF);
+						if (maxF) params.set("maxFloor", maxF);
+					}
+
+					if (f.hasParking) params.set("hasParking", "true");
+					if (f.hasElevator) params.set("hasElevator", "true");
+					if (f.hasStorage) params.set("hasStorage", "true");
+					if (f.hasBalcony) params.set("hasBalcony", "true");
+
+					if (this.sortBy && this.sortBy !== "newest") {
+						params.set("sort", this.sortBy);
+					}
+
+					const query = params.toString();
+					const newUrl = query ? `${window.location.pathname}?${query}` : window.location.pathname;
+					const currentUrl = `${window.location.pathname}${window.location.search}`;
+
+					if (newUrl !== currentUrl) {
+						window.history.pushState({}, "", newUrl);
+					}
+				},
+
+				get hasActiveFilter() {
+					const f = this.activeFilters;
+					return Boolean(
+						f.minArea ||
+							f.maxPrice ||
+							f.maxMonthlyRent ||
+							f.rooms ||
+							f.district ||
+							f.neighborhood ||
+							f.minFloor ||
+							f.maxFloor ||
+							f.hasParking ||
+							f.hasElevator ||
+							f.hasStorage ||
+							f.hasBalcony,
+					);
+				},
+
+				toFa(val) {
+					return toFaNum(val);
+				},
+
+				changeSort(newSort) {
+					this.sortBy = newSort;
+					this.currentPage = 1;
+					this.syncURLWithFilters();
+					this.recomputeFiltered();
+				},
+
+				getEffectivePrice(item) {
+					const base = item.p || 0;
+					const rentEquiv = this.dealType === "rent" ? (item.r || 0) * RENT_TO_DEPOSIT_RATIO : 0;
+					return base + rentEquiv;
+				},
+
+				recomputeFiltered() {
+					const f = this.activeFilters;
+					const parseNum = (str) => Number(parseDigitsOnly(str)) || 0;
+					const isRentDeal = this.dealType === "rent";
+
+					const minArea = f.minArea ? parseNum(f.minArea) : null;
+					const maxPrice = f.maxPrice ? parseNum(f.maxPrice) : null;
+					const maxRent = isRentDeal && f.maxMonthlyRent ? parseNum(f.maxMonthlyRent) : null;
+					const rooms = f.rooms ? Number(f.rooms) : null;
+					const district = f.district !== "" ? parseNum(f.district) : null;
+					const neighborhood =
+						district === null && f.neighborhood ? f.neighborhood.trim() : null;
+					const minFloor = f.minFloor !== "" ? parseNum(f.minFloor) : null;
+					const maxFloor = f.maxFloor !== "" ? parseNum(f.maxFloor) : null;
+
+					const result = this.allProperties.filter((p) => {
+						if (minArea !== null && (p.a || 0) < minArea) return false;
+						if (maxPrice !== null) {
+							// در فروش، قیمت ۰ یعنی توافقی و نباید در سقف قیمت نمایش داده شود
+							if (isRentDeal ? (p.p || 0) > maxPrice : !p.p || p.p > maxPrice) return false;
+						}
+						if (maxRent !== null && (p.r || 0) > maxRent) return false;
+						if (rooms !== null) {
+							if (rooms === 3) {
+								if (p.b === null || p.b < 3) return false;
+							} else if (p.b !== rooms) {
+								return false;
+							}
+						}
+						if (district !== null && p.d !== district) return false;
+						if (neighborhood !== null && p.n !== neighborhood) return false;
+						if (minFloor !== null && (p.f === null || p.f < minFloor)) return false;
+						if (maxFloor !== null && (p.f === null || p.f > maxFloor)) return false;
+
+						if (f.hasParking && !p.hp) return false;
+						if (f.hasElevator && !p.he) return false;
+						if (f.hasStorage && !p.hs) return false;
+						if (f.hasBalcony && !p.hb) return false;
+
+						return true;
+					});
+
+					let sortComparator;
+					switch (this.sortBy) {
+						case "oldest":
+							sortComparator = (a, b) => (a.dt || 0) - (b.dt || 0);
+							break;
+						case "price-desc":
+							sortComparator = (a, b) =>
+								this.getEffectivePrice(b) - this.getEffectivePrice(a);
+							break;
+						case "price-asc":
+							sortComparator = (a, b) => {
+								const pa = this.getEffectivePrice(a);
+								const pb = this.getEffectivePrice(b);
+								if (!pa && !pb) return 0;
+								if (!pa) return 1;
+								if (!pb) return -1;
+								return pa - pb;
+							};
+							break;
+						case "year-desc":
+							sortComparator = (a, b) => {
+								if (!a.y && !b.y) return 0;
+								if (!a.y) return 1;
+								if (!b.y) return -1;
+								return b.y - a.y;
+							};
+							break;
+						case "year-asc":
+							sortComparator = (a, b) => {
+								if (!a.y && !b.y) return 0;
+								if (!a.y) return 1;
+								if (!b.y) return -1;
+								return a.y - b.y;
+							};
+							break;
+						case "newest":
+						default:
+							sortComparator = (a, b) => (b.dt || 0) - (a.dt || 0);
+							break;
+					}
+
+					this.filteredPropertiesList = result.sort((a, b) => {
+						const pinnedDiff = (b.pi ? 1 : 0) - (a.pi ? 1 : 0);
+						return pinnedDiff !== 0 ? pinnedDiff : sortComparator(a, b);
+					});
+
+					this.updateDisplayed();
+				},
+
+				updateDisplayed() {
+					this.displayedProperties = this.filteredPropertiesList.slice(
+						0,
+						this.currentPage * this.itemsPerPage,
+					);
+					const pinned = [];
+					const regular = [];
+					for (const item of this.displayedProperties) {
+						if (item.pi) pinned.push(item);
+						else regular.push(item);
+					}
+					this.pinnedProperties = pinned;
+					this.regularProperties = regular;
+				},
+
+				get hasMore() {
+					return this.displayedProperties.length < this.filteredPropertiesList.length;
+				},
+
+				loadMore() {
+					if (this.hasMore) {
+						this.currentPage++;
+						this.updateDisplayed();
+					}
+				},
+
+				formatNumberInput(field, event) {
+					const val = parseDigitsOnly(event.target.value);
+					this.tempFilters[field] = val ? formatWithCommasFa(val) : "";
+				},
+
+				stepValue(field, direction) {
+					const rawVal = parseDigitsOnly(this.tempFilters[field] || "0");
+					let currentVal = Number(rawVal) || 0;
+					const stepAmount = field === "maxMonthlyRent" ? 1_000_000 : 500_000_000;
+
+					if (direction === "up") {
+						currentVal += stepAmount;
+					} else {
+						currentVal = Math.max(0, currentVal - stepAmount);
+					}
+					this.tempFilters[field] = currentVal ? formatWithCommasFa(currentVal) : "";
+				},
+
+				applyFilters() {
+					if (this.tempFilters.district && this.tempFilters.neighborhood) {
+						this.tempFilters.neighborhood = "";
+					}
+					this.activeFilters = { ...this.tempFilters };
+					this.currentPage = 1;
+					this.syncURLWithFilters();
+					this.recomputeFiltered();
+
+					document
+						.getElementById("results-top")
+						?.scrollIntoView({ behavior: "smooth", block: "start" });
+				},
+
+				resetFilters() {
 					this.tempFilters = getDefaultFilters();
 					this.activeFilters = getDefaultFilters();
 					this.sortBy = "newest";
 					this.currentPage = 1;
-					this.readFiltersFromURL();
+					this.syncURLWithFilters();
 					this.recomputeFiltered();
-				};
-				window.addEventListener("popstate", this._onPopState);
-			},
 
-			destroy() {
-				if (this._onPopState) {
-					window.removeEventListener("popstate", this._onPopState);
-					this._onPopState = null;
-				}
-			},
+					document
+						.getElementById("results-top")
+						?.scrollIntoView({ behavior: "smooth", block: "start" });
+				},
 
-			readFiltersFromURL() {
-				const params = new URLSearchParams(window.location.search);
-
-				const sortParam = params.get("sort") || params.get("sortBy");
-				if (sortParam && VALID_SORTS.has(sortParam)) {
-					this.sortBy = sortParam;
-				}
-
-				const district = params.get("district");
-				if (district) {
-					const clean = parseDigitsOnly(district);
-					if (clean) this.tempFilters.district = clean;
-				}
-
-				const floor = params.get("floor");
-				const minFloor = params.get("minFloor");
-				const maxFloor = params.get("maxFloor");
-
-				if (floor && !minFloor && !maxFloor) {
-					const clean = parseDigitsOnly(floor);
-					if (clean) {
-						const fa = toFaNum(clean);
-						this.tempFilters.minFloor = fa;
-						this.tempFilters.maxFloor = fa;
-					}
-				} else {
-					if (minFloor) {
-						const clean = parseDigitsOnly(minFloor);
-						if (clean) this.tempFilters.minFloor = toFaNum(clean);
-					}
-					if (maxFloor) {
-						const clean = parseDigitsOnly(maxFloor);
-						if (clean) this.tempFilters.maxFloor = toFaNum(clean);
-					}
-				}
-
-				const area = params.get("minArea") || params.get("area");
-				if (area) {
-					const clean = parseDigitsOnly(area);
-					if (clean) this.tempFilters.minArea = formatWithCommasFa(clean);
-				}
-
-				const price = params.get("maxPrice") || params.get("price");
-				if (price) {
-					const clean = parseDigitsOnly(price);
-					if (clean) this.tempFilters.maxPrice = formatWithCommasFa(clean);
-				}
-
-				const rent = params.get("maxMonthlyRent") || params.get("rent");
-				if (rent) {
-					const clean = parseDigitsOnly(rent);
-					if (clean) this.tempFilters.maxMonthlyRent = formatWithCommasFa(clean);
-				}
-
-				const rooms = params.get("rooms") || params.get("room");
-				if (rooms) {
-					const clean = parseDigitsOnly(rooms);
-					if (clean === "1" || clean === "2" || clean === "3") {
-						this.tempFilters.rooms = clean;
-					}
-				}
-
-				const isTruthy = (val) => val === "true" || val === "1";
-				if (isTruthy(params.get("hasParking") || params.get("parking"))) {
-					this.tempFilters.hasParking = true;
-				}
-				if (isTruthy(params.get("hasElevator") || params.get("elevator"))) {
-					this.tempFilters.hasElevator = true;
-				}
-				if (isTruthy(params.get("hasStorage") || params.get("storage"))) {
-					this.tempFilters.hasStorage = true;
-				}
-				if (isTruthy(params.get("hasBalcony") || params.get("balcony"))) {
-					this.tempFilters.hasBalcony = true;
-				}
-
-				this.activeFilters = { ...this.tempFilters };
-			},
-
-			syncURLWithFilters() {
-				const params = new URLSearchParams();
-				const f = this.activeFilters;
-
-				if (f.district) params.set("district", parseDigitsOnly(f.district));
-				if (f.minArea) params.set("minArea", parseDigitsOnly(f.minArea));
-				if (f.maxPrice) params.set("maxPrice", parseDigitsOnly(f.maxPrice));
-				if (this.dealType === "rent" && f.maxMonthlyRent) {
-					params.set("maxMonthlyRent", parseDigitsOnly(f.maxMonthlyRent));
-				}
-				if (f.rooms) params.set("rooms", f.rooms);
-
-				const minF = parseDigitsOnly(f.minFloor);
-				const maxF = parseDigitsOnly(f.maxFloor);
-				if (minF && maxF && minF === maxF) {
-					params.set("floor", minF);
-				} else {
-					if (minF) params.set("minFloor", minF);
-					if (maxF) params.set("maxFloor", maxF);
-				}
-
-				if (f.hasParking) params.set("hasParking", "true");
-				if (f.hasElevator) params.set("hasElevator", "true");
-				if (f.hasStorage) params.set("hasStorage", "true");
-				if (f.hasBalcony) params.set("hasBalcony", "true");
-
-				if (this.sortBy && this.sortBy !== "newest") {
-					params.set("sort", this.sortBy);
-				}
-
-				const query = params.toString();
-				const newUrl = query ? `${window.location.pathname}?${query}` : window.location.pathname;
-				const currentUrl = `${window.location.pathname}${window.location.search}`;
-
-				if (newUrl !== currentUrl) {
-					window.history.pushState({}, "", newUrl);
-				}
-			},
-
-			get hasActiveFilter() {
-				const f = this.activeFilters;
-				return Boolean(
-					f.minArea ||
-						f.maxPrice ||
-						f.maxMonthlyRent ||
-						f.rooms ||
-						f.district ||
-						f.minFloor ||
-						f.maxFloor ||
-						f.hasParking ||
-						f.hasElevator ||
-						f.hasStorage ||
-						f.hasBalcony,
-				);
-			},
-
-			toFa(val) {
-				return toFaNum(val);
-			},
-
-			changeSort(newSort) {
-				this.sortBy = newSort;
-				this.currentPage = 1;
-				this.syncURLWithFilters();
-				this.recomputeFiltered();
-			},
-
-			getEffectivePrice(item) {
-				const base = item.p || 0;
-				const rentEquiv = this.dealType === "rent" ? (item.r || 0) * RENT_TO_DEPOSIT_RATIO : 0;
-				return base + rentEquiv;
-			},
-
-			recomputeFiltered() {
-				const f = this.activeFilters;
-				const parseNum = (str) => Number(parseDigitsOnly(str)) || 0;
-				const isRentDeal = this.dealType === "rent";
-
-				const minArea = f.minArea ? parseNum(f.minArea) : null;
-				const maxPrice = f.maxPrice ? parseNum(f.maxPrice) : null;
-				const maxRent = isRentDeal && f.maxMonthlyRent ? parseNum(f.maxMonthlyRent) : null;
-				const rooms = f.rooms ? Number(f.rooms) : null;
-				const district = f.district !== "" ? parseNum(f.district) : null;
-				const minFloor = f.minFloor !== "" ? parseNum(f.minFloor) : null;
-				const maxFloor = f.maxFloor !== "" ? parseNum(f.maxFloor) : null;
-
-				const result = this.allProperties.filter((p) => {
-					if (minArea !== null && (p.a || 0) < minArea) return false;
-					if (maxPrice !== null) {
-						// در فروش، قیمت ۰ یعنی توافقی و نباید در سقف قیمت نمایش داده شود
-						if (isRentDeal ? (p.p || 0) > maxPrice : !p.p || p.p > maxPrice) return false;
-					}
-					if (maxRent !== null && (p.r || 0) > maxRent) return false;
-					if (rooms !== null) {
-						if (rooms === 3) {
-							if (p.b === null || p.b < 3) return false;
-						} else if (p.b !== rooms) {
-							return false;
-						}
-					}
-					if (district !== null && p.d !== district) return false;
-					if (minFloor !== null && (p.f === null || p.f < minFloor)) return false;
-					if (maxFloor !== null && (p.f === null || p.f > maxFloor)) return false;
-
-					if (f.hasParking && !p.hp) return false;
-					if (f.hasElevator && !p.he) return false;
-					if (f.hasStorage && !p.hs) return false;
-					if (f.hasBalcony && !p.hb) return false;
-
-					return true;
-				});
-
-				let sortComparator;
-				switch (this.sortBy) {
-					case "oldest":
-						sortComparator = (a, b) => (a.dt || 0) - (b.dt || 0);
-						break;
-					case "price-desc":
-						sortComparator = (a, b) =>
-							this.getEffectivePrice(b) - this.getEffectivePrice(a);
-						break;
-					case "price-asc":
-						sortComparator = (a, b) => {
-							const pa = this.getEffectivePrice(a);
-							const pb = this.getEffectivePrice(b);
-							if (!pa && !pb) return 0;
-							if (!pa) return 1;
-							if (!pb) return -1;
-							return pa - pb;
-						};
-						break;
-					case "year-desc":
-						sortComparator = (a, b) => {
-							if (!a.y && !b.y) return 0;
-							if (!a.y) return 1;
-							if (!b.y) return -1;
-							return b.y - a.y;
-						};
-						break;
-					case "year-asc":
-						sortComparator = (a, b) => {
-							if (!a.y && !b.y) return 0;
-							if (!a.y) return 1;
-							if (!b.y) return -1;
-							return a.y - b.y;
-						};
-						break;
-					case "newest":
-					default:
-						sortComparator = (a, b) => (b.dt || 0) - (a.dt || 0);
-						break;
-				}
-
-				this.filteredPropertiesList = result.sort((a, b) => {
-					const pinnedDiff = (b.pi ? 1 : 0) - (a.pi ? 1 : 0);
-					return pinnedDiff !== 0 ? pinnedDiff : sortComparator(a, b);
-				});
-
-				this.updateDisplayed();
-			},
-
-			updateDisplayed() {
-				this.displayedProperties = this.filteredPropertiesList.slice(
-					0,
-					this.currentPage * this.itemsPerPage,
-				);
-				const pinned = [];
-				const regular = [];
-				for (const item of this.displayedProperties) {
-					if (item.pi) pinned.push(item);
-					else regular.push(item);
-				}
-				this.pinnedProperties = pinned;
-				this.regularProperties = regular;
-			},
-
-			get hasMore() {
-				return this.displayedProperties.length < this.filteredPropertiesList.length;
-			},
-
-			loadMore() {
-				if (this.hasMore) {
-					this.currentPage++;
-					this.updateDisplayed();
-				}
-			},
-
-			formatNumberInput(field, event) {
-				const val = parseDigitsOnly(event.target.value);
-				this.tempFilters[field] = val ? formatWithCommasFa(val) : "";
-			},
-
-			stepValue(field, direction) {
-				const rawVal = parseDigitsOnly(this.tempFilters[field] || "0");
-				let currentVal = Number(rawVal) || 0;
-				const stepAmount = field === "maxMonthlyRent" ? 1_000_000 : 500_000_000;
-
-				if (direction === "up") {
-					currentVal += stepAmount;
-				} else {
-					currentVal = Math.max(0, currentVal - stepAmount);
-				}
-				this.tempFilters[field] = currentVal ? formatWithCommasFa(currentVal) : "";
-			},
-
-			applyFilters() {
-				this.activeFilters = { ...this.tempFilters };
-				this.currentPage = 1;
-				this.syncURLWithFilters();
-				this.recomputeFiltered();
-
-				document
-					.getElementById("results-top")
-					?.scrollIntoView({ behavior: "smooth", block: "start" });
-			},
-
-			resetFilters() {
-				this.tempFilters = getDefaultFilters();
-				this.activeFilters = getDefaultFilters();
-				this.sortBy = "newest";
-				this.currentPage = 1;
-				this.syncURLWithFilters();
-				this.recomputeFiltered();
-
-				document
-					.getElementById("results-top")
-					?.scrollIntoView({ behavior: "smooth", block: "start" });
-			},
-
-			formatPrice(num) {
-				if (!num || num === 0) return "تماس بگیرید";
-				return FA_NUMBER_FORMAT.format(num);
-			},
+				formatPrice(num) {
+					if (!num || num === 0) return "تماس بگیرید";
+					return FA_NUMBER_FORMAT.format(num);
+				},
 			}));
 		};
 
@@ -960,5 +1057,23 @@ const meta = {
 <style>
 	[x-cloak] {
 		display: none !important;
+	}
+
+	.filter-sidebar-scroll {
+		scrollbar-width: thin;
+		scrollbar-color: rgba(156, 163, 175, 0.4) transparent;
+	}
+
+	.filter-sidebar-scroll::-webkit-scrollbar {
+		width: 5px;
+	}
+
+	.filter-sidebar-scroll::-webkit-scrollbar-track {
+		background: transparent;
+	}
+
+	.filter-sidebar-scroll::-webkit-scrollbar-thumb {
+		background-color: rgba(156, 163, 175, 0.4);
+		border-radius: 9999px;
 	}
 </style>

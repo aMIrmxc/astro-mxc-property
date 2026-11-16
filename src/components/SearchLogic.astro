@@ -2,6 +2,7 @@
 // /src/components/SearchLogic.astro
 import "@/styles/blocks/search.css";
 import { Icon } from "astro-icon/components";
+import { DEFAULT_PROPERTY_SORT, PROPERTY_SORT_OPTIONS } from "@/utils/propertySort";
 ---
 
 <dialog
@@ -12,7 +13,9 @@ import { Icon } from "astro-icon/components";
 >
 	<div class="relative flex max-h-[88vh] flex-col overflow-hidden">
 		<!-- هدر و نوار جستجو -->
-		<div class="border-b border-gray-100 bg-white p-4 sm:p-5 dark:border-slate-800 dark:bg-slate-900">
+		<div
+			class="border-b border-gray-100 bg-white p-4 sm:p-5 dark:border-slate-800 dark:bg-slate-900"
+		>
 			<div class="flex items-center gap-3">
 				<div class="relative flex-1">
 					<Icon
@@ -75,7 +78,9 @@ import { Icon } from "astro-icon/components";
 					<button type="button" data-quick-filter="نوع معامله:رهن و اجاره" class="pf-pill">
 						رهن و اجاره
 					</button>
-					<button type="button" data-quick-filter="نوع ملک:آپارتمان" class="pf-pill">آپارتمان</button>
+					<button type="button" data-quick-filter="نوع ملک:آپارتمان" class="pf-pill"
+						>آپارتمان</button
+					>
 					<button type="button" data-quick-filter="نوع ملک:ویلایی" class="pf-pill">ویلایی</button>
 					<button type="button" data-quick-filter="نوع ملک:تجاری/اداری" class="pf-pill">
 						تجاری/اداری
@@ -101,13 +106,13 @@ import { Icon } from "astro-icon/components";
 							id="pf-sort-select"
 							class="focus:border-accent cursor-pointer rounded-lg border border-gray-200 bg-gray-50 px-2.5 py-1.5 text-xs font-medium text-gray-700 outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-gray-200"
 						>
-							<option value="date:desc" selected>جدیدترین آگهی</option>
-							<option value="relevance">مرتبط‌ترین</option>
-							<option value="featured:desc">پیشنهاد ویژه</option>
-							<option value="price:asc">ارزان‌ترین</option>
-							<option value="price:desc">گران‌ترین</option>
-							<option value="area:desc">بیشترین متراژ</option>
-							<option value="area:asc">کمترین متراژ</option>
+							{
+								PROPERTY_SORT_OPTIONS.map((opt) => (
+									<option value={opt.value} selected={opt.value === DEFAULT_PROPERTY_SORT}>
+										{opt.label}
+									</option>
+								))
+							}
 						</select>
 					</div>
 				</div>
@@ -125,7 +130,9 @@ import { Icon } from "astro-icon/components";
 				class="hidden w-full shrink-0 border-b border-gray-100 bg-gray-50/70 p-3 lg:block lg:w-52 lg:overflow-y-auto lg:border-b-0 lg:border-l xl:w-56 dark:border-slate-800 dark:bg-slate-900/60"
 			>
 				<div class="mb-2.5 flex items-center justify-between gap-1">
-					<h3 class="flex items-center gap-1.5 text-[13px] font-bold text-gray-800 dark:text-gray-200">
+					<h3
+						class="flex items-center gap-1.5 text-[13px] font-bold text-gray-800 dark:text-gray-200"
+					>
 						<Icon name="mdi:tune-variant" class="text-accent h-4 w-4 shrink-0" />
 						<span>فیلترهای پیشرفته</span>
 					</h3>
@@ -153,7 +160,9 @@ import { Icon } from "astro-icon/components";
 
 				<!-- حالت آماده جستجو -->
 				<div id="pf-empty-state" class="py-10 text-center">
-					<div class="bg-accent/10 mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl">
+					<div
+						class="bg-accent/10 mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl"
+					>
 						<Icon name="mdi:home-search-outline" class="text-accent h-8 w-8" />
 					</div>
 					<h4 class="text-base font-bold text-gray-800 dark:text-gray-100">
@@ -184,7 +193,8 @@ import { Icon } from "astro-icon/components";
 				<div id="pf-loading-state" class="hidden py-12 text-center">
 					<div
 						class="border-accent mx-auto h-8 w-8 animate-spin rounded-full border-2 border-t-transparent"
-					></div>
+					>
+					</div>
 					<p class="mt-3 text-sm text-gray-500 dark:text-gray-400">در حال جستجو...</p>
 				</div>
 
@@ -196,8 +206,11 @@ import { Icon } from "astro-icon/components";
 				<div id="pf-infinite-loader" class="hidden py-5 text-center">
 					<div
 						class="border-accent mx-auto h-6 w-6 animate-spin rounded-full border-2 border-t-transparent"
-					></div>
-					<p class="mt-2 text-xs text-gray-500 dark:text-gray-400">در حال بارگذاری آگهی‌های بیشتر...</p>
+					>
+					</div>
+					<p class="mt-2 text-xs text-gray-500 dark:text-gray-400">
+						در حال بارگذاری آگهی‌های بیشتر...
+					</p>
 				</div>
 			</main>
 
@@ -207,7 +220,9 @@ import { Icon } from "astro-icon/components";
 				class="hidden w-full shrink-0 border-t border-gray-100 bg-gray-50/70 p-3 lg:block lg:w-52 lg:overflow-y-auto lg:border-t-0 lg:border-r xl:w-56 dark:border-slate-800 dark:bg-slate-900/60"
 			>
 				<div class="mb-2.5 flex items-center justify-between gap-1">
-					<h3 class="flex items-center gap-1.5 text-[13px] font-bold text-gray-800 dark:text-gray-200">
+					<h3
+						class="flex items-center gap-1.5 text-[13px] font-bold text-gray-800 dark:text-gray-200"
+					>
 						<Icon name="mdi:map-marker-radius-outline" class="text-accent h-4 w-4 shrink-0" />
 						<span>موقعیت مکانی</span>
 					</h3>
@@ -232,7 +247,9 @@ import { Icon } from "astro-icon/components";
 			role="region"
 			aria-label="فیلترهای جستجو"
 		>
-			<div class="flex items-center justify-between border-b border-gray-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900">
+			<div
+				class="flex items-center justify-between border-b border-gray-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900"
+			>
 				<div class="flex items-center gap-2">
 					<Icon name="mdi:tune-variant" class="text-accent h-5 w-5" />
 					<span class="text-sm font-bold text-gray-800 dark:text-gray-100">فیلترها و موقعیت</span>
@@ -255,7 +272,9 @@ import { Icon } from "astro-icon/components";
 				</div>
 			</div>
 
-			<div class="grid grid-cols-2 gap-2 border-b border-gray-100 bg-gray-50 px-4 py-2 dark:border-slate-800 dark:bg-slate-900/70">
+			<div
+				class="grid grid-cols-2 gap-2 border-b border-gray-100 bg-gray-50 px-4 py-2 dark:border-slate-800 dark:bg-slate-900/70"
+			>
 				<button
 					id="pf-mobile-tab-advanced"
 					type="button"
@@ -281,6 +300,8 @@ import { Icon } from "astro-icon/components";
 </dialog>
 
 <script>
+	import { buildPropertySortPayload } from "@/utils/propertySort";
+
 	interface PagefindResultItem {
 		id: string;
 		score: number;
@@ -488,10 +509,16 @@ import { Icon } from "astro-icon/components";
 		) as HTMLButtonElement;
 
 		const mobileDrawer = document.getElementById("pf-mobile-drawer") as HTMLElement;
-		const mobileDrawerClose = document.getElementById("pf-mobile-drawer-close") as HTMLButtonElement;
+		const mobileDrawerClose = document.getElementById(
+			"pf-mobile-drawer-close",
+		) as HTMLButtonElement;
 		const mobileResetAll = document.getElementById("pf-mobile-reset-all") as HTMLButtonElement;
-		const mobileTabAdvanced = document.getElementById("pf-mobile-tab-advanced") as HTMLButtonElement;
-		const mobileTabLocation = document.getElementById("pf-mobile-tab-location") as HTMLButtonElement;
+		const mobileTabAdvanced = document.getElementById(
+			"pf-mobile-tab-advanced",
+		) as HTMLButtonElement;
+		const mobileTabLocation = document.getElementById(
+			"pf-mobile-tab-location",
+		) as HTMLButtonElement;
 		const mobileSlotAdvanced = document.getElementById("pf-mobile-slot-advanced") as HTMLElement;
 		const mobileSlotLocation = document.getElementById("pf-mobile-slot-location") as HTMLElement;
 
@@ -521,7 +548,6 @@ import { Icon } from "astro-icon/components";
 		let searchSequence = 0;
 		let isRenderingMore = false;
 		let isMobileDrawerOpen = false;
-		let userPickedSort = false;
 
 		// وضعیت فیلترهای آبشاری موقعیت مکانی (استان ← شهر ← منطقه/محله)
 		let allowedCitiesForProvince: Set<string> | null = null;
@@ -572,11 +598,7 @@ import { Icon } from "astro-icon/components";
 					.map(([name]) => name),
 			);
 
-		const getLocationScope = async (
-			pf: PagefindModule,
-			provinces: string[],
-			cities: string[],
-		) => {
+		const getLocationScope = async (pf: PagefindModule, provinces: string[], cities: string[]) => {
 			const key = `${[...provinces].sort().join("|")}::${[...cities].sort().join("|")}`;
 			const cached = locationScopeCache.get(key);
 			if (cached) return cached;
@@ -641,7 +663,8 @@ import { Icon } from "astro-icon/components";
 				return;
 			}
 
-			const cityScope = cachedCityScope ?? (await getLocationScope(pf, selectedProvinces, selectedCities));
+			const cityScope =
+				cachedCityScope ?? (await getLocationScope(pf, selectedProvinces, selectedCities));
 			allowedDistrictsForCity = cityScope.districts;
 			allowedNeighborhoodsForCity = cityScope.neighborhoods;
 
@@ -673,14 +696,6 @@ import { Icon } from "astro-icon/components";
 				payload[key] = key === "امکانات" && arr.length > 1 ? { all: arr } : arr;
 			}
 			return payload;
-		};
-
-		const buildSortPayload = (): Record<string, "asc" | "desc"> | undefined => {
-			const val = sortSelect.value || "date:desc";
-			if (val === "relevance") return undefined;
-			const [field, dir] = val.split(":");
-			if (!field || (dir !== "asc" && dir !== "desc")) return undefined;
-			return { [field]: dir };
 		};
 
 		const syncQuickPills = () => {
@@ -1085,18 +1100,19 @@ import { Icon } from "astro-icon/components";
 					</div>
 
 					<div class="flex flex-grow flex-col p-5">
-						${
-							code || location
-								? `<div class="mb-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-gray-500 dark:text-gray-400">
-										${location ? `<span class="truncate">📍 ${location}</span>` : "<span></span>"}
-										${code ? `<span class="shrink-0 rounded bg-gray-100 px-2 py-0.5 font-mono text-gray-600 dark:bg-slate-700 dark:text-gray-300">کد: <span dir="ltr">${code}</span></span>` : ""}
-									</div>`
-								: ""
-						}
 
 						<h3 class="group-hover:text-accent mb-3 text-base leading-snug font-bold break-words text-gray-900 transition-colors sm:text-lg dark:text-white">
 							${title}
 						</h3>
+
+						${
+							code || location
+								? `<div class="mb-2 flex flex-wrap items-center justify-between gap-2 text-[15px] text-gray-500 dark:text-gray-400">
+										${location ? `<span class="truncate"> ${location}</span>` : "<span></span>"}
+										${code ? `<span class="shrink-0 rounded bg-gray-100 px-2 py-0.5 font-mono text-gray-600 dark:bg-slate-700 dark:text-gray-300">کد: <span dir="ltr">${code}</span></span>` : ""}
+									</div>`
+								: ""
+						}
 
 						${buildPriceSectionHtml(dealType, price)}
 
@@ -1192,11 +1208,6 @@ import { Icon } from "astro-icon/components";
 			const rawQuery = input.value;
 			const formattedQuery = formatSearchQuery(rawQuery);
 
-			// اگر کاربر دستی مرتب‌سازی انتخاب نکرده، در جستجوی متنی به مرتبط‌ترین و در مرور به جدیدترین سوییچ می‌شود
-			if (!userPickedSort) {
-				sortSelect.value = formattedQuery ? "relevance" : "date:desc";
-			}
-
 			// اگر شهر انتخاب نشده باشد، منطقه و محله بلافاصله پاک می‌شوند
 			if ((selectedFilters["شهر"]?.size ?? 0) === 0) {
 				selectedFilters["منطقه"]?.clear();
@@ -1277,9 +1288,8 @@ import { Icon } from "astro-icon/components";
 				const searchTerm = formattedQuery || null;
 				const searchOpts: Record<string, unknown> = {
 					filters: buildPagefindFiltersPayload(),
+					sort: buildPropertySortPayload(sortSelect.value),
 				};
-				const sortPayload = buildSortPayload();
-				if (sortPayload) searchOpts.sort = sortPayload;
 
 				const response = immediate
 					? await pf.search(searchTerm, searchOpts)
@@ -1416,7 +1426,6 @@ import { Icon } from "astro-icon/components";
 		});
 
 		sortSelect.addEventListener("change", () => {
-			userPickedSort = true;
 			forceShowAll = true;
 			void executeSearch(true);
 		});
@@ -1518,7 +1527,6 @@ import { Icon } from "astro-icon/components";
 			allowedCitiesForProvince = null;
 			allowedDistrictsForCity = null;
 			allowedNeighborhoodsForCity = null;
-			userPickedSort = false;
 			void executeSearch(true);
 		});
 
@@ -1532,7 +1540,6 @@ import { Icon } from "astro-icon/components";
 				allowedCitiesForProvince = null;
 				allowedDistrictsForCity = null;
 				allowedNeighborhoodsForCity = null;
-				userPickedSort = false;
 				forceShowAll = true;
 				void executeSearch(true);
 				return;

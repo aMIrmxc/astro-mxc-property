@@ -1,11 +1,21 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
+
 backend:
   name: github
   repo: amirmxc/astro-mxc-property
   branch: main
+  squash_merges: true   # هر آگهی هنگام انتشار به یک کامیت تمیز تبدیل شود
+  # پیام کامیت فارسی همراه با نام کاربر ثبت‌کننده
+  commit_messages:
+    create: 'ایجاد {{collection}} «{{slug}}» توسط {{author-name}}'
+    update: 'به‌روزرسانی {{collection}} «{{slug}}» توسط {{author-name}}'
+    delete: 'حذف {{collection}} «{{slug}}» توسط {{author-name}}'
+    uploadMedia: 'آپلود «{{path}}» توسط {{author-name}}'
+    deleteMedia: 'حذف «{{path}}» توسط {{author-name}}'
+    openAuthoring: '{{message}}'
 
 site_url: https://kara-code.ir
 display_url: https://kara-code.ir
-locale: fa
 
 app_title: Admin Panel by kara-code.ir
 
@@ -22,16 +32,17 @@ public_folder: "/data/assets"
 # ==============================================================
 media_libraries:
   all:
-    slugify_filename: true       # استانداردسازی نام فایل و حذف فواصل و کاراکترهای نامعتبر
+    slugify_filename: true
     filename_template: '{{year}}{{month}}{{day}}-{{uuid_short}}'
+    max_file_size: 10485760   # سقف ۱۰ مگابایت برای هر فایل آپلودی
     transformations:
       raster_image:
-        format: webp             # تبدیل تمام فرمت‌ها (JPG, PNG, HEIC گوشی‌ها) به WebP
-        quality: 80              # کیفیت بهینه ۸۰٪ با فشرده‌سازی فوق‌العاده
-        width: 1920              # سقف ابعاد عرض (حفظ نسبت تصویر)
-        height: 1920             # سقف ابعاد ارتفاع (حفظ نسبت تصویر)
+        format: webp
+        quality: 80
+        width: 1920
+        height: 1920
       svg:
-        optimize: true           # پاک‌سازی و مینیمایز کردن متادیتای اضافی وکتورهای SVG
+        optimize: true
       heic:
         format: webp
         quality: 80
@@ -56,6 +67,67 @@ collections:
     media_folder: ""
     public_folder: ""
 
+    # ✅ گردش‌کار تأیید: پیش‌نویس → بررسی → انتشار (از طریق Pull Request)
+    # تا قبل از انتشار، هیچ تغییری وارد برنچ main نمی‌شود.
+    publish_mode:
+      type: editorial_workflow
+      stages: [draft, pending_review, pending_publish]
+      direct_publish: true           # مدیر بتواند بدون مرور مراحل، یک‌مرحله‌ای منتشر کند
+      allow_incomplete_drafts: false # پیش‌نویس ناقص ذخیره نشود (سازگار با اسکیمای Zod)
+
+    # لینک «مشاهده در سایت» مطابق getPropertyUrl
+    preview_path: "properties/{{slug}}"
+    aliases_field: false   # اسلاگ UUID است و تغییر نمی‌کند؛ ریدایرکت لازم نیست
+
+    # خلاصه هر آگهی در لیست + تامبنیل از اولین تصویر گالری
+    summary: "{{title}} | {{fields.region.value}}"
+    thumbnail: "images.*"
+
+    # مرتب‌سازی (پیش‌فرض: جدیدترین)
+    sortable_fields:
+      - { field: publishDate, label: "تاریخ انتشار", default_sort: desc }
+      - { field: area, label: "متراژ" }
+      - { field: builtArea, label: "زیربنا" }
+      - { field: deal.value.price, label: "قیمت فروش" }
+      - { field: yearBuilt, label: "سال ساخت" }
+      - title
+      - commit_date
+
+    # ستون‌های نمای جدول
+    table_columns:
+      - title
+      - { field: region.value, label: "شهر" }
+      - { field: propertyType, label: "نوع ملک" }
+      - { field: deal.discriminant, label: "نوع معامله" }
+      - { field: area, label: "متراژ" }
+      - status
+      - pinned
+      - { field: publishDate, label: "تاریخ انتشار" }
+
+    # فیلترهای آماده
+    view_filters:
+      - { label: "موجود", field: status, eq: "موجود" }
+      - { label: "فروخته/اجاره شده", field: status, ne: "موجود" }
+      - { label: "ویژه (سنجاق‌شده)", field: pinned, pattern: true }
+      - { label: "فروش", field: deal.discriminant, eq: sale }
+      - { label: "رهن و اجاره", field: deal.discriminant, eq: rent }
+      - { label: "بدون تصویر", field: images, empty: true }
+      - { label: "بدون مختصات", field: coordinates, empty: true }
+      - { label: "منتشرشده در این ماه", field: publishDate, pattern: "^{{year}}-{{month}}" }
+
+    # گروه‌بندی لیست آگهی‌ها
+    view_groups:
+      - { label: "وضعیت", field: status }
+      - { label: "استان", field: region.discriminant }
+      - { label: "شهر", field: region.value }
+      - { label: "نوع ملک", field: propertyType }
+      - { label: "نوع معامله", field: deal.discriminant }
+      - { label: "مشاور", field: agent }
+
+    # ویرایش گروهی (جدول مثل اکسل)
+    bulk_edit:
+      fields: [status, pinned, agent, indexInSearch]
+
     fields:
       - { label: "عنوان آگهی", name: "title", widget: "string", required: true }
 
@@ -79,88 +151,48 @@ collections:
           - { label: "ویلا مسکونی", value: "villa" }
           - { label: "تجاری", value: "commercial" }
 
-      - name: area
-        label: "متراژ (متر)"
-        widget: number
-        value_type: int
-        min: 1
-        required: false
+      - { label: "متراژ (متر)", name: area, widget: number, value_type: int, min: 1, required: false }
+      - { label: "متراژ زیربنا (متر)", name: builtArea, widget: number, value_type: int, min: 1, required: false, hint: "اختیاری - در صورت خالی ماندن در سایت نمایش داده نمی‌شود" }
 
-      - name: builtArea
-        label: "متراژ زیربنا (متر)"
-        widget: number
-        value_type: int
-        min: 1
-        required: false
-        hint: "اختیاری - در صورت خالی ماندن در سایت نمایش داده نمی‌شود"
-
+      # ✅ فیلدهای مالی شرطی با types؛ خروجی دقیقاً {discriminant, value} می‌ماند
       - label: "نوع و مشخصات معامله"
         name: "deal"
         widget: "object"
         required: true
-        fields:
-          - label: "نوع معامله"
-            name: "discriminant"
-            widget: "select"
-            default: "sale"
-            options:
-              - { label: "فروش", value: "sale" }
-              - { label: "اجاره", value: "rent" }
-          - label: "مقادیر مالی (بر حسب نوع معامله فقط فیلد مربوطه را پر کنید) (در صورت خالی گذاشتن عبارت تماس‌بگیرید نوشته خواهد شد)"
-            name: "value"
-            widget: "object"
+        typeKey: "discriminant"
+        hint: "با انتخاب نوع معامله، فقط فیلدهای مالی مربوط به همان نمایش داده می‌شود."
+        types:
+          - name: "sale"
+            label: "فروش"
             fields:
-              - {
-                  label: "قیمت کل - در صورت فروش (تومان)",
-                  name: "price",
-                  widget: "number",
-                  value_type: "int",
-                  step: 1000000,
-                  required: false,
-                }
-              - {
-                  label: "ودیعه - در صورت اجاره (تومان)",
-                  name: "deposit",
-                  widget: "number",
-                  value_type: "int",
-                  step: 1000000,
-                  required: false,
-                }
-              - {
-                  label: "اجاره ماهانه (تومان)",
-                  name: "monthlyRent",
-                  widget: "number",
-                  value_type: "int",
-                  step: 1000000,
-                  required: false,
-                  hint: "برای رهن کامل عدد 0 را وارد کنید. در صورت خالی گذاشتن این بخش، عبارت تماس بگیرید نمایش داده می‌شود.",
-                }
+              - label: "مقادیر مالی"
+                name: "value"
+                widget: "object"
+                fields:
+                  - { label: "قیمت کل (تومان)", name: "price", widget: "number", value_type: "int", step: 1000000, required: false, hint: "در صورت خالی گذاشتن، عبارت تماس بگیرید نمایش داده می‌شود" }
+          - name: "rent"
+            label: "رهن و اجاره"
+            fields:
+              - label: "مقادیر مالی"
+                name: "value"
+                widget: "object"
+                fields:
+                  - { label: "ودیعه (تومان)", name: "deposit", widget: "number", value_type: "int", step: 1000000, required: false }
+                  - { label: "اجاره ماهانه (تومان)", name: "monthlyRent", widget: "number", value_type: "int", step: 1000000, required: false, hint: "برای رهن کامل عدد 0 را وارد کنید. در صورت خالی گذاشتن، عبارت تماس بگیرید نمایش داده می‌شود." }
 
-      - {
-          label: "تاریخ انتشار",
-          name: "publishDate",
-          widget: "datetime",
-          date_format: "YYYY-MM-DD",
-          time_format: false,
-          required: true,
-        }
+      - { label: "تاریخ انتشار", name: "publishDate", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, required: true }
 
+      # ✅ مقدارها دقیقاً مطابق enum اسکیمای Zod اصلاح شد
       - label: "وضعیت آگهی (ملک غیرموجود در سایت نمایش داده نمی‌شود)"
         name: "status"
         widget: "select"
         default: "موجود"
         options:
           - { label: "موجود", value: "موجود" }
-          - { label: "فروخته‌ شد", value: "فروخته شده" }
-          - { label: "اجاره‌ شد", value: "اجاره‌ شده" }
+          - { label: "فروخته شد", value: "فروخته شد" }
+          - { label: "اجاره شد", value: "اجاره‌ شد" }
 
-      - {
-          label: "آگهی ویژه (سنجاق شده)",
-          name: "pinned",
-          widget: "boolean",
-          default: false,
-          required: false,
-        }
+      - { label: "آگهی ویژه (سنجاق شده)", name: "pinned", widget: "boolean", default: false, required: false }
 
       - label: "موقعیت جغرافیایی ملک"
         name: "region"
@@ -202,61 +234,24 @@ collections:
               - "هرمزگان"
               - "همدان"
               - "یزد"
-          - label: "شهر"
-            name: "value"
-            widget: "city-select"
-            required: true
+          - { label: "شهر", name: "value", widget: "city-select", required: true }
 
-          - label: "شماره منطقه شهرداری"
-            name: "district"
-            widget: "number"
-            value_type: "int"
-            required: false
-
-          - label: "نام محله (مثلا سعادت‌ آباد)"
-            name: "neighborhood"
-            widget: "string"
-            required: false
-
-          - label: "مختصات روی نقشه (مثال:  32.632486,51.697940)"
-            name: "coordinates"
-            widget: "string"
-            required: false
+      # ✅ این سه فیلد از داخل region خارج شدند تا با اسکیمای Zod (سطح ریشه) هماهنگ شوند
+      - { label: "شماره منطقه شهرداری", name: "district", widget: "number", value_type: "int", required: false }
+      - { label: "نام محله (مثلا سعادت‌ آباد)", name: "neighborhood", widget: "string", required: false }
+      - label: "مختصات روی نقشه (مثال: 32.632486,51.697940)"
+        name: "coordinates"
+        widget: "string"
+        required: false
+        pattern: ['^\s*[-+]?\d+(\.\d+)?\s*[,،]\s*[-+]?\d+(\.\d+)?\s*$', 'فرمت صحیح: دو عدد اعشاری جدا شده با کاما، مثل 32.632486,51.697940']
 
       - { label: "طبقه", name: "floor", widget: "number", value_type: "int", required: false }
-      - {
-          label: "تعداد کل طبقات",
-          name: "totalFloors",
-          widget: "number",
-          value_type: "int",
-          required: false,
-        }
-      - {
-          label: "تعداد اتاق",
-          name: "rooms",
-          widget: "number",
-          value_type: "int",
-          min: 0,
-          required: false,
-        }
-      - {
-          label: "سال ساخت",
-          name: "yearBuilt",
-          widget: "number",
-          value_type: "int",
-          min: 1300,
-          max: 1500,
-          required: false,
-        }
+      - { label: "تعداد کل طبقات", name: "totalFloors", widget: "number", value_type: "int", required: false }
+      - { label: "تعداد اتاق", name: "rooms", widget: "number", value_type: "int", min: 0, required: false }
+      - { label: "سال ساخت", name: "yearBuilt", widget: "number", value_type: "int", min: 1300, max: 1500, required: false }
 
       - { label: "پارکینگ", name: "hasParking", widget: "boolean", default: false, required: false }
-      - {
-          label: "آسانسور",
-          name: "hasElevator",
-          widget: "boolean",
-          default: false,
-          required: false,
-        }
+      - { label: "آسانسور", name: "hasElevator", widget: "boolean", default: false, required: false }
       - { label: "انباری", name: "hasStorage", widget: "boolean", default: false, required: false }
       - { label: "بالکن", name: "hasBalcony", widget: "boolean", default: false, required: false }
 
@@ -265,45 +260,34 @@ collections:
         widget: "object"
         required: false
         fields:
-          - {
-              label: "نوع سرمایش و گرمایش",
-              name: "coolingHeating",
-              widget: "string",
-              required: false,
-            }
+          - { label: "نوع سرمایش و گرمایش", name: "coolingHeating", widget: "string", required: false }
           - { label: "جنس کف", name: "floorMaterial", widget: "string", required: false }
           - { label: "نوع سرویس بهداشتی", name: "restroom", widget: "string", required: false }
           - { label: "نحوه تامین آب گرم", name: "waterHeater", widget: "string", required: false }
           - { label: "وضعیت سند", name: "documentStatus", widget: "string", required: false }
           - { label: "مشاعات و سایر امکانات", name: "amenities", widget: "text", required: false }
 
-      - {
-          label: "لینک معرفی ویدیویی اینستاگرام (شروع لینک با https://...)",
-          name: "instagramVideoLink",
-          widget: "string",
-          required: false,
-        }
-      - {
-          label: "نمایش در نتایج گوگل (Index)",
-          name: "indexInSearch",
-          widget: "boolean",
-          default: true,
-          required: false,
-        }
+      - label: "لینک معرفی ویدیویی اینستاگرام (شروع لینک با https://...)"
+        name: "instagramVideoLink"
+        widget: "string"
+        required: false
+        pattern: ['^https://(www\.)?instagram\.com/', 'لینک باید با https://instagram.com/ شروع شود']
+
+      - { label: "نمایش در نتایج گوگل (Index)", name: "indexInSearch", widget: "boolean", default: true, required: false }
 
       - label: "گالری تصاویر"
         name: "images"
         widget: "list"
         required: false
+        label_singular: "تصویر"
+        max: 30
         field: { label: "تصویر", name: "image", widget: "image" }
 
       - { label: "یادداشت شخصی (فقط نمایش به ادمین)", name: "adminNote", widget: "text", required: false }
       - { label: "توضیحات تکمیلی آگهی", name: "body", widget: "markdown", required: false }
 
-
-
   # ==============================================================
-  # ۲. سینگلتون: مشاورین املاک (Singleton واقعی در Sveltia)
+  # ۲. سینگلتون: مشاورین املاک (simple — بدون گردش‌کار تأیید)
   # ==============================================================
   - name: "agents"
     label: "مشاورین املاک"
@@ -317,35 +301,26 @@ collections:
           - label: "فهرست مشاورین مجموعه"
             name: "agents"
             widget: "list"
+            label_singular: "مشاور"
+            summary: "{{name}} ({{id}})"
+            collapsed: auto
             fields:
-              - { label: "شناسه یکتا (مثال: rezaei)", name: "id", widget: "string", required: true }
+              - { label: "شناسه یکتا (مثال: rezaei)", name: "id", widget: "string", required: true, unique: true, pattern: ['^[a-z0-9-]+$', 'فقط حروف کوچک انگلیسی، عدد و خط تیره'] }
               - { label: "نام و نام خانوادگی", name: "name", widget: "string", required: true }
               - { label: "شماره تماس همراه", name: "phone", widget: "string", required: false }
-              - {
-                  label: "آیدی یا لینک تلگرام",
-                  name: "telegram",
-                  widget: "string",
-                  required: false,
-                }
+              - { label: "آیدی یا لینک تلگرام", name: "telegram", widget: "string", required: false }
               - { label: "آیدی یا لینک بله", name: "bale", widget: "string", required: false }
-              - {
-                  label: "شماره یا لینک واتساپ",
-                  name: "whatsapp",
-                  widget: "string",
-                  required: false,
-                }
+              - { label: "شماره یا لینک واتساپ", name: "whatsapp", widget: "string", required: false }
 
   - divider: true
 
-
   # ==============================================================
-  # ۴. کالکشن فایل‌ها: سایر صفحات سایت
+  # ۴. کالکشن فایل‌ها: سایر صفحات سایت (simple)
   # ==============================================================
   - name: "pages"
     label: "صفحات سایت"
     icon: "description"
     files:
-      # سوالات متداول (data/pages/faq.json)
       - name: "faq"
         label: "سوالات متداول (FAQ)"
         file: "data/pages/faq.json"
@@ -355,11 +330,12 @@ collections:
           - label: "لیست سوالات"
             name: "questions"
             widget: "list"
+            label_singular: "سوال"
+            summary: "{{question}}"
             fields:
               - { label: "سوال", name: "question", widget: "string", required: true }
               - { label: "جواب", name: "answer", widget: "text", required: true }
 
-      # درباره ما (data/pages/about.mdx)
       - name: "about"
         label: "درباره ما"
         file: "data/pages/about.mdx"
@@ -370,7 +346,7 @@ collections:
   - divider: true
 
   # ==============================================================
-  # ۳. سینگلتون: اطلاعات و تنظیمات سایت (Singleton واقعی در Sveltia)
+  # ۳. سینگلتون: اطلاعات و تنظیمات سایت (simple)
   # ==============================================================
   - name: "info"
     label: "اطلاعات و تنظیمات سایت"
@@ -388,7 +364,7 @@ collections:
               - { label: "عنوان سایت", name: "title", widget: "string" }
               - { label: "توضیحات سئو سایت", name: "description", widget: "text" }
               - { label: "شماره تماس اصلی", name: "phone", widget: "string" }
-              - { label: "ایمیل", name: "email", widget: "string", required: false }
+              - { label: "ایمیل", name: "email", widget: "string", required: false, type: email }
               - label: "فایل لوگو"
                 name: "logo"
                 widget: "image"
@@ -402,7 +378,6 @@ collections:
                 widget: "image"
                 media_folder: "data/images/hero"
                 public_folder: "/data/images/hero"
-                # 🚀 لغو فشرده‌سازی سراسری برای هیرو
                 media_libraries:
                   all:
                     transformations: {}
@@ -411,25 +386,10 @@ collections:
             name: "moreInfo"
             widget: "object"
             fields:
-              - {
-                  label: "ساعات کاری دفتر",
-                  name: "workingHours",
-                  widget: "string",
-                  required: false,
-                }
-              - {
-                  label: "توضیح کوتاه درباره مجموعه",
-                  name: "shortAbout",
-                  widget: "text",
-                  required: false,
-                }
+              - { label: "ساعات کاری دفتر", name: "workingHours", widget: "string", required: false }
+              - { label: "توضیح کوتاه درباره مجموعه", name: "shortAbout", widget: "text", required: false }
               - { label: "آدرس فیزیکی دفتر", name: "address", widget: "text", required: false }
-              - {
-                  label: "مختصات جغرافیایی دفتر",
-                  name: "mapCoordinates",
-                  widget: "string",
-                  required: false,
-                }
+              - { label: "مختصات جغرافیایی دفتر", name: "mapCoordinates", widget: "string", required: false }
 
           - label: "شبکه‌های اجتماعی و پیام‌رسان‌ها"
             name: "social"
@@ -439,12 +399,7 @@ collections:
                 name: "telegram"
                 widget: "object"
                 fields:
-                  - {
-                      label: "لینک ارتباط مستقیم (PV)",
-                      name: "pv",
-                      widget: "string",
-                      required: false,
-                    }
+                  - { label: "لینک ارتباط مستقیم (PV)", name: "pv", widget: "string", required: false }
                   - { label: "لینک کانال", name: "channel", widget: "string", required: false }
               - label: "واتساپ"
                 name: "whatsapp"
@@ -468,12 +423,7 @@ collections:
                 name: "instagram"
                 widget: "object"
                 fields:
-                  - {
-                      label: "لینک صفحه اینستاگرام",
-                      name: "url",
-                      widget: "string",
-                      required: false,
-                    }
+                  - { label: "لینک صفحه اینستاگرام", name: "url", widget: "string", required: false }
 
           - label: "تنظیمات ظاهری (UI)"
             name: "ui"
@@ -494,32 +444,11 @@ collections:
                     name: "light"
                     widget: "object"
                     fields:
-                      - {
-                          label: "رنگ اصلی (HEX)",
-                          name: "brandPrimary",
-                          widget: "string",
-                          default: "#0284c7",
-                        }
-                      - {
-                          label: "رنگ ثانویه (HEX)",
-                          name: "brandSecondary",
-                          widget: "string",
-                          default: "#111827",
-                        }
+                      - { label: "رنگ اصلی", name: "brandPrimary", widget: "color", allowInput: true, default: "#0284c7" }
+                      - { label: "رنگ ثانویه", name: "brandSecondary", widget: "color", allowInput: true, default: "#111827" }
                   - label: "رنگ‌های تم تاریک"
                     name: "dark"
                     widget: "object"
                     fields:
-                      - {
-                          label: "رنگ اصلی (HEX)",
-                          name: "brandPrimary",
-                          widget: "string",
-                          default: "#38bdf8",
-                        }
-                      - {
-                          label: "رنگ ثانویه (HEX)",
-                          name: "brandSecondary",
-                          widget: "string",
-                          default: "#f9fafb",
-                        }
-
+                      - { label: "رنگ اصلی", name: "brandPrimary", widget: "color", allowInput: true, default: "#38bdf8" }
+                      - { label: "رنگ ثانویه", name: "brandSecondary", widget: "color", allowInput: true, default: "#f9fafb" }

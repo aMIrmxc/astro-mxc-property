@@ -6,28 +6,38 @@
 		<meta name="robots" content="noindex" />
 		<title>پنل مدیریت املاک</title>
 		<script>
-			try {
-				const key = "sveltia-cms.prefs";
-				const currentPrefs = JSON.parse(localStorage.getItem(key) || "{}");
+			(function () {
+				try {
+					var KEY = "sveltia-cms.prefs"; // کلید واقعی تنظیمات در Sveltia
+					var SEED_KEY = "mxc.prefs.seeded.v1"; // پرچم یک‌بار اعمال پیش‌فرض‌ها
 
-				// تمام تنظیمات دلخواه شما به صورت پیش‌فرض
-				const defaultPrefs = {
-					locale: "fa",
-					devModeEnabled: false,
-					useDraftBackup: true,
-					closeOnSave: true,
-					closeWithEscape: true,
-					underlineLinks: true,
-					localGitCommits: false,
-					defaultTranslationService: "google",
-				};
+					var defaults = {
+						locale: "fa",
+						devModeEnabled: false,
+						useDraftBackup: true,
+						closeOnSave: true,
+						closeWithEscape: true,
+						underlineLinks: true,
+						localGitCommits: false,
+						defaultTranslationService: "google",
+					};
 
-				// ادغام مقادیر: اگر تنظیمی وجود نداشت، مقدار پیش‌فرض بالا قرار می‌گیرد
-				const mergedPrefs = { ...defaultPrefs, ...currentPrefs };
-				localStorage.setItem(key, JSON.stringify(mergedPrefs));
-			} catch (e) {
-				console.error("Error setting default preferences:", e);
-			}
+					var current = {};
+					try {
+						var parsed = JSON.parse(localStorage.getItem(KEY) || "{}");
+						if (parsed && typeof parsed === "object") current = parsed;
+					} catch (_) {}
+
+					// فقط یک‌بار پیش‌فرض‌ها را اعمال کن؛ afterwards انتخاب‌های کاربر حفظ می‌شود
+					if (!localStorage.getItem(SEED_KEY)) {
+						Object.assign(current, defaults);
+						localStorage.setItem(KEY, JSON.stringify(current));
+						localStorage.setItem(SEED_KEY, "1");
+					}
+				} catch (e) {
+					console.error("Default prefs seeding failed:", e);
+				}
+			})();
 		</script>
 	</head>
 	<body>

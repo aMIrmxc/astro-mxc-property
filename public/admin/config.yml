@@ -14,15 +14,12 @@ backend:
     deleteMedia: 'حذف «{{path}}» توسط {{author-name}}'
     openAuthoring: '{{message}}'
 
-site_url: https://kara-code.ir
-display_url: https://kara-code.ir
 
 app_title: Admin Panel by kara-code.ir
 
 logo:
   src: /kc.png
 
-logout_redirect_url: https://kara-code.ir
 
 media_folder: "data/assets"
 public_folder: "/data/assets"
@@ -66,14 +63,6 @@ collections:
     # ! کلیدهای حالت ۱: عکس‌ها دقیقاً داخل پوشه خود ملک کنار index.md ذخیره می‌شوند
     media_folder: ""
     public_folder: ""
-
-    # ✅ گردش‌کار تأیید: پیش‌نویس → بررسی → انتشار (از طریق Pull Request)
-    # تا قبل از انتشار، هیچ تغییری وارد برنچ main نمی‌شود.
-    publish_mode:
-      type: editorial_workflow
-      stages: [draft, pending_review, pending_publish]
-      direct_publish: true           # مدیر بتواند بدون مرور مراحل، یک‌مرحله‌ای منتشر کند
-      allow_incomplete_drafts: false # پیش‌نویس ناقص ذخیره نشود (سازگار با اسکیمای Zod)
 
     # لینک «مشاهده در سایت» مطابق getPropertyUrl
     preview_path: "properties/{{slug}}"

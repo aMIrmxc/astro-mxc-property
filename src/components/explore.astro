@@ -17,6 +17,7 @@ const propertiesData = allProperties.map((p) => ({
 	province: p.data.region.province,
 	city: p.data.region.city,
 	district: p.data.district ?? null,
+	neighborhood: p.data.neighborhood?.trim() || null,
 	discriminant: p.data.deal.discriminant,
 	propertyType: p.data.propertyType,
 }));
@@ -214,37 +215,94 @@ const dicJSON = JSON.stringify(dic);
 				</div>
 			</div>
 
-			{/* مرحله ۵: فقط انتخاب منطقه شهرداری (در صورت وجود منطقه) */}
-			<div x-show="selectedPropertyType && availableDistricts.length > 0" x-collapse x-cloak>
-				<div class="border-t border-gray-100 pt-6 dark:border-slate-700">
-					<h2
-						class="mb-4 flex items-center gap-2 text-base font-bold text-gray-900 sm:text-lg dark:text-white"
-					>
+			{/* مرحله ۵: انتخاب منطقه شهرداری یا محله (در صورت وجود داده و بدون امکان انتخاب هم‌زمان) */}
+			<div
+				x-show="selectedPropertyType && (availableDistricts.length > 0 || availableNeighborhoods.length > 0)"
+				x-collapse
+				x-cloak
+			>
+				<div class="space-y-5 border-t border-gray-100 pt-6 dark:border-slate-700">
+					<div class="flex flex-wrap items-center justify-between gap-2">
+						<h2
+							class="flex items-center gap-2 text-base font-bold text-gray-900 sm:text-lg dark:text-white"
+						>
+							<span
+								class="bg-accent flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold text-white shadow-sm"
+							>
+								۵
+							</span>
+							<span
+								x-text="availableDistricts.length > 0 && availableNeighborhoods.length > 0 ? 'انتخاب منطقه شهرداری یا محله' : (availableDistricts.length > 0 ? 'انتخاب منطقه شهرداری' : 'انتخاب محله')"
+							></span>
+						</h2>
 						<span
-							class="bg-accent flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold text-white shadow-sm"
+							x-show="availableDistricts.length > 0 && availableNeighborhoods.length > 0"
+							class="text-xs text-gray-500 dark:text-gray-400"
 						>
-							۵
+							فقط یکی از گزینه‌های منطقه یا محله قابل انتخاب است
 						</span>
-						انتخاب منطقه شهرداری
-					</h2>
+					</div>
 
-					<div class="flex flex-wrap gap-2.5">
-						<button
-							type="button"
-							@click="selectedDistrict = null"
-							:class="chipClass(selectedDistrict === null)"
-							class="cursor-pointer rounded-xl border px-5 py-2.5 text-sm font-bold transition-all duration-200 hover:scale-[1.02]"
+					{/* بخش منطقه شهرداری */}
+					<div
+						x-show="availableDistricts.length > 0"
+						:class="selectedNeighborhood !== null ? 'opacity-60 transition-opacity' : 'transition-opacity'"
+					>
+						<p
+							x-show="availableNeighborhoods.length > 0"
+							class="mb-2.5 text-xs font-bold text-gray-600 dark:text-gray-300"
 						>
-							همه مناطق
-						</button>
-						<template x-for="dist in availableDistricts" :key="dist">
+							منطقه شهرداری
+						</p>
+						<div class="flex flex-wrap gap-2.5">
 							<button
 								type="button"
-								@click="selectedDistrict = dist"
-								:class="chipClass(selectedDistrict === dist)"
+								@click="selectDistrict(null)"
+								:class="chipClass(selectedDistrict === null && selectedNeighborhood === null)"
 								class="cursor-pointer rounded-xl border px-5 py-2.5 text-sm font-bold transition-all duration-200 hover:scale-[1.02]"
-								x-text="districtLabel(dist)"></button>
-						</template>
+							>
+								همه مناطق
+							</button>
+							<template x-for="dist in availableDistricts" :key="dist">
+								<button
+									type="button"
+									@click="selectDistrict(dist)"
+									:class="chipClass(selectedDistrict === dist)"
+									class="cursor-pointer rounded-xl border px-5 py-2.5 text-sm font-bold transition-all duration-200 hover:scale-[1.02]"
+									x-text="districtLabel(dist)"></button>
+							</template>
+						</div>
+					</div>
+
+					{/* بخش محله */}
+					<div
+						x-show="availableNeighborhoods.length > 0"
+						:class="selectedDistrict !== null ? 'opacity-60 transition-opacity' : 'transition-opacity'"
+					>
+						<p
+							x-show="availableDistricts.length > 0"
+							class="mb-2.5 text-xs font-bold text-gray-600 dark:text-gray-300"
+						>
+							محله
+						</p>
+						<div class="flex flex-wrap gap-2.5">
+							<button
+								type="button"
+								@click="selectNeighborhood(null)"
+								:class="chipClass(selectedNeighborhood === null && selectedDistrict === null)"
+								class="cursor-pointer rounded-xl border px-5 py-2.5 text-sm font-bold transition-all duration-200 hover:scale-[1.02]"
+							>
+								همه محله‌ها
+							</button>
+							<template x-for="neighborhood in availableNeighborhoods" :key="neighborhood">
+								<button
+									type="button"
+									@click="selectNeighborhood(neighborhood)"
+									:class="chipClass(selectedNeighborhood === neighborhood)"
+									class="cursor-pointer rounded-xl border px-5 py-2.5 text-sm font-bold transition-all duration-200 hover:scale-[1.02]"
+									x-text="neighborhood"></button>
+							</template>
+						</div>
 					</div>
 				</div>
 			</div>
@@ -287,6 +345,7 @@ const dicJSON = JSON.stringify(dic);
 
 <script>
 	import { getAvailableDistricts } from "@/utils/district";
+	import { getAvailableNeighborhoods } from "@/utils/neighborhood";
 
 	// کلاس‌های مشترک دکمه‌ها (خارج از template تا از رشته‌های چندخطی جلوگیری شود)
 	const IDLE_CLASS =
@@ -307,6 +366,8 @@ const dicJSON = JSON.stringify(dic);
 				selectedDiscriminant: null,
 				selectedPropertyType: null,
 				selectedDistrict: null,
+				selectedNeighborhood: null,
+				selectedFloor: null,
 
 				initData() {
 					const propsStr = this.$el.dataset.props || "[]";
@@ -404,10 +465,20 @@ const dicJSON = JSON.stringify(dic);
 					);
 				},
 
-				// استفاده از تابع کمکی مستقل
+				// استفاده از توابع کمکی مستقل برای منطقه و محله
 				get availableDistricts() {
 					if (!this.selectedPropertyType) return [];
 					return getAvailableDistricts(this.properties, {
+						province: this.selectedProvince,
+						city: this.selectedCity,
+						discriminant: this.selectedDiscriminant,
+						propertyType: this.selectedPropertyType,
+					});
+				},
+
+				get availableNeighborhoods() {
+					if (!this.selectedPropertyType) return [];
+					return getAvailableNeighborhoods(this.properties, {
 						province: this.selectedProvince,
 						city: this.selectedCity,
 						discriminant: this.selectedDiscriminant,
@@ -424,6 +495,11 @@ const dicJSON = JSON.stringify(dic);
 						if (p.propertyType !== this.selectedPropertyType) return false;
 						if (this.selectedDistrict !== null && p.district !== this.selectedDistrict)
 							return false;
+						if (
+							this.selectedNeighborhood !== null &&
+							p.neighborhood !== this.selectedNeighborhood
+						)
+							return false;
 						return true;
 					}).length;
 				},
@@ -437,6 +513,8 @@ const dicJSON = JSON.stringify(dic);
 					let url = `/${p}/c/${c}/${this.selectedDiscriminant}/${this.selectedPropertyType}/`;
 					if (this.selectedDistrict !== null) {
 						url += `?district=${encodeURIComponent(this.selectedDistrict)}`;
+					} else if (this.selectedNeighborhood !== null) {
+						url += `?neighborhood=${encodeURIComponent(this.selectedNeighborhood)}`;
 					}
 					return url;
 				},
@@ -449,6 +527,7 @@ const dicJSON = JSON.stringify(dic);
 					this.selectedDiscriminant = null;
 					this.selectedPropertyType = null;
 					this.selectedDistrict = null;
+					this.selectedNeighborhood = null;
 
 					if (this.cities.length === 1) {
 						this.selectCity(this.cities[0]);
@@ -461,6 +540,7 @@ const dicJSON = JSON.stringify(dic);
 					this.selectedDiscriminant = null;
 					this.selectedPropertyType = null;
 					this.selectedDistrict = null;
+					this.selectedNeighborhood = null;
 
 					if (this.discriminants.length === 1) {
 						this.selectDiscriminant(this.discriminants[0]);
@@ -472,6 +552,7 @@ const dicJSON = JSON.stringify(dic);
 					this.selectedDiscriminant = disc;
 					this.selectedPropertyType = null;
 					this.selectedDistrict = null;
+					this.selectedNeighborhood = null;
 
 					if (this.propertyTypes.length === 1) {
 						this.selectPropertyType(this.propertyTypes[0]);
@@ -480,6 +561,27 @@ const dicJSON = JSON.stringify(dic);
 
 				selectPropertyType(type) {
 					this.selectedPropertyType = type;
+					this.selectedDistrict = null;
+					this.selectedNeighborhood = null;
+				},
+
+				selectDistrict(dist) {
+					if (dist === null) {
+						this.selectedDistrict = null;
+						this.selectedNeighborhood = null;
+						return;
+					}
+					this.selectedDistrict = dist;
+					this.selectedNeighborhood = null;
+				},
+
+				selectNeighborhood(neighborhood) {
+					if (neighborhood === null) {
+						this.selectedNeighborhood = null;
+						this.selectedDistrict = null;
+						return;
+					}
+					this.selectedNeighborhood = neighborhood;
 					this.selectedDistrict = null;
 				},
 			}));

@@ -323,13 +323,15 @@ const dicJSON = JSON.stringify(dic);
 						<span
 							x-show="selectedFloor !== null"
 							x-text="` (طبقه ${selectedFloor === 0 ? ' همکف ' : toFa(selectedFloor)}) `"></span>
-<!-- این قسمت رو تغییر نده !-->
+						<!-- این قسمت رو تغییر نده !-->
 
 						&nbsp; هستید. &nbsp;
 					</p>
 
 					<a
 						:href="finalUrl"
+						target="_blank"
+						rel="noopener noreferrer"
 						class="bg-accent inline-flex w-full items-center justify-center gap-2 rounded-xl px-8 py-3.5 text-base font-bold text-white shadow-lg transition-all duration-200 hover:scale-[1.02] hover:shadow-xl sm:w-auto sm:text-lg"
 					>
 						<span>مشاهده</span>
@@ -495,10 +497,7 @@ const dicJSON = JSON.stringify(dic);
 						if (p.propertyType !== this.selectedPropertyType) return false;
 						if (this.selectedDistrict !== null && p.district !== this.selectedDistrict)
 							return false;
-						if (
-							this.selectedNeighborhood !== null &&
-							p.neighborhood !== this.selectedNeighborhood
-						)
+						if (this.selectedNeighborhood !== null && p.neighborhood !== this.selectedNeighborhood)
 							return false;
 						return true;
 					}).length;

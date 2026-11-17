@@ -33,7 +33,7 @@ const logoSrc = activeLogo?.src || "/favicon-32x32.png";
 				<img src={logoSrc} alt={siteTitle} class="h-6 w-6 object-contain" />
 			</div>
 
-			<span class="hidden text-base font-black text-gray-900 sm:block md:text-lg dark:text-white">
+			<span class="text-base font-black text-gray-900 sm:block md:text-lg dark:text-white">
 				{siteTitle}
 			</span>
 		</a>
@@ -78,17 +78,6 @@ const logoSrc = activeLogo?.src || "/favicon-32x32.png";
 				<ThemeToggle />
 			</div>
 
-			<!-- دکمه منوی موبایل -->
-			<button
-				type="button"
-				@click="mobileMenuOpen = !mobileMenuOpen"
-				class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-gray-700 transition-colors hover:bg-gray-200 md:hidden dark:bg-slate-800 dark:text-gray-200 dark:hover:bg-slate-700"
-				aria-label="منو"
-				:aria-expanded="mobileMenuOpen"
-			>
-				<Icon x-show="!mobileMenuOpen" name="mdi:menu" class="h-5 w-5" />
-				<Icon x-show="mobileMenuOpen" name="mdi:close" class="h-5 w-5" x-cloak />
-			</button>
 		</div>
 	</div>
 

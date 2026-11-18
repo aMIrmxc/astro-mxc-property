@@ -37,10 +37,10 @@ indexInSearch: true
 adminNote: کلید تحویل. بازدید در هر ساعتی مقدور است.
 agent: melkeshomali
 images:
-  - '@/assets/image/properties/ritnilau/images/0.jpg'
-  - '@/assets/image/properties/ritnilau/images/1.jpg'
-  - '@/assets/image/properties/ritnilau/images/2.jpg'
-  - '@/assets/image/properties/ritnilau/images/3.jpg'
+  - './0.jpg'
+  - './1.jpg'
+  - './2.jpg'
+  - './3.jpg'
 
 ---
 ## خریدی اقتصادی و بی‌دغدغه در بابلسر

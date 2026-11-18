@@ -35,7 +35,7 @@ additionalFeatures:
     سیستم فراخوان پرستار و منشی هوشمند
     عایق‌بندی صوتی دیوارها با پشم سنگ
 images:
-  - '@/assets/image/properties/ptnhg374h/images/0.webp'
+  - './0.webp'
 agent: peiman_med_estate
 instagramVideoLink: https://www.instagram.com/reel/example_yousefabad_clinic
 indexInSearch: true

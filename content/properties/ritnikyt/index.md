@@ -36,16 +36,16 @@ indexInSearch: true
 adminNote: کلید نزد نگهبانی است. فروش به صورت فول فرنیش انجام می‌شود.
 agent: sara_villa_noshahr
 images:
-  - '@/assets/image/properties/ritnikyt/images/0.jpg'
-  - '@/assets/image/properties/ritnikyt/images/1.jpg'
-  - '@/assets/image/properties/ritnikyt/images/2.jpg'
-  - '@/assets/image/properties/ritnikyt/images/3.jpg'
-  - '@/assets/image/properties/ritnikyt/images/4.jpg'
-  - '@/assets/image/properties/ritnikyt/images/5.jpg'
-  - '@/assets/image/properties/ritnikyt/images/6.jpg'
-  - '@/assets/image/properties/ritnikyt/images/7.jpg'
-  - '@/assets/image/properties/ritnikyt/images/8.jpg'
-  - '@/assets/image/properties/ritnikyt/images/9.jpg'
+  - './0.jpg'
+  - './1.jpg'
+  - './2.jpg'
+  - './3.jpg'
+  - './4.jpg'
+  - './5.jpg'
+  - './6.jpg'
+  - './7.jpg'
+  - './8.jpg'
+  - './9.jpg'
 
 ---
 ## اقامت در ویلایی آماده و بی‌نقص در نوشهر

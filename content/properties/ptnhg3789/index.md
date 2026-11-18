@@ -35,7 +35,7 @@ additionalFeatures:
     سیستم کنترل تردد بیومتریک (اثر انگشت و تشخیص چهره)
     هلی‌پد روی پشت‌بام با مجوز رسمی (مناسب مدیران عامل)
 images:
-  - '@/assets/image/properties/ptnhg3789/images/0.webp'
+  - './0.webp'
 agent: behrad_corporate
 instagramVideoLink: https://www.instagram.com/reel/example_argentin_hq
 indexInSearch: true

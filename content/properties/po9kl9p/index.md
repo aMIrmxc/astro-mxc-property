@@ -48,9 +48,9 @@ additionalFeatures:
 
     نمای ترکیبی ترمووود و سنگ تراورتن با نورپردازی خطی LED
 images:
-  - '@/assets/image/properties/po9kl9p/images/0.webp'
-  - '@/assets/image/properties/po9kl9p/images/1.webp'
-  - '@/assets/image/properties/po9kl9p/images/2.webp'
+  - './0.webp'
+  - './1.webp'
+  - './2.webp'
 agent: kamran_estate
 instagramVideoLink: https://www.instagram.com/reel/D8xQm2Kz...
 indexInSearch: true

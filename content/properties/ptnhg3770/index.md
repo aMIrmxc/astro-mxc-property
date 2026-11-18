@@ -35,7 +35,7 @@ additionalFeatures:
     آشپزخانه اپن مجهز به کابینت‌های های‌گلاس و تجهیزات توکار
     نما و لابی بازسازی شده در سال ۱۴۰۲
 images:
-  - '@/assets/image/properties/ptnhg3770/images/0.webp'
+  - './0.webp'
 agent: ashkan_valiasr
 instagramVideoLink: https://www.instagram.com/reel/example_valiasr_terrace
 indexInSearch: true

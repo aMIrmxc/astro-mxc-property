@@ -37,12 +37,11 @@ indexInSearch: true
 adminNote: بازدید فقط با ارائه پرینت حساب یا تاییدیه مالی.
 agent: kaveh_luxury
 images:
-  - '@/assets/image/properties/xktnil6e/images/0.jpg'
-  - '@/assets/image/properties/xktnil6e/images/1.jpg'
-  - '@/assets/image/properties/xktnil6e/images/2.jpg'
-  - '@/assets/image/properties/xktnil6e/images/3.jpg'
-  - '@/assets/image/properties/xktnil6e/images/4.jpg'
-  - '@/assets/image/properties/xktnil6e/images/5.jpg'
+  - './0.jpg'
+  - './1.jpg'
+  - './2.jpg'
+  - './3.jpg'
+  - './5.jpg'
 
 ---
 ## تجربه زندگی در خانه‌ای از جنس نور و طبیعت

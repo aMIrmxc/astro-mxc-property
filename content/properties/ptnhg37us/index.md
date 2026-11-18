@@ -36,9 +36,9 @@ additionalFeatures:
     اتاق سرور استاندارد با کف کاذب و سیستم خنک‌کننده مستقل
     ۲ پارکینگ سندی و ۱ پارکینگ مزاحم
 images:
-  - '@/assets/image/properties/ptnhg37us/images/0.webp'
-  - '@/assets/image/properties/ptnhg37us/images/1.webp'
-  - '@/assets/image/properties/ptnhg37us/images/2.webp'
+  - './0.webp'
+  - './1.webp'
+  - './2.webp'
 agent: sara_jordan_admin
 instagramVideoLink: https://www.instagram.com/reel/example_jordan_office
 indexInSearch: true

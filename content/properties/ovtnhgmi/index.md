@@ -35,10 +35,10 @@ additionalFeatures:
     برق اضطراری دیزل ژنراتور برای مشاعات و واحد
     اینترنت فیبر نوری اختصاصی تا داخل واحد
 images:
-  - '@/assets/image/properties/ovtnhgmi/images/0.webp'
-  - '@/assets/image/properties/ovtnhgmi/images/1.webp'
-  - '@/assets/image/properties/ovtnhgmi/images/2.webp'
-  - '@/assets/image/properties/ovtnhgmi/images/3.webp'
+  - './0.webp'
+  - './1.webp'
+  - './2.webp'
+  - './3.webp'
 agent: kamran_estate
 instagramVideoLink: https://www.instagram.com/reel/example_vanak_tower
 indexInSearch: true

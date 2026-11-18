@@ -36,9 +36,9 @@ additionalFeatures:
     دستگاه کپی و پرینتر مشترک در طبقه
     دسترسی ۳ دقیقه پیاده تا ایستگاه مترو میرداماد
 images:
-  - '@/assets/image/properties/ptnhg375y/images/0.webp'
-  - '@/assets/image/properties/ptnhg375y/images/1.webp'
-  - '@/assets/image/properties/ptnhg375y/images/2.webp'
+  - './0.webp'
+  - './1.webp'
+  - './2.webp'
 agent: negar_mirdamad
 instagramVideoLink: https://www.instagram.com/reel/example_mirdamad_furnished
 indexInSearch: true

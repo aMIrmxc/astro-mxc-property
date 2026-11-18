@@ -37,13 +37,13 @@ indexInSearch: true
 adminNote: فایل لوکس ساحلی. بازدید با قایق اختصاصی از دریا نیز امکان‌پذیر است.
 agent: pouya_gilan
 images:
-  - '@/assets/image/properties/cctnilcj/images/0.jpg'
-  - '@/assets/image/properties/cctnilcj/images/1.jpg'
-  - '@/assets/image/properties/cctnilcj/images/2.jpg'
-  - '@/assets/image/properties/cctnilcj/images/3.jpg'
-  - '@/assets/image/properties/cctnilcj/images/4.jpg'
-  - '@/assets/image/properties/cctnilcj/images/5.jpg'
-  - '@/assets/image/properties/cctnilcj/images/6.jpg'
+  - './0.jpg'
+  - './1.jpg'
+  - './2.jpg'
+  - './3.jpg'
+  - './4.jpg'
+  - './5.jpg'
+  - './6.jpg'
 
 ---
 ## بهشت خصوصی شما در سواحل کیاشهر

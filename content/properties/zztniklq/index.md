@@ -40,10 +40,10 @@ additionalFeatures:
 instagramVideoLink: ''
 indexInSearch: true
 images:
-  - '@/assets/image/properties/zztniklq/images/0.jpg'
-  - '@/assets/image/properties/zztniklq/images/1.jpg'
-  - '@/assets/image/properties/zztniklq/images/2.jpg'
-  - '@/assets/image/properties/zztniklq/images/3.jpg'
+  - './0.jpg'
+  - './1.jpg'
+  - './2.jpg'
+  - './3.jpg'
 adminNote: قابلیت معاوضه با خودروی وارداتی. بازدید با هماهنگی قبلی.
 ---
 

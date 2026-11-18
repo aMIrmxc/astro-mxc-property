@@ -35,9 +35,9 @@ additionalFeatures:
     نورگیری عالی از دو جهت
     مناسب برای دفاتر خدماتی، مطب، کارگاه کوچک و انبار شخصی
 images:
-  - '@/assets/image/properties/p10lbba/images/0.webp'
-  - '@/assets/image/properties/p10lbba/images/1.webp'
-  - '@/assets/image/properties/p10lbba/images/2.webp'
+  - './0.webp'
+  - './1.webp'
+  - './2.webp'
 
 instagramVideoLink: https://www.instagram.com/reel/example_abdolabad_office
 indexInSearch: true

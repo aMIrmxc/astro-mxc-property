@@ -36,13 +36,13 @@ additionalFeatures:
     ویوی دست‌نخورده جنگل از تمام اتاق‌ها
     تراس بزرگ با مبلمان فضای باز
 images:
-  - '@/assets/image/properties/qjtnil4m/images/1.jpg'
-  - '@/assets/image/properties/qjtnil4m/images/2.jpg'
-  - '@/assets/image/properties/qjtnil4m/images/3.jpg'
-  - '@/assets/image/properties/qjtnil4m/images/4.jpg'
-  - '@/assets/image/properties/qjtnil4m/images/5.jpg'
-  - '@/assets/image/properties/qjtnil4m/images/6.jpg'
-  - '@/assets/image/properties/qjtnil4m/images/7.jpg'
+  - './1.jpg'
+  - './2.jpg'
+  - './3.jpg'
+  - './4.jpg'
+  - './5.jpg'
+  - './6.jpg'
+  - './7.jpg'
 instagramVideoLink: ''
 indexInSearch: true
 adminNote: فایل زیر قیمت منطقه! فروشنده پول‌لازم.

@@ -37,10 +37,10 @@ indexInSearch: true
 adminNote: فایل سنگین. مناسب سرمایه‌گذاران کلان و برند.
 agent: radmehr_gilan
 images:
-  - '@/assets/image/properties/mxtnil81/images/0.jpg'
-  - '@/assets/image/properties/mxtnil81/images/1.jpg'
-  - '@/assets/image/properties/mxtnil81/images/2.jpg'
-  - '@/assets/image/properties/mxtnil81/images/3.jpg'
+  - './0.jpg'
+  - './1.jpg'
+  - './2.jpg'
+  - './3.jpg'
 
 ---
 ## عمارتی در تراز نام لاهیجان

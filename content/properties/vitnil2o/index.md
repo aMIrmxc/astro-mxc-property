@@ -37,16 +37,16 @@ indexInSearch: true
 adminNote: فروشنده به دلیل مهاجرت فوری. تخفیف جزئی پای معامله.
 agent: rezaei_realestate
 images:
-  - '@/assets/image/properties/vitnil2o/images/0.jpg'
-  - '@/assets/image/properties/vitnil2o/images/1.jpg'
-  - '@/assets/image/properties/vitnil2o/images/2.jpg'
-  - '@/assets/image/properties/vitnil2o/images/3.jpg'
-  - '@/assets/image/properties/vitnil2o/images/4.jpg'
-  - '@/assets/image/properties/vitnil2o/images/5.jpg'
-  - '@/assets/image/properties/vitnil2o/images/6.jpg'
-  - '@/assets/image/properties/vitnil2o/images/7.jpg'
-  - '@/assets/image/properties/vitnil2o/images/8.jpg'
-  - '@/assets/image/properties/vitnil2o/images/9.jpg'
+  - './0.jpg'
+  - './1.jpg'
+  - './2.jpg'
+  - './3.jpg'
+  - './4.jpg'
+  - './5.jpg'
+  - './6.jpg'
+  - './7.jpg'
+  - './8.jpg'
+  - './9.jpg'
 
 ---
 ## عمارتی بی‌همتا در برندترین منطقه رامسر

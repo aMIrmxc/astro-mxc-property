@@ -35,6 +35,8 @@ additionalFeatures:
 agent: isfahan_home_demo_419
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
+images:
+  - './0.jpg'
 ---
 
 ## فروش آپارتمان ۱۳۷ متری سه‌خواب در شیخ طوسی با پارکینگ و آسانسور

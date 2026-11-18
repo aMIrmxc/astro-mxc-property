@@ -35,6 +35,8 @@ additionalFeatures:
     پارکینگ مهمان
 indexInSearch: true
 adminNote: قیمت قابل مذاکره برای خریدار نقدی.
+images:
+  - './0.jpeg'
 ---
 ## سه‌خواب نورگیر در رضوان
 

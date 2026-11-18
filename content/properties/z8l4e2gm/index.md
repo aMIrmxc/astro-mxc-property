@@ -35,6 +35,8 @@ additionalFeatures:
     اینترنت پرسرعت
 indexInSearch: true
 adminNote: ترجیحاً مستاجر خانواده.
+images:
+  - './0.jpeg'
 ---
 ## آپارتمان نوساز در بزرگمهر
 

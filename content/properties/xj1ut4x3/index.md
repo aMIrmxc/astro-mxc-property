@@ -35,6 +35,8 @@ additionalFeatures:
 agent: isfahan_home_demo_405
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
+images:
+  - './0.jpg'
 ---
 
 ## فروش آپارتمان ۹۵ متری دوخواب در پروین اعتصامی

@@ -36,6 +36,8 @@ additionalFeatures:
 agent: isfahan_home_demo_414
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
+images:
+  - './0.jpeg'
 ---
 
 ## اجاره آپارتمان ۱۵۵ متری سه‌خواب در کوی استادان با پارکینگ و انباری

@@ -36,6 +36,8 @@ additionalFeatures:
         نزدیکی به فروشگاه‌ها و مسیرهای اصلی
 agent: negar_fallah_demo
 indexInSearch: true
+images:
+  - './0.jpeg'
 ---
 
 ## واحد نقلی و خوش‌دسترسی در محدوده بزرگمهر

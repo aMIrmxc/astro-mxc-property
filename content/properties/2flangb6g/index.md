@@ -36,6 +36,8 @@ additionalFeatures:
 agent: isfahan_home_demo_426
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
+images:
+  - './0.jpg'
 ---
 
 ## اجاره آپارتمان ۱۴۲ متری سه‌خواب در خیابان آتشگاه با پارکینگ و انباری

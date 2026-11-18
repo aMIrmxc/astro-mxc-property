@@ -35,6 +35,8 @@ additionalFeatures:
         پنجره‌های دوجداره و نورگیری جنوبی
 agent: nima_sadeghi_demo
 indexInSearch: true
+images:
+  - './0.jpeg'
 ---
 
 ## آپارتمان خوش‌نقشه در محدوده مرداویج

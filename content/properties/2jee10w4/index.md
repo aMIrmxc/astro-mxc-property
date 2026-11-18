@@ -36,6 +36,8 @@ additionalFeatures:
 agent: isfahan_home_demo_424
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
+images:
+  - './0.jpeg'
 ---
 
 ## اجاره آپارتمان ۱۰۶ متری دوخواب در خیابان سروش با پارکینگ و انباری

@@ -36,6 +36,8 @@ additionalFeatures:
         ورودی ساختمان مرتب و روشن
 agent: sara_mousavi_demo
 indexInSearch: true
+images:
+  - './0.webp'
 ---
 
 ## اجاره واحد سه‌خوابه در خیابان شیخ صدوق

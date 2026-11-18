@@ -35,6 +35,8 @@ additionalFeatures:
 agent: isfahan_home_demo_401
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
+images:
+  - './0.jpg'
 ---
 
 ## فروش آپارتمان ۸۸ متری دوخواب در عباس‌آباد با پارکینگ و آسانسور

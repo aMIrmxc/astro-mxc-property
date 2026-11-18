@@ -37,6 +37,8 @@ additionalFeatures:
 agent: shabnam_ghasemi_demo
 indexInSearch: true
 adminNote: اطلاعات این آگهی نمونه و ساختگی است؛ پیش از انتشار با اطلاعات واقعی جایگزین شود.
+images:
+  - './0.jpeg'
 ---
 
 ## اجاره آپارتمان ۱۱۵ متری دوخواب در مشتاق

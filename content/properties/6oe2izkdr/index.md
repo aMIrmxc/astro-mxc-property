@@ -36,6 +36,8 @@ additionalFeatures:
 agent: isfahan_home_demo_408
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
+images:
+  - './0.jpeg'
 ---
 
 ## اجاره آپارتمان ۶۸ متری یک‌خواب در رباط اول

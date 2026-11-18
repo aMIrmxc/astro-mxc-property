@@ -36,6 +36,8 @@ additionalFeatures:
         پنجره دوجداره
 agent: elham_karimi_demo
 indexInSearch: true
+images:
+  - './0.jpg'
 ---
 
 ## واحد دوخوابه برای اجاره در محدوده جلفا

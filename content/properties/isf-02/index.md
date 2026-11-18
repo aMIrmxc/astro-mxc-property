@@ -39,7 +39,8 @@ additionalFeatures:
     پارکینگ مزاحم ندارد
 instagramVideoLink: ''
 indexInSearch: true
-images: []
+images:
+  - './0.jpeg'
 adminNote: مالک روی تبدیل رهن به اجاره منعطف است. کلید در دفتر املاک می‌باشد.
 coordinates: 32.6510, 51.6720
 district: 3

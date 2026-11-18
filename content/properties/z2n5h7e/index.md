@@ -35,6 +35,8 @@ additionalFeatures:
         لابی و آسانسور
 agent: arman_heydari_demo
 indexInSearch: true
+images:
+  - './0.jpeg'
 ---
 
 ## آپارتمان نوسازتر با تراس در سپاهان‌شهر

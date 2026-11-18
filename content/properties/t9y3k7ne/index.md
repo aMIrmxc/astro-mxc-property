@@ -34,6 +34,8 @@ additionalFeatures:
     حیاط مشترک
 indexInSearch: true
 adminNote: مستاجر فعلی تا پایان آبان در ملک است.
+images:
+  - './0.jpeg'
 ---
 ## آپارتمان اقتصادی در سپاهان‌شهر
 

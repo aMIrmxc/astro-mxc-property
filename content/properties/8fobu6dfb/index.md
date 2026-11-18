@@ -34,6 +34,8 @@ agent:
   bale: tehran_home_018
 indexInSearch: true
 adminNote: اطلاعات نمونه برای تست؛ پیش از انتشار با داده واقعی جایگزین شود.
+images:
+  - './0.jpeg'
 ---
 
 ## معرفی آپارتمان اجاره‌ای در سعادت‌آباد

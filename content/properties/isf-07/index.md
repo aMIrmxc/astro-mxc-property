@@ -39,7 +39,8 @@ additionalFeatures:
     همسایگان فرهنگی
 instagramVideoLink: ''
 indexInSearch: true
-images: []
+images:
+  - './0.jpg'
 adminNote: مناسب خانواده‌های کم‌جمعیت. تخلیه شده و آماده تحویل.
 coordinates: 32.7250, 51.7200
 district: 14

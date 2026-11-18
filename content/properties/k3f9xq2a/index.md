@@ -35,6 +35,8 @@ additionalFeatures:
     روف‌گاردن مشاع
 indexInSearch: true
 adminNote: بازدید با هماهنگی قبلی انجام می‌شود.
+images:
+  - './0.jpeg'
 ---
 ## آپارتمان نوساز در قلب چهارباغ بالا
 

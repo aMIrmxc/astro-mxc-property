@@ -35,6 +35,8 @@ additionalFeatures:
 agent: isfahan_home_demo_427
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
+images:
+  - './0.jpg'
 ---
 
 ## فروش آپارتمان ۹۳ متری دوخواب در آپادانا با پارکینگ و آسانسور

@@ -36,6 +36,8 @@ additionalFeatures:
 agent: isfahan_home_demo_440
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
+images:
+  - './0.jpg'
 ---
 
 ## اجاره آپارتمان ۹۱ متری دوخواب در خیابان حکیم نظامی با بالکن

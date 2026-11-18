@@ -39,7 +39,8 @@ additionalFeatures:
     رشد قیمت بالا در سال‌های اخیر
 instagramVideoLink: ''
 indexInSearch: true
-images: []
+images:
+  - './0.jpg'
 adminNote: فروشنده پول‌لازم است. تهاتر با خودرو نیز پذیرفته می‌شود.
 coordinates: 32.5810, 51.5230
 district: 12

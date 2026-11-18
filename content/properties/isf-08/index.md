@@ -35,6 +35,8 @@ additionalFeatures:
     پیاده‌روی تا باغ فاتح
 indexInSearch: true
 adminNote: ملک بسیار خاص و کمیاب در این لوکیشن.
+images:
+  - './0.jpg'
 ---
 ## رویای زندگی در حاشیه زاینده‌رود
 

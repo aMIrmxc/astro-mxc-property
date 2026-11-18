@@ -33,6 +33,8 @@ additionalFeatures:
     دسترسی به مترو
 indexInSearch: true
 adminNote: نیاز به بازسازی جزئی دارد.
+images:
+  - './0.jpeg'
 ---
 ## فرصت خرید اقتصادی در کوی امام
 

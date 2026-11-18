@@ -36,6 +36,8 @@ agent:
   bale: tehran_home_039
 indexInSearch: true
 adminNote: اطلاعات نمونه برای تست؛ پیش از انتشار با داده واقعی جایگزین شود.
+images:
+  - './0.jpg'
 ---
 
 ## معرفی آپارتمان اجاره‌ای در آریاشهر

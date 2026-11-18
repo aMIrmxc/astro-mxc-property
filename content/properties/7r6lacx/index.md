@@ -36,6 +36,8 @@ additionalFeatures:
 agent: isfahan_home_demo_432
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
+images:
+  - './0.jpeg'
 ---
 
 ## اجاره آپارتمان ۷۴ متری یک‌خواب در خیابان ابن‌سینا

@@ -36,6 +36,8 @@ additionalFeatures:
 agent: isfahan_home_demo_412
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
+images:
+  - './0.jpeg'
 ---
 
 ## اجاره آپارتمان ۱۲۴ متری سه‌خواب در پل وحید با پارکینگ و انباری

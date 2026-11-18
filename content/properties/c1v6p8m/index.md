@@ -35,6 +35,8 @@ additionalFeatures:
         دسترسی به خدمات محلی
 agent: kaveh_moradi_demo
 indexInSearch: true
+images:
+  - './0.jpeg'
 ---
 
 ## فروش آپارتمان دوخوابه در ملک‌شهر

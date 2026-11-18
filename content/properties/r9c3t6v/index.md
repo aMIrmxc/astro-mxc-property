@@ -39,7 +39,8 @@ additionalFeatures:
     فضای نشیمن قابل چیدمان
 instagramVideoLink: ''
 indexInSearch: true
-images: []
+images:
+  - './0.jpeg'
 adminNote: ''
 coordinates: 32.6846, 51.6651
 district: 8

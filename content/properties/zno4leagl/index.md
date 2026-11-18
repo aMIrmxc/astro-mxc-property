@@ -36,6 +36,8 @@ additionalFeatures:
 agent: mehdi_shakeri_demo
 indexInSearch: true
 adminNote: اطلاعات این آگهی نمونه و ساختگی است؛ پیش از انتشار با اطلاعات واقعی جایگزین شود.
+images:
+  - './0.jpeg'
 ---
 
 ## فروش آپارتمان ۱۳۲ متری سه‌خواب نزدیک هزارجریب

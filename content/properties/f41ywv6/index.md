@@ -36,6 +36,8 @@ additionalFeatures:
 agent: amirhossein_rostami_demo
 indexInSearch: true
 adminNote: اطلاعات این آگهی نمونه و ساختگی است؛ پیش از انتشار با اطلاعات واقعی جایگزین شود.
+images:
+  - './0.jpeg'
 ---
 
 ## فروش آپارتمان ۸۷ متری دوخواب در ملک‌شهر با انباری

@@ -37,6 +37,8 @@ additionalFeatures:
 agent: mohammadreza_salehi_demo
 indexInSearch: true
 adminNote: اطلاعات این آگهی نمونه و ساختگی است؛ پیش از انتشار با اطلاعات واقعی جایگزین شود.
+images:
+  - './0.jpeg'
 ---
 
 ## اجاره آپارتمان ۸۰ متری دوخواب در جلفا نزدیک خدمات شهری

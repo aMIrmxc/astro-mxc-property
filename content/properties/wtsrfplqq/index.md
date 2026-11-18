@@ -36,6 +36,8 @@ additionalFeatures:
 agent: negar_zamani_demo
 indexInSearch: true
 adminNote: اطلاعات این آگهی نمونه و ساختگی است؛ پیش از انتشار با اطلاعات واقعی جایگزین شود.
+images:
+  - './0.jpg'
 ---
 
 ## فروش آپارتمان ۱۱۸ متری سه‌خواب در شیخ صدوق شمالی

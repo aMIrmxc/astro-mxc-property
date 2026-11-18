@@ -36,6 +36,8 @@ agent:
   bale: tehran_home_064
 indexInSearch: true
 adminNote: اطلاعات نمونه برای تست؛ پیش از انتشار با داده واقعی جایگزین شود.
+images:
+  - './0.webp'
 ---
 
 ## معرفی آپارتمان اجاره‌ای در فاطمی

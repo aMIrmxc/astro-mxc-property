@@ -35,6 +35,8 @@ additionalFeatures:
     کوچه بن‌بست و دنج
 indexInSearch: true
 adminNote: فروش فوری به دلیل مهاجرت. تخفیف پای معامله.
+images:
+  - './0.jpg'
 ---
 ## تلفیق هنر و تاریخ در قلب محله جلفا
 

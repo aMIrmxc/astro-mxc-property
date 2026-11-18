@@ -35,6 +35,8 @@ additionalFeatures:
     پارکینگ اختصاصی ۲ خودرو
 indexInSearch: true
 adminNote: بازدید فقط با وقت قبلی و ارائه تمکن مالی اولیه.
+images:
+  - './0.jpg'
 ---
 ## اوج شکوه و جلال در آسمان ناژوان
 

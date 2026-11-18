@@ -36,6 +36,8 @@ additionalFeatures:
 agent: isfahan_home_demo_438
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
+images:
+  - './0.jpeg'
 ---
 
 ## اجاره آپارتمان ۹۹ متری دوخواب در خیابان لاله با پارکینگ و انباری

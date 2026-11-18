@@ -37,6 +37,8 @@ additionalFeatures:
 agent: saeed_rafiei_demo
 indexInSearch: true
 adminNote: اطلاعات این آگهی نمونه و ساختگی است؛ پیش از انتشار با اطلاعات واقعی جایگزین شود.
+images:
+  - './0.jpeg'
 ---
 
 ## اجاره آپارتمان ۷۲ متری دوخواب در لنبان

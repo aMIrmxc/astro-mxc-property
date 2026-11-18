@@ -37,6 +37,8 @@ additionalFeatures:
 agent: bahareh_ahmadi_demo
 indexInSearch: true
 adminNote: اطلاعات این آگهی نمونه و ساختگی است؛ پیش از انتشار با اطلاعات واقعی جایگزین شود.
+images:
+  - './0.jpeg'
 ---
 
 ## اجاره آپارتمان ۱۱۰ متری دوخواب در مرداویج با پارکینگ

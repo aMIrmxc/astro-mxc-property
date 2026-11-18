@@ -36,6 +36,8 @@ additionalFeatures:
 agent: arman_sharifi_demo
 indexInSearch: true
 adminNote: اطلاعات این آگهی نمونه و ساختگی است؛ پیش از انتشار با اطلاعات واقعی جایگزین شود.
+images:
+  - './0.jpeg'
 ---
 
 ## فروش آپارتمان ۹۲ متری دوخواب در جلفا با نورگیری جنوبی

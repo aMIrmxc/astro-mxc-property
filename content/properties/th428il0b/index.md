@@ -35,6 +35,8 @@ additionalFeatures:
 agent: isfahan_home_demo_421
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
+images:
+  - './0.jpg'
 ---
 
 ## فروش آپارتمان ۹۶ متری دوخواب در شهرک قدس با پارکینگ و آسانسور

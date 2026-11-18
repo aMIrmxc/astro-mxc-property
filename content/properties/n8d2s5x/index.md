@@ -36,6 +36,8 @@ additionalFeatures:
         خیابان آرام و دسترسی به فضای سبز
 agent: raha_akbari_demo
 indexInSearch: true
+images:
+  - './0.jpeg'
 ---
 
 ## اجاره واحد دوخوابه در محدوده ناژوان

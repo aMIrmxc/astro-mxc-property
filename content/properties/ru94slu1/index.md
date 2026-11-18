@@ -36,6 +36,8 @@ additionalFeatures:
 agent: hamed_ebrahimi_demo
 indexInSearch: true
 adminNote: اطلاعات این آگهی نمونه و ساختگی است؛ پیش از انتشار با اطلاعات واقعی جایگزین شود.
+images:
+  - './0.jpeg'
 ---
 
 ## فروش آپارتمان ۷۶ متری دوخواب در نظر غربی

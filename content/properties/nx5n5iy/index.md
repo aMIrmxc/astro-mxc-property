@@ -35,6 +35,8 @@ additionalFeatures:
 agent: isfahan_home_demo_403
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
+images:
+  - './0.jpg'
 ---
 
 ## فروش آپارتمان ۷۶ متری یک‌خواب در چهارباغ خواجو با بالکن

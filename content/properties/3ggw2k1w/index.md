@@ -35,6 +35,8 @@ additionalFeatures:
 agent: isfahan_home_demo_435
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
+images:
+  - './0.jpg'
 ---
 
 ## فروش آپارتمان ۸۹ متری دوخواب در مرداویج جنوبی با پارکینگ و آسانسور

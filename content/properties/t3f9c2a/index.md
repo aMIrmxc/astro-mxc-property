@@ -35,6 +35,8 @@ additionalFeatures:
         کابینت‌های ام‌دی‌اف و کمد دیواری
 agent: parham_karimi_demo
 indexInSearch: true
+images:
+  - './0.jpeg'
 ---
 
 ## فروش واحد دوخوابه در محدوده مشتاق

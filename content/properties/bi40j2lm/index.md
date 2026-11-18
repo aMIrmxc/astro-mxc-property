@@ -35,6 +35,8 @@ additionalFeatures:
 agent: isfahan_home_demo_433
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
+images:
+  - './0.jpeg'
 ---
 
 ## فروش آپارتمان ۱۰۹ متری دوخواب در قصر منشی با پارکینگ و آسانسور

@@ -58,7 +58,8 @@ adminNote: آگهی و تمام مقادیر آن ساختگی و صرفاً ب�
   داده‌ها با اطلاعات واقعی جایگزین شوند.
 instagramVideoLink: https://example.com/demo-property-video/052xaarn7
 images:
-- ./placeholder.png
+  - './0.jpg'
+
 ---
 
 ## معرفی آپارتمان و شرایط سکونت

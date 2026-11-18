@@ -34,6 +34,8 @@ additionalFeatures:
     لابی و آسانسور
 indexInSearch: true
 adminNote: بازدید فقط در ساعات بعدازظهر.
+images:
+  - './0.jpeg'
 ---
 ## دوبلکس نورگیر در شهرک امیرکبیر
 

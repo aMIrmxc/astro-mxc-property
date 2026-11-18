@@ -39,7 +39,8 @@ additionalFeatures:
     طبقه اول با دسترسی پله‌ای کوتاه
 instagramVideoLink: ''
 indexInSearch: true
-images: []
+images:
+  - './0.jpeg'
 adminNote: اطلاعات این آگهی نمونه و ساختگی است؛ پیش از انتشار با اطلاعات واقعی جایگزین شود.
 coordinates: 32.7067, 51.6770
 district: 7

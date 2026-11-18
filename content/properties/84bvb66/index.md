@@ -37,6 +37,8 @@ additionalFeatures:
 agent: mojtaba_yousefi_demo
 indexInSearch: true
 adminNote: اطلاعات این آگهی نمونه و ساختگی است؛ پیش از انتشار با اطلاعات واقعی جایگزین شود.
+images:
+  - './0.jpeg'
 ---
 
 ## اجاره آپارتمان ۱۰۰ متری دوخواب در ملک‌شهر

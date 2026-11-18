@@ -36,6 +36,8 @@ additionalFeatures:
         پنجره دوجداره و کابینت‌های جادار
 agent: aida_zamani_demo
 indexInSearch: true
+images:
+  - './0.jpg'
 ---
 
 ## واحد سه‌خوابه در محدوده چهارباغ بالا

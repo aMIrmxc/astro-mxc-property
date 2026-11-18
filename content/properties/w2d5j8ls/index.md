@@ -36,6 +36,8 @@ additionalFeatures:
     نگهبانی ۲۴ ساعته
 indexInSearch: true
 adminNote: ودیعه قابل تبدیل تا سقف ۳۰ درصد.
+images:
+  - './0.jpeg'
 ---
 ## واحد لوکس با امکانات رفاهی کامل
 

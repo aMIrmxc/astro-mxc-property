@@ -29,6 +29,6 @@ additionalFeatures: null
 instagramVideoLink: ""
 indexInSearch: true
 images:
-  - test.jpeg
+  - './0.jpeg'
 adminNote: ""
 ---

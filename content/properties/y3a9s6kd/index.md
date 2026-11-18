@@ -34,6 +34,8 @@ additionalFeatures:
     نزدیک به مدرسه و پارک
 indexInSearch: true
 adminNote: تخلیه از اول آذر.
+images:
+  - './0.jpeg'
 ---
 ## واحد اقتصادی در ملک‌شهر
 

@@ -35,6 +35,8 @@ additionalFeatures:
 agent: isfahan_home_demo_439
 indexInSearch: true
 adminNote: اطلاعات این آگهی، مشاور و شماره تماس‌ها ساختگی و صرفاً برای داده‌های آزمایشی هستند.
+images:
+  - './0.jpeg'
 ---
 
 ## فروش آپارتمان ۱۳۴ متری سه‌خواب در کوی مهدیه با پارکینگ و آسانسور

@@ -2,20 +2,20 @@ import fs from "node:fs";
 import path from "node:path";
 
 const rootDir = process.cwd();
-const settingsPath = path.join(rootDir, "data", "settings.json");
+const configPath = path.join(rootDir, "client.config.json");
 const distDir = path.join(rootDir, "dist");
 const cnamePath = path.join(distDir, "CNAME");
 const adminConfigPath = path.join(distDir, "admin", "config.yml");
 
-if (!fs.existsSync(settingsPath)) {
-	console.warn("⚠️ فایل data/settings.json یافت نشد.");
+if (!fs.existsSync(configPath)) {
+	console.warn("⚠️ فایل client.config.json در ریشه پروژه یافت نشد.");
 	process.exit(0);
 }
 
-const settings = JSON.parse(fs.readFileSync(settingsPath, "utf-8"));
+const config = JSON.parse(fs.readFileSync(configPath, "utf-8"));
 
 // ۱. ساخت فایل dist/CNAME از روی domain
-const domain = String(settings.domain ?? "")
+const domain = String(config.domain ?? "")
 	.trim()
 	.replace(/^https?:\/\//, "")
 	.replace(/\/+$/, "");
@@ -25,23 +25,23 @@ if (domain) {
 	fs.writeFileSync(cnamePath, `${domain}\n`, "utf-8");
 	console.log(`✅ dist/CNAME generated: ${domain}`);
 } else {
-	console.warn("⚠️ فیلد domain در data/settings.json خالی است؛ dist/CNAME ساخته نشد.");
+	console.warn("⚠️ فیلد domain در client.config.json خالی است؛ dist/CNAME ساخته نشد.");
 }
 
 // ۲. جایگزینی repo در dist/admin/config.yml
-const repo = String(settings.repo ?? "").trim();
+const repo = String(config.repo ?? "").trim();
 
 if (!repo) {
-	console.warn("⚠️ فیلد repo در data/settings.json خالی است؛ dist/admin/config.yml تغییر نکرد.");
+	console.warn("⚠️ فیلد repo در client.config.json خالی است؛ dist/admin/config.yml تغییر نکرد.");
 } else if (!repo.includes("/")) {
 	console.warn(`⚠️ فرمت repo نامعتبر است ("${repo}"). فرمت صحیح: owner/repo`);
 } else if (fs.existsSync(adminConfigPath)) {
 	const rawConfig = fs.readFileSync(adminConfigPath, "utf-8");
 	const backendRepoRegex =
-		/(^backend:\r?\n(?:[ \t]+.*\r?\n)*?[ \t]+repo:[ \t]*)([^\r\n#]*)/m;
+		/(^backend:\r?\n(?:[ \t]+.*\r?\n)*?[ \t]+repo:[ \t]*)([^#\r\n]*?)([ \t]*(?:#[^\r\n]*)?)$/m;
 
 	if (backendRepoRegex.test(rawConfig)) {
-		const updatedConfig = rawConfig.replace(backendRepoRegex, `$1${repo}`);
+		const updatedConfig = rawConfig.replace(backendRepoRegex, `$1${repo}$3`);
 		fs.writeFileSync(adminConfigPath, updatedConfig, "utf-8");
 		console.log(`✅ dist/admin/config.yml repo updated: ${repo}`);
 	} else {

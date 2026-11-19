@@ -2,7 +2,7 @@
 
 backend:
   name: github
-  repo: x # در زمان بیلد به‌صورت خودکار از data/settings.json جایگزین می‌شود
+  repo: x # در زمان بیلد به‌صورت خودکار از client.config.json جایگزین می‌شود
   branch: main
   squash_merges: true   # هر آگهی هنگام انتشار به یک کامیت تمیز تبدیل شود
   # پیام کامیت فارسی همراه با نام کاربر ثبت‌کننده

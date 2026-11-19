@@ -1,4 +1,4 @@
-import settings from "../../data/settings.json";
+import settings from "../../client.config.json";
 
 const rawDomain = (settings.domain ?? "")
 	.trim()

@@ -25,7 +25,7 @@ import {
     satteriUnwrapImagesPlugin,
 } from "./src/plugins/satteri";
 import { expressiveCodeOptions } from "./src/site.config";
-import { siteUrl } from "@/data/settings";
+import { noindexPaths, siteUrl } from "@/data/settings";
 
 const enableKeystatic = import.meta.env.DEV;
 // const enableKeystatic = process.env.NODE_ENV === 'development';
@@ -33,7 +33,7 @@ const enableKeystatic = import.meta.env.DEV;
 
 // https://astro.build/config
 export default defineConfig({
-    site: siteUrl,
+    site: siteUrl || undefined,
 
     image: {
         domains: ["webmention.io"],
@@ -42,7 +42,13 @@ export default defineConfig({
     integrations: [
         expressiveCode(expressiveCodeOptions),
         icon(),
-        sitemap(),
+        sitemap({
+            filter: (page) => {
+                if (!Array.isArray(noindexPaths) || noindexPaths.length === 0) return true;
+                const pathname = new URL(page).pathname;
+                return !noindexPaths.some((p: string) => pathname.startsWith(p));
+            },
+        }),
         mdx(),
         robotsTxt(),
 

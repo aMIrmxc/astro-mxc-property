@@ -8,7 +8,7 @@
 		"dev": "astro dev",
 		"start": "astro dev",
 		"build": "astro build",
-		"postbuild": "pagefind --site dist --glob \"properties/*/*.html\"",
+		"postbuild": "node scripts/apply-settings.js && pagefind --site dist --glob \"properties/*/*.html\"",
 		"preview": "astro preview",
 		"check": "astro check && biome check",
 		"lint": "biome check --write",

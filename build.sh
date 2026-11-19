@@ -1,10 +1,4 @@
 #!/usr/bin/env bash
-
-# هیچ فایل اجرایی (package.json, build.sh, src/, scripts/, client.config.json, CNAME, public/admin/) از ریپوی مشتری خوانده یا اجرا نمی‌شود.
-# وجود Symlink در پوشه‌های مشتری مسدود می‌شود.
-# پس از دریافت client.config.json از ریپوی خصوصی property-tenants، بلافاصله .tenants_temp، .core_temp/.git و متغیرهای توکن (CORE_TOKEN، TENANTS_TOKEN) قبل از اجرای pnpm install و pnpm build حذف/پاک می‌شوند.
-# اگر در ریپوی property-tenants پوشه overrides/<repo>/ قرار داده باشید (مثلاً برای پنل ادمین یا استایل اختصاصی تحت کنترل خودتان)، به‌طور خودکار در اولویت قرار می‌گیرد.
-
 set -euo pipefail
 
 echo "🚀 شروع فرایند بیلد امن ۳ لایه‌ای..."
@@ -108,7 +102,15 @@ if [ -d "public" ] && [ -n "$(ls -A public 2>/dev/null)" ]; then
     -cf - . | tar -C .core_temp/public -xf -
 fi
 
-# ۸. بازیابی کش تصاویر Astro و استور pnpm
+# ۸. اطمینان از در دسترس بودن pnpm (وقتی SKIP_DEPENDENCY_INSTALL فعال است)
+export COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+if ! command -v pnpm >/dev/null 2>&1; then
+  echo "⚙️ pnpm در محیط یافت نشد؛ در حال نصب pnpm..."
+  npm install -g pnpm@9.15.9 --no-fund --no-audit
+fi
+echo "🛠️ نسخه‌های فعال: node $(node -v) | pnpm $(pnpm -v)"
+
+# ۹. بازیابی کش تصاویر Astro و استور pnpm
 PNPM_STORE_DIR="${ROOT_DIR}/.pnpm-store"
 mkdir -p "$PNPM_STORE_DIR"
 

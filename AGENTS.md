@@ -12,7 +12,9 @@
 - `data` (`agents.json`، `info.json`، `images/`، `pages/`)
 - `client.config.json` (تنظیمات اختصاصی مشتری در ریشه: `repo`، `domain`، `noindexPaths`، `maxProperties`)
 
-بیلد نهایی با ادغام این دو ریپازیتوری برای هر سایت جداگانه انجام می‌شود. تمام منطق بیلد و پنل ادمین به‌صورت متمرکز در ریپازیتوری اصلی (`astro-mxc-property`) نگهداری می‌شود و در عین حال هر فایل معادلی که در ریپازیتوری دیتای مشتری قرار داشت به‌طور خودکار در اولویت قرار می‌گیرد.
+ ریپازیتوری سورس اصلی خصوصی  است و برای هر مشتری که سایت مشاور املاک بخواهد یک ریپازیتوری جدید ایجاد می‌کنم و دیتاهای مربوط به او در آن ریپازیتوری نگهداری خواهد شد
+
+بیلد نهایی با ادغام این دو ریپازیتوری برای هر سایت جداگانه انجام می‌شود. تمام منطق بیلد و پنل ادمین به‌صورت متمرکز در ریپازیتوری اصلی (`astro-mxc-property`) نگهداری می‌شود و در عین حال هر فایل معادلی که در ریپازیتوری دیتای مشتری قرار داشت به‌طور خودکار در اولویت قرار می‌گیرد و جایگزین میشود.
 
 در مرحله `postbuild` ابتدا اسکریپت `scripts/apply-clientConfig.js` اجرا می‌شود تا بر اساس `client.config.json`:
 1. فایل `dist/CNAME` از روی `domain` ساخته شود.
@@ -140,88 +142,6 @@ pages
 about.mdx
 faq.json
 info
-img
-1771755460-Tehran-Mobleh---Pasdaran-Building-2-Unit-102---4.jpg
-2f0fa26afe7f229b0f6075d7cf093f24d828c4b2.jpg
-335495336.jpg
-508784387.jpg
-508784466.jpg
-532013220.jpg
-556275773.jpg
-738e1f18290074ad0dea13ff5085361e08ac584b.jpg
-859336453.jpg
-ac4a732f4d904455519abbaef4952ddd9cccca94.jpg
-BR18740_000020254_IMG_00.jpg
-delete_small_images.sh
-f6069c5888aaf2ff9fe0893a4ec98f61a3189592.jpg
-Falconers-Two-Bedroom-Suite-Type-1-Living-Room.jpg.webp
-fraser-place-queens-gate.jpg
-FS_QUEENSGATE-533.jpg
-image-1-480x320.jpg
-image-2-480x320 (1).jpg
-image-2-480x320.jpg
-image-3-480x320.jpg
-image-4-480x320.jpg
-images (10).jpeg
-images (11).jpeg
-images (12).jpeg
-images (13).jpeg
-images (14).jpeg
-images (15).jpeg
-images (16).jpeg
-images (17).jpeg
-images (18).jpeg
-images (19).jpeg
-images (1).jpeg
-images - 2026-11-18T223915.013.jpeg
-images - 2026-11-18T223918.145.jpeg
-images (20).jpeg
-images (21).jpeg
-images (22).jpeg
-images (23).jpeg
-images (24).jpeg
-images (25).jpeg
-images (26).jpeg
-images (27).jpeg
-images (28).jpeg
-images (2).jpeg
-images (31).jpeg
-images (32).jpeg
-images (34).jpeg
-images (35).jpeg
-images (36).jpeg
-images (38).jpeg
-images (39).jpeg
-images (3).jpeg
-images (40).jpeg
-images (43).jpeg
-images (45).jpeg
-images (46).jpeg
-images (47).jpeg
-images (4).jpeg
-images (51).jpeg
-images (53).jpeg
-images (56).jpeg
-images (5).jpeg
-images (62).jpeg
-images (66).jpeg
-images (67).jpeg
-images (6).jpeg
-images (72).jpeg
-images (75).jpeg
-images (76).jpeg
-images (7).jpeg
-images (80).jpeg
-images (82).jpeg
-images (84).jpeg
-images (87).jpeg
-images (89).jpeg
-images (8).jpeg
-images (91).jpeg
-images (98).jpeg
-images (9).jpeg
-images.jpeg
-STH260272_10.jpg_PropertyGallery.jpg
 keystatic.config.ts
 migrate-agents.mjs
 package.json

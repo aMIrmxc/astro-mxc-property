@@ -1,14 +1,25 @@
-import settings from "../../client.config.json";
+import clientConfig from "../../client.config.json";
 
-const rawDomain = (settings.domain ?? "")
+const cfg = clientConfig as {
+	repo?: string;
+	domain?: string;
+	noindexPaths?: string[];
+	maxProperties?: number;
+	mAP?: number;
+};
+
+const rawDomain = String(cfg.domain ?? "")
 	.trim()
 	.replace(/^https?:\/\//, "")
 	.replace(/\/+$/, "");
 
+const resolvedMaxProperties = cfg.maxProperties ?? cfg.mAP;
+
 export const domain = rawDomain;
 export const siteUrl = rawDomain ? `https://${rawDomain}` : "";
-export const repo = (settings.repo ?? "").trim();
-export const noindexPaths = settings.noindexPaths ?? [];
-export const maxAllowedProperties = settings.mAP;
+export const repo = String(cfg.repo ?? "").trim();
+export const noindexPaths = Array.isArray(cfg.noindexPaths) ? cfg.noindexPaths : [];
+export const maxProperties = resolvedMaxProperties;
+export const maxAllowedProperties = resolvedMaxProperties;
 
-export default settings;
+export default clientConfig;

@@ -1,137 +1,130 @@
-    # مستندات و دستورالعمل توسعه پروژه Astro MXC Property
+# مستندات و دستورالعمل توسعه پروژه Astro MXC Property
 
 ## هدف و معماری پروژه
 
-این پروژه بر پایه معماری **Static** و **Jamstack** یک وب‌سایت آگهی املاک برای مشاوران املاک است که مشاوران املاک سفارش طراحی سایت خود را میدهند و برایشان از روی این پروزه سایت شان ساخته میشود و انها میتوانند از طریق پنل sveltia cms فایل های املاکشان را در سایتشان بارگذاری کنند و در معرض دید مشتریان املاک بگذارند.
+این پروژه بر پایه معماری **Static** و **Jamstack** یک وب‌سایت آگهی املاک برای مشاوران املاک است که مشاوران املاک سفارش طراحی سایت خود را می‌دهند و برایشان از روی این پروژه سایتشان ساخته می‌شود و آن‌ها می‌توانند از طریق پنل Sveltia CMS فایل‌های املاکشان را در سایتشان بارگذاری کنند و در معرض دید مشتریان املاک بگذارند.
 
-هر ۱۲ ساعت توسط گیت هاب اکشن یا کلادفلر بیلد می‌شود
-و خروجی نهایی روی کلادفلر static assets قرار داده می‌شود
+هر ۱۲ ساعت توسط گیت‌هاب اکشن یا کلادفلر بیلد می‌شود و خروجی نهایی روی کلادفلر static assets قرار داده می‌شود.
 
-برای اینکه سورس کد اصلی لو نرود از معماری ۲ ریپازیتوری استفاده می‌شود به طوری که ریپازیتوری اصلی که محل سورس کد پایه است جداگانه و پوشه های
-public (فقط فایل های غیرتکراری مثل cname و لوگو)
-content
-data
-client.config.json
-روی ریپازیتوری  حاوی دیتای اختصاصی برای هر مشاور املاک قرار میگیرد 
-و بیلد نهایی با ادغام این دو ریپازیتوری برای هر سایت جداگانه انجام میشود.
+برای اینکه سورس کد اصلی لو نرود از معماری ۲ ریپازیتوری استفاده می‌شود؛ به‌طوری که ریپازیتوری اصلی که محل سورس کد پایه است جداگانه و پوشه‌ها و فایل‌های زیر روی ریپازیتوری حاوی دیتای اختصاصی برای هر مشاور املاک قرار می‌گیرند:
+- `public` (فقط فایل‌های غیرتکراری مثل لوگو)
+- `content` (فایل‌ها و تصاویر آگهی‌های املاک)
+- `data` (`agents.json`، `info.json`، `images/`، `pages/`)
+- `client.config.json` (تنظیمات اختصاصی مشتری در ریشه: `repo`، `domain`، `noindexPaths`، `maxProperties`)
 
- تمام منطق بیلد و پنل ادمین به‌صورت متمرکز در ریپازیتوری اصلی (astro-mxc-property) نگهداری می شود و در عین حال هر فایل معادلی که در ریپازیتوری دیتای مشتری قرار داشت به‌طور خودکار در اولویت قرار میگیرد
+بیلد نهایی با ادغام این دو ریپازیتوری برای هر سایت جداگانه انجام می‌شود. تمام منطق بیلد و پنل ادمین به‌صورت متمرکز در ریپازیتوری اصلی (`astro-mxc-property`) نگهداری می‌شود و در عین حال هر فایل معادلی که در ریپازیتوری دیتای مشتری قرار داشت به‌طور خودکار در اولویت قرار می‌گیرد.
 
-##   ساختار پروژه اصلی سورس کد
+در مرحله `postbuild` ابتدا اسکریپت `scripts/apply-clientConfig.js` اجرا می‌شود تا بر اساس `client.config.json`:
+1. فایل `dist/CNAME` از روی `domain` ساخته شود.
+2. مقدار `backend.repo` در `dist/admin/config.yml` از روی `repo` جایگزین شود.
+سپس `pagefind` فقط صفحات آگهی‌ها (`properties/*/*.html`) را ایندکس می‌کند.
+
+---
+# Project Structure
 
 ```text
 .
 AGENTS.md
 astro.config.ts
 biome.json
+client.config.json
 content
 properties
-0j3q2xm0o
+052xaarn7
+0.jpg
 index.md
-0m6onwk
+placeholder.png
+08q5ht5
+0.jpeg
+index.md
+09bomzrz0
+0.jpeg
+index.md
+placeholder.png
+0fmkio51k
+0.jpg
+index.md
+placeholder.png
+0h54okdnd
+0.jpg
+index.md
+placeholder.png
+0n2oh4gap
+0.jpeg
+index.md
+placeholder.png
+0osbetqb6
+0.jpeg
+index.md
+placeholder.png
+0qz3podrj
+0.jpeg
+index.md
+placeholder.png
+0ti5ypxr1
+0.jpeg
+index.md
+placeholder.png
+0v2h4f5bt
+0.jpeg
+index.md
+placeholder.png
+10h6srj5
+0.jpg
+index.md
+10ueis3
+0.webp
 index.md
 11b51pt
+0.jpeg
 index.md
-2fiuvec4x
+13s6jfzo
+0.jpg
 index.md
-2flangb6g
+14fxaxx4
+0.jpg
 index.md
-2jee10w4
+1ckcig6jn
+0.jpg
 index.md
-3ggw2k1w
+placeholder.png
+1hfpqgjnb
+0.jpg
 index.md
-47ml6em2
+placeholder.png
+1hn8utg
+0.jpg
 index.md
-47s0g8f87
+1hz1iq7
+0.jpg
 index.md
-51lxty211
+1jlcl4u0s
+0.jpeg
 index.md
-5cnf2s9u
+1m0xbtv
+0.jpeg
 index.md
-6oe2izkdr
+1ngtwq36n
+0.jpeg
 index.md
-7r6lacx
+1olc21f
+0.jpeg
 index.md
-84bvb66
+1orjlfyj
+0.jpeg
 index.md
-8nmf2lj
+1otybka
+0.jpeg
 index.md
-9py06h5cw
+1q7m5to67
+0.jpeg
+0.jpeg
 index.md
-9qcqvp2zs
-index.md
-a7k2m9q
-index.md
-aaaa
-index.md
-Screenshot_20261018_204025.png
-test.jpeg
-adj1pzbj
-index.md
-b8q4l1y
-index.md
-bi40j2lm
-index.md
-bjkpqko0q
-index.md
-c1v6p8m
-index.md
-c5v0n7ys
-index.md
-cctnilcj
-index.md
-cn9v3l17c
-index.md
-da6dhwl2w
-index.md
-dass
-index.md
-test.jpeg
-dgb1xlr
-index.md
-dum6r0te
-index.md
-f1r6u3ao
-index.md
-f41ywv6
-index.md
-hdj3ovanv
-index.md
-hmzow0z
-index.md
-isf-01
-index.md
-isf-02
-index.md
-isf-03
-index.md
-isf-04
-index.md
-isf-05
-index.md
-isf-06
-index.md
-isf-07
-index.md
-isf-08
-index.md
-isf-09
-index.md
-isf-10
-index.md
-k3f9xq2a
-index.md
-k6w1d8s
-index.md
-kj1irfsug
-index.md
-krwiiv0
-index.md
-kt0ko4te0
-index.md
-m4p8x2b
-index.md
-mdj9njo4
+zztniklq
+0.jpg
+1.jpg
+2.jpg
+3.jpg
 index.md
 data
 agents.json
@@ -146,7 +139,89 @@ info.json
 pages
 about.mdx
 faq.json
-settings.json
+info
+img
+1771755460-Tehran-Mobleh---Pasdaran-Building-2-Unit-102---4.jpg
+2f0fa26afe7f229b0f6075d7cf093f24d828c4b2.jpg
+335495336.jpg
+508784387.jpg
+508784466.jpg
+532013220.jpg
+556275773.jpg
+738e1f18290074ad0dea13ff5085361e08ac584b.jpg
+859336453.jpg
+ac4a732f4d904455519abbaef4952ddd9cccca94.jpg
+BR18740_000020254_IMG_00.jpg
+delete_small_images.sh
+f6069c5888aaf2ff9fe0893a4ec98f61a3189592.jpg
+Falconers-Two-Bedroom-Suite-Type-1-Living-Room.jpg.webp
+fraser-place-queens-gate.jpg
+FS_QUEENSGATE-533.jpg
+image-1-480x320.jpg
+image-2-480x320 (1).jpg
+image-2-480x320.jpg
+image-3-480x320.jpg
+image-4-480x320.jpg
+images (10).jpeg
+images (11).jpeg
+images (12).jpeg
+images (13).jpeg
+images (14).jpeg
+images (15).jpeg
+images (16).jpeg
+images (17).jpeg
+images (18).jpeg
+images (19).jpeg
+images (1).jpeg
+images - 2026-11-18T223915.013.jpeg
+images - 2026-11-18T223918.145.jpeg
+images (20).jpeg
+images (21).jpeg
+images (22).jpeg
+images (23).jpeg
+images (24).jpeg
+images (25).jpeg
+images (26).jpeg
+images (27).jpeg
+images (28).jpeg
+images (2).jpeg
+images (31).jpeg
+images (32).jpeg
+images (34).jpeg
+images (35).jpeg
+images (36).jpeg
+images (38).jpeg
+images (39).jpeg
+images (3).jpeg
+images (40).jpeg
+images (43).jpeg
+images (45).jpeg
+images (46).jpeg
+images (47).jpeg
+images (4).jpeg
+images (51).jpeg
+images (53).jpeg
+images (56).jpeg
+images (5).jpeg
+images (62).jpeg
+images (66).jpeg
+images (67).jpeg
+images (6).jpeg
+images (72).jpeg
+images (75).jpeg
+images (76).jpeg
+images (7).jpeg
+images (80).jpeg
+images (82).jpeg
+images (84).jpeg
+images (87).jpeg
+images (89).jpeg
+images (8).jpeg
+images (91).jpeg
+images (98).jpeg
+images (9).jpeg
+images.jpeg
+STH260272_10.jpg_PropertyGallery.jpg
 keystatic.config.ts
 migrate-agents.mjs
 package.json
@@ -157,6 +232,7 @@ public
 admin
 config.yml
 index.html
+cities.json
 CNAME
 fonts
 vazirmatn
@@ -165,14 +241,24 @@ Vazirmatn-Bold.woff2
 Vazirmatn-Light.woff2
 Vazirmatn-Medium.woff2
 Vazirmatn-Regular.woff2
-home.png
-lib
+kc.png
 og-image.jpg
 scripts
+apply-clientConfig.js
+assign-random-images.mjs
 create-properties.js
 find-created-date-from-slug-id.ts
+fix-amenities.mjs
+move-property-images.mjs
 src
 assets
+image
+amirmxc.png
+cover.png
+properties
+0j3q2xm0o
+images
+test.jpeg
 components
 AlpinePropertyCard.astro
 BaseHead.astro
@@ -185,7 +271,13 @@ Footer.astro
 Header.astro
 Paginator.astro
 PropertiesSection.astro
+property
+PropertyFeatures.astro
+PropertyGallery.astro
+PropertyMap.astro
+PropertySidebar.astro
 PropertyCard.astro
+PropertyPagefind.astro
 SearchButton.astro
 SearchLogic.astro
 SkipLink.astro
@@ -204,7 +296,6 @@ SplitForm.astro
 TestForm.astro
 content.config.ts
 data
-cities.json
 property.ts
 settings.ts
 env.d.ts
@@ -257,8 +348,12 @@ alert.ts
 cn.ts
 countUp.ts
 date.ts
+district.ts
 domElement.ts
+neighborhood.ts
 numbers.ts
+pagefind.ts
+propertySort.ts
 property.ts
 remark.ts
 siteAssets.ts
@@ -266,14 +361,14 @@ webmentions.ts
 tailwind.config.ts
 tsconfig.json
 
+1523 directories, 3519 files
 ```
 
-
-## تنظیمات پکیج و وابستگی‌ها (`package.json`)
+# Package.json
 
 ```json
 {
-	"name": "astro-mxc",
+	"name": "astro-mxc-property",
 	"type": "module",
 	"version": "1.0.0",
 	"private": true,
@@ -282,7 +377,7 @@ tsconfig.json
 		"dev": "astro dev",
 		"start": "astro dev",
 		"build": "astro build",
-		"postbuild": "pagefind --site dist",
+		"postbuild": "node scripts/apply-clientConfig.js && pagefind --site dist --glob \"properties/*/*.html\"",
 		"preview": "astro preview",
 		"check": "astro check && biome check",
 		"lint": "biome check --write",
@@ -357,10 +452,40 @@ tsconfig.json
 }
 ```
 
+---
 
+## تنظیمات اختصاصی مشتری (`client.config.json` و `src/data/settings.ts`)
 
+### `client.config.json` (در ریشه پروژه)
+```json
+{
+	"repo": "kcproperty/client-1",
+	"domain": "amlakparsi.ir",
+	"noindexPaths": [],
+	"maxProperties": 100000
+}
+```
 
+### `src/data/settings.ts`
+```ts
+import clientConfig from "../../client.config.json";
 
+const rawDomain = String(clientConfig.domain ?? "")
+	.trim()
+	.replace(/^https?:\/\//, "")
+	.replace(/\/+$/, "");
+
+export const domain = rawDomain;
+export const siteUrl = rawDomain ? `https://${rawDomain}` : "";
+export const repo = String(clientConfig.repo ?? "").trim();
+export const noindexPaths = clientConfig.noindexPaths ?? [];
+export const maxProperties = clientConfig.maxProperties;
+export const maxAllowedProperties = clientConfig.maxProperties;
+
+export default clientConfig;
+```
+
+---
 
 ## تعریف کالکشن املاک در `src/content.config.ts`
 
@@ -446,7 +571,6 @@ const properties = defineCollection({
           }),
       }),
 
-
       propertyType: z.enum(["apartment", "villa", "commercial"]),
       publishDate: z.coerce.date().default(() => new Date()),
       status: z.enum(["موجود","فروخته شد","اجاره‌ شد"]).default("موجود"),
@@ -464,7 +588,6 @@ const properties = defineCollection({
 
       district: safeNumber,
       neighborhood: z.string().optional(),
-
 
       latitude: safeNumber,
       longitude: safeNumber,
@@ -581,36 +704,29 @@ const properties = defineCollection({
 export const collections = { properties };
 ```
 
+---
+
 ## اصول و نکات مهم توسعه
 
-- در آخر پیام ات, متن commit رو هم به صورت انگلیسی بنویس.
-
+- در آخر پیام ات، متن commit رو هم به صورت انگلیسی بنویس.
 - در طراحی و پیاده‌سازی رابط کاربری (UI)، اگر داده‌ای برای بخشی وجود نداشت، کامپوننت مربوط به آن داده نباید اصلاً نمایش داده شود.
-  - اگر احتمال می‌دهی کدی که می‌نویسی در بخش‌های دیگر پروژه نیز استفاده خواهد شد، آن را در قالب یک فایل جداگانه قرار بده.
-
-
-
+- اگر احتمال می‌دهی کدی که می‌نویسی در بخش‌های دیگر پروژه نیز استفاده خواهد شد، آن را در قالب یک فایل جداگانه قرار بده.
 - کامنت‌هایی که با `!` شروع می‌شوند، تحت هیچ شرایطی نباید حذف شوند.
-
-
-
-- کامپوننت‌ها باید همیشه در ساختار زیر قرار بگیرند:
+- صفحات باید در ساختار زیر قرار بگیرند:
 ```astro
- <PageLayout meta={meta}>
+<PageLayout meta={meta}>
 	<div class="flex w-full flex-col items-center justify-center text-center">
-		<section class="group relative h-[500px] w-full overflow-hidden shadow-2xl md:h-[650px]"> 
+		<section class="group relative h-[500px] w-full overflow-hidden shadow-2xl md:h-[650px]">
 ```
-قرار خواهند گرفت.
+- در صورت نیاز از utils های آماده پروژه (`src/utils/property.ts`، `src/utils/numbers.ts`، `src/utils/alert.ts`، `src/utils/pagefind.ts`، `src/utils/propertySort.ts`، `src/utils/district.ts`، `src/utils/neighborhood.ts`) import و استفاده کن.
+- در تولید کد UI از کامپوننت‌های آماده موجود در خود پروژه (مثل `src/components/ui/Button.astro` و کامپوننت‌های `src/components/property/*`) استفاده کن. اگر فایلی را نداشتی بگو تا برایت ارسال شود.
+- اگر پاسخی می‌دهی کل فایل را بازنویسی کن و بفرست.
 
-
-
-
- - در صورت نیاز از این utils ها در کد ات import و استفاده کن:
+---
 
 ## توابع کمکی املاک (`src/utils/property.ts`)
 
-/home/amirmxc/Code/projects/static websites/astro-mxc-property/src/utils/property.ts :
-```
+```ts
 import type { CollectionEntry } from "astro:content";
 import { toPersianDigits, formatPersianNumber, formatPersianPrice } from "./numbers";
 
@@ -995,11 +1111,7 @@ ${priceDetail}
 }
 ```
 
-
-
-
-
-
+---
 
 ## توابع تبدیل و فرمت‌بندی اعداد (`src/utils/numbers.ts`)
 
@@ -1057,19 +1169,19 @@ export function formatPersianPrice(
 }
 ```
 
+---
+
 ## توابع مدیریت هشدارها (`src/utils/alert.ts`)
 
 ```ts
 import Swal from 'sweetalert2';
-// در صورت نیاز به استایل‌های پیش‌فرض خود کتابخانه (هرچند ما در CSS آن را کاستوم کردیم)
-// import 'sweetalert2/dist/sweetalert2.min.css';
 
 // 1. تنظیمات پاپ‌آپ پیش‌فرض (Modal)
 export const Modal = Swal.mixin({
 	customClass: {
 		popup: 'swal2-custom-popup',
 	},
-	reverseButtons: true, // در فارسی دکمه تایید معمولا سمت چپ/راست متفاوت است
+	reverseButtons: true,
 	showClass: {
 		popup: 'animate__animated animate__fadeInDown animate__faster'
 	},
@@ -1094,10 +1206,12 @@ export const Toast = Swal.mixin({
 // 3. صدور خود Swal برای مواقعی که نیاز به کاستومایز کامل دارید
 export default Swal;
 ```
-## data/property.ts
 
-/home/amirmxc/Code/projects/static websites/astro-mxc-property/src/data/property.ts :
-```
+---
+
+## `src/data/property.ts`
+
+```ts
 // src/data/property.ts
 import { type CollectionEntry, getCollection } from "astro:content";
 
@@ -1138,9 +1252,11 @@ export function getUniquePropertyPaths(properties: CollectionEntry<"properties">
 }
 ```
 
-- در تولید کد ui از کامپوننت های آماده موجود در خود پروژه استفاده کن.اگر ان را نداشتی بهم بگو تا برایت بفرستم.
-src/components/ui/Button.astro :
-```
+---
+
+## کامپوننت آماده دکمه (`src/components/ui/Button.astro`)
+
+```astro
 ---
 import { Icon } from "astro-icon/components";
 import { cn } from "../../utils/cn";
@@ -1193,7 +1309,3 @@ const inlineStyle = variant === "secondary" ? "background-color: var(--color-glo
   )
 }
 ```
-
-- اگر پاسخی میدهی کل فایل را بازنویسی کن و برایم بفرست 
-
-

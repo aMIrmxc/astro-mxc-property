@@ -1,7 +1,5 @@
-#!/usr/bin/env bash
-
 # برای تست محلی از داخل پوشه مشتری (مثلاً bash ../astro-mxc-property/build-local.sh):
-
+#!/usr/bin/env bash
 set -euo pipefail
 
 CORE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -35,22 +33,16 @@ tar -C "$CORE_DIR" \
   -cf - . | tar -C .core_temp -xf -
 
 rm -f .core_temp/public/CNAME
-
-if [ -d "$CLIENT_CONFIGS_DIR" ] && [ -n "$CLIENT_REPO" ]; then
-  node .core_temp/scripts/resolve-client-config.mjs \
-    --configs-dir "$CLIENT_CONFIGS_DIR" \
-    --repo "$CLIENT_REPO" \
-    --out .core_temp/client.config.json
-
-  if [ -d "${CLIENT_CONFIGS_DIR}/overrides/${CLIENT_REPO}" ]; then
-    cp -a "${CLIENT_CONFIGS_DIR}/overrides/${CLIENT_REPO}/." .core_temp/
-  fi
-else
-  echo "⚠️ هشدار: پوشه محلی رجیستری ($CLIENT_CONFIGS_DIR) یافت نشد؛ از client.config.json پیش‌فرض هسته استفاده می‌شود."
-fi
-
 rm -rf .core_temp/content .core_temp/data
-mkdir -p .core_temp/content .core_temp/data .core_temp/public
+
+for check_dir in content data; do
+  if [ -d "$check_dir" ] && find "$check_dir" -type l 2>/dev/null | grep -q .; then
+    echo "❌ خطای امنیتی: استفاده از symlink در پوشه ${check_dir} مجاز نیست!"
+    exit 1
+  fi
+done
+
+mkdir -p .core_temp/content .core_temp/data
 
 if [ -d "content" ] && [ -n "$(ls -A content 2>/dev/null)" ]; then
   cp -a content/. .core_temp/content/
@@ -60,12 +52,18 @@ if [ -d "data" ] && [ -n "$(ls -A data 2>/dev/null)" ]; then
   cp -a data/. .core_temp/data/
 fi
 
-if [ -d "public" ] && [ -n "$(ls -A public 2>/dev/null)" ]; then
-  tar -C public \
-    --exclude='admin' \
-    --exclude='admin/*' \
-    --exclude='CNAME' \
-    -cf - . | tar -C .core_temp/public -xf -
+if [ -d "$CLIENT_CONFIGS_DIR" ] && [ -n "$CLIENT_REPO" ]; then
+  node .core_temp/scripts/resolve-client-config.mjs \
+    --configs-dir "$CLIENT_CONFIGS_DIR" \
+    --repo "$CLIENT_REPO" \
+    --out .core_temp/client.config.json
+
+  if [ -d "${CLIENT_CONFIGS_DIR}/overrides/${CLIENT_REPO}" ]; then
+    echo "🧩 اعمال overrideهای امن از ${CLIENT_CONFIGS_DIR}/overrides/${CLIENT_REPO}..."
+    cp -a "${CLIENT_CONFIGS_DIR}/overrides/${CLIENT_REPO}/." .core_temp/
+  fi
+else
+  echo "⚠️ هشدار: پوشه محلی رجیستری ($CLIENT_CONFIGS_DIR) یافت نشد؛ از client.config.json پیش‌فرض هسته استفاده می‌شود."
 fi
 
 PNPM_STORE_DIR="${ROOT_DIR}/.pnpm-store"

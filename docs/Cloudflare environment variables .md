@@ -49,14 +49,7 @@
 
 ---
 
-### Commit Message
 
-```text
-docs(deploy): document Cloudflare environment variables and build command for 3-tier setup
-```
-
-
----
 
 
 
@@ -99,9 +92,3 @@ fi
 > مشتری نمی‌تواند داخل کدهای ریپو فایل `.git/config` یا `remote.origin.url` را دستکاری کند (پوشه `.git` توسط گیت‌هاب/کلادفلر ساخته می‌شود و در کامیت‌ها ذخیره نمی‌شود)، پس تشخیص خودکار از `origin` کاملاً امن است.
 
 ---
-
-### Commit Message
-
-```text
-docs(deploy): clarify automatic CLIENT_REPO detection from git origin on Cloudflare
-```

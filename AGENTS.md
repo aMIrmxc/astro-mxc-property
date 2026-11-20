@@ -2,293 +2,223 @@
 
 ## هدف و معماری پروژه
 
-این پروژه بر پایه معماری **Static** و **Jamstack** یک وب‌سایت آگهی املاک برای مشاوران املاک است که مشاوران املاک سفارش طراحی سایت خود را می‌دهند و برایشان از روی این پروژه سایتشان ساخته می‌شود و آن‌ها می‌توانند از طریق پنل Sveltia CMS فایل‌های املاکشان را در سایتشان بارگذاری کنند و در معرض دید مشتریان املاک بگذارند.
+این پروژه بر پایه معماری **Static** و **Jamstack** یک وب‌سایت آگهی املاک برای مشاوران املاک است که مشاوران املاک سفارش طراحی سایت خود را می‌دهند و از روی این پروژه سایتشان ساخته می‌شود و آن‌ها می‌توانند از طریق پنل Sveltia CMS فایل‌های املاکشان را در سایتشان بارگذاری کنند و در معرض دید مشتریان املاک بگذارند.
 
 هر ۱۲ ساعت توسط گیت‌هاب اکشن یا کلادفلر بیلد می‌شود و خروجی نهایی روی کلادفلر static assets قرار داده می‌شود.
 
-برای اینکه سورس کد اصلی لو نرود از معماری ۲ ریپازیتوری استفاده می‌شود؛ به‌طوری که ریپازیتوری اصلی که محل سورس کد پایه است جداگانه و پوشه‌ها و فایل‌های زیر روی ریپازیتوری حاوی دیتای اختصاصی برای هر مشاور املاک قرار می‌گیرند:
-- `public` (فقط فایل‌های غیرتکراری مثل لوگو)
-- `content` (فایل‌ها و تصاویر آگهی‌های املاک)
-- `data` (`agents.json`، `info.json`، `images/`، `pages/`)
-- `client.config.json` (تنظیمات اختصاصی مشتری در ریشه: `repo`، `domain`، `noindexPaths`، `maxProperties`)
+### معماری ۳ ریپازیتوری (امن و مقیاس‌پذیر)
 
- ریپازیتوری سورس اصلی خصوصی  است و برای هر مشتری که سایت مشاور املاک بخواهد یک ریپازیتوری جدید ایجاد می‌کنم و دیتاهای مربوط به او در آن ریپازیتوری نگهداری خواهد شد
+برای اینکه سورس کد اصلی لو نرود و مشتریان حتی در صورت داشتن دسترسی Write به ریپوی خودشان نتوانند محدودیت‌ها (`mAP`/`maxProperties`)، دامنه یا `CORE_TOKEN` را دستکاری/استخراج کنند، از معماری ۳ ریپازیتوری استفاده می‌شود:
 
-بیلد نهایی با ادغام این دو ریپازیتوری برای هر سایت جداگانه انجام می‌شود. تمام منطق بیلد و پنل ادمین به‌صورت متمرکز در ریپازیتوری اصلی (`astro-mxc-property`) نگهداری می‌شود و در عین حال هر فایل معادلی که در ریپازیتوری دیتای مشتری قرار داشت به‌طور خودکار در اولویت قرار می‌گیرد و جایگزین میشود.
+1. **ریپازیتوری ۱ — هسته (`aMIrmxc/astro-mxc-property`) [خصوصی]:**
+   - شامل سورس کد کامل Astro، پنل ادمین پیش‌فرض (`public/admin/`)، اسکریپت‌های مرکزی بیلد (`build.sh`، `build-local.sh`، `scripts/resolve-client-config.mjs`، `scripts/apply-clientConfig.js`).
+   - بدون `public/CNAME` و بدون دیتای واقعی مشتریان.
 
-در مرحله `postbuild` ابتدا اسکریپت `scripts/apply-clientConfig.js` اجرا می‌شود تا بر اساس `client.config.json`:
-1. فایل `dist/CNAME` از روی `domain` ساخته شود.
-2. مقدار `backend.repo` در `dist/admin/config.yml` از روی `repo` جایگزین شود.
-سپس `pagefind` فقط صفحات آگهی‌ها (`properties/*/*.html`) را ایندکس می‌کند.
+2. **ریپازیتوری ۲ — رجیستری تنظیمات مشتریان (`aMIrmxc/property-client-configs`) [کاملاً خصوصی، فقط در اختیار ادمین]:**
+   - شامل فایل `clientConfigs.json` (لیست تنظیمات اختصاصی هر مشتری بر اساس `repo` شامل `repo`، `domain`، `noindexPaths`، `mAP`/`maxProperties`).
+   - پوشه `overrides/<owner>/<repo>/`: تنها محل مجاز برای قرار دادن فایل‌های سفارشی و overrideهای هر مشتری (مثل `public/` اختصاصی، لوگو، پنل ادمین یا استایل اختصاصی).
+
+3. **ریپازیتوری ۳ — دیتای اختصاصی هر مشتری (`kcproperty/client-1`, `kcproperty/client-2`, ...):**
+   - **فقط شامل دو پوشه غیر اجرایی است:** `content/` (آگهی‌ها و تصاویر) و `data/` (`agents.json`، `info.json`، `images/`، `pages/`).
+   - **قانون امنیتی سخت‌گیرانه:** هیچ پوشه یا فایل دیگری از ریپوی مشتری (`public/`، `build.sh`، `package.json`، `src/`، `scripts/`، `client.config.json`، `CNAME`) خوانده یا اجرا نمی‌شود و تمام overrideها منحصراً از ریپوی ۲ (`property-client-configs`) اعمال می‌شوند. استفاده از Symlink در `content/` و `data/` نیز مسدود است.
+   
+### جریان بیلد در کلادفلر (Cloudflare Pages)
+
+- **Environment Variables ضروری در کلادفلر:**
+  - `SKIP_DEPENDENCY_INSTALL=true` (برای جلوگیری از اجرای خودکار `install` روی ریپوی مشتری پیش از `build.sh`)
+  - `CORE_TOKEN` (Secret — دسترسی فقط‌خواندنی به `aMIrmxc/astro-mxc-property`)
+  - `CLIENT_CONFIGS_TOKEN` (Secret — اختیاری اگر `CORE_TOKEN` به `property-client-configs` هم دسترسی داشته باشد)
+  - `CLIENT_REPO` به‌صورت خودکار از `git remote origin` تشخیص داده می‌شود (و در صورت نیاز قابل ست کردن دستی است).
+
+- **Build command در کلادفلر:**
+  ```bash
+  rm -rf .core_temp && git clone --quiet --depth 1 "https://x-access-token:${CORE_TOKEN}@github.com/aMIrmxc/astro-mxc-property.git" .core_temp && CORE_PRECLONED=1 bash .core_temp/build.sh
+  ```
+
+- **مراحل داخلی `build.sh`:**
+  1. تشخیص `CLIENT_REPO` (از متغیر محیطی یا `git origin`).
+  2. کلون ریپوی `property-client-configs` و استخراج تنظیمات مشتری توسط `scripts/resolve-client-config.mjs` به `.core_temp/client.config.json`.
+  3. اعمال `overrides/<CLIENT_REPO>/` از `property-client-configs` (در صورت وجود).
+  4. پاکسازی فوری توکن‌ها (`unset CORE_TOKEN CLIENT_CONFIGS_TOKEN ...`) و حذف `.tenants_temp`/`.configs_temp` و `.core_temp/.git` **قبل از اجرای Node/pnpm**.
+  5. بررسی عدم وجود Symlink در پوشه‌های مشتری و انتقال صرفاً `content/`، `data/` و فایل‌های استاتیک مجاز `public/` (به جز `admin/` و `CNAME`).
+  6. اطمینان از نصب بودن `pnpm` و اجرای `pnpm install` + `pnpm build`.
+  7. در مرحله `postbuild` ابتدا `scripts/apply-clientConfig.js` اجرا می‌شود (`dist/CNAME` از روی `domain` ساخته می‌شود و `backend.repo` در `dist/admin/config.yml` از روی `repo` جایگزین می‌شود) و سپس `pagefind` فقط صفحات آگهی‌ها (`properties/*/*.html`) را ایندکس می‌کند.
 
 ---
-# Project Structure
+
+## ساختار پروژه اصلی سورس کد
 
 ```text
 .
-AGENTS.md
-astro.config.ts
-biome.json
-client.config.json
-content
-properties
-052xaarn7
-0.jpg
-index.md
-placeholder.png
-08q5ht5
-0.jpeg
-index.md
-09bomzrz0
-0.jpeg
-index.md
-placeholder.png
-0fmkio51k
-0.jpg
-index.md
-placeholder.png
-0h54okdnd
-0.jpg
-index.md
-placeholder.png
-0n2oh4gap
-0.jpeg
-index.md
-placeholder.png
-0osbetqb6
-0.jpeg
-index.md
-placeholder.png
-0qz3podrj
-0.jpeg
-index.md
-placeholder.png
-0ti5ypxr1
-0.jpeg
-index.md
-placeholder.png
-0v2h4f5bt
-0.jpeg
-index.md
-placeholder.png
-10h6srj5
-0.jpg
-index.md
-10ueis3
-0.webp
-index.md
-11b51pt
-0.jpeg
-index.md
-13s6jfzo
-0.jpg
-index.md
-14fxaxx4
-0.jpg
-index.md
-1ckcig6jn
-0.jpg
-index.md
-placeholder.png
-1hfpqgjnb
-0.jpg
-index.md
-placeholder.png
-1hn8utg
-0.jpg
-index.md
-1hz1iq7
-0.jpg
-index.md
-1jlcl4u0s
-0.jpeg
-index.md
-1m0xbtv
-0.jpeg
-index.md
-1ngtwq36n
-0.jpeg
-index.md
-1olc21f
-0.jpeg
-index.md
-1orjlfyj
-0.jpeg
-index.md
-1otybka
-0.jpeg
-index.md
-1q7m5to67
-0.jpeg
-0.jpeg
-index.md
-zztniklq
-0.jpg
-1.jpg
-2.jpg
-3.jpg
-index.md
-data
-agents.json
-images
-hero
-h.jpg
-Screenshot_20260927_120049.C8tK8L_P.png
-logo
-logo.svg
-Screenshot_20261018_204025.png
-info.json
-pages
-about.mdx
-faq.json
-info
-keystatic.config.ts
-migrate-agents.mjs
-package.json
-pnpm-lock.yaml
-pnpm-workspace.yaml
-properties
-public
-admin
-config.yml
-index.html
-cities.json
-CNAME
-fonts
-vazirmatn
-Vazirmatn-Black.woff2
-Vazirmatn-Bold.woff2
-Vazirmatn-Light.woff2
-Vazirmatn-Medium.woff2
-Vazirmatn-Regular.woff2
-kc.png
-og-image.jpg
-scripts
-apply-clientConfig.js
-assign-random-images.mjs
-create-properties.js
-find-created-date-from-slug-id.ts
-fix-amenities.mjs
-move-property-images.mjs
-src
-assets
-image
-amirmxc.png
-cover.png
-properties
-0j3q2xm0o
-images
-test.jpeg
-components
-AlpinePropertyCard.astro
-BaseHead.astro
-explore.astro
-FeaturedProperties.astro
-FormattedDate.astro
-LatestProperties.astro
-layout
-Footer.astro
-Header.astro
-Paginator.astro
-PropertiesSection.astro
-property
-PropertyFeatures.astro
-PropertyGallery.astro
-PropertyMap.astro
-PropertySidebar.astro
-PropertyCard.astro
-PropertyPagefind.astro
-SearchButton.astro
-SearchLogic.astro
-SkipLink.astro
-Slider.astro
-SocialList.astro
-TestAlert.astro
-TestWizardAlert.astro
-ThemeProvider.astro
-ThemeToggle.astro
-ToTopButton.astro
-ui
-Button.astro
-CountUp.astro
-JalaliDatePick.astro
-SplitForm.astro
-TestForm.astro
-content.config.ts
-data
-property.ts
-settings.ts
-env.d.ts
-icons
-bale.svg
-eitaa.svg
-layouts
-Base.astro
-PropertyDetails.astro
-pages
-404.astro
-about.astro
-explore.astro
-faq.astro
-featured.astro
-index.astro
-latest.astro
-properties
-index.astro
-[...slug].astro
-[province]
-c
-[city]
-[discriminant]
-[propertyType]
-index.astro
-plugins
-admonitions.ts
-alpine.ts
-github-cards.ts
-satteri.ts
-site.config.ts
-styles
-blocks
-hero.css
-search.css
-colorpalette.css
-components
-admonition.css
-github-card.css
-jalalidatepicker.css
-sweetalert.css
-fonts.css
-global.css
-template.css
-typography.css
-types.ts
-utils
-alert.ts
-cn.ts
-countUp.ts
-date.ts
-district.ts
-domElement.ts
-neighborhood.ts
-numbers.ts
-pagefind.ts
-propertySort.ts
-property.ts
-remark.ts
-siteAssets.ts
-webmentions.ts
-tailwind.config.ts
-tsconfig.json
-
-1523 directories, 3519 files
+├── AGENTS.md
+├── astro.config.ts
+├── biome.json
+├── build.sh
+├── build-local.sh
+├── client.config.json
+├── content/
+│   ├── properties/
+│   │   └── <property-id>/
+│   │       ├── index.md
+│   │       ├── 0.jpg (یا .jpeg / .webp و سایر تصاویر گالری)
+│   │       └── placeholder.png (در برخی آگهی‌ها)
+│   ├── contentsImage/
+│   └── images/
+├── data/
+│   ├── agents.json
+│   ├── images/
+│   │   ├── hero/
+│   │   └── logo/
+│   ├── info.json
+│   ├── info/
+│   │   └── img/
+│   └── pages/
+│       ├── about.mdx
+│       └── faq.json
+├── keystatic.config.ts
+├── migrate-agents.mjs
+├── package.json
+├── pnpm-lock.yaml
+├── pnpm-workspace.yaml
+├── properties/
+├── public/
+│   ├── admin/
+│   │   ├── config.yml
+│   │   └── index.html
+│   ├── cities.json
+│   ├── fonts/
+│   │   └── vazirmatn/
+│   │       ├── Vazirmatn-Black.woff2
+│   │       ├── Vazirmatn-Bold.woff2
+│   │       ├── Vazirmatn-Light.woff2
+│   │       ├── Vazirmatn-Medium.woff2
+│   │       └── Vazirmatn-Regular.woff2
+│   ├── kc.png
+│   └── og-image.jpg
+├── scripts/
+│   ├── apply-clientConfig.js
+│   ├── assign-random-images.mjs
+│   ├── create-properties.js
+│   ├── find-created-date-from-slug-id.ts
+│   ├── fix-amenities.mjs
+│   ├── move-property-images.mjs
+│   └── resolve-client-config.mjs
+├── src/
+│   ├── assets/
+│   │   ├── image/
+│   │   │   ├── amirmxc.png
+│   │   │   └── cover.png
+│   │   └── properties/
+│   ├── components/
+│   │   ├── AlpinePropertyCard.astro
+│   │   ├── BaseHead.astro
+│   │   ├── explore.astro
+│   │   ├── FeaturedProperties.astro
+│   │   ├── FormattedDate.astro
+│   │   ├── LatestProperties.astro
+│   │   ├── layout/
+│   │   │   ├── Footer.astro
+│   │   │   └── Header.astro
+│   │   ├── Paginator.astro
+│   │   ├── PropertiesSection.astro
+│   │   ├── property/
+│   │   │   ├── PropertyFeatures.astro
+│   │   │   ├── PropertyGallery.astro
+│   │   │   ├── PropertyMap.astro
+│   │   │   └── PropertySidebar.astro
+│   │   ├── PropertyCard.astro
+│   │   ├── PropertyPagefind.astro
+│   │   ├── SearchButton.astro
+│   │   ├── SearchLogic.astro
+│   │   ├── SkipLink.astro
+│   │   ├── Slider.astro
+│   │   ├── SocialList.astro
+│   │   ├── TestAlert.astro
+│   │   ├── TestWizardAlert.astro
+│   │   ├── ThemeProvider.astro
+│   │   ├── ThemeToggle.astro
+│   │   ├── ToTopButton.astro
+│   │   └── ui/
+│   │       ├── Button.astro
+│   │       ├── CountUp.astro
+│   │       ├── JalaliDatePick.astro
+│   │       ├── SplitForm.astro
+│   │       └── TestForm.astro
+│   ├── content.config.ts
+│   ├── data/
+│   │   ├── property.ts
+│   │   └── settings.ts
+│   ├── env.d.ts
+│   ├── icons/
+│   │   ├── bale.svg
+│   │   └── eitaa.svg
+│   ├── layouts/
+│   │   ├── Base.astro
+│   │   └── PropertyDetails.astro
+│   ├── pages/
+│   │   ├── 404.astro
+│   │   ├── about.astro
+│   │   ├── explore.astro
+│   │   ├── faq.astro
+│   │   ├── featured.astro
+│   │   ├── index.astro
+│   │   ├── latest.astro
+│   │   ├── properties/
+│   │   │   ├── index.astro
+│   │   │   └── [...slug].astro
+│   │   └── [province]/
+│   │       └── c/
+│   │           └── [city]/
+│   │               └── [discriminant]/
+│   │                   └── [propertyType]/
+│   │                       └── index.astro
+│   ├── plugins/
+│   │   ├── admonitions.ts
+│   │   ├── alpine.ts
+│   │   ├── github-cards.ts
+│   │   └── satteri.ts
+│   ├── site.config.ts
+│   ├── styles/
+│   │   ├── blocks/
+│   │   │   ├── hero.css
+│   │   │   └── search.css
+│   │   ├── colorpalette.css
+│   │   ├── components/
+│   │   │   ├── admonition.css
+│   │   │   ├── github-card.css
+│   │   │   ├── jalalidatepicker.css
+│   │   │   └── sweetalert.css
+│   │   ├── fonts.css
+│   │   ├── global.css
+│   │   ├── template.css
+│   │   └── typography.css
+│   ├── types.ts
+│   └── utils/
+│       ├── alert.ts
+│       ├── cn.ts
+│       ├── countUp.ts
+│       ├── date.ts
+│       ├── district.ts
+│       ├── domElement.ts
+│       ├── neighborhood.ts
+│       ├── numbers.ts
+│       ├── pagefind.ts
+│       ├── propertySort.ts
+│       ├── property.ts
+│       ├── remark.ts
+│       ├── siteAssets.ts
+│       └── webmentions.ts
+├── tailwind.config.ts
+└── tsconfig.json
 ```
 
-# Package.json
+---
+
+## تنظیمات پکیج و وابستگی‌ها (`package.json`)
 
 ```json
 {
-	"name": "astro-mxc-property",
+	"name": "astro-mxc",
 	"type": "module",
 	"version": "1.0.0",
 	"private": true,
@@ -376,13 +306,13 @@ tsconfig.json
 
 ## تنظیمات اختصاصی مشتری (`client.config.json` و `src/data/settings.ts`)
 
-### `client.config.json` (در ریشه پروژه)
+### `client.config.json` (در ریشه پروژه — در بیلد تولیدی از `property-client-configs` جایگزین می‌شود)
 ```json
 {
-	"repo": "kcproperty/client-1",
+	"repo": "amirmxc/astro-mxc-property",
 	"domain": "amlakparsi.ir",
 	"noindexPaths": [],
-	"maxProperties": 100000
+	"mAP": 100000
 }
 ```
 
@@ -390,17 +320,28 @@ tsconfig.json
 ```ts
 import clientConfig from "../../client.config.json";
 
-const rawDomain = String(clientConfig.domain ?? "")
+const cfg = clientConfig as {
+	repo?: string;
+	domain?: string;
+	domin?: string;
+	noindexPaths?: string[];
+	maxProperties?: number;
+	mAP?: number;
+};
+
+const rawDomain = String(cfg.domain ?? cfg.domin ?? "")
 	.trim()
 	.replace(/^https?:\/\//, "")
 	.replace(/\/+$/, "");
 
+const resolvedMaxProperties = cfg.maxProperties ?? cfg.mAP;
+
 export const domain = rawDomain;
 export const siteUrl = rawDomain ? `https://${rawDomain}` : "";
-export const repo = String(clientConfig.repo ?? "").trim();
-export const noindexPaths = clientConfig.noindexPaths ?? [];
-export const maxProperties = clientConfig.maxProperties;
-export const maxAllowedProperties = clientConfig.maxProperties;
+export const repo = String(cfg.repo ?? "").trim();
+export const noindexPaths = Array.isArray(cfg.noindexPaths) ? cfg.noindexPaths : [];
+export const maxProperties = resolvedMaxProperties;
+export const maxAllowedProperties = resolvedMaxProperties;
 
 export default clientConfig;
 ```

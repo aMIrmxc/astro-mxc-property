@@ -51,21 +51,14 @@ AUTH_CONFIGS_REPO="${CLIENT_CONFIGS_REPO_URL/https:\/\//https:\/\/x-access-token
 echo "🔐 در حال دریافت تنظیمات از ریپوی امن property-client-configs..."
 git clone --quiet --depth 1 "$AUTH_CONFIGS_REPO" .configs_temp
 
+# ۴. پاکسازی فوری توکن‌ها و تاریخچه گیت پیش از هر عملیات بعدی
+rm -rf .configs_temp/.git .core_temp/.git
+unset CORE_TOKEN TENANTS_TOKEN CLIENT_CONFIGS_TOKEN EFFECTIVE_CONFIGS_TOKEN AUTH_CORE_REPO AUTH_CONFIGS_REPO
+
 node .core_temp/scripts/resolve-client-config.mjs \
   --configs-dir .configs_temp \
   --repo "$CLIENT_REPO" \
   --out .core_temp/client.config.json
-
-# اعمال شخصی‌سازی‌های مورد تایید ادمین در صورت وجود در property-client-configs/overrides/<client-repo>/
-CLIENT_OVERRIDE_DIR=".configs_temp/overrides/${CLIENT_REPO}"
-if [ -d "$CLIENT_OVERRIDE_DIR" ] && [ -n "$(ls -A "$CLIENT_OVERRIDE_DIR" 2>/dev/null)" ]; then
-  echo "🧩 اعمال overrideهای امن از property-client-configs برای ${CLIENT_REPO}..."
-  cp -a "${CLIENT_OVERRIDE_DIR}/." .core_temp/
-fi
-
-# ۴. پاکسازی فوری توکن‌ها و تاریخچه گیت پیش از لمس هرگونه فایل یا اجرای Node/pnpm
-rm -rf .configs_temp .core_temp/.git
-unset CORE_TOKEN TENANTS_TOKEN CLIENT_CONFIGS_TOKEN EFFECTIVE_CONFIGS_TOKEN AUTH_CORE_REPO AUTH_CONFIGS_REPO
 
 # ۵. پاکسازی داده‌های تستی و CNAME پیش‌فرض از هسته
 echo "🧹 پاکسازی داده‌های تستی هسته..."
@@ -73,16 +66,16 @@ rm -rf .core_temp/content .core_temp/data
 rm -f .core_temp/public/CNAME
 
 # ۶. بررسی امنیتی پوشه‌های دیتای مشتری (جلوگیری از Symlink)
-for check_dir in content data public; do
+for check_dir in content data; do
   if [ -d "$check_dir" ] && find "$check_dir" -type l 2>/dev/null | grep -q .; then
     echo "❌ خطای امنیتی: استفاده از symlink در پوشه ${check_dir} مجاز نیست!"
     exit 1
   fi
 done
 
-# ۷. انتقال صرفاً دیتای غیر اجرایی مشتری (نادیده گرفتن کامل client.config.json، build.sh، package.json و...)
-echo "📂 در حال انتقال دیتای املاک مشتری..."
-mkdir -p .core_temp/content .core_temp/data .core_temp/public
+# ۷. انتقال صرفاً دو پوشه content و data از ریپوی مشتری (هر پوشه/فایل دیگر مثل public، build.sh، package.json و... نادیده گرفته می‌شود)
+echo "📂 در حال انتقال دیتای املاک مشتری (فقط content و data)..."
+mkdir -p .core_temp/content .core_temp/data
 
 if [ -d "content" ] && [ -n "$(ls -A content 2>/dev/null)" ]; then
   cp -a content/. .core_temp/content/
@@ -92,17 +85,16 @@ if [ -d "data" ] && [ -n "$(ls -A data 2>/dev/null)" ]; then
   cp -a data/. .core_temp/data/
 fi
 
-# فقط فایل‌های استاتیک عمومی (مثل لوگو) کپی می‌شوند؛ admin و CNAME از مشتری پذیرفته نمی‌شوند
-if [ -d "public" ] && [ -n "$(ls -A public 2>/dev/null)" ]; then
-  echo "🖼️ در حال کپی فایل‌های استاتیک public مشتری (بدون admin و CNAME)..."
-  tar -C public \
-    --exclude='admin' \
-    --exclude='admin/*' \
-    --exclude='CNAME' \
-    -cf - . | tar -C .core_temp/public -xf -
+# ۸. اعمال شخصی‌سازی‌های مورد تایید ادمین از property-client-configs/overrides/<client-repo>/ (دارای بالاترین اولویت)
+CLIENT_OVERRIDE_DIR=".configs_temp/overrides/${CLIENT_REPO}"
+if [ -d "$CLIENT_OVERRIDE_DIR" ] && [ -n "$(ls -A "$CLIENT_OVERRIDE_DIR" 2>/dev/null)" ]; then
+  echo "🧩 اعمال overrideهای امن از property-client-configs برای ${CLIENT_REPO}..."
+  cp -a "${CLIENT_OVERRIDE_DIR}/." .core_temp/
 fi
 
-# ۸. اطمینان از در دسترس بودن pnpm (وقتی SKIP_DEPENDENCY_INSTALL فعال است)
+rm -rf .configs_temp
+
+# ۹. اطمینان از در دسترس بودن pnpm (وقتی SKIP_DEPENDENCY_INSTALL فعال است)
 export COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 if ! command -v pnpm >/dev/null 2>&1; then
   echo "⚙️ pnpm در محیط یافت نشد؛ در حال نصب pnpm..."
@@ -110,7 +102,7 @@ if ! command -v pnpm >/dev/null 2>&1; then
 fi
 echo "🛠️ نسخه‌های فعال: node $(node -v) | pnpm $(pnpm -v)"
 
-# ۹. بازیابی کش تصاویر Astro و استور pnpm
+# ۱۰. بازیابی کش تصاویر Astro و استور pnpm
 PNPM_STORE_DIR="${ROOT_DIR}/.pnpm-store"
 mkdir -p "$PNPM_STORE_DIR"
 

@@ -89,7 +89,7 @@ if (!matched) {
 	process.exit(1);
 }
 
-const resolvedDomain = String(matched.domain ?? matched.domin ?? "").trim();
+const resolvedDomain = String(matched.domain ?? "").trim();
 const resolvedMax = matched.maxProperties ?? matched.mAP;
 
 const normalizedConfig = {

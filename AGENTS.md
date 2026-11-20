@@ -323,13 +323,12 @@ import clientConfig from "../../client.config.json";
 const cfg = clientConfig as {
 	repo?: string;
 	domain?: string;
-	domin?: string;
 	noindexPaths?: string[];
 	maxProperties?: number;
 	mAP?: number;
 };
 
-const rawDomain = String(cfg.domain ?? cfg.domin ?? "")
+const rawDomain = String(cfg.domain ?? "")
 	.trim()
 	.replace(/^https?:\/\//, "")
 	.replace(/\/+$/, "");

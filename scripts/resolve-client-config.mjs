@@ -90,17 +90,21 @@ if (!matched) {
 }
 
 const resolvedDomain = String(matched.domain ?? "").trim();
-const resolvedMax = matched.maxProperties ?? matched.mAP;
+const resolvedMax =
+	matched.maxAllowedProperties ?? matched.maxProperties ?? matched.mAP;
 
 const normalizedConfig = {
 	...matched,
 	repo: matched.repo.trim(),
 	domain: resolvedDomain,
 	noindexPaths: Array.isArray(matched.noindexPaths) ? matched.noindexPaths : [],
-	...(resolvedMax !== undefined ? { maxProperties: resolvedMax, mAP: resolvedMax } : {}),
+	...(resolvedMax !== undefined
+		? { maxAllowedProperties: resolvedMax, maxProperties: resolvedMax }
+		: {}),
 };
 
 delete normalizedConfig.domin;
+delete normalizedConfig.mAP;
 
 fs.mkdirSync(path.dirname(outPath), { recursive: true });
 fs.writeFileSync(outPath, `${JSON.stringify(normalizedConfig, null, 2)}\n`, "utf8");

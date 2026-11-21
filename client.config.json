@@ -2,5 +2,5 @@
   "repo": "amirmxc/astro-mxc-property",
   "domain": "amlakparsi.ir",
   "noindexPaths": [],
-  "mAP": 100000
+  "maxAllowedProperties": 100000
 }

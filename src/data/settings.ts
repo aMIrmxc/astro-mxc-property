@@ -4,8 +4,8 @@ const cfg = clientConfig as {
 	repo?: string;
 	domain?: string;
 	noindexPaths?: string[];
+	maxAllowedProperties?: number;
 	maxProperties?: number;
-	mAP?: number;
 };
 
 const rawDomain = String(cfg.domain ?? "")
@@ -13,7 +13,8 @@ const rawDomain = String(cfg.domain ?? "")
 	.replace(/^https?:\/\//, "")
 	.replace(/\/+$/, "");
 
-const resolvedMaxProperties = cfg.maxProperties ?? cfg.mAP;
+const resolvedMaxProperties =
+	cfg.maxAllowedProperties ?? cfg.maxProperties;
 
 export const domain = rawDomain;
 export const siteUrl = rawDomain ? `https://${rawDomain}` : "";

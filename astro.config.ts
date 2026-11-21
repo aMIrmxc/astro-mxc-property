@@ -29,7 +29,7 @@ import { noindexPaths, siteUrl } from "@/data/settings";
 
 const enableKeystatic = import.meta.env.DEV;
 // const enableKeystatic = process.env.NODE_ENV === 'development';
-
+const blockAllIndexing = Array.isArray(noindexPaths) && noindexPaths.includes("/");
 
 // https://astro.build/config
 export default defineConfig({
@@ -50,7 +50,12 @@ export default defineConfig({
             },
         }),
         mdx(),
-        robotsTxt(),
+        robotsTxt({
+            sitemap: Boolean(siteUrl) && !blockAllIndexing,
+            policy: blockAllIndexing
+                ? [{ userAgent: "*", disallow: "/" }]
+                : [{ userAgent: "*", allow: "/" }],
+        }),
 
         webmanifest({
             // See:

@@ -14,16 +14,18 @@ if (!fs.existsSync(configPath)) {
 
 const config = JSON.parse(fs.readFileSync(configPath, "utf-8"));
 
-// ۱. ساخت فایل dist/CNAME از روی domain
+// ۱. ساخت فایل dist/CNAME فقط برای دامنه‌های اختصاصی (نه آدرس‌های پیش‌فرض workers.dev)
 const domain = String(config.domain ?? "")
 	.trim()
 	.replace(/^https?:\/\//, "")
 	.replace(/\/+$/, "");
 
-if (domain) {
+if (domain && !domain.endsWith(".workers.dev")) {
 	fs.mkdirSync(distDir, { recursive: true });
 	fs.writeFileSync(cnamePath, `${domain}\n`, "utf-8");
 	console.log(`✅ dist/CNAME generated: ${domain}`);
+} else if (domain) {
+	console.log(`ℹ️ دامنه آزمایشی ${domain} است؛ dist/CNAME ساخته نشد.`);
 } else {
 	console.warn("⚠️ فیلد domain در client.config.json خالی است؛ dist/CNAME ساخته نشد.");
 }

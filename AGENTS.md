@@ -13,58 +13,69 @@
    - بدون `public/CNAME` و بدون دیتای واقعی مشتریان.
 
 2. **ریپازیتوری ۲ — رجیستری تنظیمات مشتریان (`aMIrmxc/property-client-configs`) [کاملاً خصوصی، فقط در اختیار ادمین]:**
-   - شامل فایل `clientConfigs.json` (لیست تنظیمات اختصاصی هر املاکی بر اساس `repo` شامل `repo`، `domain`، `noindexPaths`، `maxAllowedProperties`/`maxProperties`).
+   - شامل فایل `clientConfigs.json` (لیست تنظیمات اختصاصی هر املاکی بر اساس `repo` شامل `repo`، `cfWorker`، `domain` — که در دوران تست/پیش از خرید دامنه می‌تواند خالی باشد — `noindexPaths`، `maxAllowedProperties`/`maxProperties` و `disabled`).
    - پوشه `overrides/<owner>/<repo>/`: تنها محل مجاز برای قرار دادن فایل‌های سفارشی و overrideهای هر املاکی (مثل `public/` اختصاصی، لوگو، پنل ادمین یا استایل اختصاصی).
 
 3. **ریپازیتوری ۳ — دیتای اختصاصی هر املاکی (`kcproperty/client-1`, `kcproperty/client-2`, ...):**
    - **فقط شامل دو پوشه غیر اجرایی است:** `content/` (آگهی‌ها و تصاویر) و `data/` (`agents.json`، `info.json`، `images/`، `pages/`).
-   - **قانون امنیتی سخت‌گیرانه:** هیچ پوشه یا فایل دیگری از ریپوی املاکی (`public/`، `build.sh`، `package.json`، `src/`، `scripts/`، `client.config.json`، `CNAME`) خوانده یا اجرا نمی‌شود و تمام overrideها منحصراً از ریپوی ۲ (`property-client-configs`) اعمال می‌شوند. استفاده از Symlink در `content/` و `data/` نیز مسدود است.
+   - احراز هویت مشتری در پنل Sveltia CMS از طریق **Fine-grained PAT اختصاصی** (محدود به `Contents: Read and write` فقط روی ریپوی همان مشتری) انجام می‌شود.
+   - **قانون امنیتی سخت‌گیرانه:** هیچ پوشه یا فایل دیگری از ریپوی املاکی (`public/`، `build.sh`، `package.json`، `src/`، `scripts/`، `client.config.json`، `CNAME`) خوانده یا اجرا نمی‌شود و تمام overrideها منحصراً از ریپوی ۲ (`property-client-configs`) اعمال می‌شوند. استفاده از Symlink در `content/`، `data/` و `overrides/` نیز مسدود است.
 
-   ### جریان بیلد و دیپلوی با GitHub Actions و Cloudflare Workers Static Assets
+### جریان بیلد و دیپلوی با GitHub Actions و Cloudflare Workers Static Assets
 
-در کنار بیلد مستقیم کلادفلر، فرآیند بیلد و انتشار خودکار در یک ریپوی اختصاصی و کاملاً خصوصی در اکانت `kcproperty` (مانند `kcproperty/mxc-builder` که فقط ادمین به آن دسترسی دارد) متمرکز شده است تا سهمیه دقایق روی اکانت `kcproperty` محاسبه شود و هیچ توکن یا ورک‌فلوی حساسی در ریپوهای مشتریان قرار نگیرد.
+فرآیند بیلد و انتشار خودکار در یک ریپوی اختصاصی و کاملاً خصوصی در اکانت `kcproperty` (`kcproperty/mxc-builder` که فقط ادمین به آن دسترسی دارد و روی پلن Free با سهمیه ۲۰۰۰ دقیقه در ماه است) متمرکز شده است تا هیچ توکن یا ورک‌فلوی حساسی در ریپوهای مشتریان قرار نگیرد. دامنه‌های اصلی از داشبورد کلادفلر به‌صورت دستی به Worker مربوطه متصل می‌شوند و فایل‌های `_headers` یا `_redirects` استفاده نمی‌شوند.
 
 #### ۱. نحوه عملکرد سیستم بیلد آنی و Debounce (Cloudflare Worker + Durable Object)
 
-1. روی ریپوی هر مشتری در `kcproperty/*` یک **GitHub Repository Webhook** (در Settings که برای کاربران Write قابل مشاهده نیست) به سمت Worker به نام `mxc-build-trigger` متصل است.
-2. با هر `push` روی شاخه پیش‌فرض ریپوی مشتری، Worker ابتدا امضای امنیتی `X-Hub-Signature-256` را اعتبارسنجی می‌کند و بررسی می‌کند که تغییرات واقعاً داخل پوشه‌های `content/` یا `data/` بوده باشد.
-3. درخواست وارد کلاس `BuildDebouncer` (از نوع **Durable Object** با بکند SQLite) می‌شود تا از بیلدهای تکراری هنگام ثبت چندین تغییر پیاپی جلوگیری شود:
-   - **پنجره صبر (Debounce):** پس از آخرین کامیت هر مشتری **۱۰ دقیقه** صبر می‌کند (`DEBOUNCE_MS = 10 min`). اگر کامیت جدیدی ثبت شود، تایمر به ۱۰ دقیقه بعد از کامیت جدید ریست می‌شود.
-   - **سقف حداکثری انتظار:** حداکثر **۶۰ دقیقه** پس از اولین کامیت (`MAX_WAIT_MS = 60 min`) حتی در صورت ادامه کامیت‌ها، بیلد حتماً اجرا می‌شود.
-4. پس از اتمام زمان انتظار، `alarm()` نام تمام ریپوهای آماده را با کاما (`repo1,repo2`) به عنوان ورودی `target_repo` از طریق `workflow_dispatch` به ریپوی `kcproperty/mxc-builder` ارسال می‌کند.
+1. یک **GitHub Organization Webhook** روی اکانت `kcproperty` (برای پوشش خودکار همه مشتریان فعلی و آینده، پنهان از کاربران Write) و دو **Repository Webhook** روی `aMIrmxc/astro-mxc-property` و `aMIrmxc/property-client-configs` (با همان URL و `WEBHOOK_SECRET`، رویداد `push` با `application/json`) به سمت Worker به نام `mxc-build-trigger` متصل هستند.
+2. با هر `push` روی شاخه پیش‌فرض:
+   - Worker ابتدا امضای امنیتی `X-Hub-Signature-256` را اعتبارسنجی می‌کند.
+   - برای ریپوهای `kcproperty/*` (به جز `kcproperty/mxc-builder`) بررسی می‌کند که تغییرات واقعاً داخل `content/` یا `data/` بوده باشد (یا `forced` / بریده‌شدن لیست کامیت‌ها در سقف ۲۰ کامیت رخ داده باشد).
+   - برای `aMIrmxc/astro-mxc-property` و تغییرات `clientConfigs.json` یا `overrides/` در `aMIrmxc/property-client-configs`، بیلد با حالت **Full Rebuild** (`target_repo: ""`) زمان‌بندی می‌شود.
+3. درخواست با قفل عملیات storage (`_withStorageLock`) وارد کلاس `BuildDebouncer` (از نوع **Durable Object** با بکند SQLite) می‌شود تا از Race Condition و بیلدهای تکراری جلوگیری شود:
+   - **پنجره صبر (Debounce):** پس از آخرین کامیت هر ریپو **۱۰ دقیقه** صبر می‌کند (`DEBOUNCE_MS = 10 min`).
+   - **سقف حداکثری انتظار:** حداکثر **۶۰ دقیقه** پس از اولین کامیت (`MAX_WAIT_MS = 60 min`) بیلد حتماً اجرا می‌شود.
+   - **تلاش مجدد مقاوم:** در صورت خطای شبکه یا پاسخ ناموفق گیت‌هاب، با Backoff نمایی (۱ تا ۶۰ دقیقه) تا سقف ۸ بار (`MAX_DISPATCH_ATTEMPTS = 8`) مجدداً تلاش می‌شود تا هیچ بیلدی گم نشود یا حلقه بی‌نهایت ایجاد نگردد.
+4. پس از اتمام زمان انتظار، `alarm()` نام تمام ریپوهای آماده را با کاما (`repo1,repo2`) — یا رشته خالی در حالت بیلد کامل — به عنوان ورودی `target_repo` از طریق `workflow_dispatch` به ریپوی `kcproperty/mxc-builder` ارسال می‌کند.
 
 #### ۲. نحوه عملکرد ورک‌فلو تجمیعی گیت‌هاب اکشن (`.github/workflows/deploy-static-assets.yml` در `kcproperty/mxc-builder`)
 
-- **تریگرها:**
-  - `workflow_dispatch` (خودکار از طریق Worker یا دستی از تب Actions؛ ورودی `target_repo` تک‌ریپو، چندریپو با کاما، یا خالی برای بیلد همه مشتریان).
-- **معماری یک Job واحد (Consolidated Single Job):**
-  برای جلوگیری از گرد شدن زمان هر سایت به ۱ دقیقه در بیلینگ گیت‌هاب و حذف زمان بوت و نصب تکراری، تمام مشتریان در یک Job اجرا می‌شوند:
-  1. **دریافت تنظیمات و جداسازی توکن‌ها:** در گام اول، ریپوی `aMIrmxc/property-client-configs` (حاوی `clientConfigs.json` و `overrides/`) با `CLIENT_CONFIGS_TOKEN` (یا `CORE_TOKEN`) کلون و تاریخچه `.git` آن حذف می‌شود. سپس هسته (`aMIrmxc/astro-mxc-property`) و دیتای مشتریان (`.clients_data`) کلون می‌شوند؛ در مراحل `pnpm install` و `pnpm build` هیچ توکن گیت‌هاب یا کلادفلری در محیط (`env`) وجود ندارد.
-  2. **کش دوگانه:**
+- **تریگرها:** فقط `workflow_dispatch` (خودکار از طریق Worker یا دستی از تب Actions؛ بدون `schedule` برای حفظ سهمیه ۲۰۰۰ دقیقه پلن Free). ورودی `target_repo` تک‌ریپو، چندریپو با کاما، یا خالی برای بیلد همه مشتریان است.
+- **بدون `concurrency`:** عمداً `concurrency` تعریف نشده تا گیت‌هاب دیسپچ‌های در صف مشتریان مختلف را لغو نکند.
+- **معماری یک Job واحد (Consolidated Single Job) با Node.js 22 و pnpm 9:**
+  1. **دریافت تنظیمات و اعتبارسنجی Workerها:** ریپوی `aMIrmxc/property-client-configs` با `CLIENT_CONFIGS_TOKEN` (یا `CORE_TOKEN`) کلون و `.git` آن حذف می‌شود. نام `cfWorker` از نظر فرمت کلادفلر (حداکثر ۶۳ کاراکتر) و عدم تکراری بودن اعتبارسنجی می‌شود. سپس هسته (`aMIrmxc/astro-mxc-property`) و دیتای مشتریان (`.clients_data`) با `GIT_TERMINAL_PROMPT=0` و timeout پنج‌دقیقه‌ای کلون می‌شوند و در مراحل `pnpm install` و `pnpm build` هیچ توکنی در محیط (`env`) وجود ندارد.
+  2. **کش دوگانه و مدیریت سقف ۱۰ گیگابایت:**
      - `.pnpm-store` بین همه مشتریان مشترک است و با `core_sha` هسته کلیدگذاری می‌شود.
-     - `.astro-cache/<slug>` برای نگهداری کش تصاویر بهینه‌شده Astro (Sharp) به‌صورت مجزا برای هر مشتری ذخیره و بازیابی می‌شود.
-  3. **ایزوله‌سازی بین مشتریان:** `node_modules` هسته فقط یک‌بار نصب می‌شود و برای هر مشتری یک کپی تمیز از هسته (`.core_work`) ساخته می‌شود، `node_modules/.vite` و `.astro` پاک‌سازی می‌شوند، Symlink در `content/` و `data/` بررسی و مسدود می‌شود، `resolve-client-config.mjs` و `overrides/<repo>/` اعمال می‌شوند و سپس `pnpm build` (`astro build` + `apply-clientConfig.js` + `pagefind`) اجرا می‌شود.
-  4. **مقاومت در برابر خطا:** شکست بیلد یا دیپلوی یک مشتری باعث توقف سایر مشتریان نمی‌شود و خطاها در پایان گزارش می‌شوند.
-  5. **آماده‌سازی برای Static Assets:** فایل `dist/CNAME` حذف شده و `wrangler.jsonc` با `not_found_handling: "404-page"` و `html_handling: "auto-trailing-slash"` تولید می‌شود و سپس با `wrangler@4 deploy` روی **Cloudflare Workers Static Assets** منتشر می‌شود.
+     - `.astro-cache/<slug>` برای نگهداری کش تصاویر بهینه‌شده Astro (Sharp) به‌صورت مجزا برای هر مشتری ذخیره و بازیابی می‌شود (حتی در صورت شکست بیلد/کانفیگ حفظ می‌شود) و در پایان با مجوز `actions: write` و `gh cache delete` کش‌های قدیمی پاک‌سازی می‌شوند.
+  3. **ایزوله‌سازی بین مشتریان:** `node_modules` هسته فقط یک‌بار نصب می‌شود و برای هر مشتری یک کپی تمیز از هسته (`.core_work`) ساخته می‌شود، `node_modules/.vite` و `.astro` پاک‌سازی می‌شوند، Symlink در `content/`، `data/` و `overrides/` مسدود می‌شود، `resolve-client-config.mjs` (با پشتیبانی از `cfWorker` و `WORKERS_SUBDOMAIN` برای تولید `siteUrl` روی `*.workers.dev` هنگام خالی بودن `domain`) و `overrides/<repo>/` اعمال می‌شوند و سپس `pnpm build` (`astro build` + `apply-clientConfig.js` + `pagefind`) اجرا می‌شود.
+  4. **مقاومت در برابر خطا:** شکست کلون، بیلد یا دیپلوی یک مشتری باعث توقف سایر مشتریان نمی‌شود و خطاها در پایان گزارش می‌شوند.
+  5. **آماده‌سازی برای Static Assets:** فایل `dist/CNAME` حذف شده و `wrangler.jsonc` با `workers_dev: true` (برای دسترسی عمومی `*.workers.dev` در سایت‌های تست/بدون دامنه)، `observability: { enabled: true }`، `not_found_handling: "404-page"` و `html_handling: "auto-trailing-slash"` (بدون کلید `routes` جهت حفظ دامنه‌های دستی داشبورد) تولید می‌شود و سپس در صورت وجود خروجی، `wrangler@4 deploy` (همراه با یک تلاش مجدد پس از ۱۵ ثانیه در خطاهای گذرا) روی **Cloudflare Workers Static Assets** اجرا می‌شود.
 
 #### ۳. متغیرها و سکرت‌های مورد نیاز
 
-- **در ریپوی `kcproperty/mxc-builder` (GitHub Actions Secrets):**
-  - `CORE_TOKEN` (دسترسی فقط‌خواندنی به `aMIrmxc/astro-mxc-property`)
-  - `CLIENT_CONFIGS_TOKEN` (دسترسی فقط‌خواندنی به `aMIrmxc/property-client-configs` — اختیاری اگر `CORE_TOKEN` دسترسی داشته باشد)
-  - `CLIENT_READ_TOKEN` (اختیاری؛ فقط‌خواندنی برای کلون ریپوهای خصوصی مشتریان در `kcproperty/*`)
-  - `CLOUDFLARE_API_TOKEN` (با دسترسی `Account → Workers Scripts → Edit`)
-  - `CLOUDFLARE_ACCOUNT_ID`
+- **در ریپوی `kcproperty/mxc-builder`:**
+  - **Secrets:**
+    - `CORE_TOKEN` (Fine-grained PAT اکانت `aMIrmxc` با دسترسی فقط‌خواندنی به `aMIrmxc/astro-mxc-property`)
+    - `CLIENT_CONFIGS_TOKEN` (Fine-grained PAT اکانت `aMIrmxc` با دسترسی فقط‌خواندنی به `aMIrmxc/property-client-configs` — اختیاری اگر `CORE_TOKEN` دسترسی داشته باشد)
+    - `CLIENT_READ_TOKEN` (Fine-grained PAT اکانت `kcproperty` با `Contents: Read-only` روی ریپوهای `kcproperty/*`)
+    - `CLOUDFLARE_API_TOKEN` (با دسترسی `Account → Workers Scripts → Edit`)
+    - `CLOUDFLARE_ACCOUNT_ID`
+  - **Variables:**
+    - `WORKERS_SUBDOMAIN` (ساب‌دامین `workers.dev` اکانت کلادفلر بدون پسوند `.workers.dev`؛ برای ساخت `siteUrl` سایت‌های بدون دامنه)
 - **در Cloudflare Worker (`mxc-build-trigger`):**
-  - `WEBHOOK_SECRET` (مشترک با Webhook ریپوی مشتریان)
-  - `GH_DISPATCH_TOKEN` (Fine-grained PAT با دسترسی `Actions: Read and write` فقط روی `kcproperty/mxc-builder`)
+  - **Secrets:**
+    - `WEBHOOK_SECRET` (مشترک با Webhookها)
+    - `GH_DISPATCH_TOKEN` (Fine-grained PAT اکانت `kcproperty` با دسترسی `Actions: Read and write` فقط روی `kcproperty/mxc-builder`)
+  - **Vars (`wrangler.jsonc`):** `BUILDER_REPO`، `BUILDER_WORKFLOW`، `WORKFLOW_REF`، `CORE_REPO`، `CONFIGS_REPO`، `CLIENT_ORG_PREFIX` و `observability.enabled: true`.
 
 #### ۴. راهنمای مقیاس‌پذیری (Scaling)
 
 - **تا ~۲۵–۳۰ مشتری:** همین ساختار یک Job تجمیعی بهینه‌ترین حالت از نظر هزینه دقیقه و سرعت است.
 - **بالای ۳۰ مشتری:** اتکا به Webhook Debouncer برای بیلدهای روزانه (فقط مشتریان تغییریافته) و شکستن بیلد سراسری به دسته‌های ۱۰–۱۵ تایی (Chunked Matrix) یا استفاده از Self-Hosted Runner.
 
-### روش دوم ci : بیلد در کلادفلر پیجز (Cloudflare Pages)
+### روش دوم CI (راهکار ثانویه): بیلد در کلادفلر پیجز (Cloudflare Pages)
+
+این روش به عنوان راهکار پشتیبان/ثانویه مستند و پشتیبانی می‌شود:
 
 - **Environment Variables ضروری در کلادفلر:**
   - `SKIP_DEPENDENCY_INSTALL=true` (برای جلوگیری از اجرای خودکار `install` روی ریپوی مشتری پیش از `build.sh`)
@@ -349,12 +360,14 @@
 
 ## تنظیمات اختصاصی مشتری (`client.config.json` و `src/data/settings.ts`)
 
-### `client.config.json` (در ریشه پروژه — در بیلد تولیدی از `property-client-configs` جایگزین می‌شود)
+### `client.config.json` (در ریشه پروژه — در بیلد تولیدی از `property-client-configs` و `resolve-client-config.mjs` تولید می‌شود)
 
 ```json
 {
 	"repo": "amirmxc/astro-mxc-property",
 	"domain": "amlakparsi.ir",
+	"workerName": "mxc-client-1",
+	"siteUrl": "https://amlakparsi.ir",
 	"noindexPaths": [],
 	"maxAllowedProperties": 100000
 }
@@ -368,29 +381,49 @@ import clientConfig from "../../client.config.json";
 const cfg = clientConfig as {
 	repo?: string;
 	domain?: string;
+	workerName?: string;
+	siteUrl?: string;
 	noindexPaths?: string[];
-	maxProperties?: number;
 	maxAllowedProperties?: number;
+	maxProperties?: number;
 };
 
 const rawDomain = String(cfg.domain ?? "")
 	.trim()
 	.replace(/^https?:\/\//, "")
-	.replace(/\/+$/, "");
+	.replace(/\/+$/, "")
+	.toLowerCase();
 
-const resolvedMaxProperties = cfg.maxProperties ?? cfg.maxAllowedProperties;
+const rawSiteUrl = String(cfg.siteUrl ?? "").trim().replace(/\/+$/, "");
+
+const resolvedSiteUrl = rawSiteUrl
+	? /^https?:\/\//.test(rawSiteUrl)
+		? rawSiteUrl
+		: `https://${rawSiteUrl}`
+	: rawDomain
+		? `https://${rawDomain}`
+		: "";
+
+if (!resolvedSiteUrl) {
+	console.warn(
+		"⚠️ [settings] siteUrl خالی است: نه domain ثبت شده و نه fallback workers.dev (WORKERS_SUBDOMAIN).",
+	);
+}
+
+const resolvedMaxProperties = cfg.maxAllowedProperties ?? cfg.maxProperties;
 
 export const domain = rawDomain;
-export const siteUrl = rawDomain ? `https://${rawDomain}` : "";
+export const siteUrl = resolvedSiteUrl;
+export const workerName = String(cfg.workerName ?? "").trim().toLowerCase();
 export const repo = String(cfg.repo ?? "").trim();
-export const noindexPaths = Array.isArray(cfg.noindexPaths)
-	? cfg.noindexPaths
-	: [];
+export const noindexPaths = Array.isArray(cfg.noindexPaths) ? cfg.noindexPaths : [];
 export const maxProperties = resolvedMaxProperties;
 export const maxAllowedProperties = resolvedMaxProperties;
 
 export default clientConfig;
 ```
+
+*(در `astro.config.ts`، تنظیم `robotsTxt` از `sitemap: Boolean(siteUrl) && !blockAllIndexing` پشتیبانی می‌کند و در صورت وجود `"/"` در `noindexPaths` — مناسب سایت‌های تست `*.workers.dev` — به‌طور خودکار `Disallow: /` اعمال می‌شود.)*
 
 ---
 

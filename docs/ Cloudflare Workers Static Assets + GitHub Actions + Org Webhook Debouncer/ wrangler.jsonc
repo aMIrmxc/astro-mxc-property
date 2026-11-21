@@ -1,0 +1,29 @@
+{
+  "name": "mxc-build-trigger",
+  "main": "src/index.js",
+  "compatibility_date": "2025-05-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "vars": {
+    "BUILDER_REPO": "kcproperty/mxc-builder",
+    "BUILDER_WORKFLOW": "deploy-static-assets.yml",
+    "WORKFLOW_REF": "main",
+    "CORE_REPO": "aMIrmxc/astro-mxc-property",
+    "CONFIGS_REPO": "aMIrmxc/property-client-configs",
+    "CLIENT_ORG_PREFIX": "kcproperty/"
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "BUILD_DEBOUNCER",
+        "class_name": "BuildDebouncer"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["BuildDebouncer"]
+    }
+  ]
+}

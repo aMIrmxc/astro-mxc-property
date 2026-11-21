@@ -24,6 +24,18 @@ const targetRepo = (
 
 const outPath = getArg("--out") || path.resolve(process.cwd(), "client.config.json");
 
+const workerNameArg = (getArg("--worker-name") || process.env.CF_WORKER || "")
+	.trim()
+	.toLowerCase();
+
+// ساب‌دامین workers.dev اکانت (بدون پسوند workers.dev) برای مشتریان بدون دامنه
+const workersSubdomain = (getArg("--workers-subdomain") || process.env.WORKERS_SUBDOMAIN || "")
+	.trim()
+	.toLowerCase()
+	.replace(/^https?:\/\//, "")
+	.replace(/\.workers\.dev\/?$/, "")
+	.replace(/\/+$/, "");
+
 if (!configsDir) {
 	console.error(
 		"❌ مسیر ریپوی تنظیمات مشتریان (property-client-configs / --configs-dir) مشخص نشده است.",
@@ -66,12 +78,27 @@ try {
 	process.exit(1);
 }
 
-const list = Array.isArray(rawData)
-	? rawData
-	: rawData.clientConfigs || rawData.clients || rawData.tenants;
+let list;
+if (Array.isArray(rawData)) {
+	list = rawData;
+} else if (rawData && typeof rawData === "object") {
+	if (Array.isArray(rawData.clientConfigs)) {
+		list = rawData.clientConfigs;
+	} else if (Array.isArray(rawData.clients)) {
+		list = rawData.clients;
+	} else if (Array.isArray(rawData.tenants)) {
+		list = rawData.tenants;
+	} else {
+		list = Object.entries(rawData).map(([key, val]) =>
+			val && typeof val === "object" ? { repo: val.repo || key, ...val } : null,
+		);
+	}
+}
 
 if (!Array.isArray(list)) {
-	console.error(`❌ ساختار ${configFilePath} باید آرایه یا دارای کلید clientConfigs باشد.`);
+	console.error(
+		`❌ ساختار ${configFilePath} باید آرایه، دارای کلید clientConfigs/clients/tenants، یا object-map باشد.`,
+	);
 	process.exit(1);
 }
 
@@ -89,7 +116,43 @@ if (!matched) {
 	process.exit(1);
 }
 
-const resolvedDomain = String(matched.domain ?? "").trim();
+if (matched.disabled) {
+	console.error(`❌ مشتری "${targetRepo}" در تنظیمات غیرفعال (disabled) است.`);
+	process.exit(1);
+}
+
+const resolvedDomain = String(matched.domain ?? matched.domin ?? "")
+	.trim()
+	.replace(/^https?:\/\//, "")
+	.replace(/\/+$/, "")
+	.toLowerCase();
+
+const fallbackWorker = matched.repo
+	.trim()
+	.split("/")
+	.pop()
+	.toLowerCase()
+	.replace(/[^a-z0-9-]+/g, "-")
+	.replace(/^-+|-+$/g, "")
+	.slice(0, 63)
+	.replace(/-+$/g, "");
+
+const workerName =
+	workerNameArg ||
+	String(matched.cfWorker || matched.cfProject || fallbackWorker).trim().toLowerCase();
+
+const siteUrl = resolvedDomain
+	? `https://${resolvedDomain}`
+	: workerName && workersSubdomain
+		? `https://${workerName}.${workersSubdomain}.workers.dev`
+		: "";
+
+if (!siteUrl) {
+	console.warn(
+		"⚠️ siteUrl خالی است: نه domain ثبت شده و نه WORKERS_SUBDOMAIN/--workers-subdomain برای آدرس workers.dev.",
+	);
+}
+
 const resolvedMax =
 	matched.maxAllowedProperties ?? matched.maxProperties ?? matched.mAP;
 
@@ -97,6 +160,8 @@ const normalizedConfig = {
 	...matched,
 	repo: matched.repo.trim(),
 	domain: resolvedDomain,
+	workerName,
+	siteUrl,
 	noindexPaths: Array.isArray(matched.noindexPaths) ? matched.noindexPaths : [],
 	...(resolvedMax !== undefined
 		? { maxAllowedProperties: resolvedMax, maxProperties: resolvedMax }
@@ -110,5 +175,5 @@ fs.mkdirSync(path.dirname(outPath), { recursive: true });
 fs.writeFileSync(outPath, `${JSON.stringify(normalizedConfig, null, 2)}\n`, "utf8");
 
 console.log(
-	`✅ تنظیمات اختصاصی "${normalizedConfig.repo}" از property-client-configs (دامنه: ${normalizedConfig.domain || "نامشخص"}) اعمال شد.`,
+	`✅ تنظیمات اختصاصی "${normalizedConfig.repo}" از property-client-configs اعمال شد (دامنه: ${normalizedConfig.domain || "نامشخص"} | siteUrl: ${siteUrl || "خالی"}).`,
 );

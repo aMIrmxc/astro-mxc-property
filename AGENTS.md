@@ -2,27 +2,69 @@
 
 ## هدف و معماری پروژه
 
-این پروژه بر پایه معماری **Static** و **Jamstack** یک وب‌سایت آگهی املاک برای مشاوران املاک است که مشاوران املاک سفارش طراحی سایت خود را می‌دهند و از روی این پروژه سایتشان ساخته می‌شود و آن‌ها می‌توانند از طریق پنل Sveltia CMS فایل‌های املاکشان را در سایتشان بارگذاری کنند و در معرض دید مشتریان املاک بگذارند.
-
-هر ۱۲ ساعت توسط گیت‌هاب اکشن یا کلادفلر بیلد می‌شود و خروجی نهایی روی کلادفلر static assets قرار داده می‌شود.
+این پروژه بر پایه معماری **Static** و **Jamstack** یک وب‌سایت آگهی املاک برای مشاوران املاک است که به مشاوران املاک فروخته خواد شد و مشاوران املاک سفارش طراحی سایت خود را می‌دهند و از روی این پروژه سایتشان ساخته می‌شود و آن‌ها می‌توانند از طریق پنل Sveltia CMS فایل‌های املاکشان را در سایتشان بارگذاری کنند و در معرض دید بازدیدکنندگان املاک بگذارند.
 
 ### معماری ۳ ریپازیتوری (امن و مقیاس‌پذیر)
 
-برای اینکه سورس کد اصلی لو نرود و مشتریان حتی در صورت داشتن دسترسی Write به ریپوی خودشان نتوانند محدودیت‌ها (`mAP`/`maxProperties`)، دامنه یا `CORE_TOKEN` را دستکاری/استخراج کنند، از معماری ۳ ریپازیتوری استفاده می‌شود:
+برای اینکه سورس کد اصلی لو نرود و مشتریان حتی در صورت داشتن دسترسی Write به ریپوی خودشان نتوانند محدودیت‌ها (`maxAllowedProperties`/`maxProperties`)، دامنه یا `CORE_TOKEN` را دستکاری/استخراج کنند، از معماری ۳ ریپازیتوری استفاده می‌شود:
 
 1. **ریپازیتوری ۱ — هسته (`aMIrmxc/astro-mxc-property`) [خصوصی]:**
    - شامل سورس کد کامل Astro، پنل ادمین پیش‌فرض (`public/admin/`)، اسکریپت‌های مرکزی بیلد (`build.sh`، `build-local.sh`، `scripts/resolve-client-config.mjs`، `scripts/apply-clientConfig.js`).
    - بدون `public/CNAME` و بدون دیتای واقعی مشتریان.
 
 2. **ریپازیتوری ۲ — رجیستری تنظیمات مشتریان (`aMIrmxc/property-client-configs`) [کاملاً خصوصی، فقط در اختیار ادمین]:**
-   - شامل فایل `clientConfigs.json` (لیست تنظیمات اختصاصی هر مشتری بر اساس `repo` شامل `repo`، `domain`، `noindexPaths`، `mAP`/`maxProperties`).
-   - پوشه `overrides/<owner>/<repo>/`: تنها محل مجاز برای قرار دادن فایل‌های سفارشی و overrideهای هر مشتری (مثل `public/` اختصاصی، لوگو، پنل ادمین یا استایل اختصاصی).
+   - شامل فایل `clientConfigs.json` (لیست تنظیمات اختصاصی هر املاکی بر اساس `repo` شامل `repo`، `domain`، `noindexPaths`، `maxAllowedProperties`/`maxProperties`).
+   - پوشه `overrides/<owner>/<repo>/`: تنها محل مجاز برای قرار دادن فایل‌های سفارشی و overrideهای هر املاکی (مثل `public/` اختصاصی، لوگو، پنل ادمین یا استایل اختصاصی).
 
-3. **ریپازیتوری ۳ — دیتای اختصاصی هر مشتری (`kcproperty/client-1`, `kcproperty/client-2`, ...):**
+3. **ریپازیتوری ۳ — دیتای اختصاصی هر املاکی (`kcproperty/client-1`, `kcproperty/client-2`, ...):**
    - **فقط شامل دو پوشه غیر اجرایی است:** `content/` (آگهی‌ها و تصاویر) و `data/` (`agents.json`، `info.json`، `images/`، `pages/`).
-   - **قانون امنیتی سخت‌گیرانه:** هیچ پوشه یا فایل دیگری از ریپوی مشتری (`public/`، `build.sh`، `package.json`، `src/`، `scripts/`، `client.config.json`، `CNAME`) خوانده یا اجرا نمی‌شود و تمام overrideها منحصراً از ریپوی ۲ (`property-client-configs`) اعمال می‌شوند. استفاده از Symlink در `content/` و `data/` نیز مسدود است.
-   
-### جریان بیلد در کلادفلر (Cloudflare Pages)
+   - **قانون امنیتی سخت‌گیرانه:** هیچ پوشه یا فایل دیگری از ریپوی املاکی (`public/`، `build.sh`، `package.json`، `src/`، `scripts/`، `client.config.json`، `CNAME`) خوانده یا اجرا نمی‌شود و تمام overrideها منحصراً از ریپوی ۲ (`property-client-configs`) اعمال می‌شوند. استفاده از Symlink در `content/` و `data/` نیز مسدود است.
+
+   ### جریان بیلد و دیپلوی با GitHub Actions و Cloudflare Workers Static Assets
+
+در کنار بیلد مستقیم کلادفلر، فرآیند بیلد و انتشار خودکار در یک ریپوی اختصاصی و کاملاً خصوصی در اکانت `kcproperty` (مانند `kcproperty/mxc-builder` که فقط ادمین به آن دسترسی دارد) متمرکز شده است تا سهمیه دقایق روی اکانت `kcproperty` محاسبه شود و هیچ توکن یا ورک‌فلوی حساسی در ریپوهای مشتریان قرار نگیرد.
+
+#### ۱. نحوه عملکرد سیستم بیلد آنی و Debounce (Cloudflare Worker + Durable Object)
+
+1. روی ریپوی هر مشتری در `kcproperty/*` یک **GitHub Repository Webhook** (در Settings که برای کاربران Write قابل مشاهده نیست) به سمت Worker به نام `mxc-build-trigger` متصل است.
+2. با هر `push` روی شاخه پیش‌فرض ریپوی مشتری، Worker ابتدا امضای امنیتی `X-Hub-Signature-256` را اعتبارسنجی می‌کند و بررسی می‌کند که تغییرات واقعاً داخل پوشه‌های `content/` یا `data/` بوده باشد.
+3. درخواست وارد کلاس `BuildDebouncer` (از نوع **Durable Object** با بکند SQLite) می‌شود تا از بیلدهای تکراری هنگام ثبت چندین تغییر پیاپی جلوگیری شود:
+   - **پنجره صبر (Debounce):** پس از آخرین کامیت هر مشتری **۱۰ دقیقه** صبر می‌کند (`DEBOUNCE_MS = 10 min`). اگر کامیت جدیدی ثبت شود، تایمر به ۱۰ دقیقه بعد از کامیت جدید ریست می‌شود.
+   - **سقف حداکثری انتظار:** حداکثر **۶۰ دقیقه** پس از اولین کامیت (`MAX_WAIT_MS = 60 min`) حتی در صورت ادامه کامیت‌ها، بیلد حتماً اجرا می‌شود.
+4. پس از اتمام زمان انتظار، `alarm()` نام تمام ریپوهای آماده را با کاما (`repo1,repo2`) به عنوان ورودی `target_repo` از طریق `workflow_dispatch` به ریپوی `kcproperty/mxc-builder` ارسال می‌کند.
+
+#### ۲. نحوه عملکرد ورک‌فلو تجمیعی گیت‌هاب اکشن (`.github/workflows/deploy-static-assets.yml` در `kcproperty/mxc-builder`)
+
+- **تریگرها:**
+  - `workflow_dispatch` (خودکار از طریق Worker یا دستی از تب Actions؛ ورودی `target_repo` تک‌ریپو، چندریپو با کاما، یا خالی برای بیلد همه مشتریان).
+- **معماری یک Job واحد (Consolidated Single Job):**
+  برای جلوگیری از گرد شدن زمان هر سایت به ۱ دقیقه در بیلینگ گیت‌هاب و حذف زمان بوت و نصب تکراری، تمام مشتریان در یک Job اجرا می‌شوند:
+  1. **دریافت تنظیمات و جداسازی توکن‌ها:** در گام اول، ریپوی `aMIrmxc/property-client-configs` (حاوی `clientConfigs.json` و `overrides/`) با `CLIENT_CONFIGS_TOKEN` (یا `CORE_TOKEN`) کلون و تاریخچه `.git` آن حذف می‌شود. سپس هسته (`aMIrmxc/astro-mxc-property`) و دیتای مشتریان (`.clients_data`) کلون می‌شوند؛ در مراحل `pnpm install` و `pnpm build` هیچ توکن گیت‌هاب یا کلادفلری در محیط (`env`) وجود ندارد.
+  2. **کش دوگانه:**
+     - `.pnpm-store` بین همه مشتریان مشترک است و با `core_sha` هسته کلیدگذاری می‌شود.
+     - `.astro-cache/<slug>` برای نگهداری کش تصاویر بهینه‌شده Astro (Sharp) به‌صورت مجزا برای هر مشتری ذخیره و بازیابی می‌شود.
+  3. **ایزوله‌سازی بین مشتریان:** `node_modules` هسته فقط یک‌بار نصب می‌شود و برای هر مشتری یک کپی تمیز از هسته (`.core_work`) ساخته می‌شود، `node_modules/.vite` و `.astro` پاک‌سازی می‌شوند، Symlink در `content/` و `data/` بررسی و مسدود می‌شود، `resolve-client-config.mjs` و `overrides/<repo>/` اعمال می‌شوند و سپس `pnpm build` (`astro build` + `apply-clientConfig.js` + `pagefind`) اجرا می‌شود.
+  4. **مقاومت در برابر خطا:** شکست بیلد یا دیپلوی یک مشتری باعث توقف سایر مشتریان نمی‌شود و خطاها در پایان گزارش می‌شوند.
+  5. **آماده‌سازی برای Static Assets:** فایل `dist/CNAME` حذف شده و `wrangler.jsonc` با `not_found_handling: "404-page"` و `html_handling: "auto-trailing-slash"` تولید می‌شود و سپس با `wrangler@4 deploy` روی **Cloudflare Workers Static Assets** منتشر می‌شود.
+
+#### ۳. متغیرها و سکرت‌های مورد نیاز
+
+- **در ریپوی `kcproperty/mxc-builder` (GitHub Actions Secrets):**
+  - `CORE_TOKEN` (دسترسی فقط‌خواندنی به `aMIrmxc/astro-mxc-property`)
+  - `CLIENT_CONFIGS_TOKEN` (دسترسی فقط‌خواندنی به `aMIrmxc/property-client-configs` — اختیاری اگر `CORE_TOKEN` دسترسی داشته باشد)
+  - `CLIENT_READ_TOKEN` (اختیاری؛ فقط‌خواندنی برای کلون ریپوهای خصوصی مشتریان در `kcproperty/*`)
+  - `CLOUDFLARE_API_TOKEN` (با دسترسی `Account → Workers Scripts → Edit`)
+  - `CLOUDFLARE_ACCOUNT_ID`
+- **در Cloudflare Worker (`mxc-build-trigger`):**
+  - `WEBHOOK_SECRET` (مشترک با Webhook ریپوی مشتریان)
+  - `GH_DISPATCH_TOKEN` (Fine-grained PAT با دسترسی `Actions: Read and write` فقط روی `kcproperty/mxc-builder`)
+
+#### ۴. راهنمای مقیاس‌پذیری (Scaling)
+
+- **تا ~۲۵–۳۰ مشتری:** همین ساختار یک Job تجمیعی بهینه‌ترین حالت از نظر هزینه دقیقه و سرعت است.
+- **بالای ۳۰ مشتری:** اتکا به Webhook Debouncer برای بیلدهای روزانه (فقط مشتریان تغییریافته) و شکستن بیلد سراسری به دسته‌های ۱۰–۱۵ تایی (Chunked Matrix) یا استفاده از Self-Hosted Runner.
+
+### روش دوم ci : بیلد در کلادفلر پیجز (Cloudflare Pages)
 
 - **Environment Variables ضروری در کلادفلر:**
   - `SKIP_DEPENDENCY_INSTALL=true` (برای جلوگیری از اجرای خودکار `install` روی ریپوی مشتری پیش از `build.sh`)
@@ -31,6 +73,7 @@
   - `CLIENT_REPO` به‌صورت خودکار از `git remote origin` تشخیص داده می‌شود (و در صورت نیاز قابل ست کردن دستی است).
 
 - **Build command در کلادفلر:**
+
   ```bash
   rm -rf .core_temp && git clone --quiet --depth 1 "https://x-access-token:${CORE_TOKEN}@github.com/aMIrmxc/astro-mxc-property.git" .core_temp && CORE_PRECLONED=1 bash .core_temp/build.sh
   ```
@@ -307,16 +350,18 @@
 ## تنظیمات اختصاصی مشتری (`client.config.json` و `src/data/settings.ts`)
 
 ### `client.config.json` (در ریشه پروژه — در بیلد تولیدی از `property-client-configs` جایگزین می‌شود)
+
 ```json
 {
 	"repo": "amirmxc/astro-mxc-property",
 	"domain": "amlakparsi.ir",
 	"noindexPaths": [],
-	"mAP": 100000
+	"maxAllowedProperties": 100000
 }
 ```
 
 ### `src/data/settings.ts`
+
 ```ts
 import clientConfig from "../../client.config.json";
 
@@ -325,7 +370,7 @@ const cfg = clientConfig as {
 	domain?: string;
 	noindexPaths?: string[];
 	maxProperties?: number;
-	mAP?: number;
+	maxAllowedProperties?: number;
 };
 
 const rawDomain = String(cfg.domain ?? "")
@@ -333,12 +378,14 @@ const rawDomain = String(cfg.domain ?? "")
 	.replace(/^https?:\/\//, "")
 	.replace(/\/+$/, "");
 
-const resolvedMaxProperties = cfg.maxProperties ?? cfg.mAP;
+const resolvedMaxProperties = cfg.maxProperties ?? cfg.maxAllowedProperties;
 
 export const domain = rawDomain;
 export const siteUrl = rawDomain ? `https://${rawDomain}` : "";
 export const repo = String(cfg.repo ?? "").trim();
-export const noindexPaths = Array.isArray(cfg.noindexPaths) ? cfg.noindexPaths : [];
+export const noindexPaths = Array.isArray(cfg.noindexPaths)
+	? cfg.noindexPaths
+	: [];
 export const maxProperties = resolvedMaxProperties;
 export const maxAllowedProperties = resolvedMaxProperties;
 
@@ -360,38 +407,40 @@ import { z } from "astro/zod";
 
 // تبدیل مقادیر خالی، null، NaN به undefined (حذف کامل فیلد عددی)
 const safeNumber = z.preprocess((val) => {
-  if (val === null || val === undefined || val === "") return undefined;
-  if (typeof val === "number") return isNaN(val) ? undefined : val;
-  if (typeof val === "string") {
-    const trimmed = val.trim();
-    if (trimmed === "" || trimmed.toLowerCase().includes("nan")) return undefined;
-    const parsed = Number(trimmed);
-    return isNaN(parsed) ? undefined : parsed;
-  }
-  return undefined;
+	if (val === null || val === undefined || val === "") return undefined;
+	if (typeof val === "number") return isNaN(val) ? undefined : val;
+	if (typeof val === "string") {
+		const trimmed = val.trim();
+		if (trimmed === "" || trimmed.toLowerCase().includes("nan"))
+			return undefined;
+		const parsed = Number(trimmed);
+		return isNaN(parsed) ? undefined : parsed;
+	}
+	return undefined;
 }, z.number().optional());
 
 // اعتبارسنجی سال ساخت با پاک‌سازی خودکار
 const safeYear = z.preprocess((val) => {
-  if (val === null || val === undefined || val === "") return undefined;
-  if (typeof val === "number") return isNaN(val) ? undefined : val;
-  if (typeof val === "string") {
-    const trimmed = val.trim();
-    if (trimmed === "" || trimmed.toLowerCase().includes("nan")) return undefined;
-    const parsed = Number(trimmed);
-    return isNaN(parsed) ? undefined : parsed;
-  }
-  return undefined;
+	if (val === null || val === undefined || val === "") return undefined;
+	if (typeof val === "number") return isNaN(val) ? undefined : val;
+	if (typeof val === "string") {
+		const trimmed = val.trim();
+		if (trimmed === "" || trimmed.toLowerCase().includes("nan"))
+			return undefined;
+		const parsed = Number(trimmed);
+		return isNaN(parsed) ? undefined : parsed;
+	}
+	return undefined;
 }, z.number().min(1300).max(1500).optional());
 
 // تبدیل استرینگ‌های خالی یا null به undefined (حذف کامل فیلد متنی)
 const cleanString = z.preprocess((val) => {
-  if (val === null || val === undefined) return undefined;
-  if (typeof val === "string") {
-    const trimmed = val.trim();
-    return trimmed === "" ? undefined : trimmed;
-  }
-  return val;
+	if (val === null || val === undefined) return undefined;
+	if (typeof val === "string") {
+		const trimmed = val.trim();
+		return trimmed === "" ? undefined : trimmed;
+	}
+	return val;
 }, z.string().optional());
 
 // ==========================================
@@ -399,166 +448,175 @@ const cleanString = z.preprocess((val) => {
 // ==========================================
 
 const properties = defineCollection({
-  loader: glob({ base: "./content/properties", pattern: "**/index.{md,mdx}" }),
-  schema: ({ image }) =>
-    z.object({
-      title: z.string(),
+	loader: glob({ base: "./content/properties", pattern: "**/index.{md,mdx}" }),
+	schema: ({ image }) =>
+		z.object({
+			title: z.string(),
 
-      // اگر خالی یا نال بود مقدار default قرار می‌گیرد
-      agent: z
-        .preprocess((val) => {
-          if (!val || typeof val !== "string" || val.trim() === "") return "default";
-          return val;
-        }, z.string())
-        .default("default"),
+			// اگر خالی یا نال بود مقدار default قرار می‌گیرد
+			agent: z
+				.preprocess((val) => {
+					if (!val || typeof val !== "string" || val.trim() === "")
+						return "default";
+					return val;
+				}, z.string())
+				.default("default"),
 
-      // مدیریت هوشمند مقادیر معامله و حذف فیلدهای خالی از value
-      deal: z.object({
-        discriminant: z.enum(["sale", "rent"]),
-        value: z
-          .object({
-            price: safeNumber,
-            deposit: safeNumber,
-            monthlyRent: safeNumber,
-          })
-          .transform((val) => {
-            // حذف فیلدهایی که در نوع معامله مقدار ندارند
-            const cleaned: Record<string, number> = {};
-            if (val.price !== undefined) cleaned.price = val.price;
-            if (val.deposit !== undefined) cleaned.deposit = val.deposit;
-            if (val.monthlyRent !== undefined) cleaned.monthlyRent = val.monthlyRent;
-            return cleaned;
-          }),
-      }),
+			// مدیریت هوشمند مقادیر معامله و حذف فیلدهای خالی از value
+			deal: z.object({
+				discriminant: z.enum(["sale", "rent"]),
+				value: z
+					.object({
+						price: safeNumber,
+						deposit: safeNumber,
+						monthlyRent: safeNumber,
+					})
+					.transform((val) => {
+						// حذف فیلدهایی که در نوع معامله مقدار ندارند
+						const cleaned: Record<string, number> = {};
+						if (val.price !== undefined) cleaned.price = val.price;
+						if (val.deposit !== undefined) cleaned.deposit = val.deposit;
+						if (val.monthlyRent !== undefined)
+							cleaned.monthlyRent = val.monthlyRent;
+						return cleaned;
+					}),
+			}),
 
-      propertyType: z.enum(["apartment", "villa", "commercial"]),
-      publishDate: z.coerce.date().default(() => new Date()),
-      status: z.enum(["موجود","فروخته شد","اجاره‌ شد"]).default("موجود"),
-      pinned: z.boolean().default(false),
+			propertyType: z.enum(["apartment", "villa", "commercial"]),
+			publishDate: z.coerce.date().default(() => new Date()),
+			status: z.enum(["موجود", "فروخته شد", "اجاره‌ شد"]).default("موجود"),
+			pinned: z.boolean().default(false),
 
-      region: z
-        .object({
-          discriminant: z.string(),
-          value: z.string(),
-        })
-        .transform((data) => ({
-          province: data.discriminant,
-          city: data.value,
-        })),
+			region: z
+				.object({
+					discriminant: z.string(),
+					value: z.string(),
+				})
+				.transform((data) => ({
+					province: data.discriminant,
+					city: data.value,
+				})),
 
-      district: safeNumber,
-      neighborhood: z.string().optional(),
+			district: safeNumber,
+			neighborhood: z.string().optional(),
 
-      latitude: safeNumber,
-      longitude: safeNumber,
+			latitude: safeNumber,
+			longitude: safeNumber,
 
-      // پارس مختصات به همراه نادیده‌گرفتن ایمن مقادیر خالی یا نال
-      coordinates: z
-        .preprocess((val) => {
-          if (val === null || val === undefined) return undefined;
-          if (typeof val === "string") {
-            const trimmed = val.trim();
-            return trimmed === "" ? undefined : trimmed;
-          }
-          return undefined;
-        }, z.string().optional())
-        .transform((val, ctx) => {
-          if (!val) return undefined; // در صورت خالی بودن بدون خطا undefined می‌شود
+			// پارس مختصات به همراه نادیده‌گرفتن ایمن مقادیر خالی یا نال
+			coordinates: z
+				.preprocess((val) => {
+					if (val === null || val === undefined) return undefined;
+					if (typeof val === "string") {
+						const trimmed = val.trim();
+						return trimmed === "" ? undefined : trimmed;
+					}
+					return undefined;
+				}, z.string().optional())
+				.transform((val, ctx) => {
+					if (!val) return undefined; // در صورت خالی بودن بدون خطا undefined می‌شود
 
-          const cleanVal = val
-            .replace(/[،]/g, ",")
-            .replace(/\u200c|\u200d/g, " ")
-            .trim();
+					const cleanVal = val
+						.replace(/[،]/g, ",")
+						.replace(/\u200c|\u200d/g, " ")
+						.trim();
 
-          const matches = cleanVal.match(/[-+]?\d*\.?\d+/g);
+					const matches = cleanVal.match(/[-+]?\d*\.?\d+/g);
 
-          if (matches && matches.length >= 2) {
-            const lat = parseFloat(matches[0]);
-            const lng = parseFloat(matches[1]);
+					if (matches && matches.length >= 2) {
+						const lat = parseFloat(matches[0]);
+						const lng = parseFloat(matches[1]);
 
-            if (isNaN(lat) || lat < -90 || lat > 90) {
-              ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                message: "عرض جغرافیایی (عدد اول) نامعتبر است (باید بین -90 تا 90 باشد)",
-              });
-              return z.NEVER;
-            }
+						if (isNaN(lat) || lat < -90 || lat > 90) {
+							ctx.addIssue({
+								code: z.ZodIssueCode.custom,
+								message:
+									"عرض جغرافیایی (عدد اول) نامعتبر است (باید بین -90 تا 90 باشد)",
+							});
+							return z.NEVER;
+						}
 
-            if (isNaN(lng) || lng < -180 || lng > 180) {
-              ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                message: "طول جغرافیایی (عدد دوم) نامعتبر است (باید بین -180 تا 180 باشد)",
-              });
-              return z.NEVER;
-            }
+						if (isNaN(lng) || lng < -180 || lng > 180) {
+							ctx.addIssue({
+								code: z.ZodIssueCode.custom,
+								message:
+									"طول جغرافیایی (عدد دوم) نامعتبر است (باید بین -180 تا 180 باشد)",
+							});
+							return z.NEVER;
+						}
 
-            return { lat, lng };
-          }
+						return { lat, lng };
+					}
 
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: "فرمت مختصات نامعتبر است. مثال صحیح: 32.632486,51.697940",
-          });
-          return z.NEVER;
-        }),
+					ctx.addIssue({
+						code: z.ZodIssueCode.custom,
+						message: "فرمت مختصات نامعتبر است. مثال صحیح: 32.632486,51.697940",
+					});
+					return z.NEVER;
+				}),
 
-      area: safeNumber,
-      builtArea: safeNumber,
-      rooms: safeNumber,
-      floor: safeNumber,
-      totalFloors: safeNumber,
-      yearBuilt: safeYear,
+			area: safeNumber,
+			builtArea: safeNumber,
+			rooms: safeNumber,
+			floor: safeNumber,
+			totalFloors: safeNumber,
+			yearBuilt: safeYear,
 
-      hasParking: z.boolean().default(false),
-      hasElevator: z.boolean().default(false),
-      hasStorage: z.boolean().default(false),
-      hasBalcony: z.boolean().default(false),
+			hasParking: z.boolean().default(false),
+			hasElevator: z.boolean().default(false),
+			hasStorage: z.boolean().default(false),
+			hasBalcony: z.boolean().default(false),
 
-      // مشخصات تکمیلی: اگر نال یا فاقد مقدار باشد، کلاً حذف می‌شود
-      additionalFeatures: z
-        .preprocess((val) => {
-          if (!val || typeof val !== "object") return undefined;
-          return val;
-        }, z.object({
-          coolingHeating: cleanString,
-          floorMaterial: cleanString,
-          restroom: cleanString,
-          waterHeater: cleanString,
-          documentStatus: cleanString,
-          amenities: cleanString,
-        }))
-        .optional()
-        .transform((obj) => {
-          if (!obj) return undefined;
-          // اگر تمام گزینه‌های داخلی خالی باشند، کل آبجکت حذف می‌شود
-          const hasAny = Object.values(obj).some((v) => v !== undefined);
-          if (!hasAny) return undefined;
+			// مشخصات تکمیلی: اگر نال یا فاقد مقدار باشد، کلاً حذف می‌شود
+			additionalFeatures: z
+				.preprocess(
+					(val) => {
+						if (!val || typeof val !== "object") return undefined;
+						return val;
+					},
+					z.object({
+						coolingHeating: cleanString,
+						floorMaterial: cleanString,
+						restroom: cleanString,
+						waterHeater: cleanString,
+						documentStatus: cleanString,
+						amenities: cleanString,
+					}),
+				)
+				.optional()
+				.transform((obj) => {
+					if (!obj) return undefined;
+					// اگر تمام گزینه‌های داخلی خالی باشند، کل آبجکت حذف می‌شود
+					const hasAny = Object.values(obj).some((v) => v !== undefined);
+					if (!hasAny) return undefined;
 
-          // فقط فیلدهای پر شده باقی می‌مانند
-          const cleaned: Record<string, string> = {};
-          for (const [k, v] of Object.entries(obj)) {
-            if (v !== undefined) cleaned[k] = v;
-          }
-          return cleaned;
-        }),
+					// فقط فیلدهای پر شده باقی می‌مانند
+					const cleaned: Record<string, string> = {};
+					for (const [k, v] of Object.entries(obj)) {
+						if (v !== undefined) cleaned[k] = v;
+					}
+					return cleaned;
+				}),
 
-      indexInSearch: z.boolean().default(true),
-      adminNote: cleanString,
-      instagramVideoLink: cleanString,
+			indexInSearch: z.boolean().default(true),
+			adminNote: cleanString,
+			instagramVideoLink: cleanString,
 
-      images: z
-        .preprocess((val: any) => {
-          if (!Array.isArray(val)) return [];
-          return val.filter((item) => item !== null && item !== undefined && item !== "");
-        }, z.array(image()))
-        .default([])
-        .transform((imgs) =>
-          imgs.map((src) => ({
-            src,
-            alt: "تصویر ملک",
-          }))
-        ),
-    }),
+			images: z
+				.preprocess((val: any) => {
+					if (!Array.isArray(val)) return [];
+					return val.filter(
+						(item) => item !== null && item !== undefined && item !== "",
+					);
+				}, z.array(image()))
+				.default([])
+				.transform((imgs) =>
+					imgs.map((src) => ({
+						src,
+						alt: "تصویر ملک",
+					})),
+				),
+		}),
 });
 
 export const collections = { properties };
@@ -573,11 +631,18 @@ export const collections = { properties };
 - اگر احتمال می‌دهی کدی که می‌نویسی در بخش‌های دیگر پروژه نیز استفاده خواهد شد، آن را در قالب یک فایل جداگانه قرار بده.
 - کامنت‌هایی که با `!` شروع می‌شوند، تحت هیچ شرایطی نباید حذف شوند.
 - صفحات باید در ساختار زیر قرار بگیرند:
+
 ```astro
 <PageLayout meta={meta}>
 	<div class="flex w-full flex-col items-center justify-center text-center">
-		<section class="group relative h-[500px] w-full overflow-hidden shadow-2xl md:h-[650px]">
+		<section
+			class="group relative h-[500px] w-full overflow-hidden shadow-2xl md:h-[650px]"
+		>
+		</section>
+	</div></PageLayout
+>
 ```
+
 - در صورت نیاز از utils های آماده پروژه (`src/utils/property.ts`، `src/utils/numbers.ts`، `src/utils/alert.ts`، `src/utils/pagefind.ts`، `src/utils/propertySort.ts`، `src/utils/district.ts`، `src/utils/neighborhood.ts`) import و استفاده کن.
 - در تولید کد UI از کامپوننت‌های آماده موجود در خود پروژه (مثل `src/components/ui/Button.astro` و کامپوننت‌های `src/components/property/*`) استفاده کن. اگر فایلی را نداشتی بگو تا برایت ارسال شود.
 - اگر پاسخی می‌دهی کل فایل را بازنویسی کن و بفرست.
@@ -588,7 +653,11 @@ export const collections = { properties };
 
 ```ts
 import type { CollectionEntry } from "astro:content";
-import { toPersianDigits, formatPersianNumber, formatPersianPrice } from "./numbers";
+import {
+	toPersianDigits,
+	formatPersianNumber,
+	formatPersianPrice,
+} from "./numbers";
 
 export type Property = CollectionEntry<"properties">;
 
@@ -634,9 +703,10 @@ export function getCategorySlug(property: Property): Category {
 	return `${property.data.deal.discriminant}-${property.data.propertyType}` as Category;
 }
 
-export function parseCategorySlug(
-	slug: string,
-): { dealType: DealType; propertyType: PropertyType } {
+export function parseCategorySlug(slug: string): {
+	dealType: DealType;
+	propertyType: PropertyType;
+} {
 	const [dealType, propertyType] = slug.split("-");
 	return {
 		dealType: dealType as DealType,
@@ -645,7 +715,10 @@ export function parseCategorySlug(
 }
 
 // ۴. فرمت‌بندی مبالغ به صورت فارسی، خوانا و با کلمات میلیون/میلیارد
-export function formatPrice(price: number | null | undefined, fallback = "تماس بگیرید"): string {
+export function formatPrice(
+	price: number | null | undefined,
+	fallback = "تماس بگیرید",
+): string {
 	if (price == null || price === 0) return fallback;
 
 	if (price < 1_000_000) {
@@ -654,12 +727,16 @@ export function formatPrice(price: number | null | undefined, fallback = "تما
 
 	if (price < 1_000_000_000) {
 		const millions = price / 1_000_000;
-		const formatted = Number.isInteger(millions) ? millions : Number(millions.toFixed(1));
+		const formatted = Number.isInteger(millions)
+			? millions
+			: Number(millions.toFixed(1));
 		return `${toPersianDigits(formatted)} میلیون تومان`;
 	}
 
 	const billions = price / 1_000_000_000;
-	const formatted = Number.isInteger(billions) ? billions : Number(billions.toFixed(2));
+	const formatted = Number.isInteger(billions)
+		? billions
+		: Number(billions.toFixed(2));
 	return `${toPersianDigits(formatted)} میلیارد تومان`;
 }
 
@@ -682,7 +759,8 @@ export function getDealPriceInfo(property: Property) {
 	}
 
 	const hasDeposit = deal.value.deposit != null && deal.value.deposit > 0;
-	const hasMonthlyRent = deal.value.monthlyRent != null && deal.value.monthlyRent > 0;
+	const hasMonthlyRent =
+		deal.value.monthlyRent != null && deal.value.monthlyRent > 0;
 	const isFullMortgage = hasDeposit && deal.value.monthlyRent === 0;
 
 	return {
@@ -698,11 +776,16 @@ export function getDealPriceInfo(property: Property) {
 }
 
 // فرمت قیمت کارت‌ها (با پشتیبانی از رهن کامل وقتی monthlyRent برابر 0 باشد)
-export function formatCardPrice(property: Property, fallback = "تماس‌بگیرید"): string {
+export function formatCardPrice(
+	property: Property,
+	fallback = "تماس‌بگیرید",
+): string {
 	const info = getDealPriceInfo(property);
 
 	if (info.type === "sale") {
-		return info.hasPrice ? `${formatPersianNumber(info.price)} تومان` : fallback;
+		return info.hasPrice
+			? `${formatPersianNumber(info.price)} تومان`
+			: fallback;
 	}
 
 	if (info.isFullMortgage) {
@@ -710,8 +793,12 @@ export function formatCardPrice(property: Property, fallback = "تماس‌بگ�
 	}
 
 	if (info.hasDeposit || info.hasMonthlyRent) {
-		const depositText = info.hasDeposit ? `${formatPersianNumber(info.deposit)} تومان` : fallback;
-		const rentText = info.hasMonthlyRent ? `${formatPersianNumber(info.monthlyRent)} تومان` : fallback;
+		const depositText = info.hasDeposit
+			? `${formatPersianNumber(info.deposit)} تومان`
+			: fallback;
+		const rentText = info.hasMonthlyRent
+			? `${formatPersianNumber(info.monthlyRent)} تومان`
+			: fallback;
 		return `${depositText} / ${rentText}`;
 	}
 
@@ -719,11 +806,16 @@ export function formatCardPrice(property: Property, fallback = "تماس‌بگ�
 }
 
 // فرمت متنی دقیق به تومان (مناسب SEO، اشتراک‌گذاری و پیام آماده)
-export function formatExactDealPrice(property: Property, fallback = "تماس بگیرید"): string {
+export function formatExactDealPrice(
+	property: Property,
+	fallback = "تماس بگیرید",
+): string {
 	const info = getDealPriceInfo(property);
 
 	if (info.type === "sale") {
-		return info.hasPrice ? `قیمت: ${formatPersianPrice(info.price)} تومان` : `قیمت: ${fallback}`;
+		return info.hasPrice
+			? `قیمت: ${formatPersianPrice(info.price)} تومان`
+			: `قیمت: ${fallback}`;
 	}
 
 	if (info.isFullMortgage) {
@@ -731,14 +823,19 @@ export function formatExactDealPrice(property: Property, fallback = "تماس ب
 	}
 
 	const parts: string[] = [];
-	if (info.hasDeposit) parts.push(`رهن: ${formatPersianPrice(info.deposit)} تومان`);
-	if (info.hasMonthlyRent) parts.push(`اجاره: ${formatPersianPrice(info.monthlyRent)} تومان`);
+	if (info.hasDeposit)
+		parts.push(`رهن: ${formatPersianPrice(info.deposit)} تومان`);
+	if (info.hasMonthlyRent)
+		parts.push(`اجاره: ${formatPersianPrice(info.monthlyRent)} تومان`);
 
 	return parts.length > 0 ? parts.join(" | ") : fallback;
 }
 
 // ۵. فرمت‌بندی هوشمند قیمت برای انواع معامله (فروش یا رهن و اجاره)
-export function formatRentPrice(property: Property, fallback = "تماس بگیرید"): string {
+export function formatRentPrice(
+	property: Property,
+	fallback = "تماس بگیرید",
+): string {
 	const info = getDealPriceInfo(property);
 
 	if (info.type === "rent") {
@@ -747,8 +844,10 @@ export function formatRentPrice(property: Property, fallback = "تماس بگی�
 		}
 
 		const parts: string[] = [];
-		if (info.hasDeposit) parts.push(`ودیعه: ${formatPrice(info.deposit, fallback)}`);
-		if (info.hasMonthlyRent) parts.push(`اجاره: ${formatPrice(info.monthlyRent, fallback)}`);
+		if (info.hasDeposit)
+			parts.push(`ودیعه: ${formatPrice(info.deposit, fallback)}`);
+		if (info.hasMonthlyRent)
+			parts.push(`اجاره: ${formatPrice(info.monthlyRent, fallback)}`);
 
 		return parts.length > 0 ? parts.join(" | ") : fallback;
 	}
@@ -771,7 +870,9 @@ export function generateDescription(property: Property): string {
 	const data = property.data;
 	const dealLabel = getDealTypeLabel(data.deal.discriminant);
 	const propLabel = getPropertyTypeLabel(data.propertyType);
-	const location = [data.region.province, data.region.city].filter(Boolean).join("، ");
+	const location = [data.region.province, data.region.city]
+		.filter(Boolean)
+		.join("، ");
 
 	const parts = [
 		`${dealLabel} ${propLabel} در ${location}`,
@@ -793,10 +894,18 @@ export function getPropertyCoordinates(data: Property["data"]) {
 		typeof data.coordinates.lat === "number" &&
 		typeof data.coordinates.lng === "number"
 	) {
-		return { lat: data.coordinates.lat, lng: data.coordinates.lng, hasValidCoordinates: true };
+		return {
+			lat: data.coordinates.lat,
+			lng: data.coordinates.lng,
+			hasValidCoordinates: true,
+		};
 	}
 	if (typeof data.latitude === "number" && typeof data.longitude === "number") {
-		return { lat: data.latitude, lng: data.longitude, hasValidCoordinates: true };
+		return {
+			lat: data.latitude,
+			lng: data.longitude,
+			hasValidCoordinates: true,
+		};
 	}
 	return { lat: null, lng: null, hasValidCoordinates: false };
 }
@@ -823,7 +932,9 @@ export function formatMessengerUrl(
 	}
 
 	const cleanBase = baseUrl.split("?")[0];
-	return starterMessage ? `${cleanBase}?text=${encodeURIComponent(starterMessage)}` : cleanBase;
+	return starterMessage
+		? `${cleanBase}?text=${encodeURIComponent(starterMessage)}`
+		: cleanBase;
 }
 
 // ۱۰. استخراج اطلاعات مشاور اختصاصی یا پیش‌فرض سایت
@@ -842,10 +953,10 @@ export function resolvePropertyAgent(
 	const agentData: any = selectedAgent || {};
 	const hasCustomAgent = Boolean(
 		agentData.name?.trim() ||
-			agentData.phone?.trim() ||
-			agentData.telegram?.trim() ||
-			agentData.bale?.trim() ||
-			agentData.whatsapp?.trim(),
+		agentData.phone?.trim() ||
+		agentData.telegram?.trim() ||
+		agentData.bale?.trim() ||
+		agentData.whatsapp?.trim(),
 	);
 
 	// ! نام نمایشی (نام مشاور اختصاصی یا عنوان پیش‌فرض سایت)
@@ -858,9 +969,13 @@ export function resolvePropertyAgent(
 	const cleanAgentPhone = agentPhone ? agentPhone.replace(/\s+/g, "") : null;
 
 	// ! تفکیک منابع: اگر مشاور اختصاصی دارد، فقط از داده‌های خودش بخواند و در صورت خالی بودن دکمه ساخته نشود
-	const rawTelegram = hasCustomAgent ? agentData.telegram : socialDefaults?.telegram;
+	const rawTelegram = hasCustomAgent
+		? agentData.telegram
+		: socialDefaults?.telegram;
 	const rawBale = hasCustomAgent ? agentData.bale : socialDefaults?.bale;
-	const rawWhatsapp = hasCustomAgent ? agentData.whatsapp : socialDefaults?.whatsapp;
+	const rawWhatsapp = hasCustomAgent
+		? agentData.whatsapp
+		: socialDefaults?.whatsapp;
 
 	return {
 		agentData,
@@ -891,7 +1006,8 @@ export function buildPropertyTexts(property: Property, fullUrl: string) {
 	if (data.hasElevator) features.push("آسانسور");
 	if (data.hasStorage) features.push("انباری");
 	if (data.hasBalcony) features.push("بالکن");
-	const featuresText = features.length > 0 ? `دارای ${features.join("، ")}` : "";
+	const featuresText =
+		features.length > 0 ? `دارای ${features.join("، ")}` : "";
 
 	const locationText = [
 		data.region.province,
@@ -906,7 +1022,9 @@ export function buildPropertyTexts(property: Property, fullUrl: string) {
 		? `طبقه ${data.floor === 0 ? "همکف" : toPersianDigits(data.floor)}${data.totalFloors ? ` از ${toPersianDigits(data.totalFloors)}` : ""}`
 		: "";
 
-	const yearText = hasYearBuilt ? `ساخت ${toPersianDigits(data.yearBuilt)}` : "";
+	const yearText = hasYearBuilt
+		? `ساخت ${toPersianDigits(data.yearBuilt)}`
+		: "";
 	const priceDetail = formatExactDealPrice(property);
 
 	const areaDesc = [
@@ -928,9 +1046,13 @@ export function buildPropertyTexts(property: Property, fullUrl: string) {
 		.join(" - ");
 
 	const description =
-		autoDescription.length > 160 ? `${autoDescription.slice(0, 157)}...` : autoDescription;
+		autoDescription.length > 160
+			? `${autoDescription.slice(0, 157)}...`
+			: autoDescription;
 
-	const shareSpecs = [floorText, yearText ? `سال ${yearText}` : ""].filter(Boolean);
+	const shareSpecs = [floorText, yearText ? `سال ${yearText}` : ""].filter(
+		Boolean,
+	);
 	const shareAreaParts = [
 		hasArea ? `متراژ: ${toPersianDigits(data.area)} متر` : null,
 		hasBuiltArea ? `زیربنا: ${toPersianDigits(data.builtArea)} متر` : null,
@@ -986,18 +1108,25 @@ const ARABIC_DIGITS = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩
 /**
  * تبدیل تمامی ارقام انگلیسی و عربی یک متن یا عدد به ارقام فارسی
  */
-export function toPersianDigits(value: number | string | null | undefined): string {
+export function toPersianDigits(
+	value: number | string | null | undefined,
+): string {
 	if (value === null || value === undefined || value === "") return "";
 	return value
 		.toString()
 		.replace(/[0-9]/g, (char) => PERSIAN_DIGITS[Number(char)] ?? char)
-		.replace(/[٠-٩]/g, (char) => PERSIAN_DIGITS[ARABIC_DIGITS.indexOf(char)] ?? char);
+		.replace(
+			/[٠-٩]/g,
+			(char) => PERSIAN_DIGITS[ARABIC_DIGITS.indexOf(char)] ?? char,
+		);
 }
 
 /**
  * تبدیل کلیه ارقام فارسی و عربی به ارقام انگلیسی (مناسب محاسبات و ذخیره‌سازی)
  */
-export function toEnglishDigits(value: number | string | null | undefined): string {
+export function toEnglishDigits(
+	value: number | string | null | undefined,
+): string {
 	if (value === null || value === undefined || value === "") return "";
 	return value
 		.toString()
@@ -1008,7 +1137,9 @@ export function toEnglishDigits(value: number | string | null | undefined): stri
 /**
  * فرمت‌بندی اعداد با جداکننده ۳ رقمی و تبدیل به ارقام فارسی
  */
-export function formatPersianNumber(value: number | string | null | undefined): string {
+export function formatPersianNumber(
+	value: number | string | null | undefined,
+): string {
 	if (value === null || value === undefined || value === "") return "";
 	const cleanStr = toEnglishDigits(value).replace(/[^\d.-]/g, "");
 	if (!cleanStr) return "";
@@ -1024,7 +1155,8 @@ export function formatPersianPrice(
 	value: number | string | null | undefined,
 	fallback = "توافقی",
 ): string {
-	if (value === null || value === undefined || value === 0 || value === "0") return fallback;
+	if (value === null || value === undefined || value === 0 || value === "0")
+		return fallback;
 	return formatPersianNumber(value);
 }
 ```
@@ -1034,33 +1166,33 @@ export function formatPersianPrice(
 ## توابع مدیریت هشدارها (`src/utils/alert.ts`)
 
 ```ts
-import Swal from 'sweetalert2';
+import Swal from "sweetalert2";
 
 // 1. تنظیمات پاپ‌آپ پیش‌فرض (Modal)
 export const Modal = Swal.mixin({
 	customClass: {
-		popup: 'swal2-custom-popup',
+		popup: "swal2-custom-popup",
 	},
 	reverseButtons: true,
 	showClass: {
-		popup: 'animate__animated animate__fadeInDown animate__faster'
+		popup: "animate__animated animate__fadeInDown animate__faster",
 	},
 	hideClass: {
-		popup: 'animate__animated animate__fadeOutUp animate__faster'
-	}
+		popup: "animate__animated animate__fadeOutUp animate__faster",
+	},
 });
 
 // 2. تنظیمات نوتیفیکیشن‌های کوچک (Toast)
 export const Toast = Swal.mixin({
 	toast: true,
-	position: 'top',
+	position: "top",
 	showConfirmButton: false,
 	timer: 3000,
 	timerProgressBar: true,
 	didOpen: (toast) => {
 		toast.onmouseenter = Swal.stopTimer;
 		toast.onmouseleave = Swal.resumeTimer;
-	}
+	},
 });
 
 // 3. صدور خود Swal برای مواقعی که نیاز به کاستومایز کامل دارید
@@ -1075,38 +1207,48 @@ export default Swal;
 // src/data/property.ts
 import { type CollectionEntry, getCollection } from "astro:content";
 
-/** 
+/**
  * گرفتن تمام آگهی‌های معتبر و فعال
  * املاک «فروخته‌شده» و «اجاره‌رفته» تحت هیچ شرایطی در فرانت لود نمی‌شوند
  */
-export async function getAllProperties(): Promise<CollectionEntry<"properties">[]> {
+export async function getAllProperties(): Promise<
+	CollectionEntry<"properties">[]
+> {
 	return await getCollection("properties", ({ data }) => {
 		return data.status === "موجود";
 	});
 }
 
 /** مرتب‌سازی بر اساس تاریخ (جدیدترین‌ها) */
-export function sortPropertiesByDate(properties: CollectionEntry<"properties">[]) {
-	return properties.sort((a, b) => b.data.publishDate.getTime() - a.data.publishDate.getTime());
+export function sortPropertiesByDate(
+	properties: CollectionEntry<"properties">[],
+) {
+	return properties.sort(
+		(a, b) => b.data.publishDate.getTime() - a.data.publishDate.getTime(),
+	);
 }
 
 /** استخراج تمام ترکیب‌های یکتای (استان/شهر/نوع‌معامله/نوع‌ملک) برای ساخت صفحات استاتیک */
-export function getUniquePropertyPaths(properties: CollectionEntry<"properties">[]) {
+export function getUniquePropertyPaths(
+	properties: CollectionEntry<"properties">[],
+) {
 	const paths = new Set<string>();
-	
+
 	properties.forEach((prop) => {
 		const { region, deal, propertyType } = prop.data;
 		// ساخت یک کلید یکتا برای جلوگیری از مسیرهای تکراری
-		paths.add(`${region.province}|${region.city}|${deal.discriminant}|${propertyType}`);
+		paths.add(
+			`${region.province}|${region.city}|${deal.discriminant}|${propertyType}`,
+		);
 	});
 
 	return Array.from(paths).map((path) => {
 		const [province, city, discriminant, propertyType] = path.split("|");
-		return { 
-			province: province as string, 
-			city: city as string, 
-			discriminant: discriminant as string, 
-			propertyType: propertyType as string 
+		return {
+			province: province as string,
+			city: city as string,
+			discriminant: discriminant as string,
+			propertyType: propertyType as string,
 		};
 	});
 }
@@ -1122,50 +1264,54 @@ import { Icon } from "astro-icon/components";
 import { cn } from "../../utils/cn";
 
 interface Props {
-  href?: string;
-  variant?: "primary" | "secondary";
-  class?: string;
-  icon?: string;
-  type?: "button" | "submit" | "reset";
-  [x: string]: any; // برای پشتیبانی از سایر اتریبیوت‌ها مثل target="_blank"
+	href?: string;
+	variant?: "primary" | "secondary";
+	class?: string;
+	icon?: string;
+	type?: "button" | "submit" | "reset";
+	[x: string]: any; // برای پشتیبانی از سایر اتریبیوت‌ها مثل target="_blank"
 }
 
 const {
-  href,
-  variant = "primary",
-  class: className = "",
-  icon,
-  type = "button",
-  ...rest
+	href,
+	variant = "primary",
+	class: className = "",
+	icon,
+	type = "button",
+	...rest
 } = Astro.props;
 
 // استایل‌های مشترک بین هر دو دکمه (بهینه‌سازی شده برای موبایل با ابعاد و پدینگ کمتر)
-const baseStyles = "inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-xl px-4 py-2 sm:px-6 sm:py-2.5 md:px-8 md:py-3 text-xs sm:text-sm md:text-base font-semibold sm:font-bold whitespace-nowrap shadow-md transition-all hover:shadow-lg active:scale-95 w-fit self-center sm:self-auto sm:w-auto";
+const baseStyles =
+	"inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-xl px-4 py-2 sm:px-6 sm:py-2.5 md:px-8 md:py-3 text-xs sm:text-sm md:text-base font-semibold sm:font-bold whitespace-nowrap shadow-md transition-all hover:shadow-lg active:scale-95 w-fit self-center sm:self-auto sm:w-auto";
 
 // استایل‌های اختصاصی هر نوع
 const variants = {
-  primary: "bg-accent hover:bg-accent/90 text-bg",
-  secondary: "bg-background text-accent-2 hover:bg-brand-secondary/90",
+	primary: "bg-accent hover:bg-accent/90 text-bg",
+	secondary: "bg-background text-accent-2 hover:bg-brand-secondary/90",
 };
 
 // ترکیب ایمن کلاس‌ها با پشتیبانی از بازنویسی کلاس‌های ورودی
 const combinedClasses = cn(baseStyles, variants[variant], className);
 
 // استایل درون‌خطی که برای دکمه ثانویه در نظر گرفته بودید
-const inlineStyle = variant === "secondary" ? "background-color: var(--color-global-bg) !important;" : "";
+const inlineStyle =
+	variant === "secondary"
+		? "background-color: var(--color-global-bg) !important;"
+		: "";
 ---
 
 {
-  href ? (
-    <a href={href} class={combinedClasses} style={inlineStyle} {...rest}>
-      {icon && <Icon name={icon} class="h-4 w-4 sm:h-5 sm:w-5 shrink-0" />}
-      <slot />
-    </a>
-  ) : (
-    <button type={type} class={combinedClasses} style={inlineStyle} {...rest}>
-      {icon && <Icon name={icon} class="h-4 w-4 sm:h-5 sm:w-5 shrink-0" />}
-      <slot />
-    </button>
-  )
+	href ? (
+		<a href={href} class={combinedClasses} style={inlineStyle} {...rest}>
+			{icon && <Icon name={icon} class="h-4 w-4 shrink-0 sm:h-5 sm:w-5" />}
+			<slot />
+		</a>
+	) : (
+		<button type={type} class={combinedClasses} style={inlineStyle} {...rest}>
+			{icon && <Icon name={icon} class="h-4 w-4 shrink-0 sm:h-5 sm:w-5" />}
+			<slot />
+		</button>
+	)
 }
 ```

@@ -996,3 +996,437 @@ const inlineStyle =
 	)
 }
 ```
+
+<!-- AIC_CONTEXT_START -->
+## ساختار پروژه
+
+```text
+.
+  AGENTS.ci.md
+  AGENTS.code.md
+  astro.config.ts
+  biome.json
+  build-local.sh
+  build.sh
+  client.config.json
+  content/
+    properties/
+      052xaarn7/
+        0.jpg
+        index.md
+        placeholder.png
+      08q5ht5/
+        0.jpeg
+        index.md
+      09bomzrz0/
+        0.jpeg
+        index.md
+        placeholder.png
+      0fmkio51k/
+        0.jpg
+        index.md
+        placeholder.png
+      0h54okdnd/
+        0.jpg
+        index.md
+        placeholder.png
+      0n2oh4gap/
+        0.jpeg
+        index.md
+        placeholder.png
+      0osbetqb6/
+        0.jpeg
+        index.md
+        placeholder.png
+      0qz3podrj/
+        0.jpeg
+        index.md
+        placeholder.png
+      0ti5ypxr1/
+        0.jpeg
+        index.md
+        placeholder.png
+      0v2h4f5bt/
+        0.jpeg
+        index.md
+        placeholder.png
+      10h6srj5/
+        0.jpg
+        index.md
+      10ueis3/
+        0.webp
+        index.md
+      11b51pt/
+        0.jpeg
+        index.md
+      13s6jfzo/
+        0.jpg
+        index.md
+      14fxaxx4/
+        0.jpg
+        index.md
+      1ckcig6jn/
+        0.jpg
+        index.md
+        placeholder.png
+      1hfpqgjnb/
+        0.jpg
+        index.md
+        placeholder.png
+      1hn8utg/
+        0.jpg
+        index.md
+      1hz1iq7/
+        0.jpg
+        index.md
+      1jlcl4u0s/
+        0.jpeg
+        index.md
+      1m0xbtv/
+        0.jpeg
+        index.md
+      1ngtwq36n/
+        0.jpeg
+        index.md
+      1olc21f/
+        0.jpeg
+        index.md
+      1orjlfyj/
+        0.jpeg
+        index.md
+      1otybka/
+        0.jpeg
+        index.md
+      ...
+      zfdukrpw8/
+        0.jpeg
+        index.md
+      zg0ahf5v/
+        0.jpeg
+        index.md
+      zg4h1bit/
+        0.jpeg
+        index.md
+      zgagtkc/
+        0.jpeg
+        index.md
+      zgbc9hhv0/
+        0.jpeg
+        index.md
+      zgrlu8l1/
+        0.jpg
+        index.md
+      zi23lvc/
+        0.jpg
+        index.md
+      zifb7r8aq/
+        0.jpg
+        index.md
+      zj3jijk7/
+        0.jpg
+        index.md
+      zk4ct12up/
+        0.jpeg
+        index.md
+        placeholder.png
+      zl1paffb7/
+        0.jpeg
+        index.md
+      zlpnmuv/
+        0.jpeg
+        index.md
+      zm3mx3n7/
+        0.jpeg
+        index.md
+      zmyrzy11k/
+        0.jpeg
+        index.md
+      zno4leagl/
+        0.jpeg
+        index.md
+      zojnq2ig3/
+        0.jpeg
+        index.md
+        placeholder.png
+      zq1d3mx/
+        0.jpeg
+        index.md
+      zr4l5itwi/
+        0.jpeg
+        index.md
+      zrueszp4/
+        0.jpeg
+        index.md
+      zsjyasw3/
+        0.jpeg
+        index.md
+      ztq0gmt/
+        0.jpeg
+        index.md
+      zuooiu58m/
+        0.jpeg
+        index.md
+        placeholder.png
+      zwkchop/
+        0.jpeg
+        index.md
+      zxyhjn8/
+        0.jpeg
+        index.md
+      zztniklq/
+        0.jpg
+        1.jpg
+        2.jpg
+        3.jpg
+        index.md
+  data/
+    agents.json
+    images/
+      hero/
+        h.jpg
+        Screenshot_20260927_120049.C8tK8L_P.png
+      logo/
+        logo.svg
+        Screenshot_20261018_204025.png
+    info.json
+    pages/
+      about.mdx
+      faq.json
+      info/
+  docs/
+    Cloudflare pages ci .md
+     Cloudflare Workers Static Assets + GitHub Actions + Org Webhook Debouncer/
+      deploy-static-assets.yml
+      index.js
+      migrate guide.md
+      notes.md
+       wrangler.jsonc
+  keystatic.config.ts
+  package.json
+  pnpm-lock.yaml
+  pnpm-workspace.yaml
+  properties/
+  public/
+    admin/
+      config.yml
+      index.html
+    cities.json
+    CNAME
+    fonts/
+      vazirmatn/
+        Vazirmatn-Black.woff2
+        Vazirmatn-Bold.woff2
+        Vazirmatn-Light.woff2
+        Vazirmatn-Medium.woff2
+        Vazirmatn-Regular.woff2
+    kc.png
+    og-image.jpg
+  scripts/
+    apply-clientConfig.js
+    assign-random-images.mjs
+    create-properties.js
+    find-created-date-from-slug-id.ts
+    fix-amenities.mjs
+    migrate-agents.mjs
+    move-property-images.mjs
+    resolve-client-config.mjs
+  src/
+    assets/
+      image/
+        amirmxc.png
+        cover.png
+        properties/
+          0j3q2xm0o/
+            images/
+        test.jpeg
+    components/
+      AlpinePropertyCard.astro
+      BaseHead.astro
+      explore.astro
+      FeaturedProperties.astro
+      FormattedDate.astro
+      LatestProperties.astro
+      layout/
+        Footer.astro
+        Header.astro
+      Paginator.astro
+      PropertiesSection.astro
+      property/
+        PropertyFeatures.astro
+        PropertyGallery.astro
+        PropertyMap.astro
+        PropertySidebar.astro
+      PropertyCard.astro
+      PropertyPagefind.astro
+      SearchButton.astro
+      SearchLogic.astro
+      SkipLink.astro
+      Slider.astro
+      SocialList.astro
+      TestAlert.astro
+      TestWizardAlert.astro
+      ThemeProvider.astro
+      ThemeToggle.astro
+      ToTopButton.astro
+      ui/
+        Button.astro
+        CountUp.astro
+        JalaliDatePick.astro
+        SplitForm.astro
+        TestForm.astro
+    content.config.ts
+    data/
+      property.ts
+      settings.ts
+    env.d.ts
+    icons/
+      bale.svg
+      eitaa.svg
+    layouts/
+      Base.astro
+      PropertyDetails.astro
+    pages/
+      404.astro
+      about.astro
+      explore.astro
+      faq.astro
+      featured.astro
+      index.astro
+      latest.astro
+      properties/
+        index.astro
+        [...slug].astro
+      [province]/
+        c/
+          [city]/
+            [discriminant]/
+              [propertyType]/
+                index.astro
+    plugins/
+      admonitions.ts
+      alpine.ts
+      github-cards.ts
+      satteri.ts
+    site.config.ts
+    styles/
+      blocks/
+        hero.css
+        search.css
+      colorpalette.css
+      components/
+        admonition.css
+        github-card.css
+        jalalidatepicker.css
+        sweetalert.css
+      fonts.css
+      global.css
+      template.css
+      typography.css
+    types.ts
+    utils/
+      alert.ts
+      cn.ts
+      countUp.ts
+      date.ts
+      district.ts
+      domElement.ts
+      neighborhood.ts
+      numbers.ts
+      pagefind.ts
+      propertySort.ts
+      property.ts
+      remark.ts
+      siteAssets.ts
+      webmentions.ts
+  tailwind.config.ts
+  tsconfig.json
+```
+
+## تنظیمات و وابستگی‌ها (`package.json`)
+
+```json
+{
+	"name": "astro-mxc-property",
+	"type": "module",
+	"version": "1.0.0",
+	"private": true,
+	"scripts": {
+		"postinstall": "npm rebuild sharp --force",
+		"dev": "astro dev",
+		"start": "astro dev",
+		"build": "astro build",
+		"postbuild": "node scripts/apply-clientConfig.js && pagefind --site dist --glob \"properties/*/*.html\"",
+		"preview": "astro preview",
+		"check": "astro check && biome check",
+		"lint": "biome check --write",
+		"format": "prettier -w . --cache",
+		"cms": "decap-server"
+	},
+	"dependencies": {
+		"@alpinejs/collapse": "^3.16.3",
+		"@alpinejs/intersect": "^3.16.3",
+		"@astrojs/alpinejs": "^1.0.0",
+		"@astrojs/markdoc": "^2.0.9",
+		"@astrojs/markdown-satteri": "^0.3.8",
+		"@astrojs/mdx": "7.0.8",
+		"@astrojs/react": "^6.0.5",
+		"@astrojs/rss": "4.0.19",
+		"@astrojs/sitemap": "3.7.3",
+		"@keystatic/astro": "^6.0.0",
+		"@keystatic/core": "^0.6.9",
+		"@majidh1/jalalidatepicker": "^1.0.0",
+		"@pagefind/component-ui": "^1.5.2",
+		"@tailwindcss/vite": "4.3.2",
+		"@types/alpinejs": "^3.13.11",
+		"@types/react": "^19.2.18",
+		"@types/react-dom": "^19.2.7",
+		"alpinejs": "^3.16.3",
+		"animate.css": "^4.1.1",
+		"astro": "7.2.6",
+		"astro-expressive-code": "^0.44.0",
+		"astro-icon": "^1.1.5",
+		"astro-robots-txt": "^1.0.0",
+		"astro-webmanifest": "^1.0.0",
+		"clsx": "^2.1.1",
+		"countup.js": "^2.10.1",
+		"cssnano": "^8.0.2",
+		"glightbox": "^3.3.1",
+		"hastscript": "^9.0.0",
+		"mdast-util-directive": "^3.0.0",
+		"mdast-util-to-markdown": "^2.1.2",
+		"mdast-util-to-string": "^4.0.0",
+		"react": "^19.2.8",
+		"react-dom": "^19.2.8",
+		"satteri": "^0.10.5",
+		"sharp": "^0.34.5",
+		"sweetalert2": "^11.26.25",
+		"swiper": "^14.2.0",
+		"tailwind-merge": "^3.6.0",
+		"tailwindcss": "^4.3.2"
+	},
+	"devDependencies": {
+		"@astrojs/check": "^0.9.10",
+		"@biomejs/biome": "^2.5.1",
+		"@iconify-json/mdi": "^1.2.2",
+		"@pagefind/default-ui": "^1.5.2",
+		"@tailwindcss/typography": "^0.5.20",
+		"@types/alpinejs__collapse": "^3.13.4",
+		"@types/alpinejs__intersect": "^3.13.4",
+		"@types/hast": "^3.0.4",
+		"@types/mdast": "^4.0.4",
+		"@types/node": "^26.0.1",
+		"autoprefixer": "^10.5.2",
+		"decap-server": "^3.11.6",
+		"pagefind": "^1.5.2",
+		"prettier": "^3.9.4",
+		"prettier-plugin-astro": "0.14.1",
+		"prettier-plugin-tailwindcss": "^0.8.0",
+		"reading-time": "^1.5.0",
+		"typescript": "^6.0.3"
+	},
+	"overrides": {
+		"sharp": "^0.34.5"
+	}
+}
+```
+<!-- AIC_CONTEXT_END -->

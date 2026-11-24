@@ -30,7 +30,7 @@
 
 ### ۱. نحوه عملکرد سیستم بیلد آنی و Debounce (Cloudflare Worker + Durable Object)
 
-1. چون `kcproperty` یک **اکانت شخصی گیت‌هاب** است (و امکان Organization Webhook ندارد)، برای **هر ریپوی مشتری** (`kcproperty/client-1`, `kcproperty/client-2`, ...) یک **Repository Webhook** مجزا به‌همراه دو Repository Webhook روی `aMIrmxc/astro-mxc-property` و `aMIrmxc/property-client-configs` (همگی با Payload URL یکسان `https://kcproperty-build-trigger.<WORKERS_SUBDOMAIN>.workers.dev`، `Content type: application/json`، رویداد `push`، SSL verification روشن و `WEBHOOK_SECRET` مشترک) به سمت Worker به نام **`kcproperty-build-trigger`** متصل می‌شوند.
+1. چون `kcproperty` یک **اکانت شخصی گیت‌هاب** است (و امکان Organization Webhook ندارد)، برای **هر ریپوی مشتری** (`kcproperty/client-1`, `kcproperty/client-2`, ...) یک **Repository Webhook** مجزا به‌همراه دو Repository Webhook روی `aMIrmxc/astro-mxc-property`  (همگی با Payload URL یکسان `https://kcproperty-build-trigger.<WORKERS_SUBDOMAIN>.workers.dev`، `Content type: application/json`، رویداد `push`، SSL verification روشن و `WEBHOOK_SECRET` مشترک) به سمت Worker به نام **`kcproperty-build-trigger`** متصل می‌شوند.
 2. با هر درخواست به `kcproperty-build-trigger`:
    - `GET` پاسخ `200` برمی‌گرداند.
    - در `POST` امضای امنیتی `X-Hub-Signature-256` اعتبارسنجی می‌شود، `ping` پاسخ `200 Pong` می‌گیرد، و `push` روی شاخه پیش‌فرض بررسی می‌شود (حذف شاخه و ریپوی `kcproperty/mxc-builder` نادیده گرفته می‌شوند؛ نام ریپوها به حروف کوچک نرمال‌سازی می‌شود).

@@ -3,7 +3,7 @@
 1. **گام ۱:** آماده‌سازی ریپوی هسته (`astro-mxc-property`) و تنظیمات (`property-client-configs`)
 2. **گام ۲:** ساخت توکن‌ها و سکرت‌ها (GitHub + Cloudflare)
 3. **گام ۳:** ساخت و راه‌اندازی ریپوی بیلدر (`kcproperty/mxc-builder`) و **اولین تست بیلد و دیپلوی دستی**
-4. **گام ۴:** دیپلوی ورکر تریگر (`mxc-build-trigger`) روی Cloudflare
+4. **گام ۴:** دیپلوی ورکر تریگر (`property-build-trigger`) روی Cloudflare
 5. **گام ۵:** اتصال وبهوک‌ها (Org Webhook روی `kcproperty` + ۲ وبهوک هسته و تنظیمات) و تست End-to-End
 6. **گام ۶:** انتقال امن دامنه‌ها از Cloudflare Pages به Workers Custom Domains
 
@@ -139,6 +139,132 @@ Account → Workers Observability → Edit
 - `https://kcproperty-client-1.<WORKERS_SUBDOMAIN>.workers.dev`
 - و مسیر پنل: `https://kcproperty-client-1.<WORKERS_SUBDOMAIN>.workers.dev/admin/`
 
+
+
+
+
+
+
+
+### گام ۴: دیپلوی ورکر تریگر (`property-build-trigger`) روی کلادفلر
+
+یک پوشه روی سیستم خودتان بسازید (و در صورت تمایل در یک ریپوی Private روی اکانت `aMIrmxc` هم نگه دارید) با این دو فایل:
+- `src/index.js` (نسخه نهایی که با `_withStorageLock` و `WEBHOOK_COMMITS_LIMIT = 20` در پیام قبل دادم)
+- `wrangler.jsonc` (نسخه نهایی با `durable_objects` و `migrations`)
+
+سپس داخل همان پوشه به ترتیب زیر عمل کنید:
+
+1. **لاگین به کلادفلر (اگر قبلاً لاگین نیستید):**
+   ```bash
+   npx wrangler@4 login
+   ```
+
+2. **ابتدا دیپلوی اولیه ورکر** *(مهم: در کلادفلر قبل از اولین دیپلوی نمی‌توان `secret put` زد)*:
+   ```bash
+   npx wrangler@4 deploy
+   ```
+
+3. **ثبت دو سکرت روی ورکر:**
+   ```bash
+   npx wrangler@4 secret put WEBHOOK_SECRET
+   # همان رشته openssl rand -hex 32 را وارد کنید
+
+   npx wrangler@4 secret put GH_DISPATCH_TOKEN
+   # همان توکن Actions: Read and write روی kcproperty/mxc-builder را وارد کنید
+   ```
+
+4. **تست سریع بالا بودن ورکر:**
+   آدرس زیر را در مرورگر یا ترمینال باز کنید:
+   ```bash
+   curl https://property-build-trigger.<WORKERS_SUBDOMAIN>.workers.dev
+   ```
+   باید عبارت `property-build-trigger is running` برگردد.
+
+هر زمان ورکر بالا آمد و خروجی `property-build-trigger is running` را گرفتید، بفرمایید تا برویم سراغ **گام ۵ (تنظیم وبهوک‌ها و تست خودکار Push → Build → Deploy)**.
+
+
+
+عالیه! ورکر تریگر آماده است.
+
+---
+
+### گام ۵: تنظیم وبهوک‌ها و تست خودکار Push تا Deploy
+
+حالا باید **۳ وبهوک** را دقیقاً با یک Payload URL و یک `WEBHOOK_SECRET` ثبت کنید:
+
+- **Payload URL:** `https://property-build-trigger.<WORKERS_SUBDOMAIN>.workers.dev`
+- **Content type:** حتماً **`application/json`** *(پیش‌فرض گیت‌هاب روی form-urlencoded است؛ حتماً تغییرش دهید)*
+- **Secret:** همان `WEBHOOK_SECRET`
+- **SSL verification:** روشن (`Enable SSL verification`)
+- **Events:** فقط **`Just the push event.`**
+- **Active:** تیک‌خورده
+
+#### ۱. وبهوک سازمان `kcproperty` (پوشش خودکار همه مشتریان فعلی و آینده)
+- مسیر: `https://github.com/organizations/kcproperty/settings/hooks` → `Add webhook`
+- مقادیر بالا را وارد و ذخیره کنید.
+
+چون سازمان نیست باید روی تک تک  ریپو های client-1 و.. بروی و این وبهوک را ثبت کنی 
+
+
+
+#### ۲. وبهوک ریپوی هسته (`aMIrmxc/astro-mxc-property`)
+- مسیر: `https://github.com/aMIrmxc/astro-mxc-property/settings/hooks` → `Add webhook`
+- مقادیر بالا را وارد و ذخیره کنید *(با هر پوش روی هسته، همه مشتریان به‌صورت کامل بیلد می‌شوند)*.
+
+---
+
+#### ۴. بررسی اولیه (`ping`) و تست واقعی
+1. بعد از ساخت هر ۳ وبهوک، وارد تب **`Recent Deliveries`** همان وبهوک شوید؛ روی رویداد `ping` باید پاسخ **`200`** (`Pong`) را ببینید.
+2. حالا یک تغییر کوچک داخل `content/` یا `data/` ریپوی `kcproperty/client-1` پوش کنید (یا یک آگهی تستی در پنل ذخیره کنید).
+3. در `Recent Deliveries` وبهوک سازمان `kcproperty`، باید درخواست `push` با وضعیت **`202`** و متن زیر را ببینید:
+   `Debounced build scheduled for kcproperty/client-1`
+4. **۱۰ دقیقه صبر کنید** (پنجره Debounce)؛ پس از ۱۰ دقیقه در تب **`Actions`** ریپوی `kcproperty/mxc-builder` باید ورک‌فلو به‌طور خودکار با `target_repo: kcproperty/client-1` اجرا و دیپلوی شود.
+   *(در بخش `Observability / Logs` ورکر `property-build-trigger` در داشبورد کلادفلر هم می‌توانید لاگ `Dispatched kcproperty/client-1 (HTTP 204)` را ببینید.)*
+
+نتیجه `ping` و تست واقعی را که گرفتید بفرمایید تا برویم سراغ **گام ۶ (انتقال امن دامنه از Cloudflare Pages به Worker جدید)**.
+
+
+
+
+
+عالی! فقط مطمئن شوید URL هر ۳ وبهوک در گیت‌هاب هم دقیقاً روی `https://property-build-trigger.<WORKERS_SUBDOMAIN>.workers.dev` تنظیم شده و روی `ping` پاسخ `200` گرفته باشد.
+
+---
+
+### گام ۶: انتقال دامنه از Cloudflare Pages به Worker جدید
+
+برای هر مشتری (مثلاً `amlakparsi.ir`) مراحل زیر را به ترتیب انجام دهید تا کمترین قطعی (فقط چند ثانیه) رخ دهد:
+
+#### ۱. اطمینان قبل از انتقال
+قبل از دست زدن به دامنه، نسخه Worker را باز و چک کنید:
+- `https://kcproperty-client-1.<WORKERS_SUBDOMAIN>.workers.dev`
+- `https://kcproperty-client-1.<WORKERS_SUBDOMAIN>.workers.dev/admin/`
+- مطمئن شوید تصاویر، فونت‌ها، صفحه `404` و پنل Sveltia درست لود می‌شوند.
+
+#### ۲. جدا کردن دامنه از Cloudflare Pages
+1. وارد داشبورد Cloudflare → **Workers & Pages** شوید و پروژه **Pages** فعلیِ `amlakparsi.ir` را باز کنید.
+2. وارد تب **Custom domains** شوید و دامنه `amlakparsi.ir` (و `www` در صورت وجود) را **Remove** کنید.
+   *(نگران نباشید؛ پروژه Pages و آدرس `*.pages.dev` به‌عنوان راهکار ثانویه/بکاپ سر جایش باقی می‌ماند.)*
+3. وارد بخش **DNS → Records** دامنه `amlakparsi.ir` شوید؛ اگر رکورد `CNAME` یا `A/AAAA` قدیمی مربوط به `*.pages.dev` برای روت (`@`) یا `www` باقی مانده بود، آن را پاک کنید تا هنگام اتصال به Worker تداخل ندهد.
+
+#### ۳. اتصال دامنه به Worker جدید
+1. در داشبورد Cloudflare → **Workers & Pages**، ورکر **`kcproperty-client-1`** را باز کنید.
+2. وارد تب **Settings** → بخش **Domains & Routes** شوید و روی **Add → Custom domain** بزنید.
+3. دامنه `amlakparsi.ir` را وارد و ثبت کنید *(اگر `www.amlakparsi.ir` هم دارید، آن را هم به‌عنوان Custom Domain اضافه کنید یا با Redirect Rule به دامنه اصلی هدایت کنید)*.
+4. ظرف چند ثانیه تا ۱–۲ دقیقه گواهی SSL صادر و وضعیت دامنه **Active** می‌شود.
+
+#### ۴. تست نهایی روی دامنه اصلی
+- باز کردن `https://amlakparsi.ir`
+- بررسی `https://amlakparsi.ir/sitemap-index.xml` و `https://amlakparsi.ir/robots.txt`
+- باز کردن `https://amlakparsi.ir/admin/` و لاگین با توکن Fine-grained PAT اختصاصی مشتری (`kcproperty/client-1`) برای اطمینان از خواندن و ذخیره در ریپوی جدید.
+
+---
+
+### خلاصه روال اضافه کردن مشتری جدید از این به بعد
+1. ساخت ریپوی Private با نام `kcproperty/client-N` (فقط شامل پوشه‌های `content/` و `data/`).
+2. ساخت یک Fine-grained PAT برای مشتری روی سازمان `kcproperty` با دسترسی `Contents: Read and write` **فقط روی `kcproperty/client-N`** و تحویل آن به مشتری برای پنل `/admin/`.
+3. اضافه کردن تنظیمات مشتری با `cfWorker` یکتا در `aMIrmxc/property-client-configs/clientConfigs.json` (در دوران تست بدون دامنه، `"domain": ""` و `"noindexPaths": ["/"]` بگذارید).
+4. پس از پوش روی `clientConfigs.json`، سایت به‌طور خودکار بیلد و روی `https://<cfWorker>.<WORKERS_SUBDOMAIN>.workers.dev` دیپلوی می‌شود و پس از خرید دامنه، فقط کافی است `domain` را در `clientConfigs.json` پر کرده و Custom Domain را از داشبورد کلادفلر متصل کنید.
 
 
 

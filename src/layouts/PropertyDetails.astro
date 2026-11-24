@@ -72,15 +72,20 @@ const pagefindThumb =
 		? await getImage({ src: firstImageSrc, width: 500, format: "webp", quality: 75 })
 		: null;
 
+const resolvedBaseUrl = (siteUrl || Astro.site?.href || Astro.url.origin).replace(/\/$/, "");
+
 // ! استخراج امن آدرس تصویر
 const socialImage = processedImages[0]
-	? new URL(processedImages[0].lightboxUrl, siteUrl).toString()
+	? new URL(processedImages[0].lightboxUrl, resolvedBaseUrl).toString()
 	: undefined;
 
-const fullUrl = `${siteUrl.replace(/\/$/, "")}${Astro.url.pathname}`;
+const fullUrl = `${resolvedBaseUrl}${Astro.url.pathname}`;
 const { lat, lng } = getPropertyCoordinates(data);
 const { propertyTypeLabel, dealTypeLabel, description, shareText, starterMessage, specsFlags } =
 	buildPropertyTexts(property, fullUrl);
+
+// حذف آدرس ساخته‌شده با siteUrl از بخش «🔗 جزئیات بیشتر و تصاویر:»؛ لینک نهایی در کلاینت از مکانیزم اشتراک‌گذاری ساخته می‌شود
+const copyTextTemplate = shareText.replace(fullUrl, "").trimEnd();
 
 const agentInfo = resolvePropertyAgent(data.agent, agentsData?.agents, infoData?.siteMeta?.title, {
 	telegram: infoData?.social?.telegram?.pv,
@@ -209,7 +214,7 @@ const specsGridMdClass = specsGridColsMap[specItems.length] ?? "md:grid-cols-4";
 								<button
 									id="copy-btn"
 									type="button"
-									data-copy-text={shareText}
+									data-copy-text={copyTextTemplate}
 									class="flex cursor-pointer items-center justify-center rounded-full p-2 text-gray-500 transition-colors hover:bg-gray-100 dark:hover:bg-slate-700"
 									title="کپی مشخصات و متن آگهی"
 								>
@@ -284,6 +289,16 @@ const specsGridMdClass = specsGridColsMap[specItems.length] ?? "md:grid-cols-4";
 
 	let lightboxInstance: ReturnType<typeof GLightbox> | null = null;
 
+	function getShareUrl() {
+		return window.location.href;
+	}
+
+	function buildCopyText(copyBtn: HTMLElement) {
+		const shareUrl = getShareUrl();
+		const baseText = copyBtn.getAttribute("data-copy-text")?.trimEnd();
+		return baseText ? `${baseText}\n${shareUrl}` : shareUrl;
+	}
+
 	async function copyText(text: string) {
 		if (navigator.clipboard && window.isSecureContext) {
 			await navigator.clipboard.writeText(text);
@@ -315,7 +330,7 @@ const specsGridMdClass = specsGridColsMap[specItems.length] ?? "md:grid-cols-4";
 			copyBtn.dataset.bound = "true";
 			copyBtn.addEventListener("click", async () => {
 				try {
-					await copyText(copyBtn.getAttribute("data-copy-text") || window.location.href);
+					await copyText(buildCopyText(copyBtn));
 					await Modal.fire({
 						title: "کپی شد!",
 						text: "مشخصات و لینک آگهی با موفقیت کپی شد.",
@@ -333,14 +348,15 @@ const specsGridMdClass = specsGridColsMap[specItems.length] ?? "md:grid-cols-4";
 		if (shareBtn && shareBtn.dataset.bound !== "true") {
 			shareBtn.dataset.bound = "true";
 			shareBtn.addEventListener("click", async () => {
+				const shareUrl = getShareUrl();
 				if (navigator.share) {
 					try {
-						await navigator.share({ title: document.title, text: "مشاهده آگهی ملک:", url: window.location.href });
+						await navigator.share({ title: document.title, text: "مشاهده آگهی ملک:", url: shareUrl });
 					} catch {}
 					return;
 				}
 				try {
-					await copyText(window.location.href);
+					await copyText(shareUrl);
 					await Modal.fire({
 						title: "لینک آگهی کپی شد",
 						text: "مرورگر شما از اشتراک مستقیم پشتیبانی نمی‌کند؛ لینک در حافظه موقت ذخیره شد.",

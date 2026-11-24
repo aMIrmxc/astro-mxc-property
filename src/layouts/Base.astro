@@ -9,10 +9,9 @@ import type { SiteMeta } from "@/types";
 
 import infoData from "../../data/info.json";
 
-import info from '../../data/info.json';
+import info from "../../data/info.json";
 
 import SearchLogic from "@/components/SearchLogic.astro";
-
 
 const { defaultTheme, colors } = info.ui;
 
@@ -22,22 +21,32 @@ interface Props {
 }
 
 const {
-	meta: { articleDate, description = infoData.siteMeta.description, ogImage, title },
+	meta: {
+		articleDate,
+		description = infoData.siteMeta.description,
+		ogImage,
+		title,
+		noindex = false,
+	},
 	showHeader = true,
 } = Astro.props;
-
 
 // استخراج زبان از URL فعلی (پیش‌فرض: fa)
 // ساختار صفحات چندزبانه به‌صورت ساب‌فولدر است ( /fa/properties/... و /en/properties/...).
 const { currentLocale } = Astro; // قابلیت داخلی Astro برای i18n
-const lang = currentLocale || (Astro.url.pathname.startsWith('/en') ? 'en' : 'fa');
-const dir = lang === 'fa' || lang === 'ar' ? 'rtl' : 'ltr';
-
+const lang = currentLocale || (Astro.url.pathname.startsWith("/en") ? "en" : "fa");
+const dir = lang === "fa" || lang === "ar" ? "rtl" : "ltr";
 ---
 
 <html class="scroll-smooth" lang={lang} dir={dir}>
 	<head data-theme={defaultTheme}>
-		<BaseHead articleDate={articleDate} description={description} ogImage={ogImage} title={title} />
+		<BaseHead
+			articleDate={articleDate}
+			description={description}
+			ogImage={ogImage}
+			title={title}
+			noindex={noindex}
+		/>
 		<ThemeProvider />
 
 		<style
@@ -58,11 +67,10 @@ const dir = lang === 'fa' || lang === 'ar' ? 'rtl' : 'ltr';
 		</style>
 	</head>
 
-	<body  class="bg-global-bg text-global-text min-h-screen antialiased">
-		
+	<body class="bg-global-bg text-global-text min-h-screen antialiased">
 		<SkipLink />
 		{showHeader && <Header />}
-		<main class="w-full" id="main" >
+		<main class="w-full" id="main">
 			<slot />
 		</main>
 		<ToTopButton />
@@ -123,7 +131,5 @@ const dir = lang === 'fa' || lang === 'ar' ? 'rtl' : 'ltr';
 				}
 			}
 		</script>
-
-
 	</body>
 </html>

@@ -12,8 +12,7 @@
 		"preview": "astro preview",
 		"check": "astro check && biome check",
 		"lint": "biome check --write",
-		"format": "prettier -w . --cache",
-		"cms": "decap-server"
+		"format": "prettier -w . --cache"
 	},
 	"dependencies": {
 		"@alpinejs/collapse": "^3.16.3",

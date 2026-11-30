@@ -305,31 +305,6 @@ export const collections = { properties };
 
 ---
 
-## اصول و نکات مهم توسعه
-
-- در آخر پیام ات، متن commit رو هم به صورت انگلیسی بنویس.
-- در طراحی و پیاده‌سازی رابط کاربری (UI)، اگر داده‌ای برای بخشی وجود نداشت، کامپوننت مربوط به آن داده نباید اصلاً نمایش داده شود.
-- اگر احتمال می‌دهی کدی که می‌نویسی در بخش‌های دیگر پروژه نیز استفاده خواهد شد، آن را در قالب یک فایل جداگانه قرار بده.
-- کامنت‌هایی که با `!` شروع می‌شوند، تحت هیچ شرایطی نباید حذف شوند.
-- صفحات باید در ساختار زیر قرار بگیرند:
-
-```astro
-<PageLayout meta={meta}>
-	<div class="flex w-full flex-col items-center justify-center text-center">
-		<section
-			class="group relative h-[500px] w-full overflow-hidden shadow-2xl md:h-[650px]"
-		>
-		</section>
-	</div></PageLayout
->
-```
-
-- در صورت نیاز از utils های آماده پروژه (`src/utils/property.ts`، `src/utils/numbers.ts`، `src/utils/alert.ts`، `src/utils/pagefind.ts`، `src/utils/propertySort.ts`، `src/utils/district.ts`، `src/utils/neighborhood.ts`) import و استفاده کن.
-- در تولید کد UI از کامپوننت‌های آماده موجود در خود پروژه (مثل `src/components/ui/Button.astro` و کامپوننت‌های `src/components/property/*`) استفاده کن. اگر فایلی را نداشتی بگو تا برایت ارسال شود.
-- اگر پاسخی می‌دهی کل فایل را بازنویسی کن و بفرست.
-
----
-
 ## توابع کمکی املاک (`src/utils/property.ts`)
 
 ```ts
@@ -1004,6 +979,7 @@ const inlineStyle =
 .
   AGENTS.ci.md
   AGENTS.code.md
+  AGENTS.common.md
   astro.config.ts
   biome.json
   build-local.sh
@@ -1193,14 +1169,6 @@ const inlineStyle =
       about.mdx
       faq.json
       info/
-  docs/
-    Cloudflare pages ci .md
-     Cloudflare Workers Static Assets + GitHub Actions + Org Webhook Debouncer/
-      deploy-static-assets.yml
-      index.js
-      migrate guide.md
-      notes.md
-       wrangler.jsonc
   keystatic.config.ts
   package.json
   pnpm-lock.yaml
@@ -1339,6 +1307,7 @@ const inlineStyle =
       siteAssets.ts
       webmentions.ts
   tailwind.config.ts
+  TODO.md
   tsconfig.json
 ```
 
@@ -1359,8 +1328,7 @@ const inlineStyle =
 		"preview": "astro preview",
 		"check": "astro check && biome check",
 		"lint": "biome check --write",
-		"format": "prettier -w . --cache",
-		"cms": "decap-server"
+		"format": "prettier -w . --cache"
 	},
 	"dependencies": {
 		"@alpinejs/collapse": "^3.16.3",
@@ -1430,3 +1398,39 @@ const inlineStyle =
 }
 ```
 <!-- AIC_CONTEXT_END -->
+
+
+
+## اصول توسعه
+
+- در طراحی و پیاده‌سازی رابط کاربری (UI)، اگر داده‌ای برای بخشی وجود نداشت، کامپوننت مربوط به آن داده نباید اصلاً نمایش داده شود.
+- صفحات باید در ساختار زیر قرار بگیرند:
+
+```astro
+<PageLayout meta={meta}>
+	<div class="flex w-full flex-col items-center justify-center text-center">
+		<section
+			class="group relative h-[500px] w-full overflow-hidden shadow-2xl md:h-[650px]"
+		>
+		</section>
+	</div></PageLayout
+>
+```
+
+- در صورت نیاز از utils های آماده پروژه (`src/utils/property.ts`، `src/utils/numbers.ts`، `src/utils/alert.ts`، `src/utils/pagefind.ts`، `src/utils/propertySort.ts`، `src/utils/district.ts`، `src/utils/neighborhood.ts`) import و استفاده کن.
+- در تولید کد UI از کامپوننت‌های آماده موجود در خود پروژه (مثل `src/components/ui/Button.astro` و کامپوننت‌های `src/components/property/*`) استفاده کن. اگر فایلی را نداشتی بگو تا برایت ارسال شود.
+- اگر پاسخی می‌دهی کل فایل را بازنویسی کن و بفرست.
+
+---
+
+<!-- AIC_COMMON_START -->
+## نکات مهم توسعه
+
+- اگر احتمال می‌دهی کدی که می‌نویسی در بخش‌های دیگر پروژه نیز استفاده خواهد شد، آن را در قالب یک فایل جداگانه قرار بده.
+- کامنت‌هایی که با `!` شروع می‌شوند، تحت هیچ شرایطی نباید حذف شوند.
+- اگر پاسخی می‌دهی کل فایل را بازنویسی کن و بفرست.
+- اگر به نظرت روشی بهتر از کاری که من می‌گویم وجود دارد حتماً بهم بگو تا آن روش را پیاده‌سازی کنیم.
+
+
+---
+<!-- AIC_COMMON_END -->

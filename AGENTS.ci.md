@@ -11,7 +11,7 @@ WORKERS_SUBDOMAIN برابر است با kcproperty
 برای اینکه سورس کد اصلی لو نرود و مشتریان حتی در صورت داشتن دسترسی به ریپوی خودشان نتوانند محدودیت‌ها (`maxAllowedProperties`/`maxProperties`)، دامنه، وبهوک یا `CORE_TOKEN` را دستکاری/استخراج کنند، از معماری ۳ ریپازیتوری استفاده می‌شود:
 
 1. **ریپازیتوری ۱ — هسته (`aMIrmxc/astro-mxc-property`) [خصوصی، اکانت `aMIrmxc`]:**
-   - شامل سورس کد کامل Astro، پنل ادمین پیش‌فرض (`public/admin/`)، اسکریپت‌های مرکزی بیلد (`build.sh`، `build-local.sh`، `scripts/resolve-client-config.mjs`، `scripts/apply-clientConfig.js`).
+   - شامل سورس کد کامل Astro، پنل ادمین پیش‌فرض (`public/admin/`)، اسکریپت‌های مرکزی بیلد (`build.sh`، `build-local.sh`، `scripts/resolve-client-config.mjs`، `scripts/apply-Config.js`).
    - بدون `public/CNAME` و بدون دیتای واقعی مشتریان.
 
 2. **ریپازیتوری ۲ — رجیستری تنظیمات مشتریان (`aMIrmxc/property-client-configs`) [کاملاً خصوصی، فقط در اختیار ادمین در اکانت `aMIrmxc`]:**
@@ -54,7 +54,7 @@ WORKERS_SUBDOMAIN برابر است با kcproperty
   2. **کش دوگانه و مدیریت سقف ۱۰ گیگابایت:**
      - `.pnpm-store` بین همه مشتریان مشترک است و با `core_sha` هسته کلیدگذاری می‌شود.
      - `.astro-cache/<slug>` برای نگهداری کش تصاویر بهینه‌شده Astro (Sharp) به‌صورت مجزا برای هر مشتری ذخیره و بازیابی می‌شود (حتی در صورت شکست `resolve-client-config` یا `pnpm build` حفظ می‌شود) و در پایان با `gh cache delete` کش‌های قدیمی `astro-assets-consolidated-*` پاک‌سازی می‌شوند.
-  3. **ایزوله‌سازی بین مشتریان:** `node_modules` هسته فقط یک‌بار نصب می‌شود و برای هر مشتری یک کپی تمیز از هسته (`.core_work`) ساخته می‌شود، `node_modules/.vite` و `.astro` پاک‌سازی می‌شوند، Symlink در `content/`، `data/` و `overrides/` مسدود می‌شود، `resolve-client-config.mjs` (با پشتیبانی از `--worker-name` و `--workers-subdomain` جهت ساخت `siteUrl` روی `https://<workerName>.<WORKERS_SUBDOMAIN>.workers.dev` هنگام خالی بودن `domain`) و `overrides/<repo>/` اعمال می‌شوند و سپس `pnpm build` (`astro build` + `apply-clientConfig.js` + `pagefind`) اجرا می‌شود.
+  3. **ایزوله‌سازی بین مشتریان:** `node_modules` هسته فقط یک‌بار نصب می‌شود و برای هر مشتری یک کپی تمیز از هسته (`.core_work`) ساخته می‌شود، `node_modules/.vite` و `.astro` پاک‌سازی می‌شوند، Symlink در `content/`، `data/` و `overrides/` مسدود می‌شود، `resolve-client-config.mjs` (با پشتیبانی از `--worker-name` و `--workers-subdomain` جهت ساخت `siteUrl` روی `https://<workerName>.<WORKERS_SUBDOMAIN>.workers.dev` هنگام خالی بودن `domain`) و `overrides/<repo>/` اعمال می‌شوند و سپس `pnpm build` (`astro build` + `apply-Config.js` + `pagefind`) اجرا می‌شود.
   4. **مقاومت در برابر خطا و سئو سایت‌های تست:** در `astro.config.ts` هنگام نبود `siteUrl` مقدار `sitemap` در `robotsTxt` غیرفعال می‌شود و در صورت وجود `"/"` در `noindexPaths` (مناسب سایت‌های تست `*.workers.dev`) به‌طور خودکار `Disallow: /` اعمال می‌گردد. شکست کلون، بیلد یا دیپلوی یک مشتری باعث توقف سایر مشتریان نمی‌شود و خطاها در پایان گزارش می‌شوند.
   5. **آماده‌سازی و دیپلوی روی Static Assets:** پس از اطمینان از وجود `dist`، فایل `dist/CNAME` حذف شده و `wrangler.jsonc` با `workers_dev: true`، `observability: { enabled: true }`، `not_found_handling: "404-page"` و `html_handling: "auto-trailing-slash"` (بدون کلید `routes` جهت حفظ دامنه‌های دستی داشبورد) تولید می‌شود. در صورت وجود حداقل یک بیلد موفق (`built_count != '0'`)، `wrangler@4` یک‌بار نصب شده و خروجی‌ها با یک تلاش مجدد پس از ۱۵ ثانیه در خطاهای گذرا روی **Cloudflare Workers Static Assets** دیپلوی می‌شوند.
 
@@ -118,7 +118,7 @@ WORKERS_SUBDOMAIN برابر است با kcproperty
   4. پاکسازی فوری توکن‌ها (`unset CORE_TOKEN CLIENT_CONFIGS_TOKEN ...`) و حذف `.tenants_temp`/`.configs_temp` و `.core_temp/.git` **قبل از اجرای Node/pnpm**.
   5. بررسی عدم وجود Symlink در پوشه‌های مشتری و انتقال صرفاً `content/`، `data/` و فایل‌های استاتیک مجاز `public/` (به جز `admin/` و `CNAME`).
   6. اطمینان از نصب بودن `pnpm` و اجرای `pnpm install` + `pnpm build`.
-  7. در مرحله `postbuild` ابتدا `scripts/apply-clientConfig.js` اجرا می‌شود (`dist/CNAME` از روی `domain` ساخته می‌شود و `backend.repo` در `dist/admin/config.yml` از روی `repo` جایگزین می‌شود) و سپس `pagefind` فقط صفحات آگهی‌ها (`properties/*/*.html`) را ایندکس می‌کند.
+  7. در مرحله `postbuild` ابتدا `scripts/apply-Config.js` اجرا می‌شود (`dist/CNAME` از روی `domain` ساخته می‌شود و `backend.repo` در `dist/admin/config.yml` از روی `repo` جایگزین می‌شود) و سپس `pagefind` فقط صفحات آگهی‌ها (`properties/*/*.html`) را ایندکس می‌کند.
 
 ---
 
@@ -412,7 +412,7 @@ export default clientConfig;
     kc.png
     og-image.jpg
   scripts/
-    apply-clientConfig.js
+    apply-Config.js
     assign-random-images.mjs
     create-properties.js
     find-created-date-from-slug-id.ts
@@ -546,7 +546,7 @@ export default clientConfig;
 		"dev": "astro dev",
 		"start": "astro dev",
 		"build": "astro build",
-		"postbuild": "node scripts/apply-clientConfig.js && pagefind --site dist --glob \"properties/*/*.html\"",
+		"postbuild": "node scripts/apply-Config.js && pagefind --site dist --glob \"properties/*/*.html\"",
 		"preview": "astro preview",
 		"check": "astro check && biome check",
 		"lint": "biome check --write",

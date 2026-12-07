@@ -1197,7 +1197,7 @@ const inlineStyle =
     kc.png
     og-image.jpg
   scripts/
-    apply-clientConfig.js
+    apply-Config.js
     assign-random-images.mjs
     create-properties.js
     find-created-date-from-slug-id.ts
@@ -1331,7 +1331,7 @@ const inlineStyle =
 		"dev": "astro dev",
 		"start": "astro dev",
 		"build": "astro build",
-		"postbuild": "node scripts/apply-clientConfig.js && pagefind --site dist --glob \"properties/*/*.html\"",
+		"postbuild": "node scripts/apply-Config.js && pagefind --site dist --glob \"properties/*/*.html\"",
 		"preview": "astro preview",
 		"check": "astro check && biome check",
 		"lint": "biome check --write",

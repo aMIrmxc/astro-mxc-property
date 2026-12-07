@@ -6,9 +6,9 @@
 
 ---
 
-## تنظیمات اختصاصی مشتری (`client.config.json` و `src/data/settings.ts`)
+## تنظیمات اختصاصی مشتری (`config.json` و `src/data/settings.ts`)
 
-### `client.config.json` (در ریشه پروژه — در بیلد تولیدی از `property-client-configs` و `resolve-client-config.mjs` تولید می‌شود)
+### `config.json` (در ریشه پروژه — در بیلد تولیدی از `property-client-configs` و `resolve-client-config.mjs` تولید می‌شود)
 
 ```json
 {
@@ -24,7 +24,7 @@
 ### `src/data/settings.ts`
 
 ```ts
-import clientConfig from "../../client.config.json";
+import clientConfig from "../../config.json";
 
 const cfg = clientConfig as {
 	repo?: string;
@@ -42,7 +42,9 @@ const rawDomain = String(cfg.domain ?? "")
 	.replace(/\/+$/, "")
 	.toLowerCase();
 
-const rawSiteUrl = String(cfg.siteUrl ?? "").trim().replace(/\/+$/, "");
+const rawSiteUrl = String(cfg.siteUrl ?? "")
+	.trim()
+	.replace(/\/+$/, "");
 
 const resolvedSiteUrl = rawSiteUrl
 	? /^https?:\/\//.test(rawSiteUrl)
@@ -62,16 +64,20 @@ const resolvedMaxProperties = cfg.maxAllowedProperties ?? cfg.maxProperties;
 
 export const domain = rawDomain;
 export const siteUrl = resolvedSiteUrl;
-export const workerName = String(cfg.workerName ?? "").trim().toLowerCase();
+export const workerName = String(cfg.workerName ?? "")
+	.trim()
+	.toLowerCase();
 export const repo = String(cfg.repo ?? "").trim();
-export const noindexPaths = Array.isArray(cfg.noindexPaths) ? cfg.noindexPaths : [];
+export const noindexPaths = Array.isArray(cfg.noindexPaths)
+	? cfg.noindexPaths
+	: [];
 export const maxProperties = resolvedMaxProperties;
 export const maxAllowedProperties = resolvedMaxProperties;
 
 export default clientConfig;
 ```
 
-*(در `astro.config.ts`، تنظیم `robotsTxt` از `sitemap: Boolean(siteUrl) && !blockAllIndexing` پشتیبانی می‌کند و در صورت وجود `"/"` در `noindexPaths` — مناسب سایت‌های تست `*.workers.dev` — به‌طور خودکار `Disallow: /` اعمال می‌شود.)*
+_(در `astro.config.ts`، تنظیم `robotsTxt` از `sitemap: Boolean(siteUrl) && !blockAllIndexing` پشتیبانی می‌کند و در صورت وجود `"/"` در `noindexPaths` — مناسب سایت‌های تست `*.workers.dev` — به‌طور خودکار `Disallow: /` اعمال می‌شود.)_
 
 ---
 
@@ -973,6 +979,7 @@ const inlineStyle =
 ```
 
 <!-- AIC_CONTEXT_START -->
+
 ## ساختار پروژه
 
 ```text
@@ -984,7 +991,7 @@ const inlineStyle =
   biome.json
   build-local.sh
   build.sh
-  client.config.json
+  config.json
   content/
     properties/
       052xaarn7/
@@ -1397,9 +1404,8 @@ const inlineStyle =
 	}
 }
 ```
+
 <!-- AIC_CONTEXT_END -->
-
-
 
 ## اصول توسعه
 
@@ -1424,6 +1430,7 @@ const inlineStyle =
 ---
 
 <!-- AIC_COMMON_START -->
+
 ## نکات مهم توسعه
 
 - اگر احتمال می‌دهی کدی که می‌نویسی در بخش‌های دیگر پروژه نیز استفاده خواهد شد، آن را در قالب یک فایل جداگانه قرار بده.
@@ -1431,6 +1438,6 @@ const inlineStyle =
 - اگر پاسخی می‌دهی کل فایل را بازنویسی کن و بفرست.
 - اگر به نظرت روشی بهتر از کاری که من می‌گویم وجود دارد حتماً بهم بگو تا آن روش را پیاده‌سازی کنیم.
 
-
 ---
+
 <!-- AIC_COMMON_END -->

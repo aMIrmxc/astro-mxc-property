@@ -56,14 +56,14 @@ if [ -d "$CLIENT_CONFIGS_DIR" ] && [ -n "$CLIENT_REPO" ]; then
   node .core_temp/scripts/resolve-client-config.mjs \
     --configs-dir "$CLIENT_CONFIGS_DIR" \
     --repo "$CLIENT_REPO" \
-    --out .core_temp/client.config.json
+    --out .core_temp/config.json
 
   if [ -d "${CLIENT_CONFIGS_DIR}/overrides/${CLIENT_REPO}" ]; then
     echo "🧩 اعمال overrideهای امن از ${CLIENT_CONFIGS_DIR}/overrides/${CLIENT_REPO}..."
     cp -a "${CLIENT_CONFIGS_DIR}/overrides/${CLIENT_REPO}/." .core_temp/
   fi
 else
-  echo "⚠️ هشدار: پوشه محلی رجیستری ($CLIENT_CONFIGS_DIR) یافت نشد؛ از client.config.json پیش‌فرض هسته استفاده می‌شود."
+  echo "⚠️ هشدار: پوشه محلی رجیستری ($CLIENT_CONFIGS_DIR) یافت نشد؛ از config.json پیش‌فرض هسته استفاده می‌شود."
 fi
 
 PNPM_STORE_DIR="${ROOT_DIR}/.pnpm-store"

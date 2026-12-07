@@ -22,7 +22,7 @@ const targetRepo = (
 	""
 ).trim();
 
-const outPath = getArg("--out") || path.resolve(process.cwd(), "client.config.json");
+const outPath = getArg("--out") || path.resolve(process.cwd(), "config.json");
 
 const workerNameArg = (getArg("--worker-name") || process.env.CF_WORKER || "")
 	.trim()

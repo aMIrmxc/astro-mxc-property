@@ -58,7 +58,7 @@ unset CORE_TOKEN TENANTS_TOKEN CLIENT_CONFIGS_TOKEN EFFECTIVE_CONFIGS_TOKEN AUTH
 node .core_temp/scripts/resolve-client-config.mjs \
   --configs-dir .configs_temp \
   --repo "$CLIENT_REPO" \
-  --out .core_temp/client.config.json
+  --out .core_temp/config.json
 
 # ۵. پاکسازی داده‌های تستی و CNAME پیش‌فرض از هسته
 echo "🧹 پاکسازی داده‌های تستی هسته..."

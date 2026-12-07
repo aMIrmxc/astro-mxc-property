@@ -2,24 +2,22 @@
 
 backend:
   name: github
-  repo: x # در زمان بیلد به‌صورت خودکار از client.config.json جایگزین می‌شود
+  repo: x # در زمان بیلد به‌صورت خودکار از config.json جایگزین می‌شود
   branch: main
-  squash_merges: true   # هر آگهی هنگام انتشار به یک کامیت تمیز تبدیل شود
+  squash_merges: true # هر آگهی هنگام انتشار به یک کامیت تمیز تبدیل شود
   # پیام کامیت فارسی همراه با نام کاربر ثبت‌کننده
   commit_messages:
-    create: 'ایجاد {{collection}} «{{slug}}» توسط {{author-name}}'
-    update: 'به‌روزرسانی {{collection}} «{{slug}}» توسط {{author-name}}'
-    delete: 'حذف {{collection}} «{{slug}}» توسط {{author-name}}'
-    uploadMedia: 'آپلود «{{path}}» توسط {{author-name}}'
-    deleteMedia: 'حذف «{{path}}» توسط {{author-name}}'
-    openAuthoring: '{{message}}'
-
+    create: "ایجاد {{collection}} «{{slug}}» توسط {{author-name}}"
+    update: "به‌روزرسانی {{collection}} «{{slug}}» توسط {{author-name}}"
+    delete: "حذف {{collection}} «{{slug}}» توسط {{author-name}}"
+    uploadMedia: "آپلود «{{path}}» توسط {{author-name}}"
+    deleteMedia: "حذف «{{path}}» توسط {{author-name}}"
+    openAuthoring: "{{message}}"
 
 app_title: Admin Panel by kara-code.ir
 
 logo:
   src: /kc.png
-
 
 media_folder: "data/assets"
 public_folder: "/data/assets"
@@ -30,8 +28,8 @@ public_folder: "/data/assets"
 media_libraries:
   all:
     slugify_filename: true
-    filename_template: '{{year}}{{month}}{{day}}-{{uuid_short}}'
-    max_file_size: 10485760   # سقف ۱۰ مگابایت برای هر فایل آپلودی
+    filename_template: "{{year}}{{month}}{{day}}-{{uuid_short}}"
+    max_file_size: 10485760 # سقف ۱۰ مگابایت برای هر فایل آپلودی
     transformations:
       raster_image:
         format: webp
@@ -66,7 +64,7 @@ collections:
 
     # لینک «مشاهده در سایت» مطابق getPropertyUrl
     preview_path: "properties/{{slug}}"
-    aliases_field: false   # اسلاگ UUID است و تغییر نمی‌کند؛ ریدایرکت لازم نیست
+    aliases_field: false # اسلاگ UUID است و تغییر نمی‌کند؛ ریدایرکت لازم نیست
 
     # خلاصه هر آگهی در لیست + تامبنیل از اولین تصویر گالری
     summary: "{{title}} | {{fields.region.value}}"
@@ -140,8 +138,23 @@ collections:
           - { label: "ویلا مسکونی", value: "villa" }
           - { label: "تجاری", value: "commercial" }
 
-      - { label: "متراژ (متر)", name: area, widget: number, value_type: int, min: 1, required: false }
-      - { label: "متراژ زیربنا (متر)", name: builtArea, widget: number, value_type: int, min: 1, required: false, hint: "اختیاری - در صورت خالی ماندن در سایت نمایش داده نمی‌شود" }
+      - {
+          label: "متراژ (متر)",
+          name: area,
+          widget: number,
+          value_type: int,
+          min: 1,
+          required: false,
+        }
+      - {
+          label: "متراژ زیربنا (متر)",
+          name: builtArea,
+          widget: number,
+          value_type: int,
+          min: 1,
+          required: false,
+          hint: "اختیاری - در صورت خالی ماندن در سایت نمایش داده نمی‌شود",
+        }
 
       # ✅ فیلدهای مالی شرطی با types؛ خروجی دقیقاً {discriminant, value} می‌ماند
       - label: "نوع و مشخصات معامله"
@@ -158,7 +171,15 @@ collections:
                 name: "value"
                 widget: "object"
                 fields:
-                  - { label: "قیمت کل (تومان)", name: "price", widget: "number", value_type: "int", step: 1000000, required: false, hint: "در صورت خالی گذاشتن، عبارت تماس بگیرید نمایش داده می‌شود" }
+                  - {
+                      label: "قیمت کل (تومان)",
+                      name: "price",
+                      widget: "number",
+                      value_type: "int",
+                      step: 1000000,
+                      required: false,
+                      hint: "در صورت خالی گذاشتن، عبارت تماس بگیرید نمایش داده می‌شود",
+                    }
           - name: "rent"
             label: "رهن و اجاره"
             fields:
@@ -166,10 +187,32 @@ collections:
                 name: "value"
                 widget: "object"
                 fields:
-                  - { label: "ودیعه (تومان)", name: "deposit", widget: "number", value_type: "int", step: 1000000, required: false }
-                  - { label: "اجاره ماهانه (تومان)", name: "monthlyRent", widget: "number", value_type: "int", step: 1000000, required: false, hint: "برای رهن کامل عدد 0 را وارد کنید. در صورت خالی گذاشتن، عبارت تماس بگیرید نمایش داده می‌شود." }
+                  - {
+                      label: "ودیعه (تومان)",
+                      name: "deposit",
+                      widget: "number",
+                      value_type: "int",
+                      step: 1000000,
+                      required: false,
+                    }
+                  - {
+                      label: "اجاره ماهانه (تومان)",
+                      name: "monthlyRent",
+                      widget: "number",
+                      value_type: "int",
+                      step: 1000000,
+                      required: false,
+                      hint: "برای رهن کامل عدد 0 را وارد کنید. در صورت خالی گذاشتن، عبارت تماس بگیرید نمایش داده می‌شود.",
+                    }
 
-      - { label: "تاریخ انتشار", name: "publishDate", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, required: true }
+      - {
+          label: "تاریخ انتشار",
+          name: "publishDate",
+          widget: "datetime",
+          date_format: "YYYY-MM-DD",
+          time_format: false,
+          required: true,
+        }
 
       # ✅ مقدارها دقیقاً مطابق enum اسکیمای Zod اصلاح شد
       - label: "وضعیت آگهی (ملک غیرموجود در سایت نمایش داده نمی‌شود)"
@@ -181,7 +224,13 @@ collections:
           - { label: "فروخته شد", value: "فروخته شد" }
           - { label: "اجاره شد", value: "اجاره‌ شد" }
 
-      - { label: "آگهی ویژه (سنجاق شده)", name: "pinned", widget: "boolean", default: false, required: false }
+      - {
+          label: "آگهی ویژه (سنجاق شده)",
+          name: "pinned",
+          widget: "boolean",
+          default: false,
+          required: false,
+        }
 
       - label: "موقعیت جغرافیایی ملک"
         name: "region"
@@ -226,21 +275,63 @@ collections:
           - { label: "شهر", name: "value", widget: "city-select", required: true }
 
       # ✅ این سه فیلد از داخل region خارج شدند تا با اسکیمای Zod (سطح ریشه) هماهنگ شوند
-      - { label: "شماره منطقه شهرداری", name: "district", widget: "number", value_type: "int", required: false }
-      - { label: "نام محله (مثلا سعادت‌ آباد)", name: "neighborhood", widget: "string", required: false }
+      - {
+          label: "شماره منطقه شهرداری",
+          name: "district",
+          widget: "number",
+          value_type: "int",
+          required: false,
+        }
+      - {
+          label: "نام محله (مثلا سعادت‌ آباد)",
+          name: "neighborhood",
+          widget: "string",
+          required: false,
+        }
       - label: "مختصات روی نقشه (مثال: 32.632486,51.697940)"
         name: "coordinates"
         widget: "string"
         required: false
-        pattern: ['^\s*[-+]?\d+(\.\d+)?\s*[,،]\s*[-+]?\d+(\.\d+)?\s*$', 'فرمت صحیح: دو عدد اعشاری جدا شده با کاما، مثل 32.632486,51.697940']
+        pattern:
+          [
+            '^\s*[-+]?\d+(\.\d+)?\s*[,،]\s*[-+]?\d+(\.\d+)?\s*$',
+            "فرمت صحیح: دو عدد اعشاری جدا شده با کاما، مثل 32.632486,51.697940",
+          ]
 
       - { label: "طبقه", name: "floor", widget: "number", value_type: "int", required: false }
-      - { label: "تعداد کل طبقات", name: "totalFloors", widget: "number", value_type: "int", required: false }
-      - { label: "تعداد اتاق", name: "rooms", widget: "number", value_type: "int", min: 0, required: false }
-      - { label: "سال ساخت", name: "yearBuilt", widget: "number", value_type: "int", min: 1300, max: 1500, required: false }
+      - {
+          label: "تعداد کل طبقات",
+          name: "totalFloors",
+          widget: "number",
+          value_type: "int",
+          required: false,
+        }
+      - {
+          label: "تعداد اتاق",
+          name: "rooms",
+          widget: "number",
+          value_type: "int",
+          min: 0,
+          required: false,
+        }
+      - {
+          label: "سال ساخت",
+          name: "yearBuilt",
+          widget: "number",
+          value_type: "int",
+          min: 1300,
+          max: 1500,
+          required: false,
+        }
 
       - { label: "پارکینگ", name: "hasParking", widget: "boolean", default: false, required: false }
-      - { label: "آسانسور", name: "hasElevator", widget: "boolean", default: false, required: false }
+      - {
+          label: "آسانسور",
+          name: "hasElevator",
+          widget: "boolean",
+          default: false,
+          required: false,
+        }
       - { label: "انباری", name: "hasStorage", widget: "boolean", default: false, required: false }
       - { label: "بالکن", name: "hasBalcony", widget: "boolean", default: false, required: false }
 
@@ -249,7 +340,12 @@ collections:
         widget: "object"
         required: false
         fields:
-          - { label: "نوع سرمایش و گرمایش", name: "coolingHeating", widget: "string", required: false }
+          - {
+              label: "نوع سرمایش و گرمایش",
+              name: "coolingHeating",
+              widget: "string",
+              required: false,
+            }
           - { label: "جنس کف", name: "floorMaterial", widget: "string", required: false }
           - { label: "نوع سرویس بهداشتی", name: "restroom", widget: "string", required: false }
           - { label: "نحوه تامین آب گرم", name: "waterHeater", widget: "string", required: false }
@@ -260,9 +356,16 @@ collections:
         name: "instagramVideoLink"
         widget: "string"
         required: false
-        pattern: ['^https://(www\.)?instagram\.com/', 'لینک باید با https://instagram.com/ شروع شود']
+        pattern:
+          ['^https://(www\.)?instagram\.com/', "لینک باید با https://instagram.com/ شروع شود"]
 
-      - { label: "نمایش در نتایج گوگل (Index)", name: "indexInSearch", widget: "boolean", default: true, required: false }
+      - {
+          label: "نمایش در نتایج گوگل (Index)",
+          name: "indexInSearch",
+          widget: "boolean",
+          default: true,
+          required: false,
+        }
 
       - label: "گالری تصاویر"
         name: "images"
@@ -272,7 +375,12 @@ collections:
         max: 30
         field: { label: "تصویر", name: "image", widget: "image" }
 
-      - { label: "یادداشت شخصی (فقط نمایش به ادمین)", name: "adminNote", widget: "text", required: false }
+      - {
+          label: "یادداشت شخصی (فقط نمایش به ادمین)",
+          name: "adminNote",
+          widget: "text",
+          required: false,
+        }
       - { label: "توضیحات تکمیلی آگهی", name: "body", widget: "markdown", required: false }
 
   # ==============================================================
@@ -294,12 +402,29 @@ collections:
             summary: "{{name}} ({{id}})"
             collapsed: auto
             fields:
-              - { label: "شناسه یکتا (مثال: rezaei)", name: "id", widget: "string", required: true, unique: true, pattern: ['^[a-z0-9-]+$', 'فقط حروف کوچک انگلیسی، عدد و خط تیره'] }
+              - {
+                  label: "شناسه یکتا (مثال: rezaei)",
+                  name: "id",
+                  widget: "string",
+                  required: true,
+                  unique: true,
+                  pattern: ["^[a-z0-9-]+$", "فقط حروف کوچک انگلیسی، عدد و خط تیره"],
+                }
               - { label: "نام و نام خانوادگی", name: "name", widget: "string", required: true }
               - { label: "شماره تماس همراه", name: "phone", widget: "string", required: false }
-              - { label: "آیدی یا لینک تلگرام", name: "telegram", widget: "string", required: false }
+              - {
+                  label: "آیدی یا لینک تلگرام",
+                  name: "telegram",
+                  widget: "string",
+                  required: false,
+                }
               - { label: "آیدی یا لینک بله", name: "bale", widget: "string", required: false }
-              - { label: "شماره یا لینک واتساپ", name: "whatsapp", widget: "string", required: false }
+              - {
+                  label: "شماره یا لینک واتساپ",
+                  name: "whatsapp",
+                  widget: "string",
+                  required: false,
+                }
 
   - divider: true
 
@@ -375,10 +500,25 @@ collections:
             name: "moreInfo"
             widget: "object"
             fields:
-              - { label: "ساعات کاری دفتر", name: "workingHours", widget: "string", required: false }
-              - { label: "توضیح کوتاه درباره مجموعه", name: "shortAbout", widget: "text", required: false }
+              - {
+                  label: "ساعات کاری دفتر",
+                  name: "workingHours",
+                  widget: "string",
+                  required: false,
+                }
+              - {
+                  label: "توضیح کوتاه درباره مجموعه",
+                  name: "shortAbout",
+                  widget: "text",
+                  required: false,
+                }
               - { label: "آدرس فیزیکی دفتر", name: "address", widget: "text", required: false }
-              - { label: "مختصات جغرافیایی دفتر", name: "mapCoordinates", widget: "string", required: false }
+              - {
+                  label: "مختصات جغرافیایی دفتر",
+                  name: "mapCoordinates",
+                  widget: "string",
+                  required: false,
+                }
 
           - label: "شبکه‌های اجتماعی و پیام‌رسان‌ها"
             name: "social"
@@ -388,7 +528,12 @@ collections:
                 name: "telegram"
                 widget: "object"
                 fields:
-                  - { label: "لینک ارتباط مستقیم (PV)", name: "pv", widget: "string", required: false }
+                  - {
+                      label: "لینک ارتباط مستقیم (PV)",
+                      name: "pv",
+                      widget: "string",
+                      required: false,
+                    }
                   - { label: "لینک کانال", name: "channel", widget: "string", required: false }
               - label: "واتساپ"
                 name: "whatsapp"
@@ -412,7 +557,12 @@ collections:
                 name: "instagram"
                 widget: "object"
                 fields:
-                  - { label: "لینک صفحه اینستاگرام", name: "url", widget: "string", required: false }
+                  - {
+                      label: "لینک صفحه اینستاگرام",
+                      name: "url",
+                      widget: "string",
+                      required: false,
+                    }
 
           - label: "تنظیمات ظاهری (UI)"
             name: "ui"
@@ -433,11 +583,35 @@ collections:
                     name: "light"
                     widget: "object"
                     fields:
-                      - { label: "رنگ اصلی", name: "brandPrimary", widget: "color", allowInput: true, default: "#0284c7" }
-                      - { label: "رنگ ثانویه", name: "brandSecondary", widget: "color", allowInput: true, default: "#111827" }
+                      - {
+                          label: "رنگ اصلی",
+                          name: "brandPrimary",
+                          widget: "color",
+                          allowInput: true,
+                          default: "#0284c7",
+                        }
+                      - {
+                          label: "رنگ ثانویه",
+                          name: "brandSecondary",
+                          widget: "color",
+                          allowInput: true,
+                          default: "#111827",
+                        }
                   - label: "رنگ‌های تم تاریک"
                     name: "dark"
                     widget: "object"
                     fields:
-                      - { label: "رنگ اصلی", name: "brandPrimary", widget: "color", allowInput: true, default: "#38bdf8" }
-                      - { label: "رنگ ثانویه", name: "brandSecondary", widget: "color", allowInput: true, default: "#f9fafb" }
+                      - {
+                          label: "رنگ اصلی",
+                          name: "brandPrimary",
+                          widget: "color",
+                          allowInput: true,
+                          default: "#38bdf8",
+                        }
+                      - {
+                          label: "رنگ ثانویه",
+                          name: "brandSecondary",
+                          widget: "color",
+                          allowInput: true,
+                          default: "#f9fafb",
+                        }

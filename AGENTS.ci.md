@@ -21,7 +21,7 @@ WORKERS_SUBDOMAIN برابر است با kcproperty
 3. **ریپازیتوری ۳ — دیتای اختصاصی هر املاکی (`kcproperty/client-1`, `kcproperty/client-2`, ... [خصوصی، اکانت شخصی `kcproperty`]):**
    - **فقط شامل دو پوشه غیر اجرایی است:** `content/` (آگهی‌ها و تصاویر) و `data/` (`agents.json`، `info.json`، `images/`، `pages/`).
    - احراز هویت مشتری در پنل Sveltia CMS از طریق **Fine-grained PAT اختصاصی هر مشتری** (ساخته‌شده روی اکانت شخصی `kcproperty`، محدود به `Contents: Read and write` فقط روی ریپوی همان مشتری) انجام می‌شود؛ مشتری دسترسی مستقیم به پنل گیت‌هاب یا تنظیمات/وبهوک‌های ریپو ندارد.
-   - **قانون امنیتی سخت‌گیرانه:** هیچ پوشه یا فایل دیگری از ریپوی املاکی (`public/`، `build.sh`، `package.json`، `src/`، `scripts/`، `client.config.json`، `CNAME`) خوانده یا اجرا نمی‌شود و تمام overrideها منحصراً از ریپوی ۲ (`property-client-configs`) اعمال می‌شوند. استفاده از Symlink در `content/`، `data/` و `overrides/` نیز مسدود است.
+   - **قانون امنیتی سخت‌گیرانه:** هیچ پوشه یا فایل دیگری از ریپوی املاکی (`public/`، `build.sh`، `package.json`، `src/`، `scripts/`، `config.json`، `CNAME`) خوانده یا اجرا نمی‌شود و تمام overrideها منحصراً از ریپوی ۲ (`property-client-configs`) اعمال می‌شوند. استفاده از Symlink در `content/`، `data/` و `overrides/` نیز مسدود است.
 
 ---
 
@@ -113,7 +113,7 @@ WORKERS_SUBDOMAIN برابر است با kcproperty
 
 - **مراحل داخلی `build.sh`:**
   1. تشخیص `CLIENT_REPO` (از متغیر محیطی یا `git origin`).
-  2. کلون ریپوی `property-client-configs` و استخراج تنظیمات مشتری توسط `scripts/resolve-client-config.mjs` به `.core_temp/client.config.json`.
+  2. کلون ریپوی `property-client-configs` و استخراج تنظیمات مشتری توسط `scripts/resolve-client-config.mjs` به `.core_temp/config.json`.
   3. اعمال `overrides/<CLIENT_REPO>/` از `property-client-configs` (در صورت وجود).
   4. پاکسازی فوری توکن‌ها (`unset CORE_TOKEN CLIENT_CONFIGS_TOKEN ...`) و حذف `.tenants_temp`/`.configs_temp` و `.core_temp/.git` **قبل از اجرای Node/pnpm**.
   5. بررسی عدم وجود Symlink در پوشه‌های مشتری و انتقال صرفاً `content/`، `data/` و فایل‌های استاتیک مجاز `public/` (به جز `admin/` و `CNAME`).
@@ -122,9 +122,9 @@ WORKERS_SUBDOMAIN برابر است با kcproperty
 
 ---
 
-## تنظیمات اختصاصی مشتری (`client.config.json` و `src/data/settings.ts`)
+## تنظیمات اختصاصی مشتری (`config.json` و `src/data/settings.ts`)
 
-### `client.config.json` (در ریشه پروژه — در بیلد تولیدی از `property-client-configs` و `resolve-client-config.mjs` تولید می‌شود)
+### `config.json` (در ریشه پروژه — در بیلد تولیدی از `property-client-configs` و `resolve-client-config.mjs` تولید می‌شود)
 
 ```json
 {
@@ -140,7 +140,7 @@ WORKERS_SUBDOMAIN برابر است با kcproperty
 ### `src/data/settings.ts`
 
 ```ts
-import clientConfig from "../../client.config.json";
+import clientConfig from "../../config.json";
 
 const cfg = clientConfig as {
 	repo?: string;
@@ -158,7 +158,9 @@ const rawDomain = String(cfg.domain ?? "")
 	.replace(/\/+$/, "")
 	.toLowerCase();
 
-const rawSiteUrl = String(cfg.siteUrl ?? "").trim().replace(/\/+$/, "");
+const rawSiteUrl = String(cfg.siteUrl ?? "")
+	.trim()
+	.replace(/\/+$/, "");
 
 const resolvedSiteUrl = rawSiteUrl
 	? /^https?:\/\//.test(rawSiteUrl)
@@ -178,18 +180,21 @@ const resolvedMaxProperties = cfg.maxAllowedProperties ?? cfg.maxProperties;
 
 export const domain = rawDomain;
 export const siteUrl = resolvedSiteUrl;
-export const workerName = String(cfg.workerName ?? "").trim().toLowerCase();
+export const workerName = String(cfg.workerName ?? "")
+	.trim()
+	.toLowerCase();
 export const repo = String(cfg.repo ?? "").trim();
-export const noindexPaths = Array.isArray(cfg.noindexPaths) ? cfg.noindexPaths : [];
+export const noindexPaths = Array.isArray(cfg.noindexPaths)
+	? cfg.noindexPaths
+	: [];
 export const maxProperties = resolvedMaxProperties;
 export const maxAllowedProperties = resolvedMaxProperties;
 
 export default clientConfig;
 ```
 
-
-
 <!-- AIC_CONTEXT_START -->
+
 ## ساختار پروژه
 
 ```text
@@ -201,7 +206,7 @@ export default clientConfig;
   biome.json
   build-local.sh
   build.sh
-  client.config.json
+  config.json
   content/
     properties/
       052xaarn7/
@@ -614,9 +619,11 @@ export default clientConfig;
 	}
 }
 ```
+
 <!-- AIC_CONTEXT_END -->
 
 <!-- AIC_COMMON_START -->
+
 ## نکات مهم توسعه
 
 - در آخر پیام ات، متن commit رو هم به صورت انگلیسی بنویس.
@@ -625,6 +632,6 @@ export default clientConfig;
 - اگر پاسخی می‌دهی کل فایل را بازنویسی کن و بفرست.
 - اگر به نظرت روشی بهتر از کاری که من می‌گویم وجود دارد حتماً بهم بگو تا آن روش را پیاده‌سازی کنیم.
 
-
 ---
+
 <!-- AIC_COMMON_END -->

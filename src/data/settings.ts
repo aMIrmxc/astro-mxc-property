@@ -1,4 +1,4 @@
-import clientConfig from "../../client.config.json";
+import clientConfig from "../../config.json";
 
 const cfg = clientConfig as {
 	repo?: string;

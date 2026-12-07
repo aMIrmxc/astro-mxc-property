@@ -1,3 +1,6 @@
+import { lang, type SiteLang } from "@/data/settings";
+import { getTranslations } from "@/i18n";
+
 /**
  * توابع کمکی برای تبدیل و فرمت‌بندی اعداد به ارقام فارسی و انگلیسی
  */
@@ -28,6 +31,17 @@ export function toEnglishDigits(value: number | string | null | undefined): stri
 }
 
 /**
+ * تبدیل ارقام بر اساس زبان فعال سایت
+ */
+export function toLocalDigits(
+	value: number | string | null | undefined,
+	targetLang: SiteLang = lang,
+): string {
+	if (value === null || value === undefined || value === "") return "";
+	return targetLang === "en" ? toEnglishDigits(value) : toPersianDigits(value);
+}
+
+/**
  * فرمت‌بندی اعداد با جداکننده ۳ رقمی و تبدیل به ارقام فارسی
  */
 export function formatPersianNumber(value: number | string | null | undefined): string {
@@ -40,6 +54,21 @@ export function formatPersianNumber(value: number | string | null | undefined): 
 }
 
 /**
+ * فرمت‌بندی اعداد با جداکننده ۳ رقمی بر اساس زبان فعال
+ */
+export function formatLocalNumber(
+	value: number | string | null | undefined,
+	targetLang: SiteLang = lang,
+): string {
+	if (value === null || value === undefined || value === "") return "";
+	const cleanStr = toEnglishDigits(value).replace(/[^\d.-]/g, "");
+	if (!cleanStr) return "";
+	const num = Number(cleanStr);
+	if (isNaN(num)) return "";
+	return new Intl.NumberFormat(targetLang === "en" ? "en-US" : "fa-IR").format(num);
+}
+
+/**
  * فرمت‌بندی مبلغ به تومان با ارقام فارسی
  */
 export function formatPersianPrice(
@@ -48,4 +77,19 @@ export function formatPersianPrice(
 ): string {
 	if (value === null || value === undefined || value === 0 || value === "0") return fallback;
 	return formatPersianNumber(value);
+}
+
+/**
+ * فرمت‌بندی مبلغ عددی بر اساس زبان فعال
+ */
+export function formatLocalPrice(
+	value: number | string | null | undefined,
+	fallback?: string,
+	targetLang: SiteLang = lang,
+): string {
+	const resolvedFallback = fallback ?? getTranslations(targetLang).common.contactForPrice;
+	if (value === null || value === undefined || value === 0 || value === "0") {
+		return resolvedFallback;
+	}
+	return formatLocalNumber(value, targetLang);
 }

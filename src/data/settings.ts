@@ -1,10 +1,14 @@
 import clientConfig from "../../config.json";
 
+export type SiteLang = "fa" | "en";
+
 const cfg = clientConfig as {
 	repo?: string;
 	domain?: string;
 	workerName?: string;
 	siteUrl?: string;
+	lang?: string;
+	currency?: string;
 	noindexPaths?: string[];
 	maxAllowedProperties?: number;
 	maxProperties?: number;
@@ -35,6 +39,12 @@ if (!resolvedSiteUrl) {
 }
 
 const resolvedMaxProperties = cfg.maxAllowedProperties ?? cfg.maxProperties;
+
+const rawLang = String(cfg.lang ?? "fa").trim().toLowerCase();
+export const lang: SiteLang = rawLang === "en" ? "en" : "fa";
+export const isRtl = lang === "fa";
+export const dir: "rtl" | "ltr" = isRtl ? "rtl" : "ltr";
+export const currency = String(cfg.currency ?? (lang === "fa" ? "تومان" : "$")).trim();
 
 export const domain = rawDomain;
 export const siteUrl = resolvedSiteUrl;

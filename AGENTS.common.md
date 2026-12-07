@@ -1,10 +1,11 @@
-## نکات مهم توسعه
+## Important Development Notes
 
-- در آخر پیام ات، متن commit رو هم به صورت انگلیسی بنویس.
-- اگر احتمال می‌دهی کدی که می‌نویسی در بخش‌های دیگر پروژه نیز استفاده خواهد شد، آن را در قالب یک فایل جداگانه قرار بده.
-- کامنت‌هایی که با `!` شروع می‌شوند، تحت هیچ شرایطی نباید حذف شوند.
-- اگر پاسخی می‌دهی کل فایل را بازنویسی کن و بفرست.
-- اگر به نظرت روشی بهتر از کاری که من می‌گویم وجود دارد حتماً بهم بگو تا آن روش را پیاده‌سازی کنیم.
+- At the end of your message, also write the commit text in English.
+- If you think the code you are writing will also be used in other parts of the project, put it in a separate file.
+- Comments that start with `!` must never be removed under any circumstances.
+- When giving a response, rewrite and send the entire file.
+- If you think there is a better approach than what I am asking for, definitely tell me so we can implement that approach.
+- For implementing the commands I give, always propose the best-practice approach for how it should be done and implement it. I give you the general idea and you implement it in the best possible way.
 
 
 ---

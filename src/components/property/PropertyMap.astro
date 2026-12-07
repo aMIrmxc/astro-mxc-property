@@ -1,5 +1,7 @@
 ---
 import { Icon } from "astro-icon/components";
+import { t } from "@/i18n";
+import { getMapEmbedUrl, getMapLinks } from "@/utils/maps";
 
 interface Props {
 	lat: number | null;
@@ -9,27 +11,22 @@ interface Props {
 const { lat, lng } = Astro.props;
 const hasCoords = lat !== null && lng !== null;
 
+const mapLinkMeta: Record<string, { icon: string; classes: string }> = {
+	googleMaps: { icon: "mdi:google-maps", classes: "bg-blue-50 text-blue-700 hover:bg-blue-100" },
+	neshan: { icon: "mdi:map", classes: "bg-purple-50 text-purple-700 hover:bg-purple-100" },
+	balad: { icon: "mdi:map-outline", classes: "bg-green-50 text-green-700 hover:bg-green-100" },
+	openStreetMap: {
+		icon: "mdi:map-marker-path",
+		classes: "bg-emerald-50 text-emerald-700 hover:bg-emerald-100",
+	},
+};
+
 const mapLinks = hasCoords
-	? [
-			{
-				label: "گوگل مپ",
-				href: `https://www.google.com/maps?q=${lat},${lng}`,
-				icon: "mdi:google-maps",
-				classes: "bg-blue-50 text-blue-700 hover:bg-blue-100",
-			},
-			{
-				label: "نقشه نشان",
-				href: `https://nshn.ir?lat=${lat}&lng=${lng}`,
-				icon: "mdi:map",
-				classes: "bg-purple-50 text-purple-700 hover:bg-purple-100",
-			},
-			{
-				label: "نقشه بلد",
-				href: `https://balad.ir/location?latitude=${lat}&longitude=${lng}`,
-				icon: "mdi:map-outline",
-				classes: "bg-green-50 text-green-700 hover:bg-green-100",
-			},
-		]
+	? getMapLinks(lat, lng).map((link) => ({
+			...link,
+			icon: mapLinkMeta[link.key]?.icon ?? "mdi:map",
+			classes: mapLinkMeta[link.key]?.classes ?? "bg-gray-50 text-gray-700 hover:bg-gray-100",
+		}))
 	: [];
 ---
 
@@ -38,7 +35,7 @@ const mapLinks = hasCoords
 		<div class="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-800">
 			<h2 class="mb-4 flex items-center gap-2 text-xl font-bold text-gray-900 dark:text-white">
 				<Icon name="mdi:map-marker-radius" class="text-accent h-6 w-6" />
-				موقعیت روی نقشه
+				{t.propertyDetails.map.title}
 			</h2>
 			<div class="mb-4 flex flex-wrap gap-3">
 				{mapLinks.map((link) => (
@@ -55,7 +52,7 @@ const mapLinks = hasCoords
 			</div>
 			<div class="overflow-hidden rounded-xl border border-gray-200 dark:border-slate-700">
 				<iframe
-					src={`https://www.google.com/maps?q=${lat},${lng}&z=15&output=embed`}
+					src={getMapEmbedUrl(lat, lng)}
 					style="min-height: 400px; width: 100%; border: 0;"
 					allowfullscreen
 					loading="lazy"

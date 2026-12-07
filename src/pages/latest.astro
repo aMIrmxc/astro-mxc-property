@@ -1,10 +1,11 @@
 ---
 import LatestProperties from "@/components/LatestProperties.astro";
+import { t } from "@/i18n";
 import PageLayout from "@/layouts/Base.astro";
 
 const meta = {
-	title: "جدیدترین آگهی‌های املاک",
-	description: "نمایش جدیدترین آگهی‌های املاک",
+	title: t.sections.latestPageTitle,
+	description: t.sections.latestPageDesc,
 };
 ---
 
@@ -12,7 +13,7 @@ const meta = {
 	<div  class="mt-28 mb-20 px-4 sm:px-8">
 		<section class="mx-auto mt-20 max-w-8xl">
 			<LatestProperties
-				title="جدیدترین فایل‌های مشاورین"
+				title={t.sections.latestPageHeading}
 				showViewAll={true}
 				enableLoadMore={false}
 			/>

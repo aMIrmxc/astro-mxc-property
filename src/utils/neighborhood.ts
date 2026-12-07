@@ -1,5 +1,7 @@
 // src/utils/neighborhood.ts
 
+import { lang } from "@/data/settings";
+
 export interface NeighborhoodFilterCriteria {
 	province?: string | null;
 	city?: string | null;
@@ -42,5 +44,5 @@ export function getAvailableNeighborhoods(
 		}
 	}
 
-	return Array.from(result).sort((a, b) => a.localeCompare(b, "fa"));
+	return Array.from(result).sort((a, b) => a.localeCompare(b, lang === "fa" ? "fa" : "en"));
 }

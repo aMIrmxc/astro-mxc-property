@@ -1,17 +1,15 @@
 ---
 // src/components/layout/Header.astro
 import { Icon } from "astro-icon/components";
-import ThemeToggle from "@/components/ThemeToggle.astro";
 import SearchButton from "@/components/SearchButton.astro";
+import ThemeToggle from "@/components/ThemeToggle.astro";
+import { dir } from "@/data/settings";
+import { t } from "@/i18n";
 import { activeLogo } from "@/utils/siteAssets";
-
-interface Props {
-	class?: string;
-}
 
 import infoData from "../../../data/info.json";
 
-const siteTitle = infoData?.siteMeta?.title || "مشاور املاک";
+const siteTitle = infoData?.siteMeta?.title || t.header.defaultSiteTitle;
 const phoneNumber = infoData?.siteMeta?.phone || "02112345678";
 const phoneHref = `tel:+98${String(phoneNumber).replace(/^0/, "").replace(/\s/g, "")}`;
 
@@ -19,7 +17,7 @@ const logoSrc = activeLogo?.src || "/favicon-32x32.png";
 ---
 
 <header
-	dir="rtl"
+	dir={dir}
 	x-data="{ mobileMenuOpen: false }"
 	class="relative z-50 border-b border-gray-100 bg-white/95 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95"
 >
@@ -54,7 +52,7 @@ const logoSrc = activeLogo?.src || "/favicon-32x32.png";
 			<a
 				href={phoneHref}
 				class="group flex shrink-0 items-center gap-2 rounded-xl p-1.5 transition-colors hover:bg-gray-50 sm:p-2 dark:hover:bg-slate-800"
-				aria-label="تماس با مشاور املاک"
+				aria-label={t.header.callAgentAria}
 			>
 				<span
 					class="dark:bg-accent/15 flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--color-accent)]/20 transition-colors group-hover:bg-[var(--color-accent)]/35"
@@ -65,8 +63,10 @@ const logoSrc = activeLogo?.src || "/favicon-32x32.png";
 					/>
 				</span>
 
-				<div class="hidden flex-col text-right leading-tight lg:flex">
-					<span class="text-[10px] font-medium text-[var(--color-muted)]">تماس مستقیم</span>
+				<div class="hidden flex-col text-start leading-tight lg:flex">
+					<span class="text-[10px] font-medium text-[var(--color-muted)]">
+						{t.header.directCall}
+					</span>
 					<span class="text-xs font-black text-[var(--color-global-text)]" dir="ltr">
 						{phoneNumber}
 					</span>
@@ -77,9 +77,6 @@ const logoSrc = activeLogo?.src || "/favicon-32x32.png";
 			<div class="flex shrink-0 items-center justify-center">
 				<ThemeToggle />
 			</div>
-
 		</div>
 	</div>
-
-
 </header>

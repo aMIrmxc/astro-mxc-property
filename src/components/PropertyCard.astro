@@ -1,9 +1,17 @@
 ---
-import type { CollectionEntry } from "astro:content";
 import { Image } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
 import { Icon } from "astro-icon/components";
-import { toPersianDigits } from "@/utils/numbers";
-import { getPropertyTypeLabel, getDealTypeLabel, formatCardPrice } from "@/utils/property";
+import { dir } from "@/data/settings";
+import { t } from "@/i18n";
+import { formatLocalDate } from "@/utils/date";
+import { toLocalDigits } from "@/utils/numbers";
+import {
+	formatCardPrice,
+	getDealTypeLabel,
+	getPropertyTypeLabel,
+	getStatusLabel,
+} from "@/utils/property";
 
 interface Props {
 	property: CollectionEntry<"properties">;
@@ -19,31 +27,23 @@ const deal = data.deal.discriminant;
 const propertyTypeLabel = getPropertyTypeLabel(data.propertyType);
 const dealTypeLabel = getDealTypeLabel(deal);
 
-const toPersianDate = (date: Date) => {
-	return new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
-		year: "numeric",
-		month: "short",
-		day: "numeric",
-	}).format(date);
-};
-
 const priceDisplay = formatCardPrice(property);
 
 const neighborhoodRaw = data.neighborhood?.trim();
 const neighborhoodText = neighborhoodRaw
-	? neighborhoodRaw.startsWith("محله")
+	? neighborhoodRaw.startsWith(t.propertyCard.neighborhoodPrefix)
 		? neighborhoodRaw
-		: `محله ${neighborhoodRaw}`
+		: `${t.propertyCard.neighborhoodPrefix} ${neighborhoodRaw}`
 	: null;
 
 // ساخت آدرس موقعیت مکانی (استان، شهر و منطقه)
 const locationParts = [
 	data.region?.province,
 	data.region?.city,
-	data.district ? `منطقه ${toPersianDigits(data.district)}` : null,
+	data.district ? `${t.propertyCard.districtPrefix} ${toLocalDigits(data.district)}` : null,
 ].filter(Boolean);
 
-const locationText = locationParts.join("، ");
+const locationText = locationParts.join(t.propertyDetails.seo.listSeparator);
 
 // بررسی مشخصات فنی برای رندر شرطی باکس مشخصات
 const hasArea = data.area != null && data.area > 0;
@@ -55,7 +55,7 @@ const hasSpecs = hasArea || hasBuiltArea || hasRooms || hasFloor || hasYearBuilt
 ---
 
 <li
-	dir="rtl"
+	dir={dir}
 	class:list={[
 		"js-property-card group flex flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition-all duration-500 hover:shadow-xl dark:border-slate-700 dark:bg-slate-800",
 		isHidden ? "translate-y-8 opacity-0" : "translate-y-0 opacity-100",
@@ -86,11 +86,11 @@ const hasSpecs = hasArea || hasBuiltArea || hasRooms || hasFloor || hasYearBuilt
 				)
 			}
 
-			<div class="absolute top-3 right-3 flex flex-col items-center gap-1.5 sm:gap-2">
+			<div class="absolute end-3 top-3 flex flex-col items-center gap-1.5 sm:gap-2">
 				{
-					data.status && data.status !== "موجود" && (
+					data.status && data.status !== "available" && (
 						<span class="rounded-full bg-red-500/90 px-2.5 py-1 text-xs font-bold text-white shadow-sm backdrop-blur-sm">
-							{data.status}
+							{getStatusLabel(data.status)}
 						</span>
 					)
 				}
@@ -107,7 +107,7 @@ const hasSpecs = hasArea || hasBuiltArea || hasRooms || hasFloor || hasYearBuilt
 					data.pinned && (
 						<span class="bg-accent text-bg flex items-center gap-1 self-start rounded-full px-2.5 py-1 text-xs font-bold shadow-sm backdrop-blur-sm">
 							<Icon name="mdi:star" class="h-3.5 w-3.5" />
-							ویژه
+							{t.propertyCard.featuredBadge}
 						</span>
 					)
 				}
@@ -132,9 +132,9 @@ const hasSpecs = hasArea || hasBuiltArea || hasRooms || hasFloor || hasYearBuilt
 						)}
 
 						{data.publishDate && (
-							<div class="flex shrink-0 items-center gap-1 pl-2 text-gray-400 dark:text-gray-500">
+							<div class="flex shrink-0 items-center gap-1 ps-2 text-gray-400 dark:text-gray-500">
 								<Icon name="mdi:calendar-outline" class="h-3.5 w-3.5" />
-								<span>{toPersianDate(data.publishDate)}</span>
+								<span>{formatLocalDate(data.publishDate)}</span>
 							</div>
 						)}
 					</div>
@@ -170,34 +170,46 @@ const hasSpecs = hasArea || hasBuiltArea || hasRooms || hasFloor || hasYearBuilt
 						{hasArea && (
 							<div class="flex items-center gap-1.5">
 								<Icon name="mdi:expand-all" class="text-accent h-4 w-4 shrink-0" />
-								<span>{toPersianDigits(data.area)} متر</span>
+								<span>
+									{toLocalDigits(data.area)} {t.propertyCard.areaSuffix}
+								</span>
 							</div>
 						)}
 						{hasBuiltArea && (
 							<div class="flex items-center gap-1.5">
 								<Icon name="mdi:floor-plan" class="text-accent h-4 w-4 shrink-0" />
-								<span>{toPersianDigits(data.builtArea)} متر زیربنا</span>
+								<span>
+									{toLocalDigits(data.builtArea)} {t.propertyCard.builtAreaSuffix}
+								</span>
 							</div>
 						)}
 						{hasRooms && (
 							<div class="flex items-center gap-1.5">
 								<Icon name="mdi:bed-king-outline" class="text-accent h-4 w-4 shrink-0" />
-								<span>{toPersianDigits(data.rooms)} اتاق</span>
+								<span>
+									{toLocalDigits(data.rooms)} {t.propertyCard.roomSuffix}
+								</span>
 							</div>
 						)}
 						{hasFloor && (
 							<div class="flex items-center gap-1.5">
 								<Icon name="mdi:home-floor-1" class="text-accent h-4 w-4 shrink-0" />
 								<span>
-									{data.floor === 0 ? "همکف" : `طبقه ${toPersianDigits(data.floor)}`}
-									{data.totalFloors ? ` از ${toPersianDigits(data.totalFloors)}` : ""}
+									{data.floor === 0
+										? t.propertyCard.groundFloor
+										: `${t.propertyCard.floorPrefix} ${toLocalDigits(data.floor)}`}
+									{data.totalFloors
+										? ` ${t.propertyCard.ofTotalFloors} ${toLocalDigits(data.totalFloors)}`
+										: ""}
 								</span>
 							</div>
 						)}
 						{hasYearBuilt && (
 							<div class="flex items-center gap-1.5">
 								<Icon name="mdi:calendar-clock" class="text-accent h-4 w-4 shrink-0" />
-								<span>ساخت {toPersianDigits(data.yearBuilt)}</span>
+								<span>
+									{t.propertyCard.builtPrefix} {toLocalDigits(data.yearBuilt)}
+								</span>
 							</div>
 						)}
 					</div>

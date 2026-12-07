@@ -1,25 +1,27 @@
 ---
 import { getImage } from "astro:assets";
-import { Icon } from "astro-icon/components";
 import type { CollectionEntry } from "astro:content";
-import BaseLayout from "./Base.astro";
+import { Icon } from "astro-icon/components";
 import PropertyPagefind from "@/components/PropertyPagefind.astro";
+import PropertyFeatures from "@/components/property/PropertyFeatures.astro";
 import PropertyGallery, {
 	type ProcessedPropertyImage,
 } from "@/components/property/PropertyGallery.astro";
-import PropertyFeatures from "@/components/property/PropertyFeatures.astro";
 import PropertyMap from "@/components/property/PropertyMap.astro";
 import PropertySidebar from "@/components/property/PropertySidebar.astro";
-import { siteUrl } from "@/data/settings";
-import infoData from "../../data/info.json";
-import agentsData from "../../data/agents.json";
-import { toPersianDigits } from "@/utils/numbers";
+import { dir, siteUrl } from "@/data/settings";
+import { t } from "@/i18n";
+import { toLocalDigits } from "@/utils/numbers";
 import {
-	isPublished,
-	getPropertyCoordinates,
-	resolvePropertyAgent,
 	buildPropertyTexts,
+	getPropertyCoordinates,
+	getStatusLabel,
+	isPublished,
+	resolvePropertyAgent,
 } from "@/utils/property";
+import agentsData from "../../data/agents.json";
+import infoData from "../../data/info.json";
+import BaseLayout from "./Base.astro";
 
 interface Props {
 	property: CollectionEntry<"properties">;
@@ -39,7 +41,8 @@ const noindex = data.indexInSearch === false;
 const processedImages: ProcessedPropertyImage[] = Array.isArray(data.images)
 	? await Promise.all(
 			data.images.map(async (img, index) => {
-				const alt = img.alt || `تصویر شماره ${toPersianDigits(index + 1)} ${data.title}`;
+				const alt =
+					img.alt || t.propertyDetails.imageNumberAlt(toLocalDigits(index + 1), data.title);
 				if (img.src.format === "webp" && img.src.width <= 1920) {
 					return {
 						rawSrc: img.src,
@@ -93,31 +96,34 @@ const agentInfo = resolvePropertyAgent(data.agent, agentsData?.agents, infoData?
 	whatsapp: infoData?.social?.whatsapp?.pv,
 });
 
+const statusLabel = getStatusLabel(data.status);
+
 const specItems = [
 	specsFlags.hasArea && {
 		icon: "mdi:expand-all",
-		label: "متراژ",
-		value: `${toPersianDigits(data.area)} متر`,
+		label: t.propertyDetails.specs.area,
+		value: `${toLocalDigits(data.area)} ${t.propertyCard.areaSuffix}`,
 	},
 	specsFlags.hasBuiltArea && {
 		icon: "mdi:floor-plan",
-		label: "متراژ زیربنا",
-		value: `${toPersianDigits(data.builtArea)} متر`,
+		label: t.propertyDetails.specs.builtArea,
+		value: `${toLocalDigits(data.builtArea)} ${t.propertyCard.builtAreaSuffix}`,
 	},
 	specsFlags.hasRooms && {
 		icon: "mdi:bed-king-outline",
-		label: "تعداد اتاق",
-		value: toPersianDigits(data.rooms),
+		label: t.propertyDetails.specs.rooms,
+		value: toLocalDigits(data.rooms),
 	},
 	specsFlags.hasFloor && {
 		icon: "mdi:home-floor-1",
-		label: "طبقه",
-		value: `${data.floor === 0 ? "همکف" : toPersianDigits(data.floor)} ${data.totalFloors ? `از ${toPersianDigits(data.totalFloors)}` : ""}`.trim(),
+		label: t.propertyDetails.specs.floor,
+		value:
+			`${data.floor === 0 ? t.propertyCard.groundFloor : toLocalDigits(data.floor)} ${data.totalFloors ? `${t.propertyCard.ofTotalFloors} ${toLocalDigits(data.totalFloors)}` : ""}`.trim(),
 	},
 	specsFlags.hasYearBuilt && {
 		icon: "mdi:calendar-clock",
-		label: "سال ساخت",
-		value: toPersianDigits(data.yearBuilt),
+		label: t.propertyDetails.specs.yearBuilt,
+		value: toLocalDigits(data.yearBuilt),
 	},
 ].filter(Boolean) as { icon: string; label: string; value: string }[];
 
@@ -144,27 +150,42 @@ const specsGridMdClass = specsGridColsMap[specItems.length] ?? "md:grid-cols-4";
 		)
 	}
 
-	<div dir="rtl" class="min-h-screen bg-gray-50 px-4 pt-24 pb-20 sm:px-6 lg:px-8 dark:bg-slate-900">
+	<div dir={dir} class="min-h-screen bg-gray-50 px-4 pt-24 pb-20 sm:px-6 lg:px-8 dark:bg-slate-900">
 		<div class="max-w-8xl mx-auto">
 			<!-- Breadcrumb -->
-			<nav class="mb-6 flex text-sm text-gray-500 dark:text-gray-400" aria-label="Breadcrumb">
+			<nav
+				class="mb-6 flex text-sm text-gray-500 dark:text-gray-400"
+				aria-label={t.propertyDetails.breadcrumbAria}
+			>
 				<ol class="inline-flex items-center space-x-2 space-x-reverse rtl:space-x-reverse">
-					<li><a href="/" class="hover:text-accent transition-colors">خانه</a></li>
+					<li>
+						<a href="/" class="hover:text-accent transition-colors">{t.common.home}</a>
+					</li>
 					<li class="flex items-center">
-						<Icon name="mdi:chevron-left" class="mx-1 h-4 w-4" />
-						<a href="/properties" class="hover:text-accent transition-colors">املاک</a>
+						<Icon
+							name={dir === "rtl" ? "mdi:chevron-left" : "mdi:chevron-right"}
+							class="mx-1 h-4 w-4"
+						/>
+						<a href="/properties" class="hover:text-accent transition-colors">
+							{t.common.properties}
+						</a>
 					</li>
 					{
 						[
 							data.region.province,
 							data.region.city,
-							data.district ? `منطقه ${toPersianDigits(data.district)}` : null,
+							data.district
+								? `${t.propertyDetails.districtPrefix} ${toLocalDigits(data.district)}`
+								: null,
 							data.neighborhood || null,
 						]
 							.filter(Boolean)
 							.map((crumb) => (
 								<li class="flex items-center">
-									<Icon name="mdi:chevron-left" class="mx-1 h-4 w-4" />
+									<Icon
+										name={dir === "rtl" ? "mdi:chevron-left" : "mdi:chevron-right"}
+										class="mx-1 h-4 w-4"
+									/>
 									<span class="text-gray-700 dark:text-gray-200">{crumb}</span>
 								</li>
 							))
@@ -189,12 +210,12 @@ const specsGridMdClass = specsGridColsMap[specItems.length] ?? "md:grid-cols-4";
 									</span>
 									<span
 										class={`rounded-full px-3 py-1 text-xs font-bold ${
-											data.status === "موجود"
+											data.status === "available"
 												? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
 												: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
 										}`}
 									>
-										{data.status}
+										{statusLabel}
 									</span>
 								</div>
 								<h1 class="pt-3 pb-1 text-2xl font-extrabold text-gray-900 md:text-3xl dark:text-white">
@@ -203,9 +224,10 @@ const specsGridMdClass = specsGridColsMap[specItems.length] ?? "md:grid-cols-4";
 								<div class="mt-2 flex items-center gap-2 pb-3 text-gray-500 dark:text-gray-400">
 									<Icon name="mdi:map-marker-outline" class="text-accent h-5 w-5" />
 									<span>
-										{data.region.province}، {data.region.city}
-										{data.district && `، منطقه ${toPersianDigits(data.district)}`}
-										{data.neighborhood && `، ${data.neighborhood}`}
+										{data.region.province}{t.propertyDetails.seo.listSeparator}{
+											data.region.city
+										}{data.district && `${t.propertyDetails.seo.listSeparator}${t.propertyDetails.districtPrefix} ${toLocalDigits(data.district)}`}{data.neighborhood &&
+											`${t.propertyDetails.seo.listSeparator}${data.neighborhood}`}
 									</span>
 								</div>
 							</div>
@@ -216,7 +238,7 @@ const specsGridMdClass = specsGridColsMap[specItems.length] ?? "md:grid-cols-4";
 									type="button"
 									data-copy-text={copyTextTemplate}
 									class="flex cursor-pointer items-center justify-center rounded-full p-2 text-gray-500 transition-colors hover:bg-gray-100 dark:hover:bg-slate-700"
-									title="کپی مشخصات و متن آگهی"
+									title={t.propertyDetails.copyBtnTitle}
 								>
 									<Icon name="mdi:content-copy" class="h-6 w-6" />
 								</button>
@@ -224,7 +246,7 @@ const specsGridMdClass = specsGridColsMap[specItems.length] ?? "md:grid-cols-4";
 									id="native-share-btn"
 									type="button"
 									class="flex cursor-pointer items-center justify-center rounded-full p-2 text-gray-500 transition-colors hover:bg-gray-100 dark:hover:bg-slate-700"
-									title="اشتراک‌گذاری آگهی"
+									title={t.propertyDetails.shareBtnTitle}
 								>
 									<Icon name="mdi:share-variant-outline" class="h-6 w-6" />
 								</button>
@@ -256,7 +278,7 @@ const specsGridMdClass = specsGridColsMap[specItems.length] ?? "md:grid-cols-4";
 					>
 						<h2 class="mb-4 flex items-center gap-2 text-xl font-bold text-gray-900 dark:text-white">
 							<Icon name="mdi:text-box-outline" class="text-accent h-6 w-6" />
-							توضیحات آگهی
+							{t.propertyDetails.descriptionTitle}
 						</h2>
 						<div class="prose prose-base lg:prose-lg dark:prose-invert w-full max-w-none text-gray-600 dark:text-gray-300">
 							<slot />
@@ -285,6 +307,7 @@ const specsGridMdClass = specsGridColsMap[specItems.length] ?? "md:grid-cols-4";
 <script>
 	import GLightbox from "glightbox";
 	import "glightbox/dist/css/glightbox.min.css";
+	import { t } from "@/i18n";
 	import { Modal } from "@/utils/alert";
 
 	let lightboxInstance: ReturnType<typeof GLightbox> | null = null;
@@ -332,14 +355,14 @@ const specsGridMdClass = specsGridColsMap[specItems.length] ?? "md:grid-cols-4";
 				try {
 					await copyText(buildCopyText(copyBtn));
 					await Modal.fire({
-						title: "کپی شد!",
-						text: "مشخصات و لینک آگهی با موفقیت کپی شد.",
+						title: t.propertyDetails.copiedModalTitle,
+						text: t.propertyDetails.copiedModalText,
 						icon: "success",
 						timer: 2000,
 						showConfirmButton: false,
 					});
 				} catch (err) {
-					console.error("خطا در کپی کردن:", err);
+					console.error("Copy failed:", err);
 				}
 			});
 		}
@@ -351,21 +374,25 @@ const specsGridMdClass = specsGridColsMap[specItems.length] ?? "md:grid-cols-4";
 				const shareUrl = getShareUrl();
 				if (navigator.share) {
 					try {
-						await navigator.share({ title: document.title, text: "مشاهده آگهی ملک:", url: shareUrl });
+						await navigator.share({
+							title: document.title,
+							text: t.propertyDetails.nativeShareText,
+							url: shareUrl,
+						});
 					} catch {}
 					return;
 				}
 				try {
 					await copyText(shareUrl);
 					await Modal.fire({
-						title: "لینک آگهی کپی شد",
-						text: "مرورگر شما از اشتراک مستقیم پشتیبانی نمی‌کند؛ لینک در حافظه موقت ذخیره شد.",
+						title: t.propertyDetails.linkCopiedModalTitle,
+						text: t.propertyDetails.linkCopiedModalText,
 						icon: "info",
 						timer: 2500,
 						showConfirmButton: false,
 					});
 				} catch (err) {
-					console.error("خطا در کپی لینک:", err);
+					console.error("Link copy failed:", err);
 				}
 			});
 		}

@@ -1,8 +1,10 @@
 ---
 import type { CollectionEntry } from "astro:content";
 import { Icon } from "astro-icon/components";
-import Button from "@/components/ui/Button.astro";
 import PropertyCard from "@/components/PropertyCard.astro";
+import Button from "@/components/ui/Button.astro";
+import { dir } from "@/data/settings";
+import { t } from "@/i18n";
 
 interface Props {
 	title?: string;
@@ -19,27 +21,25 @@ interface Props {
 }
 
 const {
-	title = "آگهی‌های املاک",
+	title = t.sections.defaultTitle,
 	titleIcon = "mdi:home-city-outline",
 	viewAllHref = "/properties",
-	viewAllText = "مشاهده همه",
-	emptyText = "در حال حاضر آگهی ثبت نشده است.",
+	viewAllText = t.sections.viewAll,
+	emptyText = t.sections.emptyDefault,
 	emptyIcon = "mdi:home-search-outline",
 	properties = [],
 	maxItems = 12,
 	showViewAll = true,
 	enableLoadMore = true,
-    totalRenderLimit = 200
+	totalRenderLimit = 200,
 } = Astro.props;
 
-
-const displayProperties = properties.slice(0, totalRenderLimit)
-
+const displayProperties = properties.slice(0, totalRenderLimit);
 
 const hasLoadMore = enableLoadMore && displayProperties.length > maxItems;
 ---
 
-<section dir="rtl" class="mt-16 mb-12 w-full js-properties-section">
+<section dir={dir} class="mt-16 mb-12 w-full js-properties-section">
 	<div class="mb-8 flex items-center justify-between">
 		<h2 class="flex items-center gap-3 text-2xl font-extrabold text-gray-900 md:text-3xl dark:text-white">
 			<Icon name={titleIcon} class="text-accent h-8 w-8" />
@@ -52,7 +52,7 @@ const hasLoadMore = enableLoadMore && displayProperties.length > maxItems;
 					class="text-accent hover:text-accent/80 hidden items-center gap-1 text-sm font-semibold transition-colors sm:flex"
 				>
 					{viewAllText}
-					<Icon name="mdi:arrow-left" class="h-4 w-4" />
+					<Icon name={dir === "rtl" ? "mdi:arrow-left" : "mdi:arrow-right"} class="h-4 w-4" />
 				</a>
 			)
 		}
@@ -82,7 +82,7 @@ const hasLoadMore = enableLoadMore && displayProperties.length > maxItems;
 					class="js-load-more-btn text-accent hover:text-accent/80 flex items-center gap-1 text-sm font-semibold transition-colors"
 					data-step={maxItems}
 				>
-					نمایش آگهی‌های بیشتر
+					{t.sections.loadMore}
 					<Icon name="mdi:chevron-down" class="h-5 w-5 transition-transform group-hover:translate-y-1" />
 				</button>
 			)
@@ -94,7 +94,7 @@ const hasLoadMore = enableLoadMore && displayProperties.length > maxItems;
 					<Button 
 						href={viewAllHref} 
 						variant="primary" 
-						icon="mdi:arrow-left" 
+						icon={dir === "rtl" ? "mdi:arrow-left" : "mdi:arrow-right"} 
 						class="mt-10"
 					>
 						{viewAllText}

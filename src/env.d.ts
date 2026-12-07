@@ -1,16 +1,15 @@
 import type { Alpine } from "alpinejs";
 
-
 declare module "@pagefind/default-ui" {
 	declare class PagefindUI {
 		constructor(arg: unknown);
 	}
 }
 
-
 declare global {
 	interface Window {
 		Alpine: Alpine;
+		jalalidatepicker?: JalaliDatePicker;
 	}
 }
 
@@ -26,7 +25,7 @@ interface JalaliDatePickerOptions {
 				year: number;
 				month: number;
 				day: number;
-			};
+		  };
 
 	maxDate?:
 		| "attr"
@@ -34,7 +33,7 @@ interface JalaliDatePickerOptions {
 				year: number;
 				month: number;
 				day: number;
-			};
+		  };
 
 	date?: boolean;
 	time?: boolean;
@@ -71,8 +70,6 @@ interface JalaliDatePicker {
 	updateOptions(options: JalaliDatePickerOptions): void;
 }
 
-interface Window {
-	jalaliDatepicker: JalaliDatePicker;
-}
-
 declare module "@majidh1/jalalidatepicker";
+declare module "@majidh1/jalalidatepicker/*";
+declare module "@majidh1/jalalidatepicker/dist/jalalidatepicker.min.js";

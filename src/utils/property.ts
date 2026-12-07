@@ -1,43 +1,35 @@
 import type { CollectionEntry } from "astro:content";
-import { toPersianDigits, formatPersianNumber, formatPersianPrice } from "./numbers";
+import { lang, type SiteLang } from "@/data/settings";
+import { getTranslations } from "@/i18n";
+import { formatCompactPrice, formatExactPrice, toLocalDigits } from "./numbers";
 
 export type Property = CollectionEntry<"properties">;
 
-// ۱. دیکشنری‌های استاندارد و تمیز (بدون فاصله‌های اضافی در ابتدا یا انتها)
-export const PROPERTY_TYPES = {
-	apartment: "آپارتمان",
-	villa: "ویلایی",
-	commercial: "تجاری/اداری",
-} as const;
-
-export const DEAL_TYPES = {
-	sale: "فروش",
-	rent: "رهن و اجاره",
-} as const;
-
-export const categoryLabels = {
-	"sale-apartment": "فروش آپارتمان",
-	"sale-villa": "فروش ویلایی",
-	"sale-commercial": "فروش تجاری/اداری",
-	"rent-apartment": "اجاره آپارتمان",
-	"rent-villa": "اجاره ویلایی",
-	"rent-commercial": "اجاره تجاری/اداری",
-} as const;
-
-export type Category = keyof typeof categoryLabels;
 export type DealType = Property["data"]["deal"]["discriminant"];
 export type PropertyType = Property["data"]["propertyType"];
 export type PropertyStatus = Property["data"]["status"];
+export type Category = `${DealType}-${PropertyType}`;
+
+// ۱. دیکشنری‌های استاندارد و زبان‌آگاه
+export const PROPERTY_TYPES: Record<PropertyType, string> = getTranslations().propertyTypes;
+export const DEAL_TYPES: Record<DealType, string> = getTranslations().dealTypes;
+export const categoryLabels: Record<Category, string> = getTranslations().categories;
 
 // ۲. توابع دریافت عنوان با اعتبارسنجی
 export function getPropertyTypeLabel(type?: string | null): string {
 	if (!type) return "";
-	return PROPERTY_TYPES[type as keyof typeof PROPERTY_TYPES] ?? type;
+	return PROPERTY_TYPES[type as PropertyType] ?? type;
 }
 
 export function getDealTypeLabel(deal?: string | null): string {
 	if (!deal) return "";
-	return DEAL_TYPES[deal as keyof typeof DEAL_TYPES] ?? deal;
+	return DEAL_TYPES[deal as DealType] ?? deal;
+}
+
+export function getStatusLabel(status?: string | null, targetLang: SiteLang = lang): string {
+	if (!status) return "";
+	const statuses = getTranslations(targetLang).status;
+	return statuses[status as keyof typeof statuses] ?? status;
 }
 
 // ۳. استخراج و پارس اسلاگ دسته‌بندی
@@ -45,9 +37,10 @@ export function getCategorySlug(property: Property): Category {
 	return `${property.data.deal.discriminant}-${property.data.propertyType}` as Category;
 }
 
-export function parseCategorySlug(
-	slug: string,
-): { dealType: DealType; propertyType: PropertyType } {
+export function parseCategorySlug(slug: string): {
+	dealType: DealType;
+	propertyType: PropertyType;
+} {
 	const [dealType, propertyType] = slug.split("-");
 	return {
 		dealType: dealType as DealType,
@@ -55,23 +48,9 @@ export function parseCategorySlug(
 	};
 }
 
-// ۴. فرمت‌بندی مبالغ به صورت فارسی، خوانا و با کلمات میلیون/میلیارد
-export function formatPrice(price: number | null | undefined, fallback = "تماس بگیرید"): string {
-	if (price == null || price === 0) return fallback;
-
-	if (price < 1_000_000) {
-		return `${formatPersianNumber(price)} تومان`;
-	}
-
-	if (price < 1_000_000_000) {
-		const millions = price / 1_000_000;
-		const formatted = Number.isInteger(millions) ? millions : Number(millions.toFixed(1));
-		return `${toPersianDigits(formatted)} میلیون تومان`;
-	}
-
-	const billions = price / 1_000_000_000;
-	const formatted = Number.isInteger(billions) ? billions : Number(billions.toFixed(2));
-	return `${toPersianDigits(formatted)} میلیارد تومان`;
+// ۴. فرمت‌بندی مبالغ به صورت خوانا و با کلمات میلیون/میلیارد
+export function formatPrice(price: number | null | undefined, fallback?: string): string {
+	return formatCompactPrice(price, fallback);
 }
 
 // استخراج وضعیت و مقادیر دقیق معامله (با تشخیص خودکار رهن کامل)
@@ -109,92 +88,115 @@ export function getDealPriceInfo(property: Property) {
 }
 
 // فرمت قیمت کارت‌ها (با پشتیبانی از رهن کامل وقتی monthlyRent برابر 0 باشد)
-export function formatCardPrice(property: Property, fallback = "تماس‌بگیرید"): string {
+export function formatCardPrice(property: Property, fallback?: string): string {
 	const info = getDealPriceInfo(property);
+	const labels = getTranslations().propertyCard;
+	const resolvedFallback = fallback ?? getTranslations().common.contactForPrice;
 
 	if (info.type === "sale") {
-		return info.hasPrice ? `${formatPersianNumber(info.price)} تومان` : fallback;
+		return info.hasPrice ? formatCompactPrice(info.price, resolvedFallback) : resolvedFallback;
 	}
 
 	if (info.isFullMortgage) {
-		return `رهن کامل: ${formatPersianNumber(info.deposit)} تومان`;
+		return `${labels.fullMortgage} ${formatCompactPrice(info.deposit, resolvedFallback)}`;
 	}
 
 	if (info.hasDeposit || info.hasMonthlyRent) {
-		const depositText = info.hasDeposit ? `${formatPersianNumber(info.deposit)} تومان` : fallback;
-		const rentText = info.hasMonthlyRent ? `${formatPersianNumber(info.monthlyRent)} تومان` : fallback;
-		return `${depositText} / ${rentText}`;
+		const depositText = info.hasDeposit
+			? formatCompactPrice(info.deposit, resolvedFallback)
+			: resolvedFallback;
+		const rentText = info.hasMonthlyRent
+			? formatCompactPrice(info.monthlyRent, resolvedFallback)
+			: resolvedFallback;
+		return `${labels.deposit} ${depositText} / ${labels.monthlyRent} ${rentText}`;
 	}
 
-	return fallback;
+	return resolvedFallback;
 }
 
-// فرمت متنی دقیق به تومان (مناسب SEO، اشتراک‌گذاری و پیام آماده)
-export function formatExactDealPrice(property: Property, fallback = "تماس بگیرید"): string {
+// فرمت متنی دقیق (مناسب SEO، اشتراک‌گذاری و پیام آماده)
+export function formatExactDealPrice(property: Property, fallback?: string): string {
 	const info = getDealPriceInfo(property);
+	const labels = getTranslations().propertyCard;
+	const resolvedFallback = fallback ?? getTranslations().common.contactForPrice;
 
 	if (info.type === "sale") {
-		return info.hasPrice ? `قیمت: ${formatPersianPrice(info.price)} تومان` : `قیمت: ${fallback}`;
+		return info.hasPrice
+			? `${labels.totalPrice} ${formatExactPrice(info.price, resolvedFallback)}`
+			: `${labels.totalPrice} ${resolvedFallback}`;
 	}
 
 	if (info.isFullMortgage) {
-		return `رهن کامل: ${formatPersianPrice(info.deposit)} تومان`;
+		return `${labels.fullMortgage} ${formatExactPrice(info.deposit, resolvedFallback)}`;
 	}
 
 	const parts: string[] = [];
-	if (info.hasDeposit) parts.push(`رهن: ${formatPersianPrice(info.deposit)} تومان`);
-	if (info.hasMonthlyRent) parts.push(`اجاره: ${formatPersianPrice(info.monthlyRent)} تومان`);
+	if (info.hasDeposit) {
+		parts.push(`${labels.deposit} ${formatExactPrice(info.deposit, resolvedFallback)}`);
+	}
+	if (info.hasMonthlyRent) {
+		parts.push(`${labels.monthlyRent} ${formatExactPrice(info.monthlyRent, resolvedFallback)}`);
+	}
 
-	return parts.length > 0 ? parts.join(" | ") : fallback;
+	return parts.length > 0 ? parts.join(" | ") : resolvedFallback;
 }
 
 // ۵. فرمت‌بندی هوشمند قیمت برای انواع معامله (فروش یا رهن و اجاره)
-export function formatRentPrice(property: Property, fallback = "تماس بگیرید"): string {
+export function formatRentPrice(property: Property, fallback?: string): string {
 	const info = getDealPriceInfo(property);
+	const labels = getTranslations().propertyCard;
+	const resolvedFallback = fallback ?? getTranslations().common.contactForPrice;
 
 	if (info.type === "rent") {
 		if (info.isFullMortgage) {
-			return `رهن کامل: ${formatPrice(info.deposit, fallback)}`;
+			return `${labels.fullMortgage} ${formatCompactPrice(info.deposit, resolvedFallback)}`;
 		}
 
 		const parts: string[] = [];
-		if (info.hasDeposit) parts.push(`ودیعه: ${formatPrice(info.deposit, fallback)}`);
-		if (info.hasMonthlyRent) parts.push(`اجاره: ${formatPrice(info.monthlyRent, fallback)}`);
+		if (info.hasDeposit) {
+			parts.push(`${labels.deposit} ${formatCompactPrice(info.deposit, resolvedFallback)}`);
+		}
+		if (info.hasMonthlyRent) {
+			parts.push(`${labels.monthlyRent} ${formatCompactPrice(info.monthlyRent, resolvedFallback)}`);
+		}
 
-		return parts.length > 0 ? parts.join(" | ") : fallback;
+		return parts.length > 0 ? parts.join(" | ") : resolvedFallback;
 	}
 
-	return info.hasPrice ? formatPrice(info.price, fallback) : fallback;
+	return info.hasPrice ? formatCompactPrice(info.price, resolvedFallback) : resolvedFallback;
 }
 
-// ۶. آدرس اختصاصی ملک با هماهنگی Astro 5 Content Collections
+// ۶. آدرس اختصاصی ملک با هماهنگی Astro Content Collections
 export function getPropertyUrl(property: Property): string {
 	return `/properties/${property.id}`;
 }
 
 // ۷. بررسی وضعیت فعال و موجود بودن ملک
 export function isPublished(property: Property): boolean {
-	return property.data.status === "موجود";
+	return property.data.status === "available";
 }
 
 // ۸. ساخت خودکار خلاصه مشخصات با مدیریت فیلدهای خالی
 export function generateDescription(property: Property): string {
 	const data = property.data;
+	const t = getTranslations();
 	const dealLabel = getDealTypeLabel(data.deal.discriminant);
 	const propLabel = getPropertyTypeLabel(data.propertyType);
-	const location = [data.region.province, data.region.city].filter(Boolean).join("، ");
+	const location = [data.region.province, data.region.city]
+		.filter(Boolean)
+		.join(t.propertyDetails.seo.listSeparator);
 
 	const parts = [
-		`${dealLabel} ${propLabel} در ${location}`,
-		data.district ? `منطقه ${toPersianDigits(data.district)}` : null,
-		data.area ? `${toPersianDigits(data.area)} متر` : null,
-		data.builtArea ? `${toPersianDigits(data.builtArea)} متر زیربنا` : null,
-		data.rooms ? `${toPersianDigits(data.rooms)} اتاق` : null,
-		data.yearBuilt ? `ساخت ${toPersianDigits(data.yearBuilt)}` : null,
+		`${dealLabel} ${propLabel} ${t.propertyDetails.seo.inLocation(location)}`,
+		data.district ? `${t.propertyCard.districtPrefix} ${toLocalDigits(data.district)}` : null,
+		data.area ? `${toLocalDigits(data.area)} ${t.common.areaUnit}` : null,
+		data.builtArea ? `${toLocalDigits(data.builtArea)} ${t.common.builtAreaUnit}` : null,
+		data.rooms ? `${toLocalDigits(data.rooms)} ${t.propertyCard.roomSuffix}` : null,
+		data.yearBuilt ? `${t.propertyCard.builtPrefix} ${toLocalDigits(data.yearBuilt)}` : null,
 		formatRentPrice(property),
 	].filter(Boolean);
 
-	return `${parts.join("، ")}.`;
+	return `${parts.join(t.propertyDetails.seo.listSeparator)}.`;
 }
 
 // ۹. استخراج امن مختصات جغرافیایی ملک
@@ -245,9 +247,7 @@ export function resolvePropertyAgent(
 	socialDefaults?: { telegram?: string; bale?: string; whatsapp?: string },
 ) {
 	const selectedAgent =
-		agentId && agentId !== "default"
-			? agentsList?.find((a: any) => a.id === agentId)
-			: null;
+		agentId && agentId !== "default" ? agentsList?.find((a: any) => a.id === agentId) : null;
 
 	// ! بررسی اینکه آیا برای این ملک مشاور اختصاصی ثبت شده است یا خیر
 	const agentData: any = selectedAgent || {};
@@ -288,6 +288,8 @@ export function resolvePropertyAgent(
 // ۱۱. ساخت متادیتای SEO و متن اشتراک‌گذاری و پیام آماده
 export function buildPropertyTexts(property: Property, fullUrl: string) {
 	const { data } = property;
+	const t = getTranslations();
+	const { seo, share, features: featureLabels } = t.propertyDetails;
 	const propertyTypeLabel = getPropertyTypeLabel(data.propertyType);
 	const dealTypeLabel = getDealTypeLabel(data.deal.discriminant);
 
@@ -298,38 +300,44 @@ export function buildPropertyTexts(property: Property, fullUrl: string) {
 	const hasYearBuilt = data.yearBuilt !== null && data.yearBuilt !== undefined;
 
 	const features: string[] = [];
-	if (data.hasParking) features.push("پارکینگ");
-	if (data.hasElevator) features.push("آسانسور");
-	if (data.hasStorage) features.push("انباری");
-	if (data.hasBalcony) features.push("بالکن");
-	const featuresText = features.length > 0 ? `دارای ${features.join("، ")}` : "";
+	if (data.hasParking) features.push(featureLabels.parking);
+	if (data.hasElevator) features.push(featureLabels.elevator);
+	if (data.hasStorage) features.push(featureLabels.storage);
+	if (data.hasBalcony) features.push(featureLabels.balcony);
+	const featuresText = features.length > 0 ? seo.hasFeatures(features.join(seo.listSeparator)) : "";
 
 	const locationText = [
 		data.region.province,
 		data.region.city,
-		data.district ? `منطقه ${toPersianDigits(data.district)}` : null,
+		data.district ? `${t.propertyCard.districtPrefix} ${toLocalDigits(data.district)}` : null,
 		data.neighborhood || null,
 	]
 		.filter(Boolean)
-		.join("، ");
+		.join(seo.listSeparator);
 
 	const floorText = hasFloor
-		? `طبقه ${data.floor === 0 ? "همکف" : toPersianDigits(data.floor)}${data.totalFloors ? ` از ${toPersianDigits(data.totalFloors)}` : ""}`
+		? seo.floorLabel(
+				data.floor as number,
+				data.floor === 0 ? t.propertyCard.groundFloor : toLocalDigits(data.floor),
+				data.totalFloors ? toLocalDigits(data.totalFloors) : undefined,
+			)
 		: "";
 
-	const yearText = hasYearBuilt ? `ساخت ${toPersianDigits(data.yearBuilt)}` : "";
+	const yearText = hasYearBuilt ? seo.yearBuiltLabel(toLocalDigits(data.yearBuilt)) : "";
 	const priceDetail = formatExactDealPrice(property);
 
 	const areaDesc = [
-		hasArea ? `${toPersianDigits(data.area)} متری` : null,
-		hasBuiltArea ? `${toPersianDigits(data.builtArea)} متر زیربنا` : null,
+		hasArea ? seo.areaText(toLocalDigits(data.area)) : null,
+		hasBuiltArea ? seo.builtAreaText(toLocalDigits(data.builtArea)) : null,
 	]
 		.filter(Boolean)
-		.join(" با ");
+		.join(seo.andSeparator);
 
 	const autoDescription = [
-		`${dealTypeLabel} ${propertyTypeLabel}${areaDesc ? ` ${areaDesc}` : ""}${hasRooms ? `، ${toPersianDigits(data.rooms)} اتاق` : ""}`.trim(),
-		`در ${locationText}`,
+		`${dealTypeLabel} ${propertyTypeLabel}${areaDesc ? ` ${areaDesc}` : ""}${
+			hasRooms ? `${seo.listSeparator}${seo.roomsText(toLocalDigits(data.rooms))}` : ""
+		}`.trim(),
+		seo.inLocation(locationText),
 		floorText || null,
 		yearText || null,
 		featuresText || null,
@@ -341,35 +349,37 @@ export function buildPropertyTexts(property: Property, fullUrl: string) {
 	const description =
 		autoDescription.length > 160 ? `${autoDescription.slice(0, 157)}...` : autoDescription;
 
-	const shareSpecs = [floorText, yearText ? `سال ${yearText}` : ""].filter(Boolean);
+	const shareSpecs = [floorText, yearText].filter(Boolean);
 	const shareAreaParts = [
-		hasArea ? `متراژ: ${toPersianDigits(data.area)} متر` : null,
-		hasBuiltArea ? `زیربنا: ${toPersianDigits(data.builtArea)} متر` : null,
-		hasRooms ? `${toPersianDigits(data.rooms)} اتاق` : null,
+		hasArea ? `${share.areaLabel} ${toLocalDigits(data.area)} ${t.common.areaUnit}` : null,
+		hasBuiltArea
+			? `${share.builtAreaLabel} ${toLocalDigits(data.builtArea)} ${t.common.areaUnit}`
+			: null,
+		hasRooms ? seo.roomsText(toLocalDigits(data.rooms)) : null,
 	].filter(Boolean);
 
 	const shareText = [
 		`🏡 ${dealTypeLabel} ${propertyTypeLabel}: ${data.title}`,
-		`📍 موقعیت: ${locationText}`,
+		`📍 ${share.locationLabel} ${locationText}`,
 		shareAreaParts.length > 0 ? `📐 ${shareAreaParts.join(" | ")}` : null,
-		shareSpecs.length > 0 ? `🏢 مشخصات: ${shareSpecs.join(" | ")}` : null,
-		features.length > 0 ? `✨ امکانات: ${features.join("، ")}` : null,
+		shareSpecs.length > 0 ? `🏢 ${share.specsLabel} ${shareSpecs.join(" | ")}` : null,
+		features.length > 0 ? `✨ ${share.featuresLabel} ${features.join(seo.listSeparator)}` : null,
 		data.additionalFeatures?.documentStatus
-			? `📄 وضعیت سند: ${data.additionalFeatures.documentStatus}`
+			? `📄 ${share.documentLabel} ${data.additionalFeatures.documentStatus}`
 			: null,
 		`💰 ${priceDetail}`,
-		data.status !== "موجود" ? `📌 وضعیت: ${data.status}` : null,
-		`🔑 کد ملک: ${property.id}`,
-		`\n🔗 جزئیات بیشتر و تصاویر:\n${fullUrl}`,
+		data.status !== "available" ? `📌 ${share.statusLabel} ${getStatusLabel(data.status)}` : null,
+		`🔑 ${share.codeLabel} ${property.id}`,
+		`\n🔗 ${share.moreDetailsLabel}\n${fullUrl}`,
 	]
 		.filter(Boolean)
 		.join("\n");
 
-	const starterMessage = `سلام، در رابطه با این ملک پیام می‌دهم:
-کد آگهی: ${property.id}
-عنوان: ${data.title}
+	const starterMessage = `${share.starterGreeting}
+${share.starterCode} ${property.id}
+${share.starterTitle} ${data.title}
 ${priceDetail}
-لینک آگهی: ${fullUrl}`;
+${share.starterLink} ${fullUrl}`;
 
 	return {
 		propertyTypeLabel,

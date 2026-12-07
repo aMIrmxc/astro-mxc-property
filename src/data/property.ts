@@ -1,7 +1,7 @@
 import { type CollectionEntry, getCollection } from "astro:content";
 import { maxAllowedProperties } from "./settings";
 
-/** 
+/**
  * گرفتن آگهی‌های معتبر و فعال
  * املاک «فروخته‌شده» و «اجاره‌ شده» تحت هیچ شرایطی لود نمی‌شوند.
  * در صورتی که تعداد آگهی‌ها بیشتر از سقف مجاز باشد، فقط به تعداد مجاز (آگهی‌های اول)
@@ -9,7 +9,7 @@ import { maxAllowedProperties } from "./settings";
  */
 export async function getAllProperties(): Promise<CollectionEntry<"properties">[]> {
 	const properties = await getCollection("properties", ({ data }) => {
-		return data.status === "موجود";
+		return data.status === "available";
 	});
 
 	const limit = maxAllowedProperties;
@@ -30,7 +30,7 @@ export function sortPropertiesByDate(properties: CollectionEntry<"properties">[]
 /** استخراج تمام ترکیب‌های یکتای (استان/شهر/نوع‌معامله/نوع‌ملک) برای ساخت صفحات استاتیک */
 export function getUniquePropertyPaths(properties: CollectionEntry<"properties">[]) {
 	const paths = new Set<string>();
-	
+
 	properties.forEach((prop) => {
 		const { region, deal, propertyType } = prop.data;
 		// ساخت یک کلید یکتا برای جلوگیری از مسیرهای تکراری
@@ -39,11 +39,11 @@ export function getUniquePropertyPaths(properties: CollectionEntry<"properties">
 
 	return Array.from(paths).map((path) => {
 		const [province, city, discriminant, propertyType] = path.split("|");
-		return { 
-			province: province as string, 
-			city: city as string, 
-			discriminant: discriminant as string, 
-			propertyType: propertyType as string 
+		return {
+			province: province as string,
+			city: city as string,
+			discriminant: discriminant as string,
+			propertyType: propertyType as string,
 		};
 	});
 }

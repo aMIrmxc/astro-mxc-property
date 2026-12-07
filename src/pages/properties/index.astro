@@ -1,63 +1,63 @@
 ---
-import PageLayout from "@/layouts/Base.astro";
 import { Icon } from "astro-icon/components";
 import { getAllProperties, getUniquePropertyPaths } from "@/data/property";
+import { dir, lang } from "@/data/settings";
+import { t } from "@/i18n";
+import PageLayout from "@/layouts/Base.astro";
+import { toLocalDigits } from "@/utils/numbers";
+import { getDealTypeLabel, getPropertyTypeLabel } from "@/utils/property";
 
 // ۱. گرفتن تمام آگهی‌ها و مسیرهای یکتا
 const allProperties = await getAllProperties();
 const uniquePaths = getUniquePropertyPaths(allProperties);
 
-// ۲. دیکشنری برای ترجمه مقادیر انگلیسی به فارسی
-const dic: Record<string, string> = {
-	sale: "فروش",
-	rent: "اجاره",
-	apartment: "آپارتمان",
-	villa: "ویلا",
-	commercial: "تجاری",
-};
+// ۲. محاسبه تعداد آگهی‌های هر مسیر و گروه‌بندی بر اساس "استان - شهر"
+const groupedPaths = uniquePaths.reduce(
+	(acc, path) => {
+		// کلید گروه‌بندی: مثلاً "تهران - تهران" یا "مازندران - چالوس"
+		const locationKey = `${path.province} - ${path.city}`;
 
-// ۳. محاسبه تعداد آگهی‌های هر مسیر و گروه‌بندی بر اساس "استان - شهر"
-const groupedPaths = uniquePaths.reduce((acc, path) => {
-	// کلید گروه‌بندی: مثلاً "تهران - تهران" یا "مازندران - چالوس"
-	const locationKey = `${path.province} - ${path.city}`;
-	
-	if (!acc[locationKey]) {
-		acc[locationKey] = [];
-	}
+		if (!acc[locationKey]) {
+			acc[locationKey] = [];
+		}
 
-	// پیدا کردن تعداد آگهی‌های مربوط به این مسیر خاص
-	const count = allProperties.filter(
-		(p) =>
-			p.data.region.province === path.province &&
-			p.data.region.city === path.city &&
-			p.data.deal.discriminant === path.discriminant &&
-			p.data.propertyType === path.propertyType
-	).length;
+		// پیدا کردن تعداد آگهی‌های مربوط به این مسیر خاص
+		const count = allProperties.filter(
+			(p) =>
+				p.data.region.province === path.province &&
+				p.data.region.city === path.city &&
+				p.data.deal.discriminant === path.discriminant &&
+				p.data.propertyType === path.propertyType,
+		).length;
 
-	acc[locationKey].push({ ...path, count });
-	return acc;
-}, {} as Record<string, Array<typeof uniquePaths[0] & { count: number }>>);
+		acc[locationKey].push({ ...path, count });
+		return acc;
+	},
+	{} as Record<string, Array<(typeof uniquePaths)[0] & { count: number }>>,
+);
 
-// مرتب‌سازی کلیدها (شهرها) به ترتیب حروف الفبا
-const sortedLocations = Object.keys(groupedPaths).sort();
+// مرتب‌سازی کلیدها (شهرها) بر اساس حروف الفبای زبان فعال
+const sortedLocations = Object.keys(groupedPaths).sort((a, b) =>
+	a.localeCompare(b, lang === "fa" ? "fa" : "en"),
+);
 
 const meta = {
-	title: "دسته‌بندی آگهی‌های املاک",
-	description: "جستجو و مرور تمام آگهی‌های املاک بر اساس شهر، نوع معامله و نوع ملک",
+	title: t.propertiesPage.title,
+	description: t.propertiesPage.description,
 };
 ---
 
 <PageLayout meta={meta}>
-	<div dir="rtl" class="mt-28 mb-20 px-4 sm:px-8">
+	<div dir={dir} class="mt-28 mb-20 px-4 sm:px-8">
 		<section class="mx-auto max-w-8xl">
 			<!-- هدر صفحه -->
-			<div class="mb-12 border-b border-accent/20 pb-6 text-center sm:text-start">
-				<h1 class="text-accent-2 text-3xl font-bold md:text-4xl flex items-center justify-center sm:justify-start gap-3">
-					<Icon name="mdi:map-search-outline" class="w-10 h-10 text-accent" />
-					دسته‌بندی آگهی‌ها
+			<div class="border-accent/20 mb-12 border-b pb-6 text-center sm:text-start">
+				<h1 class="text-accent-2 flex items-center justify-center gap-3 text-3xl font-bold md:text-4xl sm:justify-start">
+					<Icon name="mdi:map-search-outline" class="text-accent h-10 w-10" />
+					{t.propertiesPage.heading}
 				</h1>
 				<p class="text-muted mt-4 text-lg">
-					شهر مورد نظر خود را انتخاب کنید و آگهی‌های مرتبط را بیابید.
+					{t.propertiesPage.subtitle}
 				</p>
 			</div>
 
@@ -65,11 +65,10 @@ const meta = {
 			<div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
 				{
 					sortedLocations.map((location) => (
-						<div class="bg-surface rounded-xl border border-accent/10 p-6 shadow-sm hover:border-accent/40 transition-colors duration-300">
-							
+						<div class="bg-surface border-accent/10 hover:border-accent/40 rounded-xl border p-6 shadow-sm transition-colors duration-300">
 							<!-- عنوان شهر و استان -->
-							<h2 class="text-xl font-bold text-accent-2 mb-4 flex items-center gap-2 border-b border-accent/10 pb-3">
-								<Icon name="mdi:map-marker" class="w-5 h-5 text-accent" />
+							<h2 class="text-accent-2 border-accent/10 mb-4 flex items-center gap-2 border-b pb-3 text-xl font-bold">
+								<Icon name="mdi:map-marker" class="text-accent h-5 w-5" />
 								{location}
 							</h2>
 
@@ -78,32 +77,31 @@ const meta = {
 								{groupedPaths[location]?.map((path) => {
 									// ساخت URL دقیق مطابق با ساختار پوشه‌های شما
 									const url = `/${path.province}/c/${path.city}/${path.discriminant}/${path.propertyType}/`;
-									
+
 									return (
 										<li>
 											<a
 												href={url}
-												class="group flex items-center justify-between p-3 rounded-lg bg-background hover:bg-accent/10 border border-transparent hover:border-accent/20 transition-all"
+												class="bg-background hover:bg-accent/10 hover:border-accent/20 group flex items-center justify-between rounded-lg border border-transparent p-3 transition-all"
 											>
-												<span class="text-sm font-medium text-textColor group-hover:text-accent transition-colors flex items-center gap-2">
+												<span class="text-textColor group-hover:text-accent flex items-center gap-2 text-sm font-medium transition-colors">
 													<!-- ایکون متناسب با نوع ملک -->
-													<Icon 
-														name={path.propertyType === 'apartment' ? 'mdi:domain' : path.propertyType === 'villa' ? 'mdi:home-variant' : 'mdi:storefront'} 
-														class="w-4 h-4 text-muted group-hover:text-accent" 
+													<Icon
+														name={path.propertyType === "apartment" ? "mdi:domain" : path.propertyType === "villa" ? "mdi:home-variant" : "mdi:storefront"}
+														class="text-muted group-hover:text-accent h-4 w-4"
 													/>
-													{dic[path.discriminant]} {dic[path.propertyType]}
+													{getDealTypeLabel(path.discriminant)} {getPropertyTypeLabel(path.propertyType)}
 												</span>
-												
+
 												<!-- بج مستطیلی تعداد آگهی‌ها -->
-												<span class="text-xs bg-accent/10 text-accent px-2 py-1 rounded-md font-bold">
-													{path.count} آگهی
+												<span class="bg-accent/10 text-accent rounded-md px-2 py-1 text-xs font-bold">
+													{t.propertiesPage.listingCount(toLocalDigits(path.count))}
 												</span>
 											</a>
 										</li>
 									);
 								})}
 							</ul>
-							
 						</div>
 					))
 				}
@@ -112,9 +110,9 @@ const meta = {
 			<!-- نمایش پیام در صورت خالی بودن -->
 			{
 				sortedLocations.length === 0 && (
-					<div class="text-center py-20 text-muted">
-						<Icon name="mdi:alert-circle-outline" class="w-16 h-16 mx-auto mb-4 opacity-50" />
-						<p class="text-xl">در حال حاضر هیچ آگهی ثبتی وجود ندارد.</p>
+					<div class="text-muted py-20 text-center">
+						<Icon name="mdi:alert-circle-outline" class="mx-auto mb-4 h-16 w-16 opacity-50" />
+						<p class="text-xl">{t.propertiesPage.empty}</p>
 					</div>
 				)
 			}

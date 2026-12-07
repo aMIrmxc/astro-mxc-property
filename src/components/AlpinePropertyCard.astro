@@ -1,5 +1,7 @@
 ---
 import { Icon } from "astro-icon/components";
+import { currency } from "@/data/settings";
+import { t } from "@/i18n";
 
 interface Props {
 	dealType?: string;
@@ -44,9 +46,9 @@ const showRent = !dealType || dealType === "rent";
 		<!-- برچسب آگهی ویژه -->
 		<span
 			x-show="prop.pi"
-			class="bg-accent text-bg absolute top-3 right-3 rounded-lg px-2.5 py-1 text-xs font-bold shadow-md backdrop-blur-sm"
+			class="bg-accent text-bg absolute end-3 top-3 rounded-lg px-2.5 py-1 text-xs font-bold shadow-md backdrop-blur-sm"
 		>
-			ویژه
+			{t.propertyCard.featuredBadge}
 		</span>
 	</div>
 
@@ -65,10 +67,12 @@ const showRent = !dealType || dealType === "rent";
 				showSale && (
 					<div x-show={!dealType ? "dealType === 'sale'" : undefined}>
 						<span class="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
-							قیمت کل:
+							{t.propertyCard.totalPrice}
 						</span>
 						<div class="text-accent text-lg font-extrabold sm:text-xl">
-							<span x-text="formatPrice(prop.p) + (prop.p > 0 ? ' تومان' : '')" />
+							<span
+								x-text={`formatPrice(prop.p) + (prop.p > 0 ? ' ${currency}' : '')`}
+							/>
 						</div>
 					</div>
 				)
@@ -80,16 +84,21 @@ const showRent = !dealType || dealType === "rent";
 						<div class="flex items-center justify-between text-sm">
 							<span
 								class="text-gray-500 dark:text-gray-400"
-								x-text="(prop.r === 0 && prop.p > 0) ? 'رهن کامل:' : 'ودیعه:'"
+								x-text={`(prop.r === 0 && prop.p > 0) ? '${t.propertyCard.fullMortgage}:' : '${t.propertyCard.deposit}:'`}
 							/>
 							<span
 								class="text-accent font-bold"
-								x-text="formatPrice(prop.p) + (prop.p > 0 ? ' تومان' : '')"
+								x-text={`formatPrice(prop.p) + (prop.p > 0 ? ' ${currency}' : '')`}
 							/>
 						</div>
 						<div x-show="prop.r > 0" class="flex items-center justify-between text-sm">
-							<span class="text-gray-500 dark:text-gray-400">اجاره ماهیانه:</span>
-							<span class="text-accent font-bold" x-text="formatPrice(prop.r) + ' تومان'" />
+							<span class="text-gray-500 dark:text-gray-400">
+								{t.propertyCard.monthlyRent}:
+							</span>
+							<span
+								class="text-accent font-bold"
+								x-text={`formatPrice(prop.r) + ' ${currency}'`}
+							/>
 						</div>
 					</div>
 				)
@@ -107,7 +116,7 @@ const showRent = !dealType || dealType === "rent";
 				class="flex items-center gap-1 rounded-md bg-gray-50 px-2 py-1 font-medium dark:bg-slate-700/60"
 			>
 				<Icon name="mdi:texture-box" class="text-accent h-4 w-4 shrink-0" />
-				<span x-text="toFa(prop.a) + ' متر'"></span>
+				<span x-text={`toFa(prop.a) + ' ${t.common.areaUnit}'`}></span>
 			</span>
 
 			<!-- تعداد اتاق خواب -->
@@ -116,7 +125,7 @@ const showRent = !dealType || dealType === "rent";
 				class="flex items-center gap-1 rounded-md bg-gray-50 px-2 py-1 font-medium dark:bg-slate-700/60"
 			>
 				<Icon name="mdi:bed" class="text-accent h-4 w-4 shrink-0" />
-				<span x-text="toFa(prop.b) + ' اتاق'"></span>
+				<span x-text={`toFa(prop.b) + ' ${t.propertyCard.roomSuffix}'`}></span>
 			</span>
 
 			<!-- منطقه شهرداری -->
@@ -125,7 +134,7 @@ const showRent = !dealType || dealType === "rent";
 				class="flex items-center gap-1 rounded-md bg-gray-50 px-2 py-1 font-medium dark:bg-slate-700/60"
 			>
 				<Icon name="mdi:map-marker-outline" class="text-accent h-4 w-4 shrink-0" />
-				<span x-text="'منطقه ' + toFa(prop.d)"></span>
+				<span x-text={`'${t.propertyCard.districtPrefix} ' + toFa(prop.d)`}></span>
 			</span>
 
 			<!-- طبقه -->
@@ -135,7 +144,7 @@ const showRent = !dealType || dealType === "rent";
 			>
 				<Icon name="mdi:stairs-up" class="text-accent h-4 w-4 shrink-0" />
 				<span
-					x-text="'طبقه ' + (prop.f === 0 ? 'همکف' : toFa(prop.f)) + (prop.tf ? ' از ' + toFa(prop.tf) : '')"
+					x-text={`'${t.propertyCard.floorPrefix} ' + (prop.f === 0 ? '${t.propertyCard.groundFloor}' : toFa(prop.f)) + (prop.tf ? ' ${t.propertyCard.ofTotalFloors} ' + toFa(prop.tf) : '')`}
 				></span>
 			</span>
 
@@ -145,7 +154,7 @@ const showRent = !dealType || dealType === "rent";
 				class="flex items-center gap-1 rounded-md bg-gray-50 px-2 py-1 font-medium dark:bg-slate-700/60"
 			>
 				<Icon name="mdi:calendar-outline" class="text-accent h-4 w-4 shrink-0" />
-				<span x-text="'ساخت ' + toFa(prop.y)"></span>
+				<span x-text={`'${t.propertyCard.builtPrefix} ' + toFa(prop.y)`}></span>
 			</span>
 		</div>
 	</div>

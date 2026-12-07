@@ -1,23 +1,22 @@
 ---
-import PageLayout from "@/layouts/Base.astro";
-import LatestProperties from "@/components/LatestProperties.astro";
-import Explore from "@/components/explore.astro";
 import { Icon } from "astro-icon/components";
+import Explore from "@/components/explore.astro";
+import LatestProperties from "@/components/LatestProperties.astro";
+import PageLayout from "@/layouts/Base.astro";
 import infoData from "../../data/info.json";
 import "@/styles/blocks/hero.css";
-import Button from "@/components/ui/Button.astro"; // مسیر ایمپورت را بر اساس ساختار پوشه خود اصلاح کنید
 import { Image } from "astro:assets";
-
-import { activeLogo, heroImage } from "@/utils/siteAssets";
 import FeaturedProperties from "@/components/FeaturedProperties.astro";
-
-
+import Button from "@/components/ui/Button.astro"; // مسیر ایمپورت را بر اساس ساختار پوشه خود اصلاح کنید
+import { dir } from "@/data/settings";
+import { t } from "@/i18n";
+import { activeLogo, heroImage } from "@/utils/siteAssets";
 
 // استخراج مسیر نهایی فایل برای استفاده در تگ img
 const logoSrc = activeLogo?.src || "/favicon-32x32.png";
 
 const meta = {
-	title: "صفحه ی نخست",
+	title: t.home.pageTitle,
 	description: infoData.siteMeta.description,
 };
 ---
@@ -32,7 +31,7 @@ const meta = {
 			heroImage && (
 				<Image
 					src={heroImage}
-					alt={infoData?.siteMeta?.title || "تصویر اصلی"}
+					alt={infoData?.siteMeta?.title || t.home.heroAltFallback}
 					fetchpriority="high"
 					loading="eager"
 					class="absolute inset-0 h-full w-full object-cover object-center"
@@ -53,7 +52,7 @@ const meta = {
 			<!-- Logo -->
 			<img
 				src={logoSrc}
-				alt="لوگوی مشاور املاک"
+				alt={t.home.logoAlt}
 				width="96"
 				height="96"
 				class="mb-6 h-16 w-16 object-contain drop-shadow-md sm:mb-8 sm:h-20 sm:w-20 md:h-24 md:w-24"
@@ -78,13 +77,13 @@ const meta = {
 				class="flex w-full max-w-xl flex-col items-stretch justify-center gap-3 sm:w-auto sm:flex-row sm:gap-4"
 			>
 				<!-- Primary Button -->
-				<Button href="/properties" variant="primary" icon="mdi:arrow-left" class="">
-					ورود به صفحه تمام آگهی‌ها
+				<Button href="/properties" variant="primary" icon={dir === "rtl" ? "mdi:arrow-left" : "mdi:arrow-right"} class="">
+					{t.home.browseAllBtn}
 				</Button>
 
 				<!-- دکمه Secondary (سرچ در آگهی ها) -->
 				<Button variant="secondary" icon="mdi:search" class="custom-search-btn cursor-pointer">
-					جستجو در آگهی ها
+					{t.home.searchBtn}
 				</Button>
 			</div>
 		</div>
@@ -92,7 +91,7 @@ const meta = {
 		<!-- Scroll Indicator -->
 		<a
 			href="#latest"
-			aria-label="اسکرول به پایین"
+			aria-label={t.home.scrollDownAria}
 			class="absolute bottom-4 left-1/2 z-10 -translate-x-1/2 rounded-full p-2 text-white/80 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-safe:animate-bounce sm:bottom-6"
 		>
 			<Icon name="mdi:chevron-down" class="h-8 w-8 sm:h-10 sm:w-10" />

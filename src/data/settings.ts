@@ -22,7 +22,9 @@ const rawDomain = String(cfg.domain ?? "")
 	.toLowerCase();
 
 // اولویت با siteUrl تولیدشده توسط resolve-client-config است (شامل fallback workers.dev برای مشتریان بدون دامنه)
-const rawSiteUrl = String(cfg.siteUrl ?? "").trim().replace(/\/+$/, "");
+const rawSiteUrl = String(cfg.siteUrl ?? "")
+	.trim()
+	.replace(/\/+$/, "");
 
 const resolvedSiteUrl = rawSiteUrl
 	? /^https?:\/\//.test(rawSiteUrl)
@@ -40,15 +42,21 @@ if (!resolvedSiteUrl) {
 
 const resolvedMaxProperties = cfg.maxAllowedProperties ?? cfg.maxProperties;
 
-const rawLang = String(cfg.lang ?? "fa").trim().toLowerCase();
+const rawLang = String(cfg.lang ?? "fa")
+	.trim()
+	.toLowerCase();
 export const lang: SiteLang = rawLang === "en" ? "en" : "fa";
 export const isRtl = lang === "fa";
 export const dir: "rtl" | "ltr" = isRtl ? "rtl" : "ltr";
-export const currency = String(cfg.currency ?? (lang === "fa" ? "تومان" : "$")).trim();
+
+const rawCurrency = String(cfg.currency ?? "").trim();
+export const currency = rawCurrency || (lang === "fa" ? "تومان" : "$");
 
 export const domain = rawDomain;
 export const siteUrl = resolvedSiteUrl;
-export const workerName = String(cfg.workerName ?? "").trim().toLowerCase();
+export const workerName = String(cfg.workerName ?? "")
+	.trim()
+	.toLowerCase();
 export const repo = String(cfg.repo ?? "").trim();
 export const noindexPaths = Array.isArray(cfg.noindexPaths) ? cfg.noindexPaths : [];
 export const maxProperties = resolvedMaxProperties;

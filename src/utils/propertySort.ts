@@ -1,19 +1,15 @@
 // src/utils/propertySort.ts
 // تنظیمات و منطق مرتب‌سازی آگهی‌ها (مشترک بین جستجوی Pagefind و لیست‌های املاک)
 
+import { t } from "@/i18n";
+
 export interface PropertySortOption {
 	value: string;
 	label: string;
 }
 
 // ! تنها منبع تعریف گزینه‌های مرتب‌سازی؛ افزودن/حذف گزینه فقط از همین‌جا انجام شود
-export const PROPERTY_SORT_OPTIONS: readonly PropertySortOption[] = [
-	{ value: "date:desc", label: "جدیدترین آگهی" },
-	{ value: "price:asc", label: "ارزان‌ترین" },
-	{ value: "price:desc", label: "گران‌ترین" },
-	{ value: "area:desc", label: "بیشترین متراژ" },
-	{ value: "area:asc", label: "کمترین متراژ" },
-];
+export const PROPERTY_SORT_OPTIONS: readonly PropertySortOption[] = t.search.sortOptions;
 
 export const DEFAULT_PROPERTY_SORT = "date:desc";
 

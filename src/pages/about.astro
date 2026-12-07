@@ -1,12 +1,14 @@
 ---
-import BaseLayout from "@/layouts/Base.astro";
 import { Icon } from "astro-icon/components";
-import SplitForm from "@/components/ui/SplitForm.astro";
 import infoData from "@/../data/info.json";
+import SplitForm from "@/components/ui/SplitForm.astro";
+import { dir, siteUrl } from "@/data/settings";
+import { t } from "@/i18n";
+import BaseLayout from "@/layouts/Base.astro";
+import { getMapEmbedUrl, getMapLinks } from "@/utils/maps";
 import AboutContent, { frontmatter } from "../../data/pages/about.mdx";
-import { siteUrl } from "@/data/settings";
 
-const title = frontmatter?.title || "درباره ما";
+const title = frontmatter?.title || t.about.defaultTitle;
 const description =
 	frontmatter?.description || infoData?.moreInfo?.shortAbout || infoData?.siteMeta?.description;
 
@@ -23,8 +25,8 @@ if (infoData?.moreInfo?.mapCoordinates) {
 	const matches = cleanVal.match(/[-+]?\d*\.?\d+/g);
 
 	if (matches && matches.length >= 2) {
-		const parsedLat = parseFloat(matches[0]);
-		const parsedLng = parseFloat(matches[1]);
+		const parsedLat = Number.parseFloat(matches[0]);
+		const parsedLng = Number.parseFloat(matches[1]);
 
 		if (
 			!isNaN(parsedLat) &&
@@ -40,11 +42,11 @@ if (infoData?.moreInfo?.mapCoordinates) {
 	}
 }
 
-const hasValidCoordinates = lat !== null && lng !== null;
 const fullUrl = `${siteUrl.replace(/\/$/, "")}${Astro.url.pathname}`;
 
 // ! استخراج امن آدرس تصویر جهت متاتگ‌های شبکه اجتماعی
 const socialImage = infoData?.siteMeta?.heroImage || undefined;
+const mapLinks = lat !== null && lng !== null ? getMapLinks(lat, lng) : [];
 ---
 
 <BaseLayout meta={{ title, description, ogImage: socialImage }}>
@@ -57,14 +59,14 @@ const socialImage = infoData?.siteMeta?.heroImage || undefined;
 		{infoData?.moreInfo?.address && <span>{infoData.moreInfo.address}</span>}
 	</div>
 
-	<div dir="rtl" class="min-h-screen bg-gray-50 px-4 pt-24 pb-20 sm:px-6 lg:px-8 dark:bg-slate-900">
+	<div dir={dir} class="min-h-screen bg-gray-50 px-4 pt-24 pb-20 sm:px-6 lg:px-8 dark:bg-slate-900">
 		<div class="max-w-8xl mx-auto">
 			<!-- Breadcrumb -->
 			<nav class="mb-6 flex text-sm text-gray-500 dark:text-gray-400" aria-label="Breadcrumb">
 				<ol class="inline-flex items-center space-x-2 space-x-reverse rtl:space-x-reverse">
-					<li><a href="/" class="hover:text-accent transition-colors">خانه</a></li>
+					<li><a href="/" class="hover:text-accent transition-colors">{t.common.home}</a></li>
 					<li class="flex items-center">
-						<Icon name="mdi:chevron-left" class="mx-1 h-4 w-4" />
+						<Icon name={dir === "rtl" ? "mdi:chevron-left" : "mdi:chevron-right"} class="mx-1 h-4 w-4" />
 						<span class="text-gray-700 dark:text-gray-200">درباره ما</span>
 					</li>
 				</ol>
@@ -83,17 +85,17 @@ const socialImage = infoData?.siteMeta?.heroImage || undefined;
 									<span
 										class="bg-accent-2/10 text-accent-2 rounded-full px-3 py-1 text-xs font-bold"
 									>
-										دفتر مشاور املاک
+										{t.about.badgeType}
 									</span>
 									<span
 										class="rounded-full bg-green-100 px-3 py-1 text-xs font-bold text-green-700 dark:bg-green-900/30 dark:text-green-400"
 									>
-										پاسخگوی مراجعین
+										{t.about.badgeStatus}
 									</span>
 								</div>
 
 								<h1 class="text-2xl font-extrabold text-gray-900 md:text-3xl dark:text-white">
-									{frontmatter?.title || "درباره مجموعه ما"}
+									{frontmatter?.title || t.about.defaultTitle}
 								</h1>
 
 								{
@@ -127,7 +129,7 @@ const socialImage = infoData?.siteMeta?.heroImage || undefined;
 									{infoData?.siteMeta?.phone && (
 										<div class="flex max-w-xs min-w-[200px] flex-1 flex-col items-center text-center">
 											<Icon name="mdi:phone-outline" class="text-accent mb-1 h-8 w-8" />
-											<div class="text-sm text-gray-500 dark:text-gray-400">شماره تماس</div>
+											<div class="text-sm text-gray-500 dark:text-gray-400">{t.about.phoneLabel}</div>
 											<a
 												href={`tel:${infoData.siteMeta.phone}`}
 												dir="ltr"
@@ -141,7 +143,7 @@ const socialImage = infoData?.siteMeta?.heroImage || undefined;
 									{infoData?.siteMeta?.email && (
 										<div class="flex max-w-xs min-w-[200px] flex-1 flex-col items-center text-center">
 											<Icon name="mdi:email-outline" class="text-accent mb-1 h-8 w-8" />
-											<div class="text-sm text-gray-500 dark:text-gray-400">ایمیل پشتیبانی</div>
+											<div class="text-sm text-gray-500 dark:text-gray-400">{t.about.emailLabel}</div>
 											<a
 												href={`mailto:${infoData.siteMeta.email}`}
 												dir="ltr"
@@ -155,7 +157,7 @@ const socialImage = infoData?.siteMeta?.heroImage || undefined;
 									{infoData?.moreInfo?.workingHours && (
 										<div class="flex max-w-xs min-w-[200px] flex-1 flex-col items-center text-center">
 											<Icon name="mdi:clock-time-four-outline" class="text-accent mb-1 h-8 w-8" />
-											<div class="text-sm text-gray-500 dark:text-gray-400">ساعات کاری</div>
+											<div class="text-sm text-gray-500 dark:text-gray-400">{t.about.workingHoursLabel}</div>
 											<div class="font-bold text-gray-900 dark:text-white">
 												{infoData.moreInfo.workingHours}
 											</div>
@@ -174,7 +176,7 @@ const socialImage = infoData?.siteMeta?.heroImage || undefined;
 							class="mb-4 flex items-center gap-2 text-xl font-bold text-gray-900 dark:text-white"
 						>
 							<Icon name="mdi:text-box-outline" class="text-accent h-6 w-6" />
-							معرفی و شرح خدمات
+							{t.about.introTitle}
 						</h2>
 						<div
 							class="prose prose-base lg:prose-lg dark:prose-invert w-full max-w-none text-gray-600 dark:text-gray-300"
@@ -185,44 +187,28 @@ const socialImage = infoData?.siteMeta?.heroImage || undefined;
 
 					{/* موقعیت فیزیکی روی نقشه */}
 					{
-						hasValidCoordinates && (
+						lat !== null && lng !== null && (
 							<div class="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-800">
 								<h2 class="mb-4 flex items-center gap-2 text-xl font-bold text-gray-900 dark:text-white">
 									<Icon name="mdi:map-marker-radius" class="text-accent h-6 w-6" />
-									موقعیت دفتر روی نقشه
+									{t.about.mapTitle}
 								</h2>
 								<div class="mb-4 flex flex-wrap gap-3">
-									<a
-										href={`https://www.google.com/maps?q=${lat},${lng}`}
-										target="_blank"
-										rel="noopener"
-										class="flex items-center gap-1.5 rounded-lg bg-blue-50 px-4 py-2 text-sm font-medium text-blue-700 transition-colors hover:bg-blue-100 dark:bg-blue-900/30 dark:text-blue-300"
-									>
-										<Icon name="mdi:google-maps" class="h-4 w-4" />
-										مسیریابی با گوگل مپ
-									</a>
-									<a
-										href={`https://nshn.ir?lat=${lat}&lng=${lng}`}
-										target="_blank"
-										rel="noopener"
-										class="flex items-center gap-1.5 rounded-lg bg-purple-50 px-4 py-2 text-sm font-medium text-purple-700 transition-colors hover:bg-purple-100 dark:bg-purple-900/30 dark:text-purple-300"
-									>
-										<Icon name="mdi:map" class="h-4 w-4" />
-										نقشه نشان
-									</a>
-									<a
-										href={`https://balad.ir/location?latitude=${lat}&longitude=${lng}`}
-										target="_blank"
-										rel="noopener"
-										class="flex items-center gap-1.5 rounded-lg bg-green-50 px-4 py-2 text-sm font-medium text-green-700 transition-colors hover:bg-green-100 dark:bg-green-900/30 dark:text-green-300"
-									>
-										<Icon name="mdi:map-outline" class="h-4 w-4" />
-										نقشه بلد
-									</a>
+									{mapLinks.map((item) => (
+										<a
+											href={item.href}
+											target="_blank"
+											rel="noopener"
+											class="flex items-center gap-1.5 rounded-lg bg-blue-50 px-4 py-2 text-sm font-medium text-blue-700 transition-colors hover:bg-blue-100 dark:bg-blue-900/30 dark:text-blue-300"
+										>
+											<Icon name={item.key === "googleMaps" ? "mdi:google-maps" : "mdi:map-outline"} class="h-4 w-4" />
+											{item.label}
+										</a>
+									))}
 								</div>
 								<div class="overflow-hidden rounded-xl border border-gray-200 dark:border-slate-700">
 									<iframe
-										src={`https://www.google.com/maps?q=${lat},${lng}&z=15&output=embed`}
+										src={getMapEmbedUrl(lat, lng)}
 										style="min-height: 400px; width: 100%; border: 0;"
 										allowfullscreen
 										loading="lazy"
@@ -246,10 +232,10 @@ const socialImage = infoData?.siteMeta?.heroImage || undefined;
 							</div>
 							<div>
 								<div class="font-bold text-gray-900 dark:text-white">
-									{infoData?.siteMeta?.title || "مشاور املاک"}
+									{infoData?.siteMeta?.title || t.header.defaultSiteTitle}
 								</div>
 								<div class="text-sm text-gray-500 dark:text-gray-400">
-									آماده مشاوره و خدمت‌رسانی
+									{t.about.sidebarRole}
 								</div>
 							</div>
 						</div>
@@ -261,7 +247,7 @@ const socialImage = infoData?.siteMeta?.heroImage || undefined;
 									{infoData?.siteMeta?.phone && (
 										<div class="flex items-center gap-2">
 											<Icon name="mdi:phone-in-talk-outline" class="text-accent h-5 w-5 shrink-0" />
-											<span class="text-gray-500 dark:text-gray-400">تماس:</span>
+											<span class="text-gray-500 dark:text-gray-400">{t.about.contactPrefix}</span>
 											<a
 												href={`tel:${infoData.siteMeta.phone}`}
 												dir="ltr"
@@ -290,17 +276,17 @@ const socialImage = infoData?.siteMeta?.heroImage || undefined;
 								class="bg-accent hover:bg-accent/90 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl py-3 font-bold text-bg shadow-md transition-all duration-200 hover:shadow-lg"
 							>
 								<Icon name="mdi:message-text-outline" class="h-5 w-5" />
-								ارسال پیام و درخواست مشاوره
+								{t.about.openFormBtn}
 							</button>
 
 							<div x-show="open" x-collapse x-cloak class="mt-2">
 								<SplitForm accessKey="YOUR_SPLITFORM_ACCESS_KEY" class="space-y-4">
-									<input type="hidden" name="صفحه" value="درباره ما" />
+									<input type="hidden" name="page" value={t.about.formSubjectValue} />
 									<input type="hidden" name="لینک_صفحه" value={fullUrl} />
 
 									<div>
 										<label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
-											نام و نام خانوادگی
+											{t.about.nameLabel}
 										</label>
 										<input
 											type="text"
@@ -312,7 +298,7 @@ const socialImage = infoData?.siteMeta?.heroImage || undefined;
 
 									<div>
 										<label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
-											شماره تماس
+											{t.about.phoneLabel}
 										</label>
 										<input
 											type="tel"
@@ -324,12 +310,12 @@ const socialImage = infoData?.siteMeta?.heroImage || undefined;
 
 									<div>
 										<label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
-											متن پیام
+											{t.about.messageLabel}
 										</label>
 										<textarea
 											name="پیام"
 											rows="3"
-											placeholder="درخواست یا سوال خود را اینجا بنویسید..."
+											placeholder={t.about.messagePlaceholder}
 											class="focus:ring-accent w-full resize-none rounded-lg border border-gray-200 px-4 py-2.5 transition-all outline-none focus:border-transparent focus:ring-2 dark:border-slate-600 dark:bg-slate-900"
 										></textarea>
 									</div>
@@ -340,14 +326,14 @@ const socialImage = infoData?.siteMeta?.heroImage || undefined;
 											class="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-green-600 py-3 font-bold text-white transition-colors hover:bg-green-700"
 										>
 											<Icon name="mdi:send" class="h-5 w-5" />
-											ارسال پیام
+											{t.about.submitBtn}
 										</button>
 										<button
 											type="button"
 											@click="open = false"
 											class="cursor-pointer rounded-lg bg-gray-200 px-4 py-3 font-bold text-gray-700 transition-colors hover:bg-gray-300 dark:bg-slate-700 dark:text-gray-200 dark:hover:bg-slate-600"
 										>
-											انصراف
+											{t.common.cancel}
 										</button>
 									</div>
 								</SplitForm>
@@ -359,7 +345,7 @@ const socialImage = infoData?.siteMeta?.heroImage || undefined;
 							infoData?.social && (
 								<div class="mt-6 border-t border-gray-100 pt-6 dark:border-slate-700">
 									<p class="mb-3 text-center text-xs text-gray-500 dark:text-gray-400">
-										شبکه‌های اجتماعی ما:
+										{t.about.socialHeading}
 									</p>
 									<div class="flex items-center justify-center gap-4">
 										{infoData.social.telegram?.channel && (

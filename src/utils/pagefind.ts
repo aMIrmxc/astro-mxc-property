@@ -1,38 +1,32 @@
-import { toPersianDigits, toEnglishDigits } from "./numbers";
+import { lang } from "@/data/settings";
+import { t } from "@/i18n";
+import { toEnglishDigits, toLocalDigits } from "./numbers";
 import {
-	type Property,
-	getPropertyTypeLabel,
-	getDealTypeLabel,
-	getCategorySlug,
 	categoryLabels,
-	formatRentPrice,
 	formatPrice,
+	formatRentPrice,
+	getCategorySlug,
 	getDealPriceInfo,
+	getDealTypeLabel,
+	getPropertyTypeLabel,
+	getStatusLabel,
+	type Property,
 } from "./property";
 
 export type PagefindEntry = [key: string, value: string];
 
-// محاسبه سال جاری شمسی یک‌بار در سطح ماژول (به جای ساخت Intl در رندر هر ملک)
-const CURRENT_JALALI_YEAR =
+// محاسبه سال جاری یک‌بار در سطح ماژول (شمسی برای فارسی و میلادی برای انگلیسی)
+const CURRENT_YEAR =
 	Number(
 		toEnglishDigits(
-			new Intl.DateTimeFormat("fa-IR-u-ca-persian", { year: "numeric" }).format(new Date()),
+			new Intl.DateTimeFormat(lang === "fa" ? "fa-IR-u-ca-persian" : "en-US", {
+				year: "numeric",
+			}).format(new Date()),
 		).replace(/\D/g, ""),
-	) || 1405;
-
-const PROPERTY_TYPE_SYNONYMS: Record<string, string> = {
-	apartment: "آپارتمان واحد مجتمع مسکونی",
-	villa: "ویلایی ویلا خانه منزل حیاط دار مستقل",
-	commercial: "تجاری اداری مغازه دفتر کار مطب شرکت",
-};
+	) || (lang === "fa" ? 1405 : new Date().getFullYear());
 
 export const normalizePersianText = (text: string): string =>
-	text
-		.replace(/[يى]/g, "ی")
-		.replace(/ك/g, "ک")
-		.replace(/[ةۀ]/g, "ه")
-		.replace(/\s+/g, " ")
-		.trim();
+	text.replace(/[يى]/g, "ی").replace(/ك/g, "ک").replace(/[ةۀ]/g, "ه").replace(/\s+/g, " ").trim();
 
 export const toSearchableToken = (text: string): string =>
 	normalizePersianText(toEnglishDigits(text).replace(/\u200c/g, " "));
@@ -56,40 +50,52 @@ export const stripMarkdown = (md?: string): string => {
 
 const getAreaBucket = (area?: number): string | null => {
 	if (area === undefined) return null;
-	if (area < 70) return "زیر ۷۰ متر";
-	if (area < 100) return "۷۰ تا ۱۰۰ متر";
-	if (area < 150) return "۱۰۰ تا ۱۵۰ متر";
-	if (area < 200) return "۱۵۰ تا ۲۰۰ متر";
-	if (area < 300) return "۲۰۰ تا ۳۰۰ متر";
-	return "بالای ۳۰۰ متر";
+	const buckets = t.search.areaBuckets;
+	if (area < 70) return buckets[0];
+	if (area < 100) return buckets[1];
+	if (area < 150) return buckets[2];
+	if (area < 200) return buckets[3];
+	if (area < 300) return buckets[4];
+	return buckets[5];
 };
 
 const getBuildingAgeBucket = (yearBuilt?: number): string | null => {
 	if (yearBuilt === undefined) return null;
-	const age = CURRENT_JALALI_YEAR - yearBuilt;
-	if (age <= 1) return "نوساز";
-	if (age <= 5) return "۱ تا ۵ سال ساخت";
-	if (age <= 10) return "۵ تا ۱۰ سال ساخت";
-	if (age <= 20) return "۱۰ تا ۲۰ سال ساخت";
-	return "بالای ۲۰ سال ساخت";
+	const buckets = t.search.ageBuckets;
+	const age = CURRENT_YEAR - yearBuilt;
+	if (age <= 1) return buckets[0];
+	if (age <= 5) return buckets[1];
+	if (age <= 10) return buckets[2];
+	if (age <= 20) return buckets[3];
+	return buckets[4];
 };
 
 const getPriceBucket = (property: Property): string => {
 	const info = getDealPriceInfo(property);
+	const buckets = t.search.priceBuckets;
+
 	if (info.type === "sale") {
 		const price = info.price ?? 0;
-		if (price <= 0) return "توافقی";
-		if (price < 5_000_000_000) return "تا ۵ میلیارد";
-		if (price < 10_000_000_000) return "۵ تا ۱۰ میلیارد";
-		if (price < 20_000_000_000) return "۱۰ تا ۲۰ میلیارد";
-		if (price < 30_000_000_000) return "۲۰ تا ۳۰ میلیارد";
-		if (price < 40_000_000_000) return "۳۰ تا ۴۰ میلیارد";
-		if (price < 50_000_000_000) return "۴۰ تا ۵۰ میلیارد";
-		return "بالای ۵۰ میلیارد";
+		if (price <= 0) return buckets.negotiable;
+		if (lang === "en") {
+			if (price < 200_000) return buckets.values[0];
+			if (price < 500_000) return buckets.values[1];
+			if (price < 1_000_000) return buckets.values[2];
+			if (price < 2_000_000) return buckets.values[3];
+			if (price < 5_000_000) return buckets.values[4];
+			return buckets.values[5];
+		}
+		if (price < 5_000_000_000) return buckets.values[0];
+		if (price < 10_000_000_000) return buckets.values[1];
+		if (price < 20_000_000_000) return buckets.values[2];
+		if (price < 30_000_000_000) return buckets.values[3];
+		if (price < 40_000_000_000) return buckets.values[4];
+		if (price < 50_000_000_000) return buckets.values[5];
+		return buckets.values[6];
 	}
-	if (!info.hasPrice) return "توافقی";
-	if (info.isFullMortgage) return "رهن کامل";
-	return "رهن و اجاره";
+	if (!info.hasPrice) return buckets.negotiable;
+	if (info.isFullMortgage) return buckets.fullMortgage;
+	return buckets.rentAndDeposit;
 };
 
 const pushIf = (arr: PagefindEntry[], key: string, val?: string | null) => {
@@ -112,7 +118,7 @@ export function buildPropertyPagefindData({
 	agentPhone,
 }: BuildPropertyPagefindInput) {
 	const { data } = property;
-	const shouldIndex = data.indexInSearch !== false && data.status === "موجود";
+	const shouldIndex = data.indexInSearch !== false && data.status === "available";
 
 	if (!shouldIndex) {
 		return { shouldIndex: false as const };
@@ -124,23 +130,31 @@ export function buildPropertyPagefindData({
 		categoryLabels[getCategorySlug(property)] ?? `${dealTypeLabel} ${propertyTypeLabel}`.trim();
 	const formattedPrice = formatRentPrice(property);
 	const priceInfo = getDealPriceInfo(property);
+	const filterGroups = t.search.filterGroups;
+	const synonyms = t.search.synonyms;
 
 	const districtLabel =
-		data.district !== undefined ? `منطقه ${toPersianDigits(data.district)}` : null;
-	const neighborhoodLabel = data.neighborhood?.trim() || null;
+		data.district !== undefined
+			? `${t.propertyCard.districtPrefix} ${toLocalDigits(data.district)}`
+			: null;
+	const neighborhoodLabel = data.neighborhood?.trim()
+		? `${t.propertyCard.neighborhoodPrefix} ${data.neighborhood.trim()}`
+		: null;
 
 	const locationText = [data.region.province, data.region.city, districtLabel, neighborhoodLabel]
 		.filter(Boolean)
-		.join("، ");
+		.join(t.propertyDetails.seo.listSeparator);
 
 	const floorText =
 		data.floor !== undefined
 			? data.floor === 0
-				? "طبقه همکف"
+				? t.propertyCard.groundFloor
 				: data.floor < 0
-					? `زیرزمین ${toPersianDigits(Math.abs(data.floor))}`
-					: `طبقه ${toPersianDigits(data.floor)}${
-							data.totalFloors !== undefined ? ` از ${toPersianDigits(data.totalFloors)}` : ""
+					? `${t.search.basementPrefix} ${toLocalDigits(Math.abs(data.floor))}`
+					: `${t.propertyCard.floorPrefix} ${toLocalDigits(data.floor)}${
+							data.totalFloors !== undefined
+								? ` ${t.propertyCard.ofTotalFloors} ${toLocalDigits(data.totalFloors)}`
+								: ""
 						}`
 			: null;
 
@@ -149,23 +163,23 @@ export function buildPropertyPagefindData({
 	const ageBucket = getBuildingAgeBucket(data.yearBuilt);
 
 	const booleanAmenities = [
-		data.hasParking ? "پارکینگ" : null,
-		data.hasElevator ? "آسانسور" : null,
-		data.hasStorage ? "انباری" : null,
-		data.hasBalcony ? "بالکن" : null,
+		data.hasParking ? t.propertyDetails.features.parking : null,
+		data.hasElevator ? t.propertyDetails.features.elevator : null,
+		data.hasStorage ? t.propertyDetails.features.storage : null,
+		data.hasBalcony ? t.propertyDetails.features.balcony : null,
 	].filter(Boolean) as string[];
 
 	const extraFeatures = [
 		data.additionalFeatures?.coolingHeating?.trim() &&
-			`سرمایش و گرمایش ${data.additionalFeatures.coolingHeating.trim()}`,
+			`${synonyms.coolingHeatingPrefix} ${data.additionalFeatures.coolingHeating.trim()}`,
 		data.additionalFeatures?.floorMaterial?.trim() &&
-			`کف ${data.additionalFeatures.floorMaterial.trim()}`,
+			`${synonyms.floorMaterialPrefix} ${data.additionalFeatures.floorMaterial.trim()}`,
 		data.additionalFeatures?.restroom?.trim() &&
-			`سرویس بهداشتی ${data.additionalFeatures.restroom.trim()}`,
+			`${synonyms.restroomPrefix} ${data.additionalFeatures.restroom.trim()}`,
 		data.additionalFeatures?.waterHeater?.trim() &&
-			`آبگرمکن ${data.additionalFeatures.waterHeater.trim()}`,
+			`${synonyms.waterHeaterPrefix} ${data.additionalFeatures.waterHeater.trim()}`,
 		data.additionalFeatures?.documentStatus?.trim() &&
-			`سند ${data.additionalFeatures.documentStatus.trim()}`,
+			`${synonyms.documentStatusPrefix} ${data.additionalFeatures.documentStatus.trim()}`,
 		data.additionalFeatures?.amenities?.trim(),
 	].filter(Boolean) as string[];
 
@@ -199,6 +213,7 @@ export function buildPropertyPagefindData({
 		["category", categoryLabel],
 		["price", formattedPrice],
 		["location", locationText],
+		["status", getStatusLabel(data.status)],
 	];
 	if (thumbnailSrc) {
 		pushIf(metaEntries, "image", thumbnailSrc);
@@ -206,51 +221,55 @@ export function buildPropertyPagefindData({
 	}
 	pushIf(metaEntries, "district", districtLabel);
 	pushIf(metaEntries, "neighborhood", neighborhoodLabel);
-	pushIf(metaEntries, "area", data.area !== undefined ? `${toPersianDigits(data.area)} متر` : null);
+	pushIf(
+		metaEntries,
+		"area",
+		data.area !== undefined ? `${toLocalDigits(data.area)} ${t.common.areaUnit}` : null,
+	);
 	pushIf(
 		metaEntries,
 		"rooms",
 		data.rooms !== undefined
 			? data.rooms === 0
-				? "بدون اتاق"
-				: `${toPersianDigits(data.rooms)} اتاق`
+				? t.search.noRooms
+				: `${toLocalDigits(data.rooms)} ${t.propertyCard.roomSuffix}`
 			: null,
 	);
 	pushIf(metaEntries, "floor", floorText);
 	pushIf(
 		metaEntries,
 		"yearBuilt",
-		data.yearBuilt !== undefined ? toPersianDigits(data.yearBuilt) : null,
+		data.yearBuilt !== undefined ? toLocalDigits(data.yearBuilt) : null,
 	);
 	pushIf(metaEntries, "agent", agentName?.trim());
-	if (data.pinned) pushIf(metaEntries, "pinned", "ویژه");
+	if (data.pinned) pushIf(metaEntries, "pinned", t.search.featuredValue);
 
 	// فیلترهای جستجوی پیشرفته
 	const filterEntries: PagefindEntry[] = [
-		["نوع معامله", dealTypeLabel],
-		["نوع ملک", propertyTypeLabel],
-		["استان", data.region.province],
-		["شهر", data.region.city],
-		["بازه قیمت", priceBucket],
+		[filterGroups.dealType, dealTypeLabel],
+		[filterGroups.propertyType, propertyTypeLabel],
+		[filterGroups.province, data.region.province],
+		[filterGroups.city, data.region.city],
+		[filterGroups.priceRange, priceBucket],
 	];
-	pushIf(filterEntries, "منطقه", districtLabel);
-	pushIf(filterEntries, "محله", neighborhoodLabel);
+	pushIf(filterEntries, filterGroups.district, districtLabel);
+	pushIf(filterEntries, filterGroups.neighborhood, neighborhoodLabel);
 	pushIf(
 		filterEntries,
-		"تعداد اتاق",
+		filterGroups.rooms,
 		data.rooms !== undefined
 			? data.rooms === 0
-				? "بدون اتاق"
-				: `${toPersianDigits(data.rooms)} خواب`
+				? t.search.noRooms
+				: `${toLocalDigits(data.rooms)} ${t.search.roomFilterSuffix}`
 			: null,
 	);
-	pushIf(filterEntries, "بازه متراژ", areaBucket);
-	pushIf(filterEntries, "سن بنا", ageBucket);
+	pushIf(filterEntries, filterGroups.areaRange, areaBucket);
+	pushIf(filterEntries, filterGroups.buildingAge, ageBucket);
 	for (const amenity of booleanAmenities) {
-		filterEntries.push(["امکانات", amenity]);
+		filterEntries.push([filterGroups.amenities, amenity]);
 	}
-	pushIf(filterEntries, "مشاور", agentName?.trim());
-	if (data.pinned) filterEntries.push(["ویژگی آگهی", "پیشنهاد ویژه"]);
+	pushIf(filterEntries, filterGroups.agent, agentName?.trim());
+	if (data.pinned) filterEntries.push([filterGroups.adFeature, t.search.featuredValue]);
 
 	// کلیدهای مرتب‌سازی
 	const sortEntries: PagefindEntry[] = [];
@@ -265,24 +284,28 @@ export function buildPropertyPagefindData({
 		searchablePriceParts.push(formatPrice(priceInfo.price));
 	} else if (priceInfo.type === "rent") {
 		if (priceInfo.isFullMortgage) {
-			searchablePriceParts.push(`رهن کامل ${formatPrice(priceInfo.deposit)}`);
+			searchablePriceParts.push(`${synonyms.fullMortgagePrefix} ${formatPrice(priceInfo.deposit)}`);
 		} else {
-			if (priceInfo.hasDeposit) searchablePriceParts.push(`ودیعه ${formatPrice(priceInfo.deposit)}`);
+			if (priceInfo.hasDeposit) {
+				searchablePriceParts.push(`${synonyms.depositPrefix} ${formatPrice(priceInfo.deposit)}`);
+			}
 			if (priceInfo.hasMonthlyRent) {
-				searchablePriceParts.push(`اجاره ${formatPrice(priceInfo.monthlyRent)}`);
+				searchablePriceParts.push(`${synonyms.rentPrefix} ${formatPrice(priceInfo.monthlyRent)}`);
 			}
 		}
 	}
-	if (priceBucket === "توافقی" || priceBucket === "رهن کامل") {
+	if (
+		priceBucket === t.search.priceBuckets.negotiable ||
+		priceBucket === t.search.priceBuckets.fullMortgage
+	) {
 		searchablePriceParts.push(priceBucket);
 	}
 
 	const normalizedTitle = toSearchableToken(data.title);
 	const hasNormalizedTitleDiff = normalizedTitle !== data.title.trim();
 
-	const dealSynonyms =
-		data.deal.discriminant === "sale" ? "فروش خرید معامله" : "رهن اجاره کرایه";
-	const propertySynonyms = PROPERTY_TYPE_SYNONYMS[data.propertyType] ?? propertyTypeLabel;
+	const dealSynonyms = data.deal.discriminant === "sale" ? synonyms.sale : synonyms.rent;
+	const propertySynonyms = synonyms[data.propertyType] ?? propertyTypeLabel;
 
 	const weightedTexts = [
 		{ weight: 6, text: toSearchableToken(`${locationText} ${categoryLabel}`) },
@@ -290,15 +313,15 @@ export function buildPropertyPagefindData({
 			weight: 4,
 			text: toSearchableToken(
 				[
-					data.area !== undefined ? `${data.area} متر` : null,
+					data.area !== undefined ? `${data.area} ${t.common.areaUnit}` : null,
 					data.rooms !== undefined
 						? data.rooms === 0
-							? "بدون اتاق سوئیت"
-							: `${data.rooms} خواب ${data.rooms} خوابه ${data.rooms} اتاق`
+							? synonyms.suiteKeyword
+							: synonyms.bedroomKeywords(String(data.rooms))
 						: null,
 					floorText,
 					data.yearBuilt !== undefined
-						? `ساخت ${data.yearBuilt}${ageBucket ? ` ${ageBucket}` : ""}`
+						? `${t.search.builtPrefix} ${data.yearBuilt}${ageBucket ? ` ${ageBucket}` : ""}`
 						: null,
 					...searchablePriceParts,
 				]
@@ -310,8 +333,8 @@ export function buildPropertyPagefindData({
 			weight: 3,
 			text: toSearchableToken(
 				[
-					data.pinned ? "پیشنهاد ویژه" : null,
-					data.hasBalcony ? "تراس" : null,
+					data.pinned ? t.search.featuredValue : null,
+					data.hasBalcony ? synonyms.balconyAlt : null,
 					...booleanAmenities,
 					...extraFeatures,
 				]
@@ -325,7 +348,7 @@ export function buildPropertyPagefindData({
 			text: dedupeWords(
 				toSearchableToken(
 					[
-						`کد ملک ${property.id} کد آگهی`,
+						`${synonyms.codeKeywords} ${property.id}`,
 						dealSynonyms,
 						propertySynonyms,
 						agentName?.trim(),

@@ -2,14 +2,34 @@
 // /src/components/SearchLogic.astro
 import "@/styles/blocks/search.css";
 import { Icon } from "astro-icon/components";
+import { dir } from "@/data/settings";
+import { t } from "@/i18n";
+import { toLocalDigits } from "@/utils/numbers";
 import { DEFAULT_PROPERTY_SORT, PROPERTY_SORT_OPTIONS } from "@/utils/propertySort";
+
+const filterGroup = t.search.filterGroups;
+const quickFilters = [
+	{ group: filterGroup.dealType, value: t.search.quickSale, label: t.search.quickSale },
+	{ group: filterGroup.dealType, value: t.search.quickRent, label: t.search.quickRent },
+	{
+		group: filterGroup.propertyType,
+		value: t.propertyTypes.apartment,
+		label: t.search.quickApartment,
+	},
+	{ group: filterGroup.propertyType, value: t.propertyTypes.villa, label: t.search.quickVilla },
+	{
+		group: filterGroup.propertyType,
+		value: t.propertyTypes.commercial,
+		label: t.search.quickCommercial,
+	},
+];
 ---
 
 <dialog
 	id="property-search-dialog"
-	dir="rtl"
-	aria-label="جستجوی پیشرفته املاک"
-	class="pf-search-dialog m-auto w-[96vw] max-w-7xl overscroll-contain rounded-2xl border border-gray-200 bg-white p-0 text-right text-gray-900 shadow-2xl backdrop:bg-slate-950/70 backdrop:backdrop-blur-sm dark:border-slate-700 dark:bg-slate-900 dark:text-gray-100"
+	dir={dir}
+	aria-label={t.search.dialogAria}
+	class="pf-search-dialog m-auto w-[96vw] max-w-7xl overscroll-contain rounded-2xl border border-gray-200 bg-white p-0 text-start text-gray-900 shadow-2xl backdrop:bg-slate-950/70 backdrop:backdrop-blur-sm dark:border-slate-700 dark:bg-slate-900 dark:text-gray-100"
 >
 	<div class="relative flex max-h-[88vh] flex-col overflow-hidden">
 		<!-- هدر و نوار جستجو -->
@@ -20,7 +40,7 @@ import { DEFAULT_PROPERTY_SORT, PROPERTY_SORT_OPTIONS } from "@/utils/propertySo
 				<div class="relative flex-1">
 					<Icon
 						name="mdi:magnify"
-						class="pointer-events-none absolute top-1/2 right-3.5 h-5 w-5 -translate-y-1/2 text-gray-400"
+						class="pointer-events-none absolute top-1/2 start-3.5 h-5 w-5 -translate-y-1/2 text-gray-400"
 					/>
 					<input
 						id="pf-search-input"
@@ -28,15 +48,15 @@ import { DEFAULT_PROPERTY_SORT, PROPERTY_SORT_OPTIONS } from "@/utils/propertySo
 						inputmode="search"
 						enterkeyhint="search"
 						autocomplete="off"
-						placeholder="جستجو بر اساس عنوان، محله، متراژ، تعداد خواب، کد ملک یا امکانات..."
-						class="pf-search-input focus:border-accent focus:ring-accent/20 w-full rounded-xl border border-gray-200 bg-gray-50 py-3 pr-11 pl-10 text-sm text-gray-900 transition outline-none focus:bg-white focus:ring-4 sm:text-base dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:focus:bg-slate-800"
+						placeholder={t.search.inputPlaceholder}
+						class="pf-search-input focus:border-accent focus:ring-accent/20 w-full rounded-xl border border-gray-200 bg-gray-50 py-3 ps-11 pe-10 text-sm text-gray-900 transition outline-none focus:bg-white focus:ring-4 sm:text-base dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:focus:bg-slate-800"
 					/>
 					<button
 						id="pf-clear-input"
 						type="button"
-						aria-label="پاک کردن متن"
-						title="پاک کردن متن"
-						class="absolute top-1/2 left-2.5 hidden -translate-y-1/2 cursor-pointer rounded-lg p-1 text-gray-400 transition hover:bg-gray-200 hover:text-gray-700 dark:hover:bg-slate-700 dark:hover:text-gray-200"
+						aria-label={t.search.clearInputAria}
+						title={t.search.clearInputAria}
+						class="absolute top-1/2 end-2.5 hidden -translate-y-1/2 cursor-pointer rounded-lg p-1 text-gray-400 transition hover:bg-gray-200 hover:text-gray-700 dark:hover:bg-slate-700 dark:hover:text-gray-200"
 					>
 						<Icon name="mdi:close-circle" class="h-5 w-5" />
 					</button>
@@ -50,20 +70,20 @@ import { DEFAULT_PROPERTY_SORT, PROPERTY_SORT_OPTIONS } from "@/utils/propertySo
 					class="relative flex cursor-pointer items-center gap-1.5 rounded-xl border border-gray-200 bg-gray-50 px-3 py-3 text-sm font-medium text-gray-700 transition hover:bg-gray-100 lg:hidden dark:border-slate-700 dark:bg-slate-800 dark:text-gray-200"
 				>
 					<Icon name="mdi:filter-variant" class="h-5 w-5" />
-					<span class="hidden sm:inline">فیلترها</span>
+					<span class="hidden sm:inline">{t.search.filtersBtn}</span>
 					<span
 						id="pf-mobile-filter-badge"
 						class="bg-accent hidden h-5 min-w-5 items-center justify-center rounded-full px-1 text-xs font-bold text-white"
 					>
-						۰
+						{toLocalDigits(0)}
 					</span>
 				</button>
 
 				<button
 					id="pf-close-dialog"
 					type="button"
-					aria-label="بستن جستجو"
-					title="بستن (Esc)"
+					aria-label={t.search.closeBtnAria}
+					title={t.search.closeBtnTitle}
 					class="flex cursor-pointer items-center justify-center rounded-xl border border-gray-200 p-2.5 text-gray-500 transition hover:bg-gray-100 hover:text-gray-800 dark:border-slate-700 dark:text-gray-400 dark:hover:bg-slate-800 dark:hover:text-white"
 				>
 					<Icon name="mdi:close" class="h-5 w-5" />
@@ -73,18 +93,20 @@ import { DEFAULT_PROPERTY_SORT, PROPERTY_SORT_OPTIONS } from "@/utils/propertySo
 			<!-- نوار ابزار: دسترسی سریع، پیشنهاد ویژه، مرتب‌سازی -->
 			<div class="mt-3 flex flex-wrap items-center justify-between gap-3">
 				<div id="pf-quick-pills" class="flex flex-wrap items-center gap-1.5">
-					<button type="button" data-quick-reset class="pf-pill pf-pill-active">همه</button>
-					<button type="button" data-quick-filter="نوع معامله:فروش" class="pf-pill">فروش</button>
-					<button type="button" data-quick-filter="نوع معامله:رهن و اجاره" class="pf-pill">
-						رهن و اجاره
+					<button type="button" data-quick-reset class="pf-pill pf-pill-active">
+						{t.search.quickAll}
 					</button>
-					<button type="button" data-quick-filter="نوع ملک:آپارتمان" class="pf-pill"
-						>آپارتمان</button
-					>
-					<button type="button" data-quick-filter="نوع ملک:ویلایی" class="pf-pill">ویلایی</button>
-					<button type="button" data-quick-filter="نوع ملک:تجاری/اداری" class="pf-pill">
-						تجاری/اداری
-					</button>
+					{
+						quickFilters.map((item) => (
+							<button
+								type="button"
+								data-quick-filter={`${item.group}:${item.value}`}
+								class="pf-pill"
+							>
+								{item.label}
+							</button>
+						))
+					}
 				</div>
 
 				<div class="flex flex-wrap items-center gap-2">
@@ -95,12 +117,12 @@ import { DEFAULT_PROPERTY_SORT, PROPERTY_SORT_OPTIONS } from "@/utils/propertySo
 						class="pf-pill flex items-center gap-1.5"
 					>
 						<Icon name="mdi:star-outline" class="h-3.5 w-3.5" />
-						<span>پیشنهاد ویژه</span>
+						<span>{t.search.featuredToggle}</span>
 					</button>
 
 					<div class="flex items-center gap-2">
 						<label for="pf-sort-select" class="text-xs text-gray-500 dark:text-gray-400">
-							مرتب‌سازی:
+							{t.search.sortLabel}
 						</label>
 						<select
 							id="pf-sort-select"
@@ -127,21 +149,21 @@ import { DEFAULT_PROPERTY_SORT, PROPERTY_SORT_OPTIONS } from "@/utils/propertySo
 			<!-- ستون راست: فیلترهای پیشرفته -->
 			<aside
 				id="pf-filters-sidebar"
-				class="hidden w-full shrink-0 border-b border-gray-100 bg-gray-50/70 p-3 lg:block lg:w-52 lg:overflow-y-auto lg:border-b-0 lg:border-l xl:w-56 dark:border-slate-800 dark:bg-slate-900/60"
+				class="hidden w-full shrink-0 border-b border-gray-100 bg-gray-50/70 p-3 lg:block lg:w-52 lg:overflow-y-auto lg:border-b-0 lg:border-e xl:w-56 dark:border-slate-800 dark:bg-slate-900/60"
 			>
 				<div class="mb-2.5 flex items-center justify-between gap-1">
 					<h3
 						class="flex items-center gap-1.5 text-[13px] font-bold text-gray-800 dark:text-gray-200"
 					>
 						<Icon name="mdi:tune-variant" class="text-accent h-4 w-4 shrink-0" />
-						<span>فیلترهای پیشرفته</span>
+						<span>{t.search.advancedFiltersTitle}</span>
 					</h3>
 					<button
 						id="pf-reset-filters"
 						type="button"
 						class="text-accent hidden shrink-0 cursor-pointer text-[11px] font-medium hover:underline"
 					>
-						پاک کردن همه
+						{t.search.clearAll}
 					</button>
 				</div>
 				<div id="pf-filters-inner">
@@ -166,25 +188,30 @@ import { DEFAULT_PROPERTY_SORT, PROPERTY_SORT_OPTIONS } from "@/utils/propertySo
 						<Icon name="mdi:home-search-outline" class="text-accent h-8 w-8" />
 					</div>
 					<h4 class="text-base font-bold text-gray-800 dark:text-gray-100">
-						ملک مورد نظر خود را پیدا کنید
+						{t.search.emptyTitle}
 					</h4>
 					<p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-						عبارت دلخواه را بنویسید یا از فیلترهای کنار صفحه استفاده کنید
+						{t.search.emptySubtitle}
 					</p>
 
 					<div class="mt-5 flex flex-wrap justify-center gap-2">
-						<button type="button" data-suggest="آپارتمان پارکینگ" class="pf-suggest-chip">
-							آپارتمان پارکینگ‌دار
-						</button>
-						<button type="button" data-suggest="نوساز" class="pf-suggest-chip">نوساز</button>
-						<button type="button" data-suggest="سند" class="pf-suggest-chip">سند دار</button>
-						<button type="button" data-suggest="آسانسور" class="pf-suggest-chip">آسانسور</button>
+						{
+							t.search.suggestions.map((suggestion) => (
+								<button
+									type="button"
+									data-suggest={suggestion.query}
+									class="pf-suggest-chip"
+								>
+									{suggestion.label}
+								</button>
+							))
+						}
 						<button
 							type="button"
 							id="pf-show-all-btn"
 							class="pf-suggest-chip border-accent/40 text-accent"
 						>
-							نمایش همه آگهی‌ها
+							{t.search.showAllBtn}
 						</button>
 					</div>
 				</div>
@@ -195,7 +222,7 @@ import { DEFAULT_PROPERTY_SORT, PROPERTY_SORT_OPTIONS } from "@/utils/propertySo
 						class="border-accent mx-auto h-8 w-8 animate-spin rounded-full border-2 border-t-transparent"
 					>
 					</div>
-					<p class="mt-3 text-sm text-gray-500 dark:text-gray-400">در حال جستجو...</p>
+					<p class="mt-3 text-sm text-gray-500 dark:text-gray-400">{t.search.searchingText}</p>
 				</div>
 
 				<!-- لیست نتایج با الهام از کارت‌های AlpinePropertyCard -->
@@ -209,7 +236,7 @@ import { DEFAULT_PROPERTY_SORT, PROPERTY_SORT_OPTIONS } from "@/utils/propertySo
 					>
 					</div>
 					<p class="mt-2 text-xs text-gray-500 dark:text-gray-400">
-						در حال بارگذاری آگهی‌های بیشتر...
+						{t.search.loadingMoreText}
 					</p>
 				</div>
 			</main>
@@ -217,21 +244,21 @@ import { DEFAULT_PROPERTY_SORT, PROPERTY_SORT_OPTIONS } from "@/utils/propertySo
 			<!-- ستون چپ: فیلتر موقعیت مکانی (استان، شهر، منطقه، محله) -->
 			<aside
 				id="pf-location-sidebar"
-				class="hidden w-full shrink-0 border-t border-gray-100 bg-gray-50/70 p-3 lg:block lg:w-52 lg:overflow-y-auto lg:border-t-0 lg:border-r xl:w-56 dark:border-slate-800 dark:bg-slate-900/60"
+				class="hidden w-full shrink-0 border-t border-gray-100 bg-gray-50/70 p-3 lg:block lg:w-52 lg:overflow-y-auto lg:border-t-0 lg:border-s xl:w-56 dark:border-slate-800 dark:bg-slate-900/60"
 			>
 				<div class="mb-2.5 flex items-center justify-between gap-1">
 					<h3
 						class="flex items-center gap-1.5 text-[13px] font-bold text-gray-800 dark:text-gray-200"
 					>
 						<Icon name="mdi:map-marker-radius-outline" class="text-accent h-4 w-4 shrink-0" />
-						<span>موقعیت مکانی</span>
+						<span>{t.search.locationTitle}</span>
 					</h3>
 					<button
 						id="pf-reset-location-filters"
 						type="button"
 						class="text-accent hidden shrink-0 cursor-pointer text-[11px] font-medium hover:underline"
 					>
-						پاک کردن
+						{t.search.clear}
 					</button>
 				</div>
 				<div id="pf-location-inner">
@@ -245,14 +272,16 @@ import { DEFAULT_PROPERTY_SORT, PROPERTY_SORT_OPTIONS } from "@/utils/propertySo
 			id="pf-mobile-drawer"
 			class="absolute inset-0 z-40 hidden flex-col bg-white/95 backdrop-blur-sm lg:hidden dark:bg-slate-900/95"
 			role="region"
-			aria-label="فیلترهای جستجو"
+			aria-label={t.search.mobileDrawerAria}
 		>
 			<div
 				class="flex items-center justify-between border-b border-gray-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900"
 			>
 				<div class="flex items-center gap-2">
 					<Icon name="mdi:tune-variant" class="text-accent h-5 w-5" />
-					<span class="text-sm font-bold text-gray-800 dark:text-gray-100">فیلترها و موقعیت</span>
+					<span class="text-sm font-bold text-gray-800 dark:text-gray-100">
+						{t.search.mobileDrawerTitle}
+					</span>
 				</div>
 				<div class="flex items-center gap-2">
 					<button
@@ -260,14 +289,14 @@ import { DEFAULT_PROPERTY_SORT, PROPERTY_SORT_OPTIONS } from "@/utils/propertySo
 						type="button"
 						class="text-accent hidden cursor-pointer text-xs font-medium hover:underline"
 					>
-						پاک کردن همه
+						{t.search.clearAll}
 					</button>
 					<button
 						id="pf-mobile-drawer-close"
 						type="button"
 						class="bg-accent text-bg cursor-pointer rounded-xl px-3.5 py-1.5 text-xs font-bold shadow-sm transition hover:opacity-90"
 					>
-						مشاهده نتایج
+						{t.search.viewResultsBtn}
 					</button>
 				</div>
 			</div>
@@ -280,14 +309,14 @@ import { DEFAULT_PROPERTY_SORT, PROPERTY_SORT_OPTIONS } from "@/utils/propertySo
 					type="button"
 					class="pf-mobile-tab pf-mobile-tab-active rounded-xl py-2 text-xs font-bold transition"
 				>
-					فیلترهای پیشرفته
+					{t.search.mobileTabAdvanced}
 				</button>
 				<button
 					id="pf-mobile-tab-location"
 					type="button"
 					class="pf-mobile-tab rounded-xl py-2 text-xs font-bold transition"
 				>
-					استان، شهر، منطقه و محله
+					{t.search.mobileTabLocation}
 				</button>
 			</div>
 
@@ -300,6 +329,9 @@ import { DEFAULT_PROPERTY_SORT, PROPERTY_SORT_OPTIONS } from "@/utils/propertySo
 </dialog>
 
 <script>
+	import { lang } from "@/data/settings";
+	import { t } from "@/i18n";
+	import { toEnglishDigits, toLocalDigits } from "@/utils/numbers";
 	import { buildPropertySortPayload } from "@/utils/propertySort";
 
 	interface PagefindResultItem {
@@ -338,63 +370,36 @@ import { DEFAULT_PROPERTY_SORT, PROPERTY_SORT_OPTIONS } from "@/utils/propertySo
 	}
 
 	const PAGE_SIZE = 10;
+	const LOCALE = lang === "fa" ? "fa" : "en";
+	const filterGroup = t.search.filterGroups;
 
 	const ADVANCED_FILTER_ORDER = [
-		"نوع معامله",
-		"نوع ملک",
-		"بازه قیمت",
-		"بازه متراژ",
-		"تعداد اتاق",
-		"امکانات",
-		"سن بنا",
-		"مشاور",
+		filterGroup.dealType,
+		filterGroup.propertyType,
+		filterGroup.priceRange,
+		filterGroup.areaRange,
+		filterGroup.rooms,
+		filterGroup.amenities,
+		filterGroup.buildingAge,
+		filterGroup.agent,
 	];
 
-	const LOCATION_FILTER_ORDER = ["استان", "شهر", "منطقه", "محله"];
+	const LOCATION_FILTER_ORDER = [
+		filterGroup.province,
+		filterGroup.city,
+		filterGroup.district,
+		filterGroup.neighborhood,
+	];
 	const LOCATION_FILTER_SET = new Set(LOCATION_FILTER_ORDER);
-	const HIDDEN_FILTER_GROUPS = new Set(["وضعیت سند", "ویژگی آگهی"]);
+	const HIDDEN_FILTER_GROUPS = new Set([filterGroup.documentStatus, filterGroup.adFeature]);
 
 	const FILTER_VALUE_ORDER: Record<string, string[]> = {
-		"بازه قیمت": [
-			"تا ۵ میلیارد",
-			"۵ تا ۱۰ میلیارد",
-			"۱۰ تا ۲۰ میلیارد",
-			"۲۰ تا ۳۰ میلیارد",
-			"۳۰ تا ۴۰ میلیارد",
-			"۴۰ تا ۵۰ میلیارد",
-			"بالای ۵۰ میلیارد",
-			"رهن کامل",
-			"رهن و اجاره",
-			"توافقی",
-		],
-		"بازه متراژ": [
-			"زیر ۷۰ متر",
-			"۷۰ تا ۱۰۰ متر",
-			"۱۰۰ تا ۱۵۰ متر",
-			"۱۵۰ تا ۲۰۰ متر",
-			"۲۰۰ تا ۳۰۰ متر",
-			"بالای ۳۰۰ متر",
-		],
-		"سن بنا": [
-			"نوساز",
-			"۱ تا ۵ سال ساخت",
-			"۵ تا ۱۰ سال ساخت",
-			"۱۰ تا ۲۰ سال ساخت",
-			"بالای ۲۰ سال ساخت",
-		],
+		[filterGroup.priceRange]: [...t.search.priceBuckets.values],
+		[filterGroup.areaRange]: [...t.search.areaBuckets],
+		[filterGroup.buildingAge]: [...t.search.ageBuckets],
 	};
 
-	const toPersianDigits = (val: string | number): string => {
-		const digits = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
-		return String(val).replace(/[0-9]/g, (d) => digits[Number(d)] ?? d);
-	};
-
-	const toEnglishDigits = (str: string): string => {
-		if (!str) return "";
-		return str
-			.replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 1776))
-			.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632));
-	};
+	const formatDigits = (val: string | number): string => toLocalDigits(val);
 
 	const normalizePersianQuery = (str: string): string =>
 		str
@@ -425,25 +430,25 @@ import { DEFAULT_PROPERTY_SORT, PROPERTY_SORT_OPTIONS } from "@/utils/propertySo
 			return [...entries].sort(([a], [b]) => {
 				const ia = preset.indexOf(a);
 				const ib = preset.indexOf(b);
-				if (ia === -1 && ib === -1) return a.localeCompare(b, "fa");
+				if (ia === -1 && ib === -1) return a.localeCompare(b, LOCALE);
 				if (ia === -1) return 1;
 				if (ib === -1) return -1;
 				return ia - ib;
 			});
 		}
 
-		if (group === "تعداد اتاق" || group === "منطقه") {
+		if (group === filterGroup.rooms || group === filterGroup.district) {
 			return [...entries].sort(([a], [b]) => {
-				if (a === "بدون اتاق") return -1;
-				if (b === "بدون اتاق") return 1;
+				if (a === t.search.noRooms) return -1;
+				if (b === t.search.noRooms) return 1;
 				const na = extractFirstNumber(a);
 				const nb = extractFirstNumber(b);
 				if (na !== null && nb !== null && na !== nb) return na - nb;
-				return a.localeCompare(b, "fa");
+				return a.localeCompare(b, LOCALE);
 			});
 		}
 
-		return [...entries].sort(([a], [b]) => a.localeCompare(b, "fa"));
+		return [...entries].sort(([a], [b]) => a.localeCompare(b, LOCALE));
 	};
 
 	const escapeHtml = (str: string): string =>
@@ -604,14 +609,14 @@ import { DEFAULT_PROPERTY_SORT, PROPERTY_SORT_OPTIONS } from "@/utils/propertySo
 			if (cached) return cached;
 
 			const scopeFilters: Record<string, unknown> = {};
-			if (provinces.length > 0) scopeFilters["استان"] = provinces;
-			if (cities.length > 0) scopeFilters["شهر"] = cities;
+			if (provinces.length > 0) scopeFilters[filterGroup.province] = provinces;
+			if (cities.length > 0) scopeFilters[filterGroup.city] = cities;
 
 			const res = await pf.search(null, { filters: scopeFilters });
 			const result = {
-				cities: extractActiveFilterValues(res.filters, "شهر"),
-				districts: extractActiveFilterValues(res.filters, "منطقه"),
-				neighborhoods: extractActiveFilterValues(res.filters, "محله"),
+				cities: extractActiveFilterValues(res.filters, filterGroup.city),
+				districts: extractActiveFilterValues(res.filters, filterGroup.district),
+				neighborhoods: extractActiveFilterValues(res.filters, filterGroup.neighborhood),
 			};
 			locationScopeCache.set(key, result);
 			return result;
@@ -621,13 +626,13 @@ import { DEFAULT_PROPERTY_SORT, PROPERTY_SORT_OPTIONS } from "@/utils/propertySo
 			pf: PagefindModule | null,
 			hasSearchTerm: boolean,
 		) => {
-			const selectedProvinces = Array.from(selectedFilters["استان"] ?? []);
+			const selectedProvinces = Array.from(selectedFilters[filterGroup.province] ?? []);
 
 			if (selectedProvinces.length > 0 && pf) {
 				const provScope = await getLocationScope(pf, selectedProvinces, []);
 				allowedCitiesForProvince = provScope.cities;
 
-				const citySet = selectedFilters["شهر"];
+				const citySet = selectedFilters[filterGroup.city];
 				if (citySet) {
 					for (const city of Array.from(citySet)) {
 						if (!allowedCitiesForProvince.has(city)) {
@@ -639,10 +644,10 @@ import { DEFAULT_PROPERTY_SORT, PROPERTY_SORT_OPTIONS } from "@/utils/propertySo
 				allowedCitiesForProvince = null;
 			}
 
-			const selectedCities = Array.from(selectedFilters["شهر"] ?? []);
+			const selectedCities = Array.from(selectedFilters[filterGroup.city] ?? []);
 			if (selectedCities.length === 0) {
-				selectedFilters["منطقه"]?.clear();
-				selectedFilters["محله"]?.clear();
+				selectedFilters[filterGroup.district]?.clear();
+				selectedFilters[filterGroup.neighborhood]?.clear();
 				allowedDistrictsForCity = null;
 				allowedNeighborhoodsForCity = null;
 				return;
@@ -668,7 +673,7 @@ import { DEFAULT_PROPERTY_SORT, PROPERTY_SORT_OPTIONS } from "@/utils/propertySo
 			allowedDistrictsForCity = cityScope.districts;
 			allowedNeighborhoodsForCity = cityScope.neighborhoods;
 
-			const districtSet = selectedFilters["منطقه"];
+			const districtSet = selectedFilters[filterGroup.district];
 			if (districtSet) {
 				for (const d of Array.from(districtSet)) {
 					if (!allowedDistrictsForCity.has(d)) {
@@ -677,7 +682,7 @@ import { DEFAULT_PROPERTY_SORT, PROPERTY_SORT_OPTIONS } from "@/utils/propertySo
 				}
 			}
 
-			const neighborhoodSet = selectedFilters["محله"];
+			const neighborhoodSet = selectedFilters[filterGroup.neighborhood];
 			if (neighborhoodSet) {
 				for (const n of Array.from(neighborhoodSet)) {
 					if (!allowedNeighborhoodsForCity.has(n)) {
@@ -693,7 +698,8 @@ import { DEFAULT_PROPERTY_SORT, PROPERTY_SORT_OPTIONS } from "@/utils/propertySo
 				if (values.size === 0) continue;
 				const arr = Array.from(values);
 				// برای امکانات، همه گزینه‌های انتخاب‌شده باید هم‌زمان وجود داشته باشند
-				payload[key] = key === "امکانات" && arr.length > 1 ? { all: arr } : arr;
+				payload[key] =
+					key === filterGroup.amenities && arr.length > 1 ? { all: arr } : arr;
 			}
 			return payload;
 		};
@@ -711,7 +717,9 @@ import { DEFAULT_PROPERTY_SORT, PROPERTY_SORT_OPTIONS } from "@/utils/propertySo
 				btn.classList.toggle("pf-pill-active", isSelected);
 			});
 
-			const isFeaturedActive = Boolean(selectedFilters["ویژگی آگهی"]?.has("پیشنهاد ویژه"));
+			const isFeaturedActive = Boolean(
+				selectedFilters[filterGroup.adFeature]?.has(t.search.featuredValue),
+			);
 			featuredToggleBtn.classList.toggle("pf-pill-active", isFeaturedActive);
 			featuredToggleBtn.setAttribute("aria-pressed", String(isFeaturedActive));
 		};
@@ -726,7 +734,7 @@ import { DEFAULT_PROPERTY_SORT, PROPERTY_SORT_OPTIONS } from "@/utils/propertySo
 			mobileResetAll.classList.toggle("hidden", totalCount === 0);
 
 			if (totalCount > 0) {
-				mobileFilterBadge.textContent = toPersianDigits(totalCount);
+				mobileFilterBadge.textContent = formatDigits(totalCount);
 				mobileFilterBadge.classList.remove("hidden");
 				mobileFilterBadge.classList.add("inline-flex");
 			} else {
@@ -769,15 +777,16 @@ import { DEFAULT_PROPERTY_SORT, PROPERTY_SORT_OPTIONS } from "@/utils/propertySo
 			keys: string[],
 			dynamicCounts?: Record<string, Record<string, number>>,
 			allowedValueSets?: Partial<Record<string, Set<string>>>,
-			emptyMessage = "فیلتری یافت نشد.",
+			emptyMessage = t.search.noFiltersFound,
 		) => {
 			if (keys.length === 0) {
 				container.innerHTML = `<p class="text-xs text-gray-500 dark:text-gray-400">${emptyMessage}</p>`;
 				return;
 			}
 
-			const hasSelectedDistrict = (selectedFilters["منطقه"]?.size ?? 0) > 0;
-			const hasSelectedNeighborhood = (selectedFilters["محله"]?.size ?? 0) > 0;
+			const hasSelectedDistrict = (selectedFilters[filterGroup.district]?.size ?? 0) > 0;
+			const hasSelectedNeighborhood =
+				(selectedFilters[filterGroup.neighborhood]?.size ?? 0) > 0;
 
 			const parentScrollTop = scrollParent.scrollTop;
 			const innerScrollMap = new Map<string, number>();
@@ -804,12 +813,12 @@ import { DEFAULT_PROPERTY_SORT, PROPERTY_SORT_OPTIONS } from "@/utils/propertySo
 					// منطق انحصاری منطقه و محله: تنها یکی از این دو هم‌زمان قابل انتخاب است
 					let exclusiveHint = "";
 					let groupLocked = false;
-					if (group === "منطقه" && hasSelectedNeighborhood) {
+					if (group === filterGroup.district && hasSelectedNeighborhood) {
 						groupLocked = true;
-						exclusiveHint = "محله انتخاب شده است (برای انتخاب منطقه، محله را بردارید)";
-					} else if (group === "محله" && hasSelectedDistrict) {
+						exclusiveHint = t.search.districtLockedHint;
+					} else if (group === filterGroup.neighborhood && hasSelectedDistrict) {
 						groupLocked = true;
-						exclusiveHint = "منطقه انتخاب شده است (برای انتخاب محله، منطقه را بردارید)";
+						exclusiveHint = t.search.neighborhoodLockedHint;
 					}
 
 					const itemsHtml = entries
@@ -836,7 +845,7 @@ import { DEFAULT_PROPERTY_SORT, PROPERTY_SORT_OPTIONS } from "@/utils/propertySo
 										<span class="truncate text-gray-700 dark:text-gray-200">${escapeHtml(val)}</span>
 									</span>
 									<span class="shrink-0 rounded bg-gray-200/70 px-1.5 py-0.5 font-mono text-[11px] text-gray-600 dark:bg-slate-800 dark:text-gray-400">
-										${toPersianDigits(count)}
+										${formatDigits(count)}
 									</span>
 								</label>
 							`;
@@ -850,7 +859,7 @@ import { DEFAULT_PROPERTY_SORT, PROPERTY_SORT_OPTIONS } from "@/utils/propertySo
 									<span>${escapeHtml(group)}</span>
 									${
 										activeInGroup > 0
-											? `<span class="bg-accent/15 text-accent rounded-full px-1.5 py-0.2 text-[10px] font-bold">${toPersianDigits(activeInGroup)}</span>`
+											? `<span class="bg-accent/15 text-accent rounded-full px-1.5 py-0.2 text-[10px] font-bold">${formatDigits(activeInGroup)}</span>`
 											: ""
 									}
 								</span>
@@ -861,7 +870,7 @@ import { DEFAULT_PROPERTY_SORT, PROPERTY_SORT_OPTIONS } from "@/utils/propertySo
 									? `<p class="mt-2 rounded-lg bg-amber-50 px-2 py-1 text-[11px] leading-relaxed text-amber-700 dark:bg-amber-950/40 dark:text-amber-300">${escapeHtml(exclusiveHint)}</p>`
 									: ""
 							}
-							<div class="pf-filter-options mt-2 max-h-48 space-y-1 overflow-y-auto pr-0.5">
+							<div class="pf-filter-options mt-2 max-h-48 space-y-1 overflow-y-auto pe-0.5">
 								${itemsHtml}
 							</div>
 						</details>
@@ -890,19 +899,22 @@ import { DEFAULT_PROPERTY_SORT, PROPERTY_SORT_OPTIONS } from "@/utils/propertySo
 				.sort((a, b) => {
 					const ia = ADVANCED_FILTER_ORDER.indexOf(a);
 					const ib = ADVANCED_FILTER_ORDER.indexOf(b);
-					if (ia === -1 && ib === -1) return a.localeCompare(b, "fa");
+					if (ia === -1 && ib === -1) return a.localeCompare(b, LOCALE);
 					if (ia === -1) return 1;
 					if (ib === -1) return -1;
 					return ia - ib;
 				});
 
-			const hasSelectedCity = (selectedFilters["شهر"]?.size ?? 0) > 0;
+			const hasSelectedCity = (selectedFilters[filterGroup.city]?.size ?? 0) > 0;
 			const locationKeys = LOCATION_FILTER_ORDER.filter((k) => {
 				if (!(k in allFiltersCatalog) || Object.keys(allFiltersCatalog[k] || {}).length === 0) {
 					return false;
 				}
 				// لیست منطقه و محله تا قبل از انتخاب شهر نمایش داده نمی‌شود
-				if ((k === "منطقه" || k === "محله") && !hasSelectedCity) {
+				if (
+					(k === filterGroup.district || k === filterGroup.neighborhood) &&
+					!hasSelectedCity
+				) {
 					return false;
 				}
 				return true;
@@ -910,13 +922,13 @@ import { DEFAULT_PROPERTY_SORT, PROPERTY_SORT_OPTIONS } from "@/utils/propertySo
 
 			const allowedLocationSets: Partial<Record<string, Set<string>>> = {};
 			if (allowedCitiesForProvince) {
-				allowedLocationSets["شهر"] = allowedCitiesForProvince;
+				allowedLocationSets[filterGroup.city] = allowedCitiesForProvince;
 			}
 			if (allowedDistrictsForCity) {
-				allowedLocationSets["منطقه"] = allowedDistrictsForCity;
+				allowedLocationSets[filterGroup.district] = allowedDistrictsForCity;
 			}
 			if (allowedNeighborhoodsForCity) {
-				allowedLocationSets["محله"] = allowedNeighborhoodsForCity;
+				allowedLocationSets[filterGroup.neighborhood] = allowedNeighborhoodsForCity;
 			}
 
 			renderFilterGroupList(
@@ -925,7 +937,7 @@ import { DEFAULT_PROPERTY_SORT, PROPERTY_SORT_OPTIONS } from "@/utils/propertySo
 				advancedKeys,
 				dynamicCounts,
 				undefined,
-				"فیلتری یافت نشد.",
+				t.search.noFiltersFound,
 			);
 			renderFilterGroupList(
 				locationContainer,
@@ -933,7 +945,7 @@ import { DEFAULT_PROPERTY_SORT, PROPERTY_SORT_OPTIONS } from "@/utils/propertySo
 				locationKeys,
 				dynamicCounts,
 				allowedLocationSets,
-				"موقعیت مکانی یافت نشد.",
+				t.search.noLocationsFound,
 			);
 		};
 
@@ -941,11 +953,11 @@ import { DEFAULT_PROPERTY_SORT, PROPERTY_SORT_OPTIONS } from "@/utils/propertySo
 			if (!price) return "";
 			const safePrice = escapeHtml(price);
 
-			if (dealType === "فروش") {
+			if (dealType === t.dealTypes.sale) {
 				return `
 					<div class="mb-4 border-b border-gray-100 pb-4 dark:border-slate-700">
 						<span class="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
-							قیمت کل:
+							${t.propertyCard.totalPrice}
 						</span>
 						<div class="text-accent text-lg font-extrabold sm:text-xl">
 							<span>${safePrice}</span>
@@ -954,7 +966,7 @@ import { DEFAULT_PROPERTY_SORT, PROPERTY_SORT_OPTIONS } from "@/utils/propertySo
 				`;
 			}
 
-			if (dealType === "رهن و اجاره" && price.includes("|")) {
+			if (dealType === t.dealTypes.rent && price.includes("|")) {
 				const parts = price
 					.split("|")
 					.map((p) => p.trim())
@@ -994,7 +1006,7 @@ import { DEFAULT_PROPERTY_SORT, PROPERTY_SORT_OPTIONS } from "@/utils/propertySo
 
 		const buildResultCardHtml = (data: PagefindResultData): string => {
 			const m = data.meta || {};
-			const title = escapeHtml(m.title || "آگهی ملک");
+			const title = escapeHtml(m.title || t.search.fallbackPropertyTitle);
 			const url = escapeHtml(data.url || "#");
 			const price = m.price || "";
 			const dealType = m.dealType || "";
@@ -1010,7 +1022,7 @@ import { DEFAULT_PROPERTY_SORT, PROPERTY_SORT_OPTIONS } from "@/utils/propertySo
 			const agent = m.agent ? escapeHtml(m.agent) : "";
 			const pinned = m.pinned ? escapeHtml(m.pinned) : "";
 			const imageSrc = m.image ? escapeHtml(m.image) : "";
-			const imageAlt = escapeHtml(m.image_alt || m.title || "تصویر ملک");
+			const imageAlt = escapeHtml(m.image_alt || m.title || t.search.fallbackPropertyAlt);
 
 			const specItems: string[] = [];
 			if (area) {
@@ -1057,7 +1069,7 @@ import { DEFAULT_PROPERTY_SORT, PROPERTY_SORT_OPTIONS } from "@/utils/propertySo
 				specItems.push(`
 					<span class="flex items-center gap-1 rounded-md bg-gray-50 px-2 py-1 font-medium dark:bg-slate-700/60">
 						<svg class="text-accent h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.1 0-2 .9-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2m0 16H5V9h14v11Z"/></svg>
-						<span>ساخت ${yearBuilt}</span>
+						<span>${t.search.builtPrefix} ${yearBuilt}</span>
 					</span>
 				`);
 			}
@@ -1089,12 +1101,12 @@ import { DEFAULT_PROPERTY_SORT, PROPERTY_SORT_OPTIONS } from "@/utils/propertySo
 						}
 						${
 							pinned
-								? `<span class="bg-accent text-bg absolute top-3 right-3 rounded-lg px-2.5 py-1 text-xs font-bold shadow-md backdrop-blur-sm">${pinned}</span>`
+								? `<span class="bg-accent text-bg absolute top-3 end-3 rounded-lg px-2.5 py-1 text-xs font-bold shadow-md backdrop-blur-sm">${pinned}</span>`
 								: ""
 						}
 						${
 							category
-								? `<span class="absolute top-3 left-3 rounded-lg bg-slate-900/75 px-2.5 py-1 text-xs font-bold text-white shadow-md backdrop-blur-sm">${category}</span>`
+								? `<span class="absolute top-3 start-3 rounded-lg bg-slate-900/75 px-2.5 py-1 text-xs font-bold text-white shadow-md backdrop-blur-sm">${category}</span>`
 								: ""
 						}
 					</div>
@@ -1109,7 +1121,7 @@ import { DEFAULT_PROPERTY_SORT, PROPERTY_SORT_OPTIONS } from "@/utils/propertySo
 							code || location
 								? `<div class="mb-2 flex flex-wrap items-center justify-between gap-2 text-[15px] text-gray-500 dark:text-gray-400">
 										${location ? `<span class="truncate"> ${location}</span>` : "<span></span>"}
-										${code ? `<span class="shrink-0 rounded bg-gray-100 px-2 py-0.5 font-mono text-gray-600 dark:bg-slate-700 dark:text-gray-300">کد: <span dir="ltr">${code}</span></span>` : ""}
+										${code ? `<span class="shrink-0 rounded bg-gray-100 px-2 py-0.5 font-mono text-gray-600 dark:bg-slate-700 dark:text-gray-300">${t.search.codeLabel} <span dir="ltr">${code}</span></span>` : ""}
 									</div>`
 								: ""
 						}
@@ -1124,7 +1136,7 @@ import { DEFAULT_PROPERTY_SORT, PROPERTY_SORT_OPTIONS } from "@/utils/propertySo
 
 						${
 							agent
-								? `<p class="mt-3 border-t border-gray-100 pt-2.5 text-[11px] text-gray-500 dark:border-slate-700 dark:text-gray-400">مشاور: ${agent}</p>`
+								? `<p class="mt-3 border-t border-gray-100 pt-2.5 text-[11px] text-gray-500 dark:border-slate-700 dark:text-gray-400">${t.search.agentLabel} ${agent}</p>`
 								: ""
 						}
 					</div>
@@ -1134,10 +1146,12 @@ import { DEFAULT_PROPERTY_SORT, PROPERTY_SORT_OPTIONS } from "@/utils/propertySo
 
 		const updateMobileCloseLabel = () => {
 			if (!emptyState.classList.contains("hidden")) {
-				mobileDrawerClose.textContent = "مشاهده نتایج";
+				mobileDrawerClose.textContent = t.search.viewResultsBtn;
 				return;
 			}
-			mobileDrawerClose.textContent = `مشاهده نتایج (${toPersianDigits(currentResults.length)})`;
+			mobileDrawerClose.textContent = t.search.viewResultsCount(
+				formatDigits(currentResults.length),
+			);
 		};
 
 		let scrollObserver: IntersectionObserver | null = null;
@@ -1154,8 +1168,8 @@ import { DEFAULT_PROPERTY_SORT, PROPERTY_SORT_OPTIONS } from "@/utils/propertySo
 			if (slice.length === 0 && !append) {
 				resultsList.innerHTML = `
 					<div class="col-span-full rounded-2xl border border-dashed border-gray-200 py-10 text-center dark:border-slate-700">
-						<p class="text-sm font-bold text-gray-700 dark:text-gray-200">ملکی با این مشخصات پیدا نشد</p>
-						<p class="mt-1 text-xs text-gray-500 dark:text-gray-400">کلمه جستجو را تغییر دهید یا برخی از فیلترها را بردارید.</p>
+						<p class="text-sm font-bold text-gray-700 dark:text-gray-200">${t.search.noResultsTitle}</p>
+						<p class="mt-1 text-xs text-gray-500 dark:text-gray-400">${t.search.noResultsDesc}</p>
 					</div>
 				`;
 				infiniteLoader.classList.add("hidden");
@@ -1209,13 +1223,13 @@ import { DEFAULT_PROPERTY_SORT, PROPERTY_SORT_OPTIONS } from "@/utils/propertySo
 			const formattedQuery = formatSearchQuery(rawQuery);
 
 			// اگر شهر انتخاب نشده باشد، منطقه و محله بلافاصله پاک می‌شوند
-			if ((selectedFilters["شهر"]?.size ?? 0) === 0) {
-				selectedFilters["منطقه"]?.clear();
-				selectedFilters["محله"]?.clear();
+			if ((selectedFilters[filterGroup.city]?.size ?? 0) === 0) {
+				selectedFilters[filterGroup.district]?.clear();
+				selectedFilters[filterGroup.neighborhood]?.clear();
 				allowedDistrictsForCity = null;
 				allowedNeighborhoodsForCity = null;
 			}
-			if ((selectedFilters["استان"]?.size ?? 0) === 0) {
+			if ((selectedFilters[filterGroup.province]?.size ?? 0) === 0) {
 				allowedCitiesForProvince = null;
 			}
 
@@ -1254,7 +1268,7 @@ import { DEFAULT_PROPERTY_SORT, PROPERTY_SORT_OPTIONS } from "@/utils/propertySo
 					statusBar.classList.remove("flex");
 					resultsList.innerHTML = `
 						<div class="col-span-full rounded-2xl border border-amber-200 bg-amber-50 p-5 text-center text-sm text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-300">
-							ایندکس جستجو هنوز ساخته نشده است. در محیط توسعه ابتدا یک بار دستور <code class="font-mono font-bold">pnpm build</code> را اجرا کنید.
+							${t.search.indexNotBuiltHtml}
 						</div>
 					`;
 					return;
@@ -1302,8 +1316,8 @@ import { DEFAULT_PROPERTY_SORT, PROPERTY_SORT_OPTIONS } from "@/utils/propertySo
 				}
 
 				// ذخیره خودکار اسکوپ شهر از نتیجه جستجوی اصلی برای جلوگیری از جستجوی تکراری
-				const selectedProvs = Array.from(selectedFilters["استان"] ?? []);
-				const selectedCities = Array.from(selectedFilters["شهر"] ?? []);
+				const selectedProvs = Array.from(selectedFilters[filterGroup.province] ?? []);
+				const selectedCities = Array.from(selectedFilters[filterGroup.city] ?? []);
 				if (
 					selectedCities.length > 0 &&
 					!formattedQuery &&
@@ -1311,9 +1325,14 @@ import { DEFAULT_PROPERTY_SORT, PROPERTY_SORT_OPTIONS } from "@/utils/propertySo
 				) {
 					const cacheKey = `${[...selectedProvs].sort().join("|")}::${[...selectedCities].sort().join("|")}`;
 					const scopeEntry = {
-						cities: allowedCitiesForProvince ?? extractActiveFilterValues(response.filters, "شهر"),
-						districts: extractActiveFilterValues(response.filters, "منطقه"),
-						neighborhoods: extractActiveFilterValues(response.filters, "محله"),
+						cities:
+							allowedCitiesForProvince ??
+							extractActiveFilterValues(response.filters, filterGroup.city),
+						districts: extractActiveFilterValues(response.filters, filterGroup.district),
+						neighborhoods: extractActiveFilterValues(
+							response.filters,
+							filterGroup.neighborhood,
+						),
 					};
 					locationScopeCache.set(cacheKey, scopeEntry);
 					allowedDistrictsForCity = scopeEntry.districts;
@@ -1323,7 +1342,7 @@ import { DEFAULT_PROPERTY_SORT, PROPERTY_SORT_OPTIONS } from "@/utils/propertySo
 				loadingState.classList.add("hidden");
 				currentResults = response.results;
 
-				resultsCountEl.textContent = `${toPersianDigits(response.results.length)} آگهی یافت شد`;
+				resultsCountEl.textContent = `${formatDigits(response.results.length)} ${t.search.resultsFoundSuffix}`;
 				statusBar.classList.remove("hidden");
 				statusBar.classList.add("flex");
 
@@ -1337,7 +1356,7 @@ import { DEFAULT_PROPERTY_SORT, PROPERTY_SORT_OPTIONS } from "@/utils/propertySo
 				infiniteLoader.classList.add("hidden");
 				resultsList.innerHTML = `
 					<div class="col-span-full rounded-2xl border border-red-200 bg-red-50 p-5 text-center text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300">
-						خطایی در انجام جستجو رخ داد. لطفاً دوباره تلاش کنید.
+						${t.search.searchErrorText}
 					</div>
 				`;
 			}
@@ -1431,11 +1450,11 @@ import { DEFAULT_PROPERTY_SORT, PROPERTY_SORT_OPTIONS } from "@/utils/propertySo
 		});
 
 		featuredToggleBtn.addEventListener("click", () => {
-			const groupSet = getOrCreateFilterGroup("ویژگی آگهی");
-			if (groupSet.has("پیشنهاد ویژه")) {
-				groupSet.delete("پیشنهاد ویژه");
+			const groupSet = getOrCreateFilterGroup(filterGroup.adFeature);
+			if (groupSet.has(t.search.featuredValue)) {
+				groupSet.delete(t.search.featuredValue);
 			} else {
-				groupSet.add("پیشنهاد ویژه");
+				groupSet.add(t.search.featuredValue);
 			}
 			void executeSearch(true);
 		});
@@ -1476,10 +1495,10 @@ import { DEFAULT_PROPERTY_SORT, PROPERTY_SORT_OPTIONS } from "@/utils/propertySo
 				const val = target.getAttribute("data-filter-value");
 				if (!group || !val) return;
 
-				if (group === "منطقه" && target.checked) {
-					selectedFilters["محله"]?.clear();
-				} else if (group === "محله" && target.checked) {
-					selectedFilters["منطقه"]?.clear();
+				if (group === filterGroup.district && target.checked) {
+					selectedFilters[filterGroup.neighborhood]?.clear();
+				} else if (group === filterGroup.neighborhood && target.checked) {
+					selectedFilters[filterGroup.district]?.clear();
 				}
 
 				const groupSet = getOrCreateFilterGroup(group);

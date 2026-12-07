@@ -1,5 +1,7 @@
 ---
 import { Icon } from "astro-icon/components";
+import { dir } from "@/data/settings";
+import { t } from "@/i18n";
 import { activeLogo } from "@/utils/siteAssets";
 import infoData from "../../../data/info.json";
 
@@ -18,27 +20,27 @@ const social = infoData?.social;
 
 const socialLinks = [
 	(social?.telegram?.channel || social?.telegram?.pv) && {
-		title: "تلگرام",
+		title: t.footer.socialTitles.telegram,
 		href: social.telegram.channel || social.telegram.pv,
 		icon: "mdi:send",
 	},
 	social?.instagram?.url && {
-		title: "اینستاگرام",
+		title: t.footer.socialTitles.instagram,
 		href: social.instagram.url,
 		icon: "mdi:instagram",
 	},
 	(social?.whatsapp?.pv || social?.whatsapp?.channel) && {
-		title: "واتساپ",
+		title: t.footer.socialTitles.whatsapp,
 		href: social.whatsapp.pv || social.whatsapp.channel,
 		icon: "mdi:whatsapp",
 	},
 	(social?.bale?.channel || social?.bale?.pv) && {
-		title: "بله",
+		title: t.footer.socialTitles.bale,
 		href: social.bale.channel || social.bale.pv,
 		icon: "bale",
 	},
 	(social?.eitaa?.channel || social?.eitaa?.pv) && {
-		title: "ایتا",
+		title: t.footer.socialTitles.eitaa,
 		href: social.eitaa.channel || social.eitaa.pv,
 		icon: "eitaa",
 	},
@@ -48,35 +50,32 @@ const logoSrc = activeLogo?.src || "/favicon-32x32.png";
 const currentYear = new Date().getFullYear();
 
 const mainLinks = [
-	{ href: "/", label: "خانه", icon: "mdi:home-outline" },
-	{ href: "/about", label: "درباره ما", icon: "mdi:information-outline" },
-	{ href: "/faq", label: "سوالات متداول", icon: "mdi:help-circle-outline" },
+	{ href: "/", label: t.common.home, icon: "mdi:home-outline" },
+	{ href: "/about", label: t.common.about, icon: "mdi:information-outline" },
+	{ href: "/faq", label: t.common.faq, icon: "mdi:help-circle-outline" },
 ];
 
 const propertyLinks = [
-	{ href: "/properties", label: "لیست املاک", icon: "mdi:office-building-outline" },
-	{ href: "/latest", label: "جدیدترین آگهی‌ها", icon: "mdi:clock-time-four-outline" },
-	{ href: "/featured", label: "آگهی‌های ویژه", icon: "mdi:star-outline" },
-	{ href: "/explore", label: "کاوش املاک", icon: "mdi:map-search-outline" },
+	{ href: "/properties", label: t.common.properties, icon: "mdi:office-building-outline" },
+	{ href: "/latest", label: t.common.latest, icon: "mdi:clock-time-four-outline" },
+	{ href: "/featured", label: t.common.featured, icon: "mdi:star-outline" },
+	{ href: "/explore", label: t.common.explore, icon: "mdi:map-search-outline" },
 ];
 ---
 
-<footer
-	dir="rtl"
-	class="border-t border-gray-100 bg-gray-50 dark:border-slate-700 dark:bg-slate-900"
->
+<footer dir={dir} class="border-t border-gray-100 bg-gray-50 dark:border-slate-700 dark:bg-slate-900">
 	{
 		phoneNumber && (
 			<div class="bg-accent text-bg">
 				<div class="max-w-8xl mx-auto px-4 py-8 md:px-6">
 					<div class="flex flex-col items-center justify-between gap-6 md:flex-row">
-						<div class="flex items-center gap-4 text-center md:text-right">
+						<div class="flex items-center gap-4 text-center md:text-start">
 							<div class="flex h-14 w-14 items-center justify-center rounded-full bg-white/20 backdrop-blur-sm">
 								<Icon name="mdi:headset" class="h-7 w-7" />
 							</div>
 							<div>
-								<h3 class="text-lg font-extrabold md:text-xl">نیاز به مشاوره رایگان دارید؟</h3>
-								<p class="text-bg text-sm">همین حالا با کارشناسان ما تماس بگیرید</p>
+								<h3 class="text-lg font-extrabold md:text-xl">{t.footer.consultationTitle}</h3>
+								<p class="text-bg text-sm">{t.footer.consultationSubtitle}</p>
 							</div>
 						</div>
 						<a
@@ -84,7 +83,7 @@ const propertyLinks = [
 							class="text-accent flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-lg font-bold shadow-lg transition-transform hover:scale-105"
 						>
 							<Icon name="mdi:phone" class="h-5 w-5" />
-							<span>{phoneNumber}</span>
+							<span dir="ltr">{phoneNumber}</span>
 						</a>
 					</div>
 				</div>
@@ -100,7 +99,7 @@ const propertyLinks = [
 					<div
 						class="bg-accent/10 dark:bg-accent/20 flex h-10 w-10 items-center justify-center rounded-xl"
 					>
-						<img src={logoSrc} alt={title ?? "لوگو"} class="h-6 w-6" />
+						<img src={logoSrc} alt={title ?? t.footer.logoAltFallback} class="h-6 w-6" />
 					</div>
 					{
 						title && (
@@ -121,7 +120,7 @@ const propertyLinks = [
 			<div>
 				<h3 class="mb-5 flex items-center gap-2 text-base font-bold text-gray-900 dark:text-white">
 					<Icon name="mdi:link-variant" class="text-accent h-5 w-5" />
-					دسترسی سریع
+					{t.footer.quickAccess}
 				</h3>
 				<nav class="flex flex-col gap-3">
 					{
@@ -145,7 +144,7 @@ const propertyLinks = [
 			<div>
 				<h3 class="mb-5 flex items-center gap-2 text-base font-bold text-gray-900 dark:text-white">
 					<Icon name="mdi:office-building-outline" class="text-accent h-5 w-5" />
-					املاک
+					{t.footer.propertiesHeading}
 				</h3>
 				<nav class="flex flex-col gap-3">
 					{
@@ -198,7 +197,7 @@ const propertyLinks = [
 					socialLinks.length > 0 && (
 						<div>
 							<h4 class="mb-3 text-sm font-bold text-gray-900 dark:text-white">
-								ما را دنبال کنید:
+								{t.footer.followUs}
 							</h4>
 							<div class="flex flex-wrap gap-3">
 								{socialLinks.map((item) => (
@@ -230,7 +229,7 @@ const propertyLinks = [
 			<p class="text-xs text-gray-500 dark:text-gray-400">
 				© {currentYear}&nbsp;
 				{title && <span class="font-bold text-gray-700 dark:text-gray-200">{title}</span>}
-				&nbsp;تمامی حقوق محفوظ است.
+				&nbsp;{t.footer.allRightsReserved}
 			</p>
 
 			<div class="flex items-center gap-4">

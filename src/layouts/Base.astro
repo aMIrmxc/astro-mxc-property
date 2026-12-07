@@ -2,18 +2,16 @@
 import BaseHead from "@/components/BaseHead.astro";
 import Footer from "@/components/layout/Footer.astro";
 import Header from "@/components/layout/Header.astro";
+import SearchLogic from "@/components/SearchLogic.astro";
 import SkipLink from "@/components/SkipLink.astro";
 import ThemeProvider from "@/components/ThemeProvider.astro";
 import ToTopButton from "@/components/ToTopButton.astro";
+import { dir, lang } from "@/data/settings";
 import type { SiteMeta } from "@/types";
 
 import infoData from "../../data/info.json";
 
-import info from "../../data/info.json";
-
-import SearchLogic from "@/components/SearchLogic.astro";
-
-const { defaultTheme, colors } = info.ui;
+const { defaultTheme, colors } = infoData.ui;
 
 interface Props {
 	meta: SiteMeta;
@@ -30,15 +28,9 @@ const {
 	},
 	showHeader = true,
 } = Astro.props;
-
-// استخراج زبان از URL فعلی (پیش‌فرض: fa)
-// ساختار صفحات چندزبانه به‌صورت ساب‌فولدر است ( /fa/properties/... و /en/properties/...).
-const { currentLocale } = Astro; // قابلیت داخلی Astro برای i18n
-const lang = currentLocale || (Astro.url.pathname.startsWith("/en") ? "en" : "fa");
-const dir = lang === "fa" || lang === "ar" ? "rtl" : "ltr";
 ---
 
-<html class="scroll-smooth" lang={lang} dir={dir}>
+<html class="scroll-smooth" dir={dir} lang={lang}>
 	<head data-theme={defaultTheme}>
 		<BaseHead
 			articleDate={articleDate}
@@ -105,11 +97,15 @@ const dir = lang === "fa" || lang === "ar" ? "rtl" : "ltr";
 		</script>
 
 		<script>
-			import "@majidh1/jalalidatepicker/dist/jalalidatepicker.min.js";
-			const jalaliDatePicker = window.jalaliDatepicker;
-			if (jalaliDatePicker) {
+			import { isRtl } from "@/data/settings";
+
+			// ! در نسخه انگلیسی تقویم شمسی بارگذاری نمی‌شود
+			if (isRtl) {
+				await import("@majidh1/jalalidatepicker/dist/jalalidatepicker.min.js");
+
+				const jalaliDatePicker = window.jalalidatepicker;
 				const inputs = document.querySelectorAll<HTMLInputElement>("input[data-jdp]");
-				if (inputs.length > 0) {
+				if (jalaliDatePicker && inputs.length > 0) {
 					jalaliDatePicker.startWatch({
 						targetValueInput: "attr",
 						targetValueType: "attr",

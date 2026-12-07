@@ -5,11 +5,7 @@ interface Props {
 	class?: string;
 }
 
-const {
-	accessKey,
-	action = "https://splitforms.com/api/submit",
-	class: className,
-} = Astro.props;
+const { accessKey, action = "https://splitforms.com/api/submit", class: className } = Astro.props;
 ---
 
 <form
@@ -24,6 +20,7 @@ const {
 </form>
 
 <script>
+	import { t } from "@/i18n";
 	import { Modal } from "@/utils/alert";
 
 	const SELECTOR = "form[data-splitform]";
@@ -50,7 +47,7 @@ const {
 					// جلوگیری از ارسال دوباره
 					if (submitButton) {
 						submitButton.disabled = true;
-						submitButton.textContent = "در حال ارسال...";
+						submitButton.textContent = t.forms.sendingText;
 					}
 
 					const response = await fetch(form.action, {
@@ -75,15 +72,15 @@ const {
 					if (!response.ok || result.success === false) {
 						throw new Error(
 							result.message ||
-								"ارسال فرم با موفقیت انجام نشد."
+								t.forms.submitErrorDefault
 						);
 					}
 
 					await Modal.fire({
-						title: "ارسال موفق",
-						text: "فرم شما با موفقیت ارسال شد.",
+						title: t.forms.successTitle,
+						text: t.forms.successText,
 						icon: "success",
-						confirmButtonText: "متوجه شدم",
+						confirmButtonText: t.forms.confirmButtonText,
 					});
 
 					form.reset();
@@ -91,10 +88,10 @@ const {
 					console.error("SplitForm submission error:", error);
 
 					Modal.fire({
-						title: "ارسال ناموفق",
-						text: "در ارسال فرم مشکلی به وجود آمد. لطفاً دوباره تلاش کنید.",
+						title: t.forms.errorTitle,
+						text: t.forms.errorText,
 						icon: "error",
-						confirmButtonText: "متوجه شدم",
+						confirmButtonText: t.forms.confirmButtonText,
 					});
 				} finally {
 					if (submitButton) {

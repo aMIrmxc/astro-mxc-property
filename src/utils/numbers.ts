@@ -1,4 +1,4 @@
-import { lang, type SiteLang } from "@/data/settings";
+import { currency, lang, type SiteLang } from "@/data/settings";
 import { getTranslations } from "@/i18n";
 
 /**
@@ -49,7 +49,7 @@ export function formatPersianNumber(value: number | string | null | undefined): 
 	const cleanStr = toEnglishDigits(value).replace(/[^\d.-]/g, "");
 	if (!cleanStr) return "";
 	const num = Number(cleanStr);
-	if (isNaN(num)) return "";
+	if (Number.isNaN(num)) return "";
 	return new Intl.NumberFormat("fa-IR").format(num);
 }
 
@@ -64,7 +64,7 @@ export function formatLocalNumber(
 	const cleanStr = toEnglishDigits(value).replace(/[^\d.-]/g, "");
 	if (!cleanStr) return "";
 	const num = Number(cleanStr);
-	if (isNaN(num)) return "";
+	if (Number.isNaN(num)) return "";
 	return new Intl.NumberFormat(targetLang === "en" ? "en-US" : "fa-IR").format(num);
 }
 
@@ -92,4 +92,89 @@ export function formatLocalPrice(
 		return resolvedFallback;
 	}
 	return formatLocalNumber(value, targetLang);
+}
+
+const parseAmount = (value: number | string | null | undefined): number | null => {
+	if (value === null || value === undefined || value === "") return null;
+	const cleanStr = toEnglishDigits(value).replace(/[^\d.-]/g, "");
+	if (!cleanStr) return null;
+	const num = Number(cleanStr);
+	if (Number.isNaN(num) || num === 0) return null;
+	return num;
+};
+
+const trimDecimal = (num: number): number => Number(num.toFixed(2));
+
+/**
+ * نمایش فشرده عدد همراه با واحد (میلیون/میلیارد) بر اساس زبان فعال
+ */
+export function formatCompactNumber(
+	value: number | string | null | undefined,
+	targetLang: SiteLang = lang,
+): string {
+	const num = parseAmount(value);
+	if (num === null) return "";
+
+	const units = getTranslations(targetLang).units;
+
+	if (targetLang === "en") {
+		return new Intl.NumberFormat("en-US", {
+			notation: "compact",
+			maximumFractionDigits: 2,
+		}).format(num);
+	}
+
+	if (num < 1_000_000) return formatLocalNumber(num, targetLang);
+	if (num < 1_000_000_000) {
+		return `${toLocalDigits(trimDecimal(num / 1_000_000), targetLang)} ${units.million}`;
+	}
+	return `${toLocalDigits(trimDecimal(num / 1_000_000_000), targetLang)} ${units.billion}`;
+}
+
+/**
+ * نمایش فشرده مبلغ همراه با واحد پول تنظیم‌شده در config.json
+ */
+export function formatCompactPrice(
+	value: number | string | null | undefined,
+	fallback?: string,
+	targetLang: SiteLang = lang,
+): string {
+	const resolvedFallback = fallback ?? getTranslations(targetLang).common.contactForPrice;
+	const num = parseAmount(value);
+	if (num === null) return resolvedFallback;
+
+	const formatted = formatCompactNumber(num, targetLang);
+	const currencyLabel = currency || getTranslations(targetLang).common.currency;
+
+	if (formatted === formatLocalNumber(num, targetLang)) {
+		return `${formatted} ${currencyLabel}`.trim();
+	}
+
+	if (targetLang === "en" && /^[$€£¥]$/.test(currencyLabel)) {
+		return `${currencyLabel}${formatted}`;
+	}
+
+	return `${formatted} ${currencyLabel}`.trim();
+}
+
+/**
+ * نمایش کامل مبلغ همراه با واحد پول تنظیم‌شده در config.json
+ */
+export function formatExactPrice(
+	value: number | string | null | undefined,
+	fallback?: string,
+	targetLang: SiteLang = lang,
+): string {
+	const resolvedFallback = fallback ?? getTranslations(targetLang).common.contactForPrice;
+	const num = parseAmount(value);
+	if (num === null) return resolvedFallback;
+
+	const formatted = formatLocalNumber(num, targetLang);
+	const currencyLabel = currency || getTranslations(targetLang).common.currency;
+
+	if (targetLang === "en" && /^[$€£¥]$/.test(currencyLabel)) {
+		return `${currencyLabel}${formatted}`;
+	}
+
+	return `${formatted} ${currencyLabel}`.trim();
 }

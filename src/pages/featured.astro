@@ -1,10 +1,11 @@
 ---
 import FeaturedProperties from "@/components/FeaturedProperties.astro";
+import { t } from "@/i18n";
 import PageLayout from "@/layouts/Base.astro";
 
 const meta = {
-	title: "آگهی‌های ویژه املاک",
-	description: "مشاهده گلچین آگهی‌های ویژه و برگزیده املاک",
+	title: t.sections.featuredPageTitle,
+	description: t.sections.featuredPageDesc,
 };
 ---
 
@@ -12,7 +13,7 @@ const meta = {
 	<div  class="mt-28 mb-20 px-4 sm:px-8">
 		<section class="mx-auto mt-20 max-w-8xl">
 			<FeaturedProperties
-				title="فایل‌های ویژه مشاورین"
+				title={t.sections.featuredPageHeading}
 				maxItems={18}
 				showViewAll={false}
 				enableLoadMore={false}

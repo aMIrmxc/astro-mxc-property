@@ -1,7 +1,10 @@
 ---
 import { Icon } from "astro-icon/components";
 import { getAllProperties } from "@/data/property";
-import { PROPERTY_TYPES, DEAL_TYPES } from "@/utils/property";
+import { dir } from "@/data/settings";
+import { t } from "@/i18n";
+import { toLocalDigits } from "@/utils/numbers";
+import { DEAL_TYPES, PROPERTY_TYPES } from "@/utils/property";
 
 // ۱. دیکشنری مشترک و استاندارد
 const dic: Record<string, string> = {
@@ -30,7 +33,7 @@ const dicJSON = JSON.stringify(dic);
 <div
 	x-show={hasData}
 	x-cloak
-	dir="rtl"
+	dir={dir}
 	class="mt-24 mb-20 px-4 sm:px-6 lg:px-8"
 	x-data="locationBrowser"
 	x-init="initData()"
@@ -42,10 +45,10 @@ const dicJSON = JSON.stringify(dic);
 		<div class="mb-10 text-center sm:text-start">
 			<h2 class="flex items-center gap-3 text-2xl font-extrabold text-gray-900 md:text-3xl dark:text-white">
 				<Icon name="mdi:map-search" class="text-accent h-10 w-10 shrink-0" />
-				یافتن و کاوش هوشمند ملک
+				{t.explore.title}
 			</h2>
 			<p class="mt-3 text-sm text-gray-500 sm:text-base dark:text-gray-400">
-				مسیر جستجوی ملک مورد نظر خود را مرحله به مرحله فیلتر و انتخاب کنید.
+				{t.explore.subtitle}
 			</p>
 		</div>
 
@@ -60,9 +63,9 @@ const dicJSON = JSON.stringify(dic);
 					<span
 						class="bg-accent flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold text-white shadow-sm"
 					>
-						۱
+						{toLocalDigits(1)}
 					</span>
-					انتخاب استان
+					{t.explore.stepProvince}
 				</h2>
 				<div class="flex flex-wrap gap-2.5">
 					<template x-for="province in provinces" :key="province">
@@ -85,9 +88,9 @@ const dicJSON = JSON.stringify(dic);
 						<span
 							class="bg-accent flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold text-white shadow-sm"
 						>
-							۲
+							{toLocalDigits(2)}
 						</span>
-						انتخاب شهر
+						{t.explore.stepCity}
 					</h2>
 					<div class="flex flex-wrap gap-2.5">
 						<template x-for="city in cities" :key="city">
@@ -111,9 +114,9 @@ const dicJSON = JSON.stringify(dic);
 						<span
 							class="bg-accent flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold text-white shadow-sm"
 						>
-							۳
+							{toLocalDigits(3)}
 						</span>
-						نوع معامله
+						{t.explore.stepDealType}
 					</h2>
 					<div class="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
 						<template x-for="disc in discriminants" :key="disc">
@@ -137,9 +140,9 @@ const dicJSON = JSON.stringify(dic);
 						<span
 							class="bg-accent flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold text-white shadow-sm"
 						>
-							۴
+							{toLocalDigits(4)}
 						</span>
-						نوع ملک
+						{t.explore.stepPropertyType}
 					</h2>
 					<div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
 						<template x-for="type in propertyTypes" :key="type">
@@ -227,17 +230,17 @@ const dicJSON = JSON.stringify(dic);
 							<span
 								class="bg-accent flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold text-white shadow-sm"
 							>
-								۵
+								{toLocalDigits(5)}
 							</span>
 							<span
-								x-text="availableDistricts.length > 0 && availableNeighborhoods.length > 0 ? 'انتخاب منطقه شهرداری یا محله' : (availableDistricts.length > 0 ? 'انتخاب منطقه شهرداری' : 'انتخاب محله')"
+								x-text={`availableDistricts.length > 0 && availableNeighborhoods.length > 0 ? '${t.explore.stepLocationBoth}' : (availableDistricts.length > 0 ? '${t.explore.stepLocationDistrict}' : '${t.explore.stepLocationNeighborhood}')`}
 							></span>
 						</h2>
 						<span
 							x-show="availableDistricts.length > 0 && availableNeighborhoods.length > 0"
 							class="text-xs text-gray-500 dark:text-gray-400"
 						>
-							فقط یکی از گزینه‌های منطقه یا محله قابل انتخاب است
+							{t.explore.onlyOneHint}
 						</span>
 					</div>
 
@@ -250,7 +253,7 @@ const dicJSON = JSON.stringify(dic);
 							x-show="availableNeighborhoods.length > 0"
 							class="mb-2.5 text-xs font-bold text-gray-600 dark:text-gray-300"
 						>
-							منطقه شهرداری
+							{t.explore.districtLabel}
 						</p>
 						<div class="flex flex-wrap gap-2.5">
 							<button
@@ -259,7 +262,7 @@ const dicJSON = JSON.stringify(dic);
 								:class="chipClass(selectedDistrict === null && selectedNeighborhood === null)"
 								class="cursor-pointer rounded-xl border px-5 py-2.5 text-sm font-bold transition-all duration-200 hover:scale-[1.02]"
 							>
-								همه مناطق
+								{t.explore.allDistricts}
 							</button>
 							<template x-for="dist in availableDistricts" :key="dist">
 								<button
@@ -281,7 +284,7 @@ const dicJSON = JSON.stringify(dic);
 							x-show="availableDistricts.length > 0"
 							class="mb-2.5 text-xs font-bold text-gray-600 dark:text-gray-300"
 						>
-							محله
+							{t.explore.neighborhoodLabel}
 						</p>
 						<div class="flex flex-wrap gap-2.5">
 							<button
@@ -290,7 +293,7 @@ const dicJSON = JSON.stringify(dic);
 								:class="chipClass(selectedNeighborhood === null && selectedDistrict === null)"
 								class="cursor-pointer rounded-xl border px-5 py-2.5 text-sm font-bold transition-all duration-200 hover:scale-[1.02]"
 							>
-								همه محله‌ها
+								{t.explore.allNeighborhoods}
 							</button>
 							<template x-for="neighborhood in availableNeighborhoods" :key="neighborhood">
 								<button
@@ -309,21 +312,17 @@ const dicJSON = JSON.stringify(dic);
 			<div x-show="selectedPropertyType" x-collapse x-cloak>
 				<div class="mt-8 border-t border-gray-100 pt-8 text-center dark:border-slate-700">
 					<p class="mb-6 text-sm text-gray-600 sm:text-base dark:text-gray-300">
-						شما در حال جستجوی <strong
+						{t.explore.searchingPrefix} <strong
 							class="text-gray-900 dark:text-white"
 							x-text="` ${dic[selectedDiscriminant] || ''} ${dic[selectedPropertyType] || ''} `"
-						></strong> در شهر <strong class="text-gray-900 dark:text-white" x-text="selectedCity"
+						></strong> {t.explore.inCity} <strong class="text-gray-900 dark:text-white" x-text="selectedCity"
 						></strong>
-						<span x-show="selectedDistrict !== null" x-text="` ، منطقه ${toFa(selectedDistrict)}` "
-						></span>
-						<span x-show="selectedNeighborhood !== null" x-text="` ، ${selectedNeighborhood}   `"
-						></span>
-						<span
-							x-show="selectedFloor !== null"
-							x-text="` (طبقه ${selectedFloor === 0 ? ' همکف ' : toFa(selectedFloor)}) `"></span>
+						<span x-show="selectedDistrict !== null" x-text="districtSuffix"></span>
+						<span x-show="selectedNeighborhood !== null" x-text="neighborhoodSuffix"></span>
+						<span x-show="selectedFloor !== null" x-text="floorSuffix"></span>
 						<!-- این قسمت رو تغییر نده !-->
 
-						&nbsp; هستید. &nbsp;
+						&nbsp; {t.explore.searchingSuffix} &nbsp;
 					</p>
 
 					<a
@@ -332,10 +331,10 @@ const dicJSON = JSON.stringify(dic);
 						rel="noopener noreferrer"
 						class="bg-accent inline-flex w-full items-center justify-center gap-2 rounded-xl px-8 py-3.5 text-base font-bold text-white shadow-lg transition-all duration-200 hover:scale-[1.02] hover:shadow-xl sm:w-auto sm:text-lg"
 					>
-						<span>مشاهده</span>
+						<span>{t.explore.viewPrefix}</span>
 						<span class="font-extrabold" x-text="toFa(filteredCount)"></span>
-						<span>آگهی منطبق</span>
-						<Icon name="mdi:arrow-left" class="h-5 w-5" />
+						<span>{t.explore.listingsSuffix}</span>
+						<Icon name={dir === "rtl" ? "mdi:arrow-left" : "mdi:arrow-right"} class="h-5 w-5" />
 					</a>
 				</div>
 			</div>
@@ -344,6 +343,9 @@ const dicJSON = JSON.stringify(dic);
 </div>
 
 <script>
+	import { lang } from "@/data/settings";
+	import { t } from "@/i18n";
+	import { toLocalDigits } from "@/utils/numbers";
 	import { getAvailableDistricts } from "@/utils/district";
 	import { getAvailableNeighborhoods } from "@/utils/neighborhood";
 
@@ -353,31 +355,45 @@ const dicJSON = JSON.stringify(dic);
 	const CHIP_ACTIVE = "border-accent bg-accent text-white shadow-md";
 	const CARD_ACTIVE = "border-accent bg-accent/10 text-accent ring-2 ring-accent";
 
+	interface ExploreProperty {
+		id: string;
+		province: string;
+		city: string;
+		district: number | null;
+		neighborhood: string | null;
+		discriminant: string;
+		propertyType: string;
+	}
+
 	function initLocationBrowser() {
-		if (window.Alpine && !window.Alpine._locationBrowserRegistered) {
-			window.Alpine._locationBrowserRegistered = true;
+		const alpine = window.Alpine as typeof window.Alpine & {
+			_locationBrowserRegistered?: boolean;
+		};
+		if (alpine && !alpine._locationBrowserRegistered) {
+			alpine._locationBrowserRegistered = true;
 
-			window.Alpine.data("locationBrowser", () => ({
-				properties: [],
-				dic: {},
+			alpine.data("locationBrowser", () => ({
+				properties: [] as ExploreProperty[],
+				dic: {} as Record<string, string>,
 
-				selectedProvince: null,
-				selectedCity: null,
-				selectedDiscriminant: null,
-				selectedPropertyType: null,
-				selectedDistrict: null,
-				selectedNeighborhood: null,
-				selectedFloor: null,
+				selectedProvince: null as string | null,
+				selectedCity: null as string | null,
+				selectedDiscriminant: null as string | null,
+				selectedPropertyType: null as string | null,
+				selectedDistrict: null as number | null,
+				selectedNeighborhood: null as string | null,
+				selectedFloor: null as number | null,
 
 				initData() {
-					const propsStr = this.$el.dataset.props || "[]";
-					const dicStr = this.$el.dataset.dic || "{}";
+					const rootEl = (this as { $el?: HTMLElement }).$el;
+					const propsStr = rootEl?.dataset.props || "[]";
+					const dicStr = rootEl?.dataset.dic || "{}";
 
 					try {
 						this.properties = JSON.parse(propsStr);
 						this.dic = JSON.parse(dicStr);
 					} catch (e) {
-						console.error("خطا در پارس داده‌های locationBrowser:", e);
+						console.error("Failed to parse locationBrowser data:", e);
 						this.properties = [];
 						this.dic = {};
 					}
@@ -389,42 +405,55 @@ const dicJSON = JSON.stringify(dic);
 				},
 
 				// ---------- کمکی‌های نمایش ----------
-				toFa(num) {
+				toFa(num: string | number | null | undefined) {
 					if (num === null || num === undefined) return "";
-					const persianDigits = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
-					return String(num).replace(/[0-9]/g, (char) => persianDigits[Number(char)] ?? char);
+					return toLocalDigits(num, lang);
 				},
 
-				chipClass(active) {
+				chipClass(active: boolean) {
 					return active ? CHIP_ACTIVE : IDLE_CLASS;
 				},
 
-				cardClass(active) {
+				cardClass(active: boolean) {
 					return active ? CARD_ACTIVE : IDLE_CLASS;
 				},
 
-				iconClass(active) {
+				iconClass(active: boolean) {
 					return active ? "text-accent" : "text-gray-400 dark:text-gray-500";
 				},
 
-				districtLabel(dist) {
-					return `منطقه ${this.toFa(dist)}`;
+				districtLabel(dist: number | string) {
+					return t.explore.districtLabel + " " + this.toFa(dist);
 				},
 
 				get summaryText() {
-					const deal = this.dic[this.selectedDiscriminant] || "";
-					const type = this.dic[this.selectedPropertyType] || "";
+					const deal = this.dic[this.selectedDiscriminant ?? ""] || "";
+					const type = this.dic[this.selectedPropertyType ?? ""] || "";
 					return `${deal} ${type}`.trim();
 				},
 
 				get districtSuffix() {
 					if (this.selectedDistrict === null) return "";
-					return `، منطقه ${this.toFa(this.selectedDistrict)}`;
+					return t.explore.districtSuffix(this.toFa(this.selectedDistrict));
+				},
+
+				get neighborhoodSuffix() {
+					if (this.selectedNeighborhood === null) return "";
+					return t.explore.neighborhoodSuffix(this.selectedNeighborhood);
+				},
+
+				get floorSuffix() {
+					if (this.selectedFloor === null) return "";
+					const floor =
+						this.selectedFloor === 0 ? t.propertyCard.groundFloor : this.toFa(this.selectedFloor);
+					return t.explore.floorSuffix(floor);
 				},
 
 				// ---------- داده‌های فیلترشده ----------
 				get provinces() {
-					return Array.from(new Set(this.properties.map((p) => p.province))).sort();
+					return Array.from(new Set(this.properties.map((p) => p.province))).sort((a, b) =>
+						a.localeCompare(b, lang === "fa" ? "fa" : "en"),
+					);
 				},
 
 				get cities() {
@@ -435,7 +464,7 @@ const dicJSON = JSON.stringify(dic);
 								.filter((p) => p.province === this.selectedProvince)
 								.map((p) => p.city),
 						),
-					).sort();
+					).sort((a, b) => a.localeCompare(b, lang === "fa" ? "fa" : "en"));
 				},
 
 				get discriminants() {
@@ -504,6 +533,7 @@ const dicJSON = JSON.stringify(dic);
 				get finalUrl() {
 					if (!this.selectedPropertyType) return "#";
 
+					if (!this.selectedProvince || !this.selectedCity) return "#";
 					const p = encodeURIComponent(this.selectedProvince);
 					const c = encodeURIComponent(this.selectedCity);
 
@@ -517,7 +547,7 @@ const dicJSON = JSON.stringify(dic);
 				},
 
 				// ---------- انتخاب مرحله‌ای ----------
-				selectProvince(province) {
+				selectProvince(province: string) {
 					if (this.selectedProvince === province) return;
 					this.selectedProvince = province;
 					this.selectedCity = null;
@@ -531,7 +561,7 @@ const dicJSON = JSON.stringify(dic);
 					}
 				},
 
-				selectCity(city) {
+				selectCity(city: string) {
 					if (this.selectedCity === city) return;
 					this.selectedCity = city;
 					this.selectedDiscriminant = null;
@@ -544,7 +574,7 @@ const dicJSON = JSON.stringify(dic);
 					}
 				},
 
-				selectDiscriminant(disc) {
+				selectDiscriminant(disc: string) {
 					if (this.selectedDiscriminant === disc) return;
 					this.selectedDiscriminant = disc;
 					this.selectedPropertyType = null;
@@ -556,13 +586,13 @@ const dicJSON = JSON.stringify(dic);
 					}
 				},
 
-				selectPropertyType(type) {
+				selectPropertyType(type: string) {
 					this.selectedPropertyType = type;
 					this.selectedDistrict = null;
 					this.selectedNeighborhood = null;
 				},
 
-				selectDistrict(dist) {
+				selectDistrict(dist: number | null) {
 					if (dist === null) {
 						this.selectedDistrict = null;
 						this.selectedNeighborhood = null;
@@ -572,7 +602,7 @@ const dicJSON = JSON.stringify(dic);
 					this.selectedNeighborhood = null;
 				},
 
-				selectNeighborhood(neighborhood) {
+				selectNeighborhood(neighborhood: string | null) {
 					if (neighborhood === null) {
 						this.selectedNeighborhood = null;
 						this.selectedDistrict = null;

@@ -2,7 +2,9 @@
 import { Image } from "astro:assets";
 import type { ImageMetadata } from "astro";
 import Slider from "@/components/Slider.astro";
-import { toPersianDigits } from "@/utils/numbers";
+import { dir } from "@/data/settings";
+import { t } from "@/i18n";
+import { toLocalDigits } from "@/utils/numbers";
 
 export interface ProcessedPropertyImage {
 	rawSrc: ImageMetadata;
@@ -22,10 +24,13 @@ const { images, pinned = false } = Astro.props;
 
 {
 	images.length > 0 && (
-		<div class="relative overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800">
+		<div
+			dir={dir}
+			class="relative overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800"
+		>
 			{pinned && (
-				<span class="bg-accent absolute top-4 right-4 z-10 rounded px-3 py-1 text-sm font-bold text-white shadow-md">
-					ویژه
+				<span class="bg-accent absolute top-4 end-4 z-10 rounded px-3 py-1 text-sm font-bold text-white shadow-md">
+					{t.propertyCard.featuredBadge}
 				</span>
 			)}
 
@@ -103,7 +108,7 @@ const { images, pinned = false } = Astro.props;
 							>
 								<Image
 									src={images[4].rawSrc}
-									alt="تصاویر بیشتر ملک"
+									alt={t.propertyDetails.moreImagesAlt}
 									width={480}
 									format="webp"
 									quality={75}
@@ -112,7 +117,7 @@ const { images, pinned = false } = Astro.props;
 								/>
 								<div class="absolute inset-0 flex items-center justify-center bg-gray-900/60 transition-colors group-hover:bg-gray-900/70">
 									<span class="z-10 text-lg font-bold text-white">
-										+{toPersianDigits(images.length - 4)} عکس
+										{t.propertyDetails.moreImagesCount(toLocalDigits(images.length - 4))}
 									</span>
 								</div>
 							</a>

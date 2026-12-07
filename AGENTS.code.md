@@ -979,18 +979,16 @@ const inlineStyle =
 ```
 
 <!-- AIC_CONTEXT_START -->
-
 ## ساختار پروژه
 
 ```text
 .
-  AGENTS.ci.md
   AGENTS.code.md
   AGENTS.common.md
+  AGENTS.md
+  Archive.zip
   astro.config.ts
   biome.json
-  build-local.sh
-  build.sh
   config.json
   content/
     properties/
@@ -1180,13 +1178,11 @@ const inlineStyle =
   package.json
   pnpm-lock.yaml
   pnpm-workspace.yaml
-  properties/
   public/
     admin/
       config.yml
       index.html
     cities.json
-    CNAME
     fonts/
       vazirmatn/
         Vazirmatn-Black.woff2
@@ -1198,22 +1194,13 @@ const inlineStyle =
     og-image.jpg
   scripts/
     apply-Config.js
-    assign-random-images.mjs
-    create-properties.js
-    find-created-date-from-slug-id.ts
-    fix-amenities.mjs
-    migrate-agents.mjs
-    move-property-images.mjs
-    resolve-client-config.mjs
+    archive/
+      assign-random-images.mjs
+      create-properties.js
+      fix-amenities.mjs
+      migrate-agents.mjs
+      move-property-images.mjs
   src/
-    assets/
-      image/
-        amirmxc.png
-        cover.png
-        properties/
-          0j3q2xm0o/
-            images/
-        test.jpeg
     components/
       AlpinePropertyCard.astro
       BaseHead.astro
@@ -1404,7 +1391,6 @@ const inlineStyle =
 	}
 }
 ```
-
 <!-- AIC_CONTEXT_END -->
 
 ## اصول توسعه
@@ -1430,14 +1416,12 @@ const inlineStyle =
 ---
 
 <!-- AIC_COMMON_START -->
+## Important Development Notes
 
-## نکات مهم توسعه
-
-- اگر احتمال می‌دهی کدی که می‌نویسی در بخش‌های دیگر پروژه نیز استفاده خواهد شد، آن را در قالب یک فایل جداگانه قرار بده.
-- کامنت‌هایی که با `!` شروع می‌شوند، تحت هیچ شرایطی نباید حذف شوند.
-- اگر پاسخی می‌دهی کل فایل را بازنویسی کن و بفرست.
-- اگر به نظرت روشی بهتر از کاری که من می‌گویم وجود دارد حتماً بهم بگو تا آن روش را پیاده‌سازی کنیم.
-
----
-
+- At the end of your message, also write the commit text in English.
+- If you think the code you are writing will also be used in other parts of the project, put it in a separate file.
+- Comments that start with `!` must never be removed under any circumstances.
+- When giving a response, rewrite and send the entire file.
+- If you think there is a better approach than what I am asking for, definitely tell me so we can implement that approach.
+- For implementing the commands I give, always propose the best-practice approach for how it should be done and implement it. I give you the general idea and you implement it in the best possible way.
 <!-- AIC_COMMON_END -->

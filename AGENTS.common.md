@@ -7,5 +7,3 @@
 - If you think there is a better approach than what I am asking for, definitely tell me so we can implement that approach.
 - For implementing the commands I give, always propose the best-practice approach for how it should be done and implement it. I give you the general idea and you implement it in the best possible way.
 
-
----

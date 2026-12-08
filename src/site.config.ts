@@ -7,14 +7,6 @@ export const siteConfig: SiteConfig = {
 	lang: "fa", // fa, en
 	noindexPaths: [], // paths that should not be indexed, e.g. ["/404", "/privacy-policy"]
 	maxAllowedProperties: 10000, // maximum number of properties to publish
-	// Used as the default description meta property and webmanifest description
-	description: "An opinionated starter theme for Astro",
-	/*
-		- Used to construct the meta title property found in src/components/BaseHead.astro L:11
-		- The webmanifest name found in astro.config.ts L:42
-		- The link value found in src/components/layout/Header.astro L:35
-		- In the footer found in src/components/layout/Footer.astro L:12
-	*/
 	// Date.prototype.toLocaleDateString() parameters, found in src/utils/date.ts.
 	date: {
 		options: {

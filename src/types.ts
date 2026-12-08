@@ -4,7 +4,6 @@ export interface SiteConfig {
 	date: {
 		options: Intl.DateTimeFormatOptions;
 	};
-	description: string;
 	repo?: string;
 	domain?: string;
 	lang?: SiteLang;

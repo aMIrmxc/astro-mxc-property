@@ -19,7 +19,6 @@ export const siteConfig: SiteConfig = {
 	lang: "fa", // fa, en
 	noindexPaths: [], // paths that should not be indexed
 	maxAllowedProperties: 10000, // maximum number of properties to publish
-	description: "An opinionated starter theme for Astro",
 	date: {
 		options: {
 			day: "numeric",

@@ -6,42 +6,50 @@
 
 ---
 
-## تنظیمات اختصاصی مشتری (`config.jsonc` و `src/data/settings.ts`)
+## تنظیمات اختصاصی مشتری (`src/site.config.ts` و `src/data/settings.ts`)
 
-### `config.jsonc` (در ریشه پروژه — در بیلد تولیدی از `property-client-configs` و `resolve-client-config.mjs` تولید می‌شود)
+### `src/site.config.ts` (در سورس پروژه — منبع واحد تنظیمات سایت و مشتری)
 
-```json
-{
-	"repo": "amirmxc/astro-mxc-property",
-	"domain": "amlakparsi.ir",
-	"workerName": "mxc-client-1",
-	"siteUrl": "https://amlakparsi.ir",
-	"noindexPaths": [],
-	"maxAllowedProperties": 100000
-}
+```ts
+import type { SiteConfig } from "@/types";
+
+export const siteConfig: SiteConfig = {
+	repo: "amirmxc/astro-mxc-property", // GitHub repository (owner/repo)
+	domain: "amlakparsi.ir", // custom domain without protocol
+	lang: "fa", // fa, en
+	noindexPaths: [], // paths that should not be indexed
+	maxAllowedProperties: 10000, // maximum number of properties to publish
+	description: "An opinionated starter theme for Astro",
+	date: {
+		options: {
+			day: "numeric",
+			month: "short",
+			year: "numeric",
+		},
+	},
+};
 ```
+
+> اسکریپت `scripts/apply-Config.js` با اجرای `node --experimental-strip-types` این فایل را مستقیماً import می‌کند؛ بنابراین `repo` و `domain` همیشه از همین منبع خوانده می‌شوند.
 
 ### `src/data/settings.ts`
 
 ```ts
-import clientConfig from "../../config.jsonc";
+import { siteConfig } from "@/site.config";
+import type { SiteLang } from "@/types";
 
-const cfg = clientConfig as {
-	repo?: string;
-	domain?: string;
-	workerName?: string;
-	siteUrl?: string;
-	noindexPaths?: string[];
-	maxAllowedProperties?: number;
-	maxProperties?: number;
-};
+export type { SiteLang } from "@/types";
 
+const cfg = siteConfig;
+
+// دامنه خالص (بدون پروتوکل/اسلش انتهایی)؛ برای فایل دست‌ساز هم دفاعی نرمال می‌کنیم
 const rawDomain = String(cfg.domain ?? "")
 	.trim()
 	.replace(/^https?:\/\//, "")
 	.replace(/\/+$/, "")
 	.toLowerCase();
 
+// اولویت با siteUrl است (شامل fallback workers.dev برای مشتریان بدون دامنه)
 const rawSiteUrl = String(cfg.siteUrl ?? "")
 	.trim()
 	.replace(/\/+$/, "");
@@ -56,11 +64,21 @@ const resolvedSiteUrl = rawSiteUrl
 
 if (!resolvedSiteUrl) {
 	console.warn(
-		"⚠️ [settings] siteUrl خالی است: نه domain ثبت شده و نه fallback workers.dev (WORKERS_SUBDOMAIN).",
+		"⚠️ [settings] siteUrl خالی است: نه domain ثبت شده و نه fallback workers.dev (WORKERS_SUBDOMAIN). sitemap/robots/canonical بدون آدرس مطلق درست کار نمی‌کنند.",
 	);
 }
 
 const resolvedMaxProperties = cfg.maxAllowedProperties ?? cfg.maxProperties;
+
+const rawLang = String(cfg.lang ?? "fa")
+	.trim()
+	.toLowerCase();
+export const lang: SiteLang = rawLang === "en" ? "en" : "fa";
+export const isRtl = lang === "fa";
+export const dir: "rtl" | "ltr" = isRtl ? "rtl" : "ltr";
+
+const rawCurrency = String(cfg.currency ?? "").trim();
+export const currency = rawCurrency || (lang === "fa" ? "تومان" : "$");
 
 export const domain = rawDomain;
 export const siteUrl = resolvedSiteUrl;
@@ -68,13 +86,11 @@ export const workerName = String(cfg.workerName ?? "")
 	.trim()
 	.toLowerCase();
 export const repo = String(cfg.repo ?? "").trim();
-export const noindexPaths = Array.isArray(cfg.noindexPaths)
-	? cfg.noindexPaths
-	: [];
+export const noindexPaths = Array.isArray(cfg.noindexPaths) ? cfg.noindexPaths : [];
 export const maxProperties = resolvedMaxProperties;
 export const maxAllowedProperties = resolvedMaxProperties;
 
-export default clientConfig;
+export default cfg;
 ```
 
 _(در `astro.config.ts`، تنظیم `robotsTxt` از `sitemap: Boolean(siteUrl) && !blockAllIndexing` پشتیبانی می‌کند و در صورت وجود `"/"` در `noindexPaths` — مناسب سایت‌های تست `*.workers.dev` — به‌طور خودکار `Disallow: /` اعمال می‌شود.)_
@@ -988,7 +1004,6 @@ const inlineStyle =
   AGENTS.md
   astro.config.ts
   biome.json
-  config.jsonc
   content/
     properties/
       052xaarn7/

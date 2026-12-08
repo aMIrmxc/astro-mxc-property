@@ -1,27 +1,18 @@
-import clientConfig from "../../config.jsonc";
+import { siteConfig } from "@/site.config";
+import type { SiteLang } from "@/types";
 
-export type SiteLang = "fa" | "en";
+export type { SiteLang } from "@/types";
 
-const cfg = clientConfig as {
-	repo?: string;
-	domain?: string;
-	workerName?: string;
-	siteUrl?: string;
-	lang?: string;
-	currency?: string;
-	noindexPaths?: string[];
-	maxAllowedProperties?: number;
-	maxProperties?: number;
-};
+const cfg = siteConfig;
 
-// دامنه خالص (بدون پروتوکل/اسلش انتهایی)؛ resolver نرمال کرده اما برای فایل دست‌سازِ dev هم دفاعی نرمال می‌کنیم
+// دامنه خالص (بدون پروتوکل/اسلش انتهایی)؛ برای فایل دست‌ساز هم دفاعی نرمال می‌کنیم
 const rawDomain = String(cfg.domain ?? "")
 	.trim()
 	.replace(/^https?:\/\//, "")
 	.replace(/\/+$/, "")
 	.toLowerCase();
 
-// اولویت با siteUrl تولیدشده توسط resolve-client-config است (شامل fallback workers.dev برای مشتریان بدون دامنه)
+// اولویت با siteUrl است (شامل fallback workers.dev برای مشتریان بدون دامنه)
 const rawSiteUrl = String(cfg.siteUrl ?? "")
 	.trim()
 	.replace(/\/+$/, "");
@@ -62,4 +53,4 @@ export const noindexPaths = Array.isArray(cfg.noindexPaths) ? cfg.noindexPaths :
 export const maxProperties = resolvedMaxProperties;
 export const maxAllowedProperties = resolvedMaxProperties;
 
-export default clientConfig;
+export default cfg;

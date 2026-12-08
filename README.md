@@ -26,7 +26,7 @@ A static, Jamstack-first real estate listing website template built with **Astro
   - Jalali (Shamsi) date picker (`@majidh1/jalalidatepicker`).
   - Interactive galleries (`swiper`, `glightbox`), map coordinates support, Instagram video links, and pre-filled WhatsApp / Telegram / Bale inquiry links per consultant or agency.
 - **Automated Build-Time Config Injection (`scripts/apply-Config.js`)**:
-  - Automatically injects `repo` from `config.jsonc` into `dist/admin/config.yml`.
+  - Automatically injects `repo` from `src/site.config.ts` into `dist/admin/config.yml`.
   - Automatically generates `dist/CNAME` for custom domains (while skipping `*.workers.dev` test domains).
 - **SEO & Theme Customization**:
   - Configurable light/dark default theme and primary/secondary brand colors directly from the CMS (`data/info.json`).
@@ -51,7 +51,6 @@ A static, Jamstack-first real estate listing website template built with **Astro
 ```text
 .
 ├── astro.config.ts              # Astro, integrations, sitemap & robots.txt configuration
-├── config.jsonc                 # Client deployment config (valid JSON format required)
 ├── content/
 │   └── properties/              # Property entries (<uuid_short>/index.md + local images)
 ├── data/
@@ -72,9 +71,10 @@ A static, Jamstack-first real estate listing website template built with **Astro
 │   ├── content.config.ts        # Zod schema for `properties` collection
 │   ├── data/
 │   │   ├── property.ts          # Active property queries & static path generators
-│   │   └── settings.ts          # Parses & exports config.jsonc settings
+│   │   └── settings.ts          # Reads & normalizes src/site.config.ts
 │   ├── layouts/                 # Base & PropertyDetails layouts
 │   ├── pages/                   # Storefront & dynamic category routes
+│   ├── site.config.ts           # Site & client deployment configuration
 │   ├── styles/                  # Global, palette, typography & component styles
 │   └── utils/                   # Price formatting, Persian numbers, alerts, maps, etc.
 ├── keystatic.config.ts
@@ -87,7 +87,7 @@ A static, Jamstack-first real estate listing website template built with **Astro
 
 ## Prerequisites
 
-- **Node.js** `20+` (LTS recommended for Astro 7 & Sharp)
+- **Node.js** `22.12+` (LTS recommended for Astro 7 & Sharp)
 - **pnpm** (`pnpm-lock.yaml` and `pnpm-workspace.yaml` are included)
 - A **GitHub** account (hosts the site repository and stores CMS edits as Git commits)
 - A **Cloudflare** account (for **Cloudflare Pages** hosting)
@@ -98,23 +98,23 @@ A static, Jamstack-first real estate listing website template built with **Astro
 
 Before running or deploying your website for the first time, follow these initial setup steps:
 
-### 1. Replace Sample Settings in `config.jsonc`
+### 1. Replace Sample Settings in `src/site.config.ts`
 
-Open `config.jsonc` in the root directory and replace the existing sample values with your own details.
-> **Note**: Values like `amlakparsi.ir`, `amirmxc/astro-mxc-property`, and `mxc-client-1` in the starter `config.jsonc` belong only to a **sample demo website** built with this project—be sure to replace them with your own repository and domain.
+Open `src/site.config.ts` and replace the existing sample values with your own details.
+> **Note**: Values like `amlakparsi.ir` and `amirmxc/astro-mxc-property` in the starter config belong only to a **sample demo website** built with this project—be sure to replace them with your own repository and domain.
 
-```json
-{
-	"repo": "your-github-username/your-client-repo",
-	"domain": "your-domain.ir",
-	"workerName": "your-project-name",
-	"siteUrl": "https://your-domain.ir",
-	"noindexPaths": [],
-	"maxAllowedProperties": 100000
-}
+```ts
+export const siteConfig: SiteConfig = {
+	repo: "your-github-username/your-client-repo",
+	domain: "your-domain.ir",
+	lang: "fa",
+	noindexPaths: [],
+	maxAllowedProperties: 100000,
+	// ...
+};
 ```
 
-> **Important**: Even though the file is named `config.jsonc`, `scripts/apply-Config.js` reads it with `JSON.parse()`. **Do not add comments or trailing commas** inside `config.jsonc`, or the post-build script will fail.
+> **Important**: `src/site.config.ts` is a TypeScript module and the single source of truth for site settings. `scripts/apply-Config.js` imports it directly using Node's type stripping (`node --experimental-strip-types`) during `postbuild`.
 
 Field reference (`src/data/settings.ts` & `scripts/apply-Config.js`):
 - **`repo`** *(required for CMS)*: Your GitHub repository in `owner/repo` format. `apply-Config.js` automatically injects this into `dist/admin/config.yml` during build—you do **not** need to edit `backend.repo` in `public/admin/config.yml`.
@@ -145,7 +145,7 @@ Update the following files before your first deploy (you can also edit them late
 ### 4. Review Sveltia CMS Settings (`public/admin/config.yml`)
 
 - **`backend.branch`**: Defaults to `main`. If your GitHub default branch has another name, update `branch` in `public/admin/config.yml`.
-- **`backend.repo`**: Left as placeholder `x` in source and automatically replaced with `config.jsonc`'s `repo` in `dist/admin/config.yml` during `postbuild`.
+- **`backend.repo`**: Left as placeholder `x` in source and automatically replaced with `src/site.config.ts`'s `repo` in `dist/admin/config.yml` during `postbuild`.
 - **CMS Authentication**:
   - Out of the box, `public/admin/config.yml` uses `backend.name: github` without a custom OAuth `base_url`, allowing consultants to sign into `/admin` using a **GitHub Personal Access Token (PAT)** with repository write access.
   - If you want one-click **"Login with GitHub" OAuth** for non-technical clients, deploy a GitHub OAuth proxy (such as a Cloudflare Worker OAuth handler) and add `base_url: https://your-oauth-worker.example.com` under `backend:` in `public/admin/config.yml`.
@@ -193,7 +193,7 @@ Update the following files before your first deploy (you can also edit them late
 ## Deploying to Cloudflare Pages
 
 ### Step 1: Prepare & Push Your Repository
-1. Complete the **Initial Setup & Configuration** steps above (`config.jsonc`, keep 1 listing in `content/properties/`, update `data/`).
+1. Complete the **Initial Setup & Configuration** steps above (`src/site.config.ts`, keep 1 listing in `content/properties/`, update `data/`).
 2. Verify the build locally:
    ```bash
    pnpm check
@@ -211,7 +211,7 @@ Update the following files before your first deploy (you can also edit them late
    - **Build command**: `pnpm build`
    - **Build output directory**: `dist`
 5. Under **Environment variables**, add:
-   - `NODE_VERSION`: `20` (or `22`)
+   - `NODE_VERSION`: `22`
 6. Click **Save and Deploy**.
 
 > Cloudflare Pages will run `pnpm install` (including `sharp` rebuild) and `pnpm build` (which runs `astro build`, `scripts/apply-Config.js`, and `pagefind`), then publish `dist/`.
@@ -219,17 +219,17 @@ Update the following files before your first deploy (you can also edit them late
 ### Step 3: Set Up a Custom Domain
 1. In your Cloudflare Pages project, open **Custom domains** → **Set up a custom domain**.
 2. Add your agency's domain (e.g., `your-domain.ir`) and complete DNS setup in Cloudflare.
-3. Confirm `config.jsonc` has:
-   - `"domain": "your-domain.ir"`
-   - `"siteUrl": "https://your-domain.ir"`
-   - `"noindexPaths": []`
+3. Confirm `src/site.config.ts` has:
+   - `domain: "your-domain.ir"`
+   - `siteUrl: "https://your-domain.ir"`
+   - `noindexPaths: []`
    Commit & push if changed so `robots.txt` and `sitemap-index.xml` allow search engine indexing.
 
-> **Staging / Test Deployments**: If deploying on a temporary `*.pages.dev` or `*.workers.dev` URL before attaching a custom domain, set `"noindexPaths": ["/"]` in `config.jsonc` to prevent search engines from indexing the staging site.
+> **Staging / Test Deployments**: If deploying on a temporary `*.pages.dev` or `*.workers.dev` URL before attaching a custom domain, set `noindexPaths: ["/"]` in `src/site.config.ts` to prevent search engines from indexing the staging site.
 
 ### Step 4: Verify `/admin` (Sveltia CMS)
 1. Open `https://your-domain.ir/admin`.
-2. Inspect `https://your-domain.ir/admin/config.yml` if needed to confirm `backend.repo` matches your `config.jsonc` `repo` value.
+2. Inspect `https://your-domain.ir/admin/config.yml` if needed to confirm `backend.repo` matches your `src/site.config.ts` `repo` value.
 3. Log in via GitHub (PAT or your configured OAuth `base_url`), create a test listing, and verify that:
    - Sveltia CMS commits the new `content/properties/<slug>/index.md` + `.webp` images to `main`.
    - Cloudflare Pages automatically triggers a rebuild and publishes the new listing.

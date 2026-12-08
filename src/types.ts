@@ -1,8 +1,19 @@
+export type SiteLang = "fa" | "en";
+
 export interface SiteConfig {
 	date: {
 		options: Intl.DateTimeFormatOptions;
 	};
 	description: string;
+	repo?: string;
+	domain?: string;
+	lang?: SiteLang;
+	currency?: string;
+	siteUrl?: string;
+	workerName?: string;
+	noindexPaths?: string[];
+	maxAllowedProperties?: number;
+	maxProperties?: number;
 }
 
 export interface PaginationLink {

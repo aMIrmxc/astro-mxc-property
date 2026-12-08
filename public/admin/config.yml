@@ -2,7 +2,7 @@
 
 backend:
   name: github
-  repo: x # در زمان بیلد به‌صورت خودکار از config.jsonc جایگزین می‌شود
+  repo: x # در زمان بیلد به‌صورت خودکار از src/site.config.ts جایگزین می‌شود
   branch: main
   squash_merges: true # هر آگهی هنگام انتشار به یک کامیت تمیز تبدیل شود
   # پیام کامیت فارسی همراه با نام کاربر ثبت‌کننده

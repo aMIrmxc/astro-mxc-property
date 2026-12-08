@@ -27,7 +27,7 @@
   - پشتیبانی از تاریخ شمسی (جلالی).
   - گالری تصاویر تعاملی (`Swiper` و `GLightbox`)، نمایش موقعیت روی نقشه، لینک ویدیوی اینستاگرام و دکمه‌های آماده ارسال پیام در واتساپ، تلگرام و بله برای مشاور مربوطه یا دفتر املاک.
 - **اعمال خودکار تنظیمات در زمان بیلد (`scripts/apply-Config.js`)**:
-  - جایگزینی خودکار نام مخزن (`repo`) از فایل `config.jsonc` در فایل خروجی `dist/admin/config.yml`.
+  - جایگزینی خودکار نام مخزن (`repo`) از فایل `src/site.config.ts` در فایل خروجی `dist/admin/config.yml`.
   - ساخت خودکار فایل `dist/CNAME` برای دامنه‌های اختصاصی (به‌جز دامنه‌های آزمایشی `*.workers.dev`).
 
 ---
@@ -49,7 +49,6 @@
 ```text
 .
 ├── astro.config.ts              # تنظیمات Astro، نقشه سایت و robots.txt
-├── config.jsonc                 # تنظیمات اختصاصی سایت و دامنه (باید JSON معتبر باشد)
 ├── content/
 │   └── properties/              # پوشه آگهی‌های املاک (هر ملک یک پوشه شامل index.md و تصاویر)
 ├── data/
@@ -70,9 +69,10 @@
 │   ├── content.config.ts        # اسکیما و اعتبارسنجی آگهی‌های املاک (Zod)
 │   ├── data/
 │   │   ├── property.ts          # توابع دریافت املاک موجود و ساخت مسیرهای استاتیک
-│   │   └── settings.ts          # خواندن و نرمال‌سازی config.jsonc
+│   │   └── settings.ts          # خواندن و نرمال‌سازی src/site.config.ts
 │   ├── layouts/                 # قالب پایه و قالب صفحه جزئیات ملک
 │   ├── pages/                   # صفحات سایت و صفحات دسته‌بندی شهر/نوع ملک
+│   ├── site.config.ts           # تنظیمات سایت و پیکربندی استقرار مشتری
 │   └── utils/                   # توابع کمکی فرمت قیمت، اعداد فارسی، نقشه و پیام‌رسان‌ها
 ├── package.json
 └── pnpm-lock.yaml
@@ -82,7 +82,7 @@
 
 ## پیش‌نیازها
 
-- **Node.js** نسخه `20` به بالا
+- **Node.js** نسخه `22.12` به بالا
 - **pnpm** (پروژه دارای `pnpm-lock.yaml` و `pnpm-workspace.yaml` است)
 - یک حساب **GitHub** (برای نگهداری کد سایت و ذخیره آگهی‌ها توسط CMS)
 - یک حساب **Cloudflare** (برای انتشار سایت روی **Cloudflare Pages**)
@@ -93,23 +93,23 @@
 
 قبل از اجرای پروژه یا انتشار آن برای سایت جدید، مراحل زیر را انجام دهید:
 
-### ۱. ویرایش فایل `config.jsonc` و جایگزینی اطلاعات خودتان
+### ۱. ویرایش فایل `src/site.config.ts` و جایگزینی اطلاعات خودتان
 
-فایل `config.jsonc` را در ریشه پروژه باز کنید و مقادیر نمونه فعلی را با اطلاعات سایت و مخزن گیت‌هاب خودتان جایگزین کنید.
-> **توجه**: مقادیر فعلی مانند `amlakparsi.ir`، `amirmxc/astro-mxc-property` و `mxc-client-1` در فایل اولیه **فقط مربوط به یک سایت نمونه ساخته‌شده با این پروژه هستند**. حتماً آن‌ها را با اطلاعات خودتان عوض کنید.
+فایل `src/site.config.ts` را باز کنید و مقادیر نمونه فعلی را با اطلاعات سایت و مخزن گیت‌هاب خودتان جایگزین کنید.
+> **توجه**: مقادیر فعلی مانند `amlakparsi.ir` و `amirmxc/astro-mxc-property` در فایل اولیه **فقط مربوط به یک سایت نمونه ساخته‌شده با این پروژه هستند**. حتماً آن‌ها را با اطلاعات خودتان عوض کنید.
 
-```json
-{
-	"repo": "your-github-username/your-client-repo",
-	"domain": "your-domain.ir",
-	"workerName": "your-project-name",
-	"siteUrl": "https://your-domain.ir",
-	"noindexPaths": [],
-	"maxAllowedProperties": 100000
-}
+```ts
+export const siteConfig: SiteConfig = {
+	repo: "your-github-username/your-client-repo",
+	domain: "your-domain.ir",
+	lang: "fa",
+	noindexPaths: [],
+	maxAllowedProperties: 100000,
+	// ...
+};
 ```
 
-> **نکته بسیار مهم**: با وجود پسوند `.jsonc`، اسکریپت `scripts/apply-Config.js` این فایل را با `JSON.parse()` می‌خواند. بنابراین **هیچ کامنت (`//`) یا کامای اضافی (trailing comma)** داخل `config.jsonc` قرار ندهید؛ در غیر این صورت مرحله `postbuild` با خطا متوقف می‌شود.
+> **نکته بسیار مهم**: `src/site.config.ts` یک ماژول TypeScript و منبع واحد تنظیمات سایت است. اسکریپت `scripts/apply-Config.js` در مرحله `postbuild` این فایل را مستقیماً با قابلیت type stripping نود (`node --experimental-strip-types`) import می‌کند.
 
 توضیح فیلدها:
 - **`repo`** *(الزامی برای پنل مدیریت)*: آدرس مخزن گیت‌هاب شما با فرمت `owner/repo`. در زمان بیلد، اسکریپت `apply-Config.js` به‌طور خودکار این مقدار را در فایل `dist/admin/config.yml` قرار می‌دهد؛ نیازی نیست `backend.repo` را داخل `public/admin/config.yml` دستی تغییر دهید.
@@ -182,7 +182,7 @@ pnpm preview
 ## راهنمای گام‌به‌گام انتشار روی Cloudflare Pages
 
 ### مرحله ۱: آماده‌سازی و ارسال به گیت‌هاب
-1. مراحل بخش **راه‌اندازی اولیه** را کامل انجام دهید (`config.jsonc`، نگه داشتن حداقل ۱ آگهی در `content/properties/`، ویرایش `data/`).
+1. مراحل بخش **راه‌اندازی اولیه** را کامل انجام دهید (`src/site.config.ts`، نگه داشتن حداقل ۱ آگهی در `content/properties/`، ویرایش `data/`).
 2. در سیستم خودتان مطمئن شوید بیلد بدون خطا انجام می‌شود:
    ```bash
    pnpm check
@@ -200,7 +200,7 @@ pnpm preview
    - **Build command**: `pnpm build`
    - **Build output directory**: `dist`
 5. در بخش **Environment variables**، متغیر زیر را اضافه کنید:
-   - `NODE_VERSION`: `20` (یا `22`)
+   - `NODE_VERSION`: `22`
 6. روی **Save and Deploy** کلیک کنید.
 
 > کلودفلر پس از نصب پکیج‌ها، `pnpm build` را اجرا می‌کند که شامل `astro build`، `scripts/apply-Config.js` و `pagefind` است و خروجی پوشه `dist/` را منتشر می‌کند.
@@ -208,12 +208,12 @@ pnpm preview
 ### مرحله ۳: اتصال دامنه اختصاصی
 1. در پروژه Cloudflare Pages خود وارد تب **Custom domains** → **Set up a custom domain** شوید.
 2. دامنه اختصاصی (مثلاً `your-domain.ir`) را ثبت و DNS آن را در کلودفلر تایید کنید.
-3. مطمئن شوید در `config.jsonc` مقادیر زیر صحیح باشند:
-   - `"domain": "your-domain.ir"`
-   - `"siteUrl": "https://your-domain.ir"`
-   - `"noindexPaths": []`
+3. مطمئن شوید در `src/site.config.ts` مقادیر زیر صحیح باشند:
+   - `domain: "your-domain.ir"`
+   - `siteUrl: "https://your-domain.ir"`
+   - `noindexPaths: []`
 
-> **نکته برای نسخه تست**: تا زمانی که سایت روی دامنه موقت `*.pages.dev` یا `*.workers.dev` قرار دارد و دامنه اصلی متصل نشده، می‌توانید `"noindexPaths": ["/"]` قرار دهید تا گوگل آدرس آزمایشی را ایندکس نکند.
+> **نکته برای نسخه تست**: تا زمانی که سایت روی دامنه موقت `*.pages.dev` یا `*.workers.dev` قرار دارد و دامنه اصلی متصل نشده، می‌توانید `noindexPaths: ["/"]` قرار دهید تا گوگل آدرس آزمایشی را ایندکس نکند.
 
 ### مرحله ۴: تست پنل مدیریت (`/admin`)
 1. آدرس `https://your-domain.ir/admin` را باز کنید.
@@ -224,11 +224,11 @@ pnpm preview
 
 ## چک‌لیست نهایی انتشار  
 
-- [ ] جایگزینی اطلاعات نمونه `config.jsonc` با اطلاعات سایت خودتان (بدون کامنت و کامای اضافی)
+- [ ] جایگزینی اطلاعات نمونه `src/site.config.ts` با اطلاعات سایت خودتان
 - [ ] پاک کردن آگهی‌های نمونه داخل `content/properties/` با نگه داشتن **حداقل ۱ آگهی موجود**
 - [ ] به‌روزرسانی `data/info.json`، `data/agents.json`، `data/images/` و `data/pages/`
 - [ ] بررسی `branch` در `public/admin/config.yml`
 - [ ] پاس شدن `pnpm check && pnpm build` در سیستم لوکال
-- [ ] تنظیم `pnpm build`، خروجی `dist` و `NODE_VERSION=20` در Cloudflare Pages
+- [ ] تنظیم `pnpm build`، خروجی `dist` و `NODE_VERSION=22` در Cloudflare Pages
 - [ ] تست جستجو و تست ثبت آگهی از مسیر `/admin`
 ```

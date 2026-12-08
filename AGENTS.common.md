@@ -1,6 +1,7 @@
 ## Important Development Notes
 
 - At the end of your message, also write the commit text in English.
+- After completing a task and successfully running the checks, commit the changes with an English commit message.
 - If you think the code you are writing will also be used in other parts of the project, put it in a separate file.
 - Comments that start with `!` must never be removed under any circumstances.
 - When giving a response, rewrite and send the entire file.

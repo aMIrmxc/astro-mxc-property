@@ -41,8 +41,7 @@ const noindex = data.indexInSearch === false;
 const processedImages: ProcessedPropertyImage[] = Array.isArray(data.images)
 	? await Promise.all(
 			data.images.map(async (img, index) => {
-				const alt =
-					img.alt || t.propertyDetails.imageNumberAlt(toLocalDigits(index + 1), data.title);
+				const alt = t.propertyDetails.imageNumberAlt(toLocalDigits(index + 1), data.title);
 				if (img.src.format === "webp" && img.src.width <= 1920) {
 					return {
 						rawSrc: img.src,

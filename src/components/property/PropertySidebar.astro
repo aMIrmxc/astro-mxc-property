@@ -1,9 +1,8 @@
 ---
 import { Icon } from "astro-icon/components";
-import { currency } from "@/data/settings";
 import { t } from "@/i18n";
 import { formatLocalDate } from "@/utils/date";
-import { formatLocalPrice, toLocalDigits } from "@/utils/numbers";
+import { formatExactPrice, toLocalDigits } from "@/utils/numbers";
 import { formatMessengerUrl, getDealPriceInfo, type Property } from "@/utils/property";
 
 interface Props {
@@ -93,7 +92,7 @@ const directChatButtons = [
 				dealPriceInfo.type === "sale" ? (
 					<div class="text-accent text-2xl font-extrabold">
 						{dealPriceInfo.hasPrice
-							? `${formatLocalPrice(dealPriceInfo.price)} ${currency}`
+							? formatExactPrice(dealPriceInfo.price)
 							: t.common.contactForPrice}
 					</div>
 				) : dealPriceInfo.isFullMortgage ? (
@@ -101,7 +100,7 @@ const directChatButtons = [
 						<span class="text-sm font-normal text-gray-500 dark:text-gray-400">
 							{s.fullMortgagePrefix}
 						</span>{" "}
-						{formatLocalPrice(dealPriceInfo.deposit)} {currency}
+						{formatExactPrice(dealPriceInfo.deposit)}
 					</div>
 				) : dealPriceInfo.hasDeposit || dealPriceInfo.hasMonthlyRent ? (
 					<div class="space-y-1">
@@ -110,7 +109,7 @@ const directChatButtons = [
 								<span class="text-sm font-normal text-gray-500 dark:text-gray-400">
 									{s.depositPrefix}
 								</span>{" "}
-								{formatLocalPrice(dealPriceInfo.deposit)} {currency}
+								{formatExactPrice(dealPriceInfo.deposit)}
 							</div>
 						)}
 						{dealPriceInfo.hasMonthlyRent && (
@@ -118,7 +117,7 @@ const directChatButtons = [
 								<span class="text-sm font-normal text-gray-500 dark:text-gray-400">
 									{s.rentPrefix}
 								</span>{" "}
-								{formatLocalPrice(dealPriceInfo.monthlyRent)} {currency}
+								{formatExactPrice(dealPriceInfo.monthlyRent)}
 							</div>
 						)}
 					</div>

@@ -1,9 +1,6 @@
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
-import { lang } from "./data/settings";
-
-const imageAlt = lang === "fa" ? "تصویر ملک" : "Property image";
 
 // ==========================================
 // 🛠️ توابع کمکی هوشمند برای حذف null و ""
@@ -253,12 +250,7 @@ const properties = defineCollection({
 					return val.filter((item) => item !== null && item !== undefined && item !== "");
 				}, z.array(image()))
 				.default([])
-				.transform((imgs) =>
-					imgs.map((src) => ({
-						src,
-						alt: imageAlt,
-					})),
-				),
+				.transform((imgs) => imgs.map((src) => ({ src }))),
 		}),
 });
 

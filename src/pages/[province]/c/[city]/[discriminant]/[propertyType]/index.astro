@@ -581,7 +581,7 @@ const meta = {
 <script>
 	import { lang } from "@/data/settings";
 	import { t } from "@/i18n";
-	import { toEnglishDigits, toLocalDigits } from "@/utils/numbers";
+	import { formatExactPrice, toEnglishDigits, toLocalDigits } from "@/utils/numbers";
 
 	interface AlpineProperty {
 		id: string;
@@ -1045,8 +1045,7 @@ const meta = {
 				},
 
 				formatPrice(num) {
-					if (!num || num === 0) return t.common.contactForPrice;
-					return LOCALE_NUMBER_FORMAT.format(num);
+					return formatExactPrice(num, t.common.contactForPrice);
 				},
 			}));
 		};

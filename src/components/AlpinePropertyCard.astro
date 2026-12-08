@@ -1,6 +1,5 @@
 ---
 import { Icon } from "astro-icon/components";
-import { currency } from "@/data/settings";
 import { t } from "@/i18n";
 
 interface Props {
@@ -71,7 +70,7 @@ const showRent = !dealType || dealType === "rent";
 						</span>
 						<div class="text-accent text-lg font-extrabold sm:text-xl">
 							<span
-								x-text={`formatPrice(prop.p) + (prop.p > 0 ? ' ${currency}' : '')`}
+								x-text={`formatPrice(prop.p)`}
 							/>
 						</div>
 					</div>
@@ -88,7 +87,7 @@ const showRent = !dealType || dealType === "rent";
 							/>
 							<span
 								class="text-accent font-bold"
-								x-text={`formatPrice(prop.p) + (prop.p > 0 ? ' ${currency}' : '')`}
+								x-text={`formatPrice(prop.p)`}
 							/>
 						</div>
 						<div x-show="prop.r > 0" class="flex items-center justify-between text-sm">
@@ -97,7 +96,7 @@ const showRent = !dealType || dealType === "rent";
 							</span>
 							<span
 								class="text-accent font-bold"
-								x-text={`formatPrice(prop.r) + ' ${currency}'`}
+								x-text={`formatPrice(prop.r)`}
 							/>
 						</div>
 					</div>

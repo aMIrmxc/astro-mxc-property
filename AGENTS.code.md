@@ -986,7 +986,6 @@ const inlineStyle =
   AGENTS.code.md
   AGENTS.common.md
   AGENTS.md
-  Archive.zip
   astro.config.ts
   biome.json
   config.json
@@ -1238,9 +1237,15 @@ const inlineStyle =
         TestForm.astro
     content.config.ts
     data/
+      cities.json
       property.ts
       settings.ts
     env.d.ts
+    i18n/
+      en.ts
+      fa.ts
+      index.ts
+      types.ts
     icons/
       bale.svg
       eitaa.svg
@@ -1292,6 +1297,7 @@ const inlineStyle =
       date.ts
       district.ts
       domElement.ts
+      maps.ts
       neighborhood.ts
       numbers.ts
       pagefind.ts
@@ -1416,7 +1422,7 @@ const inlineStyle =
 ---
 
 <!-- AIC_COMMON_START -->
-## Important Development Notes
+## Important Overall Development Notes
 
 - At the end of your message, also write the commit text in English.
 - If you think the code you are writing will also be used in other parts of the project, put it in a separate file.

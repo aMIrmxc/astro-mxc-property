@@ -1,4 +1,4 @@
-## Important Development Notes
+## Important Overall Development Notes
 
 - At the end of your message, also write the commit text in English.
 - If you think the code you are writing will also be used in other parts of the project, put it in a separate file.

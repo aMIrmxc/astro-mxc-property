@@ -6,9 +6,9 @@
 
 ---
 
-## تنظیمات اختصاصی مشتری (`config.json` و `src/data/settings.ts`)
+## تنظیمات اختصاصی مشتری (`config.jsonc` و `src/data/settings.ts`)
 
-### `config.json` (در ریشه پروژه — در بیلد تولیدی از `property-client-configs` و `resolve-client-config.mjs` تولید می‌شود)
+### `config.jsonc` (در ریشه پروژه — در بیلد تولیدی از `property-client-configs` و `resolve-client-config.mjs` تولید می‌شود)
 
 ```json
 {
@@ -24,7 +24,7 @@
 ### `src/data/settings.ts`
 
 ```ts
-import clientConfig from "../../config.json";
+import clientConfig from "../../config.jsonc";
 
 const cfg = clientConfig as {
 	repo?: string;
@@ -988,7 +988,7 @@ const inlineStyle =
   AGENTS.md
   astro.config.ts
   biome.json
-  config.json
+  config.jsonc
   content/
     properties/
       052xaarn7/

@@ -1,4 +1,4 @@
-import clientConfig from "../../config.json";
+import clientConfig from "../../config.jsonc";
 
 export type SiteLang = "fa" | "en";
 

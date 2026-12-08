@@ -132,7 +132,7 @@ export function formatCompactNumber(
 }
 
 /**
- * نمایش فشرده مبلغ همراه با واحد پول تنظیم‌شده در config.json
+ * نمایش فشرده مبلغ همراه با واحد پول تنظیم‌شده در config.jsonc
  */
 export function formatCompactPrice(
 	value: number | string | null | undefined,
@@ -158,7 +158,7 @@ export function formatCompactPrice(
 }
 
 /**
- * نمایش کامل مبلغ همراه با واحد پول تنظیم‌شده در config.json
+ * نمایش کامل مبلغ همراه با واحد پول تنظیم‌شده در config.jsonc
  */
 export function formatExactPrice(
 	value: number | string | null | undefined,

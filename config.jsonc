@@ -1,0 +1,7 @@
+{
+  "repo": "amirmxc/astro-mxc-property", // your repo
+  "domain": "amlakparsi.ir", // your domain
+  "lang": "fa", // fa, en
+  "noindexPaths": [], // paths that you don't want to index, for example: ["/404", "/privacy-policy"]
+  "maxAllowedProperties": 100000 // maximum number of properties to show on website, if you have more than this number of properties, the rest will be ignored
+}

@@ -2,13 +2,13 @@ import fs from "node:fs";
 import path from "node:path";
 
 const rootDir = process.cwd();
-const configPath = path.join(rootDir, "config.json");
+const configPath = path.join(rootDir, "config.jsonc");
 const distDir = path.join(rootDir, "dist");
 const cnamePath = path.join(distDir, "CNAME");
 const adminConfigPath = path.join(distDir, "admin", "config.yml");
 
 if (!fs.existsSync(configPath)) {
-	console.warn("⚠️ فایل config.json در ریشه پروژه یافت نشد.");
+	console.warn("⚠️ فایل config.jsonc در ریشه پروژه یافت نشد.");
 	process.exit(0);
 }
 
@@ -27,14 +27,14 @@ if (domain && !domain.endsWith(".workers.dev")) {
 } else if (domain) {
 	console.log(`ℹ️ دامنه آزمایشی ${domain} است؛ dist/CNAME ساخته نشد.`);
 } else {
-	console.warn("⚠️ فیلد domain در config.json خالی است؛ dist/CNAME ساخته نشد.");
+	console.warn("⚠️ فیلد domain در config.jsonc خالی است؛ dist/CNAME ساخته نشد.");
 }
 
 // ۲. جایگزینی repo در dist/admin/config.yml
 const repo = String(config.repo ?? "").trim();
 
 if (!repo) {
-	console.warn("⚠️ فیلد repo در config.json خالی است؛ dist/admin/config.yml تغییر نکرد.");
+	console.warn("⚠️ فیلد repo در config.jsonc خالی است؛ dist/admin/config.yml تغییر نکرد.");
 } else if (!repo.includes("/")) {
 	console.warn(`⚠️ فرمت repo نامعتبر است ("${repo}"). فرمت صحیح: owner/repo`);
 } else if (fs.existsSync(adminConfigPath)) {

@@ -14,10 +14,9 @@ backend:
     deleteMedia: "حذف «{{path}}» توسط {{author-name}}"
     openAuthoring: "{{message}}"
 
-app_title: Admin Panel by kara-code.ir
+app_title: Admin Panel 
 
-logo:
-  src: /kc.png
+
 
 media_folder: "data/assets"
 public_folder: "/data/assets"

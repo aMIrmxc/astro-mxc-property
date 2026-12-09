@@ -5,6 +5,7 @@ export const siteConfig: SiteConfig = {
 	repo: "amirmxc/astro-mxc-property", // GitHub repository (owner/repo)
 	domain: "amlakparsi.ir", // custom domain without protocol
 	lang: "fa", // fa, en
+	currency: "toman", // toman, dollar
 	noindexPaths: [], // paths that should not be indexed, e.g. ["/404", "/privacy-policy"]
 	maxAllowedProperties: 10000, // maximum number of properties to publish
 	// Date.prototype.toLocaleDateString() parameters, found in src/utils/date.ts.

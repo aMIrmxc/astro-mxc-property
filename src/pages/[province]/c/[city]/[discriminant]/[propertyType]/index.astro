@@ -579,7 +579,7 @@ const meta = {
 
 <!-- اسکریپت Alpine برای محاسبات کلاینت ساید فیلتر، مرتب‌سازی، همگام‌سازی با URL و اسکرول -->
 <script>
-	import { lang } from "@/data/settings";
+	import { currency, lang } from "@/data/settings";
 	import { t } from "@/i18n";
 	import { formatExactPrice, toEnglishDigits, toLocalDigits } from "@/utils/numbers";
 
@@ -627,6 +627,10 @@ const meta = {
 
 		const LOCALE_NUMBER_FORMAT = new Intl.NumberFormat(lang === "en" ? "en-US" : "fa-IR");
 		const RENT_TO_DEPOSIT_RATIO = 33;
+		// گام‌های استپر قیمت متناسب با واحد پول تنظیم‌شده در src/site.config.ts
+		const isDollarCurrency = currency === "dollar";
+		const PRICE_STEP = isDollarCurrency ? 10_000 : 500_000_000;
+		const RENT_STEP = isDollarCurrency ? 100 : 1_000_000;
 		const VALID_SORTS = new Set([
 			"newest",
 			"price-desc",
@@ -1007,7 +1011,7 @@ const meta = {
 				stepValue(field, direction) {
 					const rawVal = parseDigitsOnly(this.tempFilters[field] || "0");
 					let currentVal = Number(rawVal) || 0;
-					const stepAmount = field === "maxMonthlyRent" ? 1_000_000 : 500_000_000;
+					const stepAmount = field === "maxMonthlyRent" ? RENT_STEP : PRICE_STEP;
 
 					if (direction === "up") {
 						currentVal += stepAmount;

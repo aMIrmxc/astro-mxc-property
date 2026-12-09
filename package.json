@@ -10,7 +10,7 @@
 		"build": "astro build",
 		"postbuild": "node --experimental-strip-types scripts/apply-Config.js && pagefind --site dist --glob \"properties/*/*.html\"",
 		"preview": "astro preview",
-		"check": "astro check && biome check",
+		"check": "astro check",
 		"lint": "biome check --write",
 		"format": "prettier -w . --cache"
 	},

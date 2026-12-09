@@ -380,7 +380,7 @@ export const en: TranslationSchema = {
 			`${deal} ${propertyType} listings in ${city} | ${siteTitle}`,
 		metaDescription: (deal, propertyType, city, province) =>
 			`Browse the latest ${deal} ${propertyType} listings in ${city}, ${province}`,
-		resultsIn: (city) => `Search results in ${city}`,
+		resultsIn: (deal, propertyType, city) => `${deal} ${propertyType} search results in ${city}`,
 		foundCount: (countStr) => `${countStr} matching propert${countStr === "1" ? "y" : "ies"} found`,
 		sortLabel: "Sort:",
 		sortNewest: "Newest",

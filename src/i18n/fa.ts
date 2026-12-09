@@ -387,7 +387,7 @@ export const fa: TranslationSchema = {
 			`آگهی‌های ${deal} ${propertyType} در ${city} | ${siteTitle}`,
 		metaDescription: (deal, propertyType, city, province) =>
 			`لیست جدیدترین آگهی‌های ${deal} ${propertyType} در شهر ${city}، استان ${province}`,
-		resultsIn: (city) => `نتایج جستجو در ${city}`,
+		resultsIn: (deal, propertyType, city) => `نتایج جستجوی ${deal} ${propertyType} در ${city}`,
 		foundCount: (countStr) => `تعداد ${countStr} ملک با مشخصات مدنظر پیدا شد`,
 		sortLabel: "مرتب‌سازی:",
 		sortNewest: "جدیدترین",

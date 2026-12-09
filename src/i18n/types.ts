@@ -350,7 +350,7 @@ export interface TranslationSchema {
 	categoryPage: {
 		metaTitle: (deal: string, propertyType: string, city: string, siteTitle: string) => string;
 		metaDescription: (deal: string, propertyType: string, city: string, province: string) => string;
-		resultsIn: (city: string) => string;
+		resultsIn: (deal: string, propertyType: string, city: string) => string;
 		foundCount: (countStr: string) => string;
 		sortLabel: string;
 		sortNewest: string;

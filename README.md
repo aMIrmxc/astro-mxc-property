@@ -2,7 +2,9 @@
 
 > **فارسی‌زبان هستید؟** برای مطالعه راهنمای کامل راه‌اندازی، مدیریت فایل‌ها و استقرار روی Cloudflare Pages به زبان فارسی، فایل **[README.fa.md](./README.fa.md)** را بخوانید.
 
-A static, Jamstack-first real estate listing website template built with **Astro** for real estate agencies and consultants (**مشاورین املاک**). Agencies can customize their branding, configure their domain, manage listings and site content through **Sveltia CMS** (`/admin`), and deploy globally to **Cloudflare Pages**.
+A static, Jamstack-first real estate listing website template built with **Astro** for real estate agencies and property consultants. Agencies can customize their branding, configure their domain, manage listings and site content through **Sveltia CMS** (`/admin`), and deploy globally to **Cloudflare Pages**.
+
+> **Note on Persian literals**: This template's storefront is Persian/RTL by default, and some data values in the repository are literal Persian strings (e.g., a listing's `status`). Wherever such a value appears below, an English translation is given in parentheses — you never need to read Persian to follow this guide.
 
 > **🔧 Where are the site settings?** All technical/deployment settings (domain, repository, language, currency, SEO indexing, property limits) now live in a single TypeScript file: **`src/site.config.ts`** — the *single source of truth* consumed by `astro.config.ts`, `src/data/settings.ts`, and `scripts/apply-Config.js`. See [Initial Setup & Configuration](#initial-setup--configuration-start-here) for the full field reference. Editorial content (agency name, contact info, branding colors, agents, pages) remains in `data/*.json` and is editable from the CMS.
 
@@ -14,22 +16,22 @@ A static, Jamstack-first real estate listing website template built with **Astro
 - **Turnkey Sveltia CMS Panel (`/admin`)**:
   - Manage **Property Listings** (`content/properties/`), **Consultants/Agents** (`data/agents.json`), **FAQ & About Pages** (`data/pages/`), and **Agency Info & Theme Colors** (`data/info.json`) directly from the browser.
   - **Client-side image optimization** built into Sveltia CMS: raster and HEIC uploads (up to 10 MB) are automatically resized (`1920x1920`), converted to `webp` (quality `80`), and co-located with each property folder; SVGs are automatically optimized.
-  - Table view, preset filters (`موجود`, `فروخته/اجاره شده`, `ویژه`, `فروش`, `رهن و اجاره`, `بدون تصویر`, `بدون مختصات`, etc.), grouping, and Excel-like bulk editing (`status`, `pinned`, `agent`, `indexInSearch`).
+  - Table view, preset filters (Available, Sold or Rented, Featured, Sale, Rent & Mortgage, No Image, No Coordinates, etc.), grouping, and Excel-like bulk editing (`status`, `pinned`, `agent`, `indexInSearch`).
   - Automatic `squash_merges` with Persian commit messages per action.
 - **Centralized Site Configuration (`src/site.config.ts`)**:
   - All deployment/technical settings — `repo`, `domain`, `siteUrl`, `lang`, `currency`, `noindexPaths`, `maxAllowedProperties`, `date` — live in one typed TypeScript file instead of scattered configs or environment variables.
   - `src/data/settings.ts` reads and normalizes it (domain cleanup, `siteUrl` fallbacks, RTL detection) and exposes ready-to-use exports to layouts, pages, and `astro.config.ts`.
   - Fully type-checked against the `SiteConfig` interface in `src/types.ts` — invalid values are caught at build time, not at runtime.
 - **Smart Real Estate Data Model**:
-  - Supports **Sale** (`فروش`) and **Rent / Mortgage** (`رهن و اجاره`, with automatic full-mortgage / `رهن کامل` detection when `monthlyRent` is `0`).
-  - Configurable price currency via `siteConfig.currency`: **Toman** (`تومان`, default) or **Dollar** (`$`), applied automatically across all price formatting utilities.
-  - Property types: **Apartment** (`آپارتمان`), **Villa** (`ویلایی`), and **Commercial/Office** (`تجاری/اداری`).
-  - Only listings with `status: "موجود"` are published to the storefront; `"فروخته شد"` and `"اجاره‌ شد"` listings are automatically excluded from frontend pages.
+  - Supports **Sale** and **Rent / Mortgage** deal types, with automatic full-mortgage detection when `monthlyRent` is `0`.
+  - Configurable price currency via `siteConfig.currency`: **Toman** (default) or **Dollar** (`$`), applied automatically across all price formatting utilities.
+  - Property types: **Apartment**, **Villa**, and **Commercial/Office**.
+  - Only listings whose `status` is the Persian literal `"موجود"` ("available") are published to the storefront; statuses meaning "sold" (`"فروخته شد"`) and "rented" (`"اجاره‌ شد"`) are automatically excluded from frontend pages.
   - Automatic SEO category routes by **Province / City / Deal Type / Property Type** (`/[province]/c/[city]/[discriminant]/[propertyType]/`).
 - **Static Full-Text Search**: Built-in **Pagefind** indexing across published property pages (`properties/*/*.html`).
 - **Persian / RTL Real Estate UX**:
   - Self-hosted **Vazirmatn** fonts (`public/fonts/vazirmatn/`).
-  - Automatic Persian digits & readable price formatting (`میلیون` / `میلیارد تومان`, or `$` when `currency: "dollar"`).
+  - Automatic Persian digits & readable price formatting (short-scale "million / billion Toman" wording, or `$` when `currency: "dollar"`).
   - Jalali (Shamsi) date picker (`@majidh1/jalalidatepicker`).
   - Interactive galleries (`swiper`, `glightbox`), map coordinates support, Instagram video links, and pre-filled WhatsApp / Telegram / Bale inquiry links per consultant or agency.
 - **Automated Build-Time Config Injection (`scripts/apply-Config.js`)**:
@@ -141,7 +143,7 @@ Field reference (`src/data/settings.ts` & `scripts/apply-Config.js`):
 - **`workerName`**: Project/worker identifier (optional; useful when deploying to a Cloudflare Worker/`*.workers.dev` subdomain instead of a custom domain).
 - **`siteUrl`**: Canonical HTTPS URL (`https://your-domain.ir`) used for sitemap, `robots.txt`, and `<link rel="canonical">`. Falls back to `https://<domain>` if omitted.
 - **`lang`**: Interface language, `"fa"` (default, RTL) or `"en"` (LTR). Drives translations and Persian digit formatting.
-- **`currency`**: Price display unit—`"toman"` (default, suffix `تومان`) or `"dollar"` (prefix `$`). Applied automatically by all price formatting utilities (`src/utils/numbers.ts`).
+- **`currency`**: Price display unit—`"toman"` (default, Persian "Toman" suffix) or `"dollar"` (prefix `$`). Applied automatically by all price formatting utilities (`src/utils/numbers.ts`).
 - **`noindexPaths`**: Paths to block from search engines. Including `"/"` automatically sets `Disallow: /` in `robots.txt` and disables sitemap output (recommended for staging/preview URLs).
 - **`maxAllowedProperties`**: Maximum number of property listings configured for the site (alias: `maxProperties`).
 - **`date.options`**: `Intl.DateTimeFormatOptions` used to format dates across the site (see `src/utils/date.ts`).
@@ -149,7 +151,7 @@ Field reference (`src/data/settings.ts` & `scripts/apply-Config.js`):
 ### 2. Clean Up `content/properties/` (Keep at Least 1 Listing!)
 
 The repository ships with sample demo listings inside `content/properties/`.
-- Delete the demo property folders you don't want, **but keep at least one (1) sample listing folder** inside `content/properties/` with `status: "موجود"`.
+- Delete the demo property folders you don't want, **but keep at least one (1) sample listing folder** inside `content/properties/` whose `status` is `"موجود"` ("available" — the literal Persian value used by the data model).
 - Keeping at least one listing ensures the initial Astro build and dev server run cleanly without empty-collection errors. Once your site is live (or running locally), you can edit or replace that remaining sample listing through `/admin`.
 
 ### 3. Customize Agency Info, Branding & Consultants (`data/`)

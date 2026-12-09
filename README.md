@@ -2,7 +2,11 @@
 
 > **فارسی‌زبان هستید؟** برای مطالعه راهنمای کامل راه‌اندازی، مدیریت فایل‌ها و استقرار روی Cloudflare Pages به زبان فارسی، فایل **[README.fa.md](./README.fa.md)** را بخوانید.
 
-A static, Jamstack-first real estate listing website template built with **Astro** for real estate agencies and consultants (**مشاورین املاک**). Agencies can customize their branding, configure their domain, manage listings and site settings through **Sveltia CMS** (`/admin`), and deploy globally to **Cloudflare Pages**.
+A static, Jamstack-first real estate listing website template built with **Astro** for real estate agencies and property consultants. Agencies can customize their branding, configure their domain, manage listings and site content through **Sveltia CMS** (`/admin`), and deploy globally to **Cloudflare Pages**.
+
+> **Note on Persian literals**: This template's storefront is Persian/RTL by default, and some data values in the repository are literal Persian strings (e.g., a listing's `status`). Wherever such a value appears below, an English translation is given in parentheses — you never need to read Persian to follow this guide.
+
+> **🔧 Where are the site settings?** All technical/deployment settings (domain, repository, language, currency, SEO indexing, property limits) now live in a single TypeScript file: **`src/site.config.ts`** — the *single source of truth* consumed by `astro.config.ts`, `src/data/settings.ts`, and `scripts/apply-Config.js`. See [Initial Setup & Configuration](#initial-setup--configuration-start-here) for the full field reference. Editorial content (agency name, contact info, branding colors, agents, pages) remains in `data/*.json` and is editable from the CMS.
 
 ---
 
@@ -12,17 +16,22 @@ A static, Jamstack-first real estate listing website template built with **Astro
 - **Turnkey Sveltia CMS Panel (`/admin`)**:
   - Manage **Property Listings** (`content/properties/`), **Consultants/Agents** (`data/agents.json`), **FAQ & About Pages** (`data/pages/`), and **Agency Info & Theme Colors** (`data/info.json`) directly from the browser.
   - **Client-side image optimization** built into Sveltia CMS: raster and HEIC uploads (up to 10 MB) are automatically resized (`1920x1920`), converted to `webp` (quality `80`), and co-located with each property folder; SVGs are automatically optimized.
-  - Table view, preset filters (`موجود`, `فروخته/اجاره شده`, `ویژه`, `فروش`, `رهن و اجاره`, `بدون تصویر`, `بدون مختصات`, etc.), grouping, and Excel-like bulk editing (`status`, `pinned`, `agent`, `indexInSearch`).
+  - Table view, preset filters (Available, Sold or Rented, Featured, Sale, Rent & Mortgage, No Image, No Coordinates, etc.), grouping, and Excel-like bulk editing (`status`, `pinned`, `agent`, `indexInSearch`).
   - Automatic `squash_merges` with Persian commit messages per action.
+- **Centralized Site Configuration (`src/site.config.ts`)**:
+  - All deployment/technical settings — `repo`, `domain`, `siteUrl`, `lang`, `currency`, `noindexPaths`, `maxAllowedProperties`, `date` — live in one typed TypeScript file instead of scattered configs or environment variables.
+  - `src/data/settings.ts` reads and normalizes it (domain cleanup, `siteUrl` fallbacks, RTL detection) and exposes ready-to-use exports to layouts, pages, and `astro.config.ts`.
+  - Fully type-checked against the `SiteConfig` interface in `src/types.ts` — invalid values are caught at build time, not at runtime.
 - **Smart Real Estate Data Model**:
-  - Supports **Sale** (`فروش`) and **Rent / Mortgage** (`رهن و اجاره`, with automatic full-mortgage / `رهن کامل` detection when `monthlyRent` is `0`).
-  - Property types: **Apartment** (`آپارتمان`), **Villa** (`ویلایی`), and **Commercial/Office** (`تجاری/اداری`).
-  - Only listings with `status: "موجود"` are published to the storefront; `"فروخته شد"` and `"اجاره‌ شد"` listings are automatically excluded from frontend pages.
+  - Supports **Sale** and **Rent / Mortgage** deal types, with automatic full-mortgage detection when `monthlyRent` is `0`.
+  - Configurable price currency via `siteConfig.currency`: **Toman** (default) or **Dollar** (`$`), applied automatically across all price formatting utilities.
+  - Property types: **Apartment**, **Villa**, and **Commercial/Office**.
+  - Only listings whose `status` is set to "available" are published to the storefront; listings marked as "sold" or "rented" are automatically excluded from frontend pages. (The underlying data stores these statuses in Persian, but you can manage them entirely through the CMS status dropdown — no need to know the raw values.)
   - Automatic SEO category routes by **Province / City / Deal Type / Property Type** (`/[province]/c/[city]/[discriminant]/[propertyType]/`).
 - **Static Full-Text Search**: Built-in **Pagefind** indexing across published property pages (`properties/*/*.html`).
 - **Persian / RTL Real Estate UX**:
   - Self-hosted **Vazirmatn** fonts (`public/fonts/vazirmatn/`).
-  - Automatic Persian digits & readable Toman formatting (`میلیون` / `میلیارد تومان`).
+  - Automatic Persian digits & readable price formatting (short-scale "million / billion Toman" wording, or `$` when `currency: "dollar"`).
   - Jalali (Shamsi) date picker (`@majidh1/jalalidatepicker`).
   - Interactive galleries (`swiper`, `glightbox`), map coordinates support, Instagram video links, and pre-filled WhatsApp / Telegram / Bale inquiry links per consultant or agency.
 - **Automated Build-Time Config Injection (`scripts/apply-Config.js`)**:
@@ -74,14 +83,24 @@ A static, Jamstack-first real estate listing website template built with **Astro
 │   │   └── settings.ts          # Reads & normalizes src/site.config.ts
 │   ├── layouts/                 # Base & PropertyDetails layouts
 │   ├── pages/                   # Storefront & dynamic category routes
-│   ├── site.config.ts           # Site & client deployment configuration
+│   ├── site.config.ts           # Single source of truth: site & deployment settings (repo, domain, lang, currency, ...)
 │   ├── styles/                  # Global, palette, typography & component styles
+│   ├── types.ts                 # Shared types incl. the `SiteConfig` interface
 │   └── utils/                   # Price formatting, Persian numbers, alerts, maps, etc.
 ├── keystatic.config.ts
 ├── package.json
 └── pnpm-lock.yaml
+```
 
+**Configuration split at a glance:**
 
+| Concern | Where it lives | How to change it |
+| --- | --- | --- |
+| Deployment/technical settings (`repo`, `domain`, `siteUrl`, `lang`, `currency`, `noindexPaths`, `maxAllowedProperties`, `date`) | `src/site.config.ts` | Edit the file → commit → redeploy |
+| Agency content & branding (name, contact, socials, theme colors) | `data/info.json` | CMS (`/admin`) or direct edit |
+| Consultants/agents | `data/agents.json` | CMS or direct edit |
+| About / FAQ pages | `data/pages/` | CMS or direct edit |
+| Property listings | `content/properties/` | CMS (`/admin`) |
 
 ---
 
@@ -100,37 +119,44 @@ Before running or deploying your website for the first time, follow these initia
 
 ### 1. Replace Sample Settings in `src/site.config.ts`
 
-Open `src/site.config.ts` and replace the existing sample values with your own details.
+All site/deployment settings are centralized in **`src/site.config.ts`** — they were previously scattered across other files, but this single typed TypeScript module is now the *single source of truth* for how the site is built and deployed. Open it and replace the existing sample values with your own details.
 > **Note**: Values like `amlakparsi.ir` and `amirmxc/astro-mxc-property` in the starter config belong only to a **sample demo website** built with this project—be sure to replace them with your own repository and domain.
 
 ```ts
 export const siteConfig: SiteConfig = {
 	repo: "your-github-username/your-client-repo",
 	domain: "your-domain.ir",
-	lang: "fa",
+	lang: "fa",         // "fa" | "en"
+	currency: "toman",  // "toman" | "dollar"
 	noindexPaths: [],
-	maxAllowedProperties: 100000,
+	maxAllowedProperties: 10000,
+	date: { options: { day: "numeric", month: "short", year: "numeric" } },
 	// ...
 };
 ```
 
-> **Important**: `src/site.config.ts` is a TypeScript module and the single source of truth for site settings. `scripts/apply-Config.js` imports it directly using Node's type stripping (`node --experimental-strip-types`) during `postbuild`.
+> **Important**: The object is typed against the `SiteConfig` interface (`src/types.ts`), normalized at runtime by `src/data/settings.ts`, and imported directly by both `astro.config.ts` and `scripts/apply-Config.js` (via Node's type stripping, `node --experimental-strip-types`) during `postbuild`. No environment variables are needed for these settings—edit the file, commit, and redeploy.
 
 Field reference (`src/data/settings.ts` & `scripts/apply-Config.js`):
 - **`repo`** *(required for CMS)*: Your GitHub repository in `owner/repo` format. `apply-Config.js` automatically injects this into `dist/admin/config.yml` during build—you do **not** need to edit `backend.repo` in `public/admin/config.yml`.
 - **`domain`**: Your agency domain without protocol (e.g., `your-domain.ir`). If present and not ending in `.workers.dev`, `apply-Config.js` writes `dist/CNAME`.
-- **`workerName`**: Project/worker identifier.
-- **`siteUrl`**: Canonical HTTPS URL (`https://your-domain.ir`). Falls back to `https://<domain>` if omitted.
+- **`workerName`**: Project/worker identifier (optional; useful when deploying to a Cloudflare Worker/`*.workers.dev` subdomain instead of a custom domain).
+- **`siteUrl`**: Canonical HTTPS URL (`https://your-domain.ir`) used for sitemap, `robots.txt`, and `<link rel="canonical">`. Falls back to `https://<domain>` if omitted.
+- **`lang`**: Interface language, `"fa"` (default, RTL) or `"en"` (LTR). Drives translations and Persian digit formatting.
+- **`currency`**: Price display unit—`"toman"` (default, Persian "Toman" suffix) or `"dollar"` (prefix `$`). Applied automatically by all price formatting utilities (`src/utils/numbers.ts`).
 - **`noindexPaths`**: Paths to block from search engines. Including `"/"` automatically sets `Disallow: /` in `robots.txt` and disables sitemap output (recommended for staging/preview URLs).
-- **`maxAllowedProperties`**: Maximum property limit configured for the site.
+- **`maxAllowedProperties`**: Maximum number of property listings configured for the site (alias: `maxProperties`).
+- **`date.options`**: `Intl.DateTimeFormatOptions` used to format dates across the site (see `src/utils/date.ts`).
 
 ### 2. Clean Up `content/properties/` (Keep at Least 1 Listing!)
 
 The repository ships with sample demo listings inside `content/properties/`.
-- Delete the demo property folders you don't want, **but keep at least one (1) sample listing folder** inside `content/properties/` with `status: "موجود"`.
+- Delete the demo property folders you don't want, **but keep at least one (1) sample listing folder** inside `content/properties/` whose `status` is set to "available" in its front matter (this is how the CMS stores an active listing).
 - Keeping at least one listing ensures the initial Astro build and dev server run cleanly without empty-collection errors. Once your site is live (or running locally), you can edit or replace that remaining sample listing through `/admin`.
 
 ### 3. Customize Agency Info, Branding & Consultants (`data/`)
+
+> Technical settings (domain, repo, language, currency, indexing) are **not** here—they live in `src/site.config.ts` (step 1). The files below hold editorial/content data that clients can also edit later from `/admin`.
 
 Update the following files before your first deploy (you can also edit them later from `/admin`):
 - **`data/info.json`**:
@@ -233,4 +259,22 @@ Update the following files before your first deploy (you can also edit them late
 3. Log in via GitHub (PAT or your configured OAuth `base_url`), create a test listing, and verify that:
    - Sveltia CMS commits the new `content/properties/<slug>/index.md` + `.webp` images to `main`.
    - Cloudflare Pages automatically triggers a rebuild and publishes the new listing.
+
+---
+
+## Configuration Quick Reference
+
+Everything technical is driven by **`src/site.config.ts`** (`SiteConfig` in `src/types.ts`, normalized exports in `src/data/settings.ts`):
+
+| You want to... | Change in `src/site.config.ts` | Propagates to |
+| --- | --- | --- |
+| Point the CMS at your repo | `repo` | `dist/admin/config.yml` (`backend.repo`) via `apply-Config.js` |
+| Attach a custom domain | `domain` (+ optional `siteUrl`) | `dist/CNAME`, canonical URLs, sitemap, `robots.txt` |
+| Switch price unit to dollars | `currency: "dollar"` | All price formatting (`src/utils/numbers.ts`) |
+| Switch UI language / direction | `lang: "en"` | Translations & LTR layout (`isRtl` / `dir` in `settings.ts`) |
+| Hide a staging site from Google | `noindexPaths: ["/"]` | `robots.txt` `Disallow: /` + sitemap disabled |
+| Limit published listings | `maxAllowedProperties` | Property queries & CMS guidance |
+| Customize date display | `date.options` | Date formatting (`src/utils/date.ts`) |
+
+> **Tip**: After any change to `src/site.config.ts`, commit and push — Cloudflare Pages rebuilds automatically. There are no separate env vars or duplicated config files to keep in sync.
 

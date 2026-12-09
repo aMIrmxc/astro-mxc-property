@@ -1,7 +1,7 @@
 import { siteConfig } from "@/site.config";
-import type { SiteLang } from "@/types";
+import type { SiteCurrency, SiteLang } from "@/types";
 
-export type { SiteLang } from "@/types";
+export type { SiteCurrency, SiteLang } from "@/types";
 
 const cfg = siteConfig;
 
@@ -40,8 +40,13 @@ export const lang: SiteLang = rawLang === "en" ? "en" : "fa";
 export const isRtl = lang === "fa";
 export const dir: "rtl" | "ltr" = isRtl ? "rtl" : "ltr";
 
-const rawCurrency = String(cfg.currency ?? "").trim();
-export const currency = rawCurrency || (lang === "fa" ? "تومان" : "$");
+const rawCurrency = String(cfg.currency ?? "")
+	.trim()
+	.toLowerCase();
+export const currency: SiteCurrency = rawCurrency === "dollar" ? "dollar" : "toman";
+export const isDollar = currency === "dollar";
+/** برچسب نمایشی واحد پول */
+export const currencyLabel = isDollar ? "$" : "تومان";
 
 export const domain = rawDomain;
 export const siteUrl = resolvedSiteUrl;

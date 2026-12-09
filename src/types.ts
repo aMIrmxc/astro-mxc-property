@@ -1,5 +1,8 @@
 export type SiteLang = "fa" | "en";
 
+/** واحد پولی قیمت‌ها: تومان (پیش‌فرض) یا دلار */
+export type SiteCurrency = "toman" | "dollar";
+
 export interface SiteConfig {
 	date: {
 		options: Intl.DateTimeFormatOptions;
@@ -7,7 +10,7 @@ export interface SiteConfig {
 	repo?: string;
 	domain?: string;
 	lang?: SiteLang;
-	currency?: string;
+	currency?: SiteCurrency;
 	siteUrl?: string;
 	workerName?: string;
 	noindexPaths?: string[];

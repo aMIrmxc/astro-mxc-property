@@ -26,7 +26,7 @@ A static, Jamstack-first real estate listing website template built with **Astro
   - Supports **Sale** and **Rent / Mortgage** deal types, with automatic full-mortgage detection when `monthlyRent` is `0`.
   - Configurable price currency via `siteConfig.currency`: **Toman** (default) or **Dollar** (`$`), applied automatically across all price formatting utilities.
   - Property types: **Apartment**, **Villa**, and **Commercial/Office**.
-  - Only listings whose `status` is the Persian literal `"موجود"` ("available") are published to the storefront; statuses meaning "sold" (`"فروخته شد"`) and "rented" (`"اجاره‌ شد"`) are automatically excluded from frontend pages.
+  - Only listings whose `status` is set to "available" are published to the storefront; listings marked as "sold" or "rented" are automatically excluded from frontend pages. (The underlying data stores these statuses in Persian, but you can manage them entirely through the CMS status dropdown — no need to know the raw values.)
   - Automatic SEO category routes by **Province / City / Deal Type / Property Type** (`/[province]/c/[city]/[discriminant]/[propertyType]/`).
 - **Static Full-Text Search**: Built-in **Pagefind** indexing across published property pages (`properties/*/*.html`).
 - **Persian / RTL Real Estate UX**:
@@ -151,7 +151,7 @@ Field reference (`src/data/settings.ts` & `scripts/apply-Config.js`):
 ### 2. Clean Up `content/properties/` (Keep at Least 1 Listing!)
 
 The repository ships with sample demo listings inside `content/properties/`.
-- Delete the demo property folders you don't want, **but keep at least one (1) sample listing folder** inside `content/properties/` whose `status` is `"موجود"` ("available" — the literal Persian value used by the data model).
+- Delete the demo property folders you don't want, **but keep at least one (1) sample listing folder** inside `content/properties/` whose `status` is set to "available" in its front matter (this is how the CMS stores an active listing).
 - Keeping at least one listing ensures the initial Astro build and dev server run cleanly without empty-collection errors. Once your site is live (or running locally), you can edit or replace that remaining sample listing through `/admin`.
 
 ### 3. Customize Agency Info, Branding & Consultants (`data/`)
